@@ -1,0 +1,429 @@
+package jsonschemavalidator.schema
+
+import std.unicode.UnicodeStringExtension
+import std.collection.Map
+import std.collection.HashMap
+
+
+public class JsonMetaSchema {
+
+    private let iri: String
+    private let idKeyword: String
+    private let keywords: Map<String, Keyword> 
+    private let vocabularies: Map<String, Bool> 
+    private let specification: VersionFlag
+
+    private let _builder: Builder
+
+    /**
+     * @throws IllegalArgumentException
+     */
+    JsonMetaSchema(iri: String, idKeyword: String, keywords: Map<String, Keyword>, vocabularies: Map<String, Bool>,
+            specification: VersionFlag, builder: Builder) {
+        
+        
+        if (iri.isBlank()) {
+            throw IllegalArgumentException("iri must not be null or blank")
+        }
+        if (idKeyword.isBlank()) {
+            throw IllegalArgumentException("idKeyword must not be null or blank");
+        }
+
+
+        // TODO
+        /*if (keywords == null) {
+            throw new IllegalArgumentException("keywords must not be null ");
+        }*/
+
+        this.iri = iri
+        this.idKeyword = idKeyword
+        this.keywords = keywords
+        this.specification = specification
+        this.vocabularies = vocabularies
+        this._builder = builder
+    }
+
+    static public func getV4(): JsonMetaSchema {
+        return Version4().getInstance()
+    }
+
+    static public func getV6(): JsonMetaSchema {
+        return Version6().getInstance()
+    }
+
+    static public func getV7(): JsonMetaSchema {
+        return Version7().getInstance()
+    }
+
+    static public func getV201909(): JsonMetaSchema {
+        return Version201909().getInstance()
+    }
+
+    static public func getV202012(): JsonMetaSchema {
+        return Version202012().getInstance()
+    }
+
+    /**
+     * Create a builder without keywords or formats.
+     * <p>
+     * Use {@link #getV4()} for the Draft 4 Metaschema, or if you need a builder based on Draft4, use
+     *
+     * <code>
+     * JsonMetaSchema.builder("http://your-metaschema-iri", JsonMetaSchema.getV4()).build();
+     * </code>
+     *
+     * @param iri the IRI of the metaschema that will be defined via this builder.
+     * @return a builder instance without any keywords or formats - usually not what one needs.
+     */
+    static public func builder(iri: String): Builder {
+        return Builder(iri);
+    }
+
+    /**
+     * Create a builder.
+     * 
+     * @param iri       the IRI of your new JsonMetaSchema that will be defined via
+     *                  this builder.
+     * @param blueprint the JsonMetaSchema to base your custom JsonMetaSchema on.
+     * @return a builder instance preconfigured to be the same as blueprint, but
+     *         with a different uri.
+     */
+    static public func builder(iri: String, blueprint: JsonMetaSchema): Builder {
+        let builder: Builder = builder(blueprint)
+        builder.iri = iri
+        return builder
+    }
+
+    /**
+     * Create a builder.
+     * 
+     * @param blueprint the JsonMetaSchema to base your custom JsonMetaSchema on.
+     * @return a builder instance preconfigured to be the same as blueprint
+     */
+    static public func builder(blueprint: JsonMetaSchema): Builder {
+        let vocabularies = HashMap<String, Bool>(blueprint.getVocabularies())
+        return builder(blueprint.getIri())
+                .idKeyword(blueprint.idKeyword)
+                .keywords(blueprint._builder._keywords.values())
+                .formats(blueprint._builder._formats.values())
+                .specification(blueprint.getSpecification())
+                .vocabularies(vocabularies)
+                .vocabularyFactory(blueprint._builder._vocabularyFactory.getOrThrow())
+                .formatKeywordFactory(blueprint._builder._formatKeywordFactory.getOrThrow())
+                .unknownKeywordFactory(blueprint._builder._unknownKeywordFactory.getOrThrow())
+    }
+
+    public func getIdKeyword(): String {
+        return this.idKeyword
+    }
+
+    public func readId(schemaNode: JsonNode): Option<String> {
+        return readText(schemaNode, this.idKeyword)
+    }
+
+    public func readAnchor(schemaNode: JsonNode): Option<String> {
+        let supportsAnchor: Bool = this.keywords.contains("$anchor")
+        if (supportsAnchor) {
+            return readText(schemaNode, "$anchor")
+        }
+        return Option<String>.None
+    }
+
+    public func readDynamicAnchor(schemaNode: JsonNode): Option<String> {
+        let supportsDynamicAnchor: Bool = this.keywords.contains("$dynamicAnchor")
+        if (supportsDynamicAnchor) {
+            return readText(schemaNode, "$dynamicAnchor")
+        }
+        return Option<String>.None
+    }
+
+    static private func readText(node: JsonNode, field: String): Option<String> {
+        let fieldNode = node.get(field)
+        match (fieldNode) {
+            case Option<JsonNode>.None => return Option<String>.None
+            case Option<JsonNode>.Some(t: JsonNode) => return t.textValue()
+        }
+    }
+
+    public func getIri(): String {
+        return this.iri
+    }
+
+    public func getKeywords(): Map<String, Keyword> {
+        return this.keywords
+    }
+
+    public func getVocabularies(): Map<String, Bool> {
+        return this.vocabularies
+    }
+    
+    public func getSpecification(): VersionFlag {
+        return this.specification
+    }
+
+    /**
+     * !!! STUB
+     * TODO: Implement this
+     *
+     * Creates a new validator of the keyword.
+     *
+     * @param validationContext the validation context
+     * @param schemaLocation the schema location
+     * @param evaluationPath the evaluation path
+     * @param keyword the keyword
+     * @param schemaNode the schema node
+     * @param parentSchema the parent schema
+     * @return the validator
+     */
+    public func newValidator(validationContext: ValidationContext, schemaLocation: SchemaLocation,
+            evaluationPath: JsonNodePath, keyword: String, schemaNode: JsonNode, parentSchema: JsonSchema): JsonValidator {
+
+        let kwOption = this.keywords.get(keyword)
+        match (kwOption) {
+            case Option<Keyword>.None => throw JsonSchemaException("Could not load validator ${keyword}")
+            case Option<Keyword>.Some(k: Keyword) => return k.newValidator(schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext)
+        }
+
+        /*
+         * !!! STUB
+         * TODO: Implement this
+        */
+    }
+
+    public func toString(): String {
+        return this.iri
+    }
+
+    public func hashCode(): Int64 {
+        return iri.hashCode()
+    }
+
+    public operator func ==(another: JsonMetaSchema): Bool {
+        return this.iri == another.iri
+    }
+}
+
+public class Builder {
+    var iri: String
+    private var _idKeyword: String = "$id"
+
+    var _specification: ?VersionFlag = Option<VersionFlag>.None
+    var _keywords: HashMap<String, Keyword> = HashMap<String, Keyword>()
+    var _formats: HashMap<String, Format> = HashMap<String, Format>()
+    var _vocabularies: HashMap<String, Bool> = HashMap<String, Bool>()
+    var _formatKeywordFactory: ?FormatKeywordFactory = Option<FormatKeywordFactory>.None
+    var _vocabularyFactory: ?VocabularyFactory = Option<VocabularyFactory>.None
+    var _unknownKeywordFactory: ?KeywordFactory = Option<KeywordFactory>.None
+
+    Builder(iri: String) {
+        this.iri = iri
+    }
+
+    private func createKeywordsMap(kwords: Map<String, Keyword>, formats: Map<String, Format>): Map<String, Keyword> {
+        return HashMap<String, Keyword>()
+        /**
+         * !!! STUB
+         * TODO: Implement this
+         */
+    }
+
+    /**
+        * Sets the format keyword factory.
+        * 
+        * @param formatKeywordFactory the format keyword factory
+        * @return the builder
+        */
+    public func formatKeywordFactory(aformatKeywordFactory: FormatKeywordFactory): Builder {
+        this._formatKeywordFactory = aformatKeywordFactory;
+        return this;
+    }
+
+    /**
+        * Sets the vocabulary factory for handling custom vocabularies.
+        * 
+        * @param vocabularyFactory the factory
+        * @return the builder
+        */
+    public func vocabularyFactory(avocabularyFactory: VocabularyFactory ): Builder {
+        this._vocabularyFactory = avocabularyFactory;
+        return this;
+    }
+
+    /**
+        * Sets the keyword factory for handling unknown keywords.
+        * 
+        * @param unknownKeywordFactory the factory
+        * @return the builder
+        */
+    public func unknownKeywordFactory(aunknownKeywordFactory: KeywordFactory ): Builder {
+        this._unknownKeywordFactory = aunknownKeywordFactory;
+        return this;
+    }
+
+    /**
+        * Customize the formats. 
+        * 
+        * @param customizer the customizer
+        * @return the builder
+        */
+    public func formats(customizer: Consumer<Map<String, Format>>): Builder {
+        customizer.accept(this._formats);
+        return this;
+    }
+
+    /**
+        * Customize the keywords.
+        * 
+        * @param customizer the customizer
+        * @return the builder
+        */
+    public func keywords(customizer: Consumer<Map<String, Keyword>>): Builder {
+        customizer.accept(this._keywords);
+        return this;
+    }
+
+    /**
+        * Adds the keyword.
+        * 
+        * @param keyword the keyword
+        * @return the builder
+        */
+    public func keyword(akeyword: Keyword): Builder {
+        this._keywords.add(akeyword.getValue(), akeyword);
+        return this;
+    }
+
+    /**
+        * Adds the keywords.
+        * 
+        * @param keywords the keywords
+        * @return the builder
+        */
+    public func keywords<K>(akeywords: Collection<K> ): Builder where K <: Keyword {
+        for (k in akeywords) {
+            this._keywords.add(k.getValue(), k);
+        }
+        return this;
+    }
+
+    /**
+        * Adds the format.
+        * 
+        * @param format the format
+        * @return the builder
+        */
+    public func format(aformat: Format): Builder {
+        this._formats.add(aformat.getName(), aformat);
+        return this;
+    }
+
+    /**
+        * Adds the formats.
+        * 
+        * @param formats the formats
+        * @return the builder
+        */
+    public func formats<T>(aformats: Collection<T>): Builder where T <: Format {
+        for (f in aformats) {
+            format(f);
+        }
+        return this;
+    }
+
+    /**
+        * Adds a required vocabulary.
+        * <p>
+        * Note that an error will be raised if this vocabulary is unknown.
+        * 
+        * @param vocabulary the vocabulary IRI
+        * @return the builder
+        */
+    public func vocabulary(avocabulary: String): Builder {
+        return vocabulary(avocabulary, true);
+    }
+
+    /**
+        * Adds a vocabulary.
+        * 
+        * @param vocabulary the vocabulary IRI
+        * @param required   true indicates if the vocabulary is not recognized
+        *                   processing should stop
+        * @return the builder
+        */
+    public func vocabulary(vocabulary: String, required: Bool): Builder {
+        this._vocabularies.add(vocabulary, required);
+        return this;
+    }
+
+    /**
+        * Adds the vocabularies.
+        * 
+        * @param vocabularies the vocabularies to add
+        * @return the builder
+        */
+    public func vocabularies(avocabularies: Map<String, Bool>): Builder {
+        this._vocabularies.add(all: avocabularies)
+        return this
+    }
+
+    /**
+        * Customize the vocabularies.
+        *
+        * @param customizer the customizer
+        * @return the builder
+        */
+    public func vocabularies(acustomizer: Consumer<Map<String, Bool>>): Builder {
+        acustomizer.accept(this._vocabularies);
+        return this;
+    }
+
+    /**
+        * Sets the specification.
+        * 
+        * @param specification the specification
+        * @return the builder
+        */
+    public func specification(aspecification: VersionFlag): Builder {
+        this._specification = aspecification;
+        return this;
+    }
+
+    /**
+        * Sets the id keyword.
+        * 
+        * @param idKeyword the id keyword
+        * @return the builder
+        */
+    public func idKeyword(aidKeyword: String): Builder {
+        this._idKeyword = aidKeyword;
+        return this;
+    }
+
+    public func build(): JsonMetaSchema {
+        // create builtin keywords with (custom) formats.
+        let m_keywords: Map<String, Keyword>  = this._keywords;
+
+        /*
+         * !!! STUB
+         * TODO: Implement this
+         */
+        let result: Map<String, Keyword>  = createKeywordsMap(m_keywords, this._formats);
+        return JsonMetaSchema(this.iri, this._idKeyword, result, this._vocabularies, this._specification.getOrThrow(), this)
+    }
+
+    public func addKeyword(akeyword: Keyword): Builder {
+        return keyword(akeyword)
+    }
+
+    public func addKeywords<T>(akeywords: Collection<T>): Builder where T <: Keyword {
+        return keywords(akeywords)
+    }
+
+    public func addFormat(aformat: Format): Builder {
+        return format(aformat)
+    }
+
+    public func addFormats<T>(aformats: Collection<T>): Builder where T <: Format {
+        return formats(aformats)
+    }
+}

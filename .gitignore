@@ -1,0 +1,7 @@
+.cache
+.vscode
+.cursor
+cjpm.lock
+target
+*.cjo
+*.gcno
