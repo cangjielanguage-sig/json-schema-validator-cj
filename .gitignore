@@ -5,3 +5,7 @@ cjpm.lock
 target
 *.cjo
 *.gcno
+**/*.macrocall
+target
+json-schema-validator-cj.code-workspace
+src/schema/AbsoluteIris_test.cj.macrocall
