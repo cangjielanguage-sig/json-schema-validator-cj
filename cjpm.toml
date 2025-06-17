@@ -1,6 +1,6 @@
 [package]
   cjc-version = "0.60.5"
-  name = "jsonschemavalidator"
+  name = "json_schema_validator"
   description = "JSON schema validator"
   version = "1.0.0"
   target-dir = ""
