@@ -1,6 +1,12 @@
 package jsonschemavalidator.schema
 
-public interface ErrorMessageType {
+public class CustomErrorMessageType <: ErrorMessageType {
+    private let errorCode: String
+
+    private init(errorCode: String) {
+        this.errorCode = errorCode
+    }
+
     /**
      * Your error code. Please ensure global uniqueness. Builtin error codes are sequential numbers.
      * <p>
@@ -8,14 +14,16 @@ public interface ErrorMessageType {
      *
      * @return error code
      */
-    func getErrorCode(): String
+    public static func of(errorCode: String): CustomErrorMessageType {
+        return CustomErrorMessageType(errorCode)
+    }
 
     /**
      * Get the text representation of the error code.
      *
      * @return The error code value.
      */
-    func getErrorCodeValue(): String {
-        return getErrorCode();
+    public override func getErrorCode(): String {
+        return this.errorCode
     }
 }
