@@ -27,7 +27,7 @@ public class JsonSchema <: BaseJsonValidator {
 
 
     public func getSchemaLocation(): SchemaLocation {
-        return SchemaLocation()
+        return SchemaLocation.of("", "")
     }
 
     public func getEvaluationPath(): JsonNodePath {
