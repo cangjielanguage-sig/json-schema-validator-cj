@@ -4,9 +4,9 @@ import std.collection.List
 import std.collection.ArrayList
 import std.unittest.*
 import std.unittest.testmacro.*
+
 @Test
 public class JsonNodePathTest {
-    
     @TestCase
     public func testRoot(): Unit {
         // Test JSON Pointer root
@@ -31,10 +31,7 @@ public class JsonNodePathTest {
     @TestCase
     public func testAppend(): Unit {
         // Test appending to JSON Pointer
-        let pointerPath = JsonNodePath.root(PathType.JSON_POINTER)
-            .append("foo")
-            .append("bar")
-            .append("baz")
+        let pointerPath = JsonNodePath.root(PathType.JSON_POINTER).append("foo").append("bar").append("baz")
         @Assert(pointerPath.size(), 3)
         @Assert(pointerPath.toString(), "/foo/bar/baz")
         @Assert(pointerPath.getSegments().get(0), "foo")
@@ -42,18 +39,12 @@ public class JsonNodePathTest {
         @Assert(pointerPath.getSegments().get(2), "baz")
 
         // Test appending to JSON Path
-        let pathPath = JsonNodePath.root(PathType.JSON_PATH)
-            .append("foo")
-            .append("bar")
-            .append("baz")
+        let pathPath = JsonNodePath.root(PathType.JSON_PATH).append("foo").append("bar").append("baz")
         @Assert(pathPath.size(), 3)
         @Assert(pathPath.toString(), "$.foo.bar.baz")
 
         // Test appending to URI Reference
-        let uriPath = JsonNodePath.root(PathType.URI_REFERENCE)
-            .append("foo")
-            .append("bar")
-            .append("baz")
+        let uriPath = JsonNodePath.root(PathType.URI_REFERENCE).append("foo").append("bar").append("baz")
         @Assert(uriPath.size(), 3)
         @Assert(uriPath.toString(), "#/foo/bar/baz")
         @Assert(uriPath.getSegments().get(0), "foo")
@@ -64,9 +55,7 @@ public class JsonNodePathTest {
     @TestCase
     public func testParent(): Unit {
         // Test parent for JSON Pointer
-        let pointerPath = JsonNodePath.root(PathType.JSON_POINTER)
-            .append("foo")
-            .append("bar")
+        let pointerPath = JsonNodePath.root(PathType.JSON_POINTER).append("foo").append("bar")
         let parent = pointerPath.parent()
         @Assert(parent.size(), 1)
         @Assert(parent.toString(), "/foo")
@@ -77,17 +66,13 @@ public class JsonNodePathTest {
         @Assert(rootParent.toString(), "/")
 
         // Test parent for JSON Path
-        let pathPath = JsonNodePath.root(PathType.JSON_PATH)
-            .append("foo")
-            .append("bar")
+        let pathPath = JsonNodePath.root(PathType.JSON_PATH).append("foo").append("bar")
         let pathParent = pathPath.parent()
         @Assert(pathParent.size(), 1)
         @Assert(pathParent.toString(), "$.foo")
 
         // Test parent for URI Reference
-        let uriPath = JsonNodePath.root(PathType.URI_REFERENCE)
-            .append("foo")
-            .append("bar")
+        let uriPath = JsonNodePath.root(PathType.URI_REFERENCE).append("foo").append("bar")
         let uriParent = uriPath.parent()
         @Assert(uriParent.size(), 1)
         @Assert(uriParent.toString(), "#/foo")
@@ -96,9 +81,7 @@ public class JsonNodePathTest {
     @TestCase
     public func testLast(): Unit {
         // Test last segment for JSON Pointer
-        let pointerPath = JsonNodePath.root(PathType.JSON_POINTER)
-            .append("foo")
-            .append("bar")
+        let pointerPath = JsonNodePath.root(PathType.JSON_POINTER).append("foo").append("bar")
         @Assert(pointerPath.last(), "bar")
 
         // Test last segment for root
@@ -106,15 +89,11 @@ public class JsonNodePathTest {
         @Assert(root.last(), "")
 
         // Test last segment for JSON Path
-        let pathPath = JsonNodePath.root(PathType.JSON_PATH)
-            .append("foo")
-            .append("bar")
+        let pathPath = JsonNodePath.root(PathType.JSON_PATH).append("foo").append("bar")
         @Assert(pathPath.last(), "bar")
 
         // Test last segment for URI Reference
-        let uriPath = JsonNodePath.root(PathType.URI_REFERENCE)
-            .append("foo")
-            .append("bar")
+        let uriPath = JsonNodePath.root(PathType.URI_REFERENCE).append("foo").append("bar")
         @Assert(uriPath.last(), "bar")
     }
 
@@ -199,27 +178,19 @@ public class JsonNodePathTest {
     @TestCase
     public func testSpecialCharacters(): Unit {
         // Test JSON Pointer with special characters
-        let pointerPath = JsonNodePath.root(PathType.JSON_POINTER)
-            .append("foo/bar")
-            .append("baz~qux")
+        let pointerPath = JsonNodePath.root(PathType.JSON_POINTER).append("foo/bar").append("baz~qux")
         @Assert(pointerPath.toString(), "/foo~1bar/baz~0qux")
 
         // Test JSON Path with special characters
-        let pathPath = JsonNodePath.root(PathType.JSON_PATH)
-            .append("foo.bar")
-            .append("baz[0]")
+        let pathPath = JsonNodePath.root(PathType.JSON_PATH).append("foo.bar").append("baz[0]")
         @Assert(pathPath.toString(), "$.foo\\.bar.baz\\[0\\]")
 
         // Test URI Reference with special characters
-        let uriPath = JsonNodePath.root(PathType.URI_REFERENCE)
-            .append("foo/bar")
-            .append("baz~qux")
+        let uriPath = JsonNodePath.root(PathType.URI_REFERENCE).append("foo/bar").append("baz~qux")
         @Assert(uriPath.toString(), "#/foo~1bar/baz~0qux")
 
         // Test URI Reference with percent-encoded characters
-        let uriPath2 = JsonNodePath.root(PathType.URI_REFERENCE)
-            .append("foo%20bar")
-            .append("baz%2Fqux")
+        let uriPath2 = JsonNodePath.root(PathType.URI_REFERENCE).append("foo%20bar").append("baz%2Fqux")
         @Assert(uriPath2.toString(), "#/foo~220bar/baz~22Fqux")
     }
-} 
+}

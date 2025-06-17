@@ -8,7 +8,7 @@ import std.collection.ArrayList
  * Represents a path to a JSON node.
  * Immutable and supports path segment operations and formatting for different path types.
  */
-public class JsonNodePath  <: Comparable<JsonNodePath> {
+public class JsonNodePath <: Comparable<JsonNodePath> {
     private let segments: ArrayList<String>
     private let pathType: PathType
 
@@ -52,7 +52,7 @@ public class JsonNodePath  <: Comparable<JsonNodePath> {
      * Returns the last segment, or empty string if at root.
      */
     public func last(): String {
-        return this.segments.last.getOrDefault() { "" }
+        return this.segments.last.getOrDefault() {""}
     }
 
     /**
@@ -105,9 +105,13 @@ public class JsonNodePath  <: Comparable<JsonNodePath> {
     }
 
     private static func listEquals(a: List<String>, b: List<String>): Bool {
-        if (a.size != b.size) { return false }
+        if (a.size != b.size) {
+            return false
+        }
         for (i in 0..a.size) {
-            if (a.get(i) != b.get(i)) { return false }
+            if (a.get(i) != b.get(i)) {
+                return false
+            }
         }
         return true
     }
@@ -124,31 +128,35 @@ public class JsonNodePath  <: Comparable<JsonNodePath> {
         for (i in 0..this.segments.size-1) {
             hash = 31 * hash + this.segments.get(i).hashCode()
         }
-        hash = 31 * hash + this.pathType.toString().hashCode()
+        hash = hash + this.pathType.toString().hashCode() / 1000000000 * 31
         return hash
     }
 
     public func compare(other: JsonNodePath): Ordering {
         // Compare by pathType first, then by segments lexicographically
         let typeCmp = this.pathType.toString().compare(other.pathType.toString())
-        if (typeCmp != Ordering.EQ) { return typeCmp }
+        if (typeCmp != Ordering.EQ) {
+            return typeCmp
+        }
         let minSize = if (this.segments.size < other.segments.size) {
-             this.segments.size
-         } else {
-             other.segments.size
-         }
+            this.segments.size
+        } else {
+            other.segments.size
+        }
         for (i in 0..minSize) {
             let cmp = this.segments.get(i).toString().compare(other.segments.get(i).toString())
-            if (cmp != Ordering.EQ) { return cmp }
+            if (cmp != Ordering.EQ) {
+                return cmp
+            }
         }
         let diff = this.segments.size - other.segments.size
-        return if (diff < 0) { 
-            Ordering.LT 
-            } else if (diff > 0) { 
-                Ordering.GT 
-            } else { 
-                Ordering.EQ 
-            }
+        return if (diff < 0) {
+            Ordering.LT
+        } else if (diff > 0) {
+            Ordering.GT
+        } else {
+            Ordering.EQ
+        }
     }
 
     /**

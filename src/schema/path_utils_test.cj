@@ -130,4 +130,97 @@ public class PathUtilsTest {
         @Assert(segments2.get(3), "2")
         @Assert(segments2.get(4), "c")
     }
+
+    @TestCase
+    public func testExtractFragment(): Unit {
+        @Assert(PathUtils.extractFragment("http://example.com/schema#/foo/bar"), "/foo/bar")
+        @Assert(PathUtils.extractFragment("http://example.com/schema"), "")
+        @Assert(PathUtils.extractFragment("#fragment"), "fragment")
+        @Assert(PathUtils.extractFragment("") , "")
+    }
+
+    @TestCase
+    public func testRemoveFragment(): Unit {
+        @Assert(PathUtils.removeFragment("http://example.com/schema#/foo/bar"), "http://example.com/schema")
+        @Assert(PathUtils.removeFragment("http://example.com/schema"), "http://example.com/schema")
+        @Assert(PathUtils.removeFragment("#fragment"), "")
+        @Assert(PathUtils.removeFragment("") , "")
+    }
+
+    @TestCase
+    public func testJoinFragment(): Unit {
+        @Assert(PathUtils.joinFragment("http://example.com/schema", "foo/bar"), "http://example.com/schema#foo/bar")
+        @Assert(PathUtils.joinFragment("http://example.com/schema#old", "foo/bar"), "http://example.com/schema#foo/bar")
+        @Assert(PathUtils.joinFragment("http://example.com/schema", ""), "http://example.com/schema")
+    }
+
+    @TestCase
+    public func testIsFragment(): Unit {
+        @Assert(PathUtils.isFragment("http://example.com/schema#/foo/bar"), true)
+        @Assert(PathUtils.isFragment("http://example.com/schema"), false)
+        @Assert(PathUtils.isFragment("#fragment"), true)
+        @Assert(PathUtils.isFragment("") , false)
+    }
+
+    @TestCase
+    public func testFragmentToPointer(): Unit {
+        @Assert(PathUtils.fragmentToPointer("#foo/bar"), "foo/bar")
+        @Assert(PathUtils.fragmentToPointer("/foo/bar"), "/foo/bar")
+        @Assert(PathUtils.fragmentToPointer("foo/bar"), "foo/bar")
+        @Assert(PathUtils.fragmentToPointer(""), "/")
+    }
+
+    @TestCase
+    public func testPointerToFragment(): Unit {
+        @Assert(PathUtils.pointerToFragment("/foo/bar"), "#/foo/bar")
+        @Assert(PathUtils.pointerToFragment("foo/bar"), "#/foo/bar")
+        @Assert(PathUtils.pointerToFragment(""), "#/")
+    }
+
+    @TestCase
+    public func testAppendFragment(): Unit {
+        @Assert(PathUtils.appendFragment("/foo", "bar"), "/foo/bar")
+        @Assert(PathUtils.appendFragment("/", "bar"), "/bar")
+        @Assert(PathUtils.appendFragment("", "bar"), "/bar")
+    }
+
+    @TestCase
+    public func testParentFragment(): Unit {
+        @Assert(PathUtils.parentFragment("/foo/bar"), "/foo")
+        @Assert(PathUtils.parentFragment("/foo"), "/")
+        @Assert(PathUtils.parentFragment("/"), "/")
+        @Assert(PathUtils.parentFragment(""), "/")
+    }
+
+    @TestCase
+    public func testIsRootFragment(): Unit {
+        @Assert(PathUtils.isRootFragment("/"), true)
+        @Assert(PathUtils.isRootFragment(""), true)
+        @Assert(PathUtils.isRootFragment("/foo"), false)
+    }
+
+    @TestCase
+    public func testIsJsonPointerFragment(): Unit {
+        @Assert(PathUtils.isJsonPointerFragment("#/foo/bar"), true)
+        @Assert(PathUtils.isJsonPointerFragment("#"), false)
+        @Assert(PathUtils.isJsonPointerFragment("/foo/bar"), false)
+        @Assert(PathUtils.isJsonPointerFragment(""), false)
+    }
+
+    @TestCase
+    public func testIsDocumentFragment(): Unit {
+        @Assert(PathUtils.isDocumentFragment("#"), true)
+        @Assert(PathUtils.isDocumentFragment("#/"), false)
+        @Assert(PathUtils.isDocumentFragment(""), false)
+        @Assert(PathUtils.isDocumentFragment("#/foo"), false)
+    }
+
+    @TestCase
+    public func testIsAnchorFragment(): Unit {
+        @Assert(PathUtils.isAnchorFragment("#anchor"), true)
+        @Assert(PathUtils.isAnchorFragment("#foo"), true)
+        @Assert(PathUtils.isAnchorFragment("#"), false)
+        @Assert(PathUtils.isAnchorFragment("#/"), false)
+        @Assert(PathUtils.isAnchorFragment(""), false)
+    }
 }

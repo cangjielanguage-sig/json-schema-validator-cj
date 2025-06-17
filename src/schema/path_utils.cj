@@ -136,4 +136,128 @@ public class PathUtils {
         }
         return true
     }
+
+    /**
+     * Extracts the fragment from an IRI (the part after '#'), or returns an empty string if none.
+     */
+    public static func extractFragment(iri: String): String {
+        let idx = iri.indexOf('#')
+        match (idx) {
+            case Option<Int64>.Some(i) => return iri[(i + 1)..iri.size]
+            case Option<Int64>.None => return ""
+        }
+    }
+
+    /**
+     * Removes the fragment from an IRI, returning the IRI up to (but not including) '#'.
+     */
+    public static func removeFragment(iri: String): String {
+        let idx = iri.indexOf('#')
+        match (idx) {
+            case Option<Int64>.Some(i) => return iri[0..i]
+            case Option<Int64>.None => return iri
+        }
+    }
+
+    /**
+     * Joins an IRI and a fragment (without leading '#').
+     */
+    public static func joinFragment(iri: String, fragment: String): String {
+        if (fragment.isEmpty()) {
+            return iri
+        }
+        return removeFragment(iri) + "#" + fragment
+    }
+
+    /**
+     * Returns true if the IRI contains a fragment.
+     */
+    public static func isFragment(iri: String): Bool {
+        return iri.indexOf('#').isSome()
+    }
+
+    /**
+     * Converts a fragment string (with or without leading '#') to a JSON Pointer string.
+     */
+    public static func fragmentToPointer(fragment: String): String {
+        if (fragment.isEmpty()) {
+            return "/"
+        }
+        if (fragment.startsWith("#")) {
+            return String(fragment.toRuneArray().slice(1, fragment.size - 1))
+        }
+        return fragment
+    }
+
+    /**
+     * Converts a JSON Pointer string to a fragment (with leading '#').
+     */
+    public static func pointerToFragment(pointer: String): String {
+        if (pointer.isEmpty()) {
+            return "#/"
+        }
+        if (pointer.startsWith("/")) {
+            return "#" + pointer
+        }
+        return "#/" + pointer
+    }
+
+    /**
+     * Appends a segment to a fragment (as JSON Pointer).
+     */
+    public static func appendFragment(fragment: String, segment: String): String {
+        let pointer = fragmentToPointer(fragment)
+        if (pointer == "/") {
+            return pointer + segment
+        }
+        return pointer + "/" + segment
+    }
+
+    /**
+     * Gets the parent fragment (as JSON Pointer).
+     */
+    public static func parentFragment(fragment: String): String {
+        let pointer = fragmentToPointer(fragment)
+        if (pointer == "/" || pointer.isEmpty()) {
+            return pointer
+        }
+        let lastSlash = pointer.lastIndexOf('/')
+        match (lastSlash) {
+            case Option<Int64>.Some(idx) =>
+                if (idx == 0) {
+                    return "/"
+                }
+                return String(pointer.toRuneArray().slice(0, idx))
+            case Option<Int64>.None => return "/"
+        }
+    }
+
+    /**
+     * Checks if the fragment is the root.
+     */
+    public static func isRootFragment(fragment: String): Bool {
+        let pointer = fragmentToPointer(fragment)
+        return pointer == "/" || pointer.isEmpty()
+    }
+
+    /**
+     * Returns true if the given fragment is a valid JSON Pointer fragment (starts with '/' or is empty).
+     */
+    public static func isJsonPointerFragment(fragment: String): Bool {
+        return fragment.startsWith("#/")
+    }
+
+    /**
+     * Returns true if the given fragment is a document fragment (empty, '#' or '#/').
+     */
+    public static func isDocumentFragment(fragment: String): Bool {
+        return fragment == "#"
+    }
+
+    /**
+     * Returns true if the given fragment is an anchor fragment (starts with '#' but is not just '#', '#/', or empty).
+     */
+    public static func isAnchorFragment(fragment: String): Bool {
+        return fragment.startsWith("#") && fragment != "#" && fragment != "#/" && !fragment.isEmpty()
+    }
 }
