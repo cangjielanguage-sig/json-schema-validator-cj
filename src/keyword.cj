@@ -1,0 +1,28 @@
+package json_schema_validator
+
+/**
+ * Represents a keyword.
+ */
+public interface Keyword {
+    /**
+     * Gets the keyword value.
+     * 
+     * @return the keyword value
+     */
+    func getValue(): String
+
+    /**
+     * Creates a new validator for the keyword.
+     * 
+     * @param schemaLocation the schema location
+     * @param evaluationPath the evaluation path
+     * @param schemaNode the schema node
+     * @param parentSchema the parent schema
+     * @param validationContext the validation context
+     * @return the validation
+     * @throws JsonSchemaException the exception
+     * @throws Exception the exception
+     */
+    func newValidator(schemaLocation: SchemaLocation, evaluationPath: JsonNodePath, schemaNode: JsonNode,
+            parentSchema: JsonSchema, validationContext: ValidationContext): JsonValidator
+}
