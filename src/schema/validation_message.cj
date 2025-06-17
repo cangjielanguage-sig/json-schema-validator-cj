@@ -2,16 +2,19 @@ package jsonschemavalidator.schema
 
 /**
  * The output format.
- *
- * !!! TODO: Implement this STUB
  */
 public class ValidationMessage <: Hashable & Equatable<ValidationMessage> {
+    private let message: String
+
+    public init(message: String) {
+        this.message = message
+    }
 
     public func hashCode(): Int64 {
-        return this.hashCode()
+        return this.message.hashCode()
     }
 
     public operator func ==(another: ValidationMessage): Bool {
-        return false
+        return this.message == another.message
     }
 }

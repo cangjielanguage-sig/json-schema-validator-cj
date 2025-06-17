@@ -66,18 +66,18 @@ public class PathUtils {
                 }
                 if (arrayStartIdx > arrayEndIdx) {
                     // TODO think about message localization. May be use message code instead of text
-                    throw JsonSchemaException("Invalid array index: ${path}")
+                    throw JsonSchemaException(ValidationMessage("Invalid array index: ${path}"))
                 }
                 if (arrayStartIdx < 0 && arrayEndIdx >= 0) {
-                    throw JsonSchemaException("Missing start array index: ${path}")
+                throw JsonSchemaException(ValidationMessage("Missing start array index: ${path}"))
                 }
                 if (arrayStartIdx >= 0 && arrayEndIdx < 0) {
-                    throw JsonSchemaException("Missing end array index: ${path}")
+                    throw JsonSchemaException(ValidationMessage("Missing end array index: ${path}"))
                 }
                 segments.add(unescapeSegment(pathType, String(part.toRuneArray().slice(0, arrayStartIdx))))
                 let numericIdx = String(part.toRuneArray().slice(arrayStartIdx + 1, arrayEndIdx - arrayStartIdx - 1))
                 if (!isNumeric(numericIdx)) {
-                    throw JsonSchemaException("Invalid array index: ${path}")
+                    throw JsonSchemaException(ValidationMessage("Invalid array index: ${path}"))
                 }
                 segments.add(numericIdx)
             }
