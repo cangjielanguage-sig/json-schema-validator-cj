@@ -1,0 +1,139 @@
+package jsonschemavalidator.schema
+
+import std.unicode.UnicodeStringExtension
+import std.collection.List
+import std.collection.ArrayList
+import std.core.StringBuilder
+
+/**
+ * Utility class for formatting and parsing paths according to different path types.
+ */
+public class PathUtils {
+    /**
+     * Formats a list of path segments into a path string according to the path type.
+     *
+     * @param pathType the type of path to format
+     * @param segments the path segments
+     * @return the formatted path
+     */
+    public static func formatPath(pathType: PathType, segments: List<String>): String {
+        let result = StringBuilder(pathType.getPrefix())
+        var idx = 0
+        let prefixMatchSeparator = pathType.getPrefix() == pathType.getSeparator()
+        for (segment in segments) {
+            if (isNumeric(segment)) {
+                result.append(pathType.getArrayStart())
+                result.append(segment)
+                result.append(pathType.getArrayEnd())
+            } else {
+                if (idx > 0 || !prefixMatchSeparator) {
+                    result.append(pathType.getSeparator())
+                }
+                result.append(escapeSegment(pathType, segment))
+            }
+            idx++
+        }
+        return result.toString()
+    }
+
+    /**
+     * Parses a path string into a list of segments according to the path type.
+     *
+     * @param pathType the type of path to parse
+     * @param path the path string
+     * @return the list of path segments
+     * @throws JsonSchemaException if the path contains an invalid array index
+     */
+    public static func parsePath(pathType: PathType, path: String): ArrayList<String> {
+        if (path.isEmpty() || path == pathType.getPrefix() || !path.startsWith(pathType.getPrefix())) {
+            return ArrayList<String>()
+        }
+
+        let segments = ArrayList<String>()
+        let parts: Array<String> = path.split(pathType.getSeparator())
+        for (part in parts) {
+            if (part.trim().isEmpty() || part == pathType.getPrefix()) {
+                continue
+            }
+            if (pathType.getArrayStart() == pathType.getSeparator()) {
+                segments.add(unescapeSegment(pathType, part))
+            } else {
+                let arrayStartIdx = part.indexOf(pathType.getArrayStart()) ?? -1
+                let arrayEndIdx = part.indexOf(pathType.getArrayEnd()) ?? -1
+                if (arrayStartIdx < 0 && arrayEndIdx < 0) {
+                    segments.add(unescapeSegment(pathType, part))
+                    continue
+                }
+                if (arrayStartIdx > arrayEndIdx) {
+                    // TODO think about message localization. May be use message code instead of text
+                    throw JsonSchemaException("Invalid array index: ${path}")
+                }
+                if (arrayStartIdx < 0 && arrayEndIdx >= 0) {
+                    throw JsonSchemaException("Missing start array index: ${path}")
+                }
+                if (arrayStartIdx >= 0 && arrayEndIdx < 0) {
+                    throw JsonSchemaException("Missing end array index: ${path}")
+                }
+                segments.add(unescapeSegment(pathType, String(part.toRuneArray().slice(0, arrayStartIdx))))
+                let numericIdx = String(part.toRuneArray().slice(arrayStartIdx + 1, arrayEndIdx - arrayStartIdx - 1))
+                if (!isNumeric(numericIdx)) {
+                    throw JsonSchemaException("Invalid array index: ${path}")
+                }
+                segments.add(numericIdx)
+            }
+        }
+        return segments
+    }
+
+    private static func escapeSegment(pathType: PathType, segment: String): String {
+        match (pathType) {
+            case PathType.JSON_POINTER => return escapePointer(segment)
+            case PathType.JSON_PATH => return escapePath(segment)
+            case PathType.URI_REFERENCE => return escapeSchema(segment)
+            case PathType.LEGACY => return escapePath(segment)
+        }
+    }
+
+    private static func unescapeSegment(pathType: PathType, segment: String): String {
+        match (pathType) {
+            case PathType.JSON_POINTER => return unescapePointer(segment)
+            case PathType.JSON_PATH => return unescapePath(segment)
+            case PathType.URI_REFERENCE => return unescapeSchema(segment)
+            case PathType.LEGACY => return unescapePath(segment)
+        }
+    }
+
+    private static func escapePointer(segment: String): String {
+        return segment.replace("~", "~0").replace("/", "~1")
+    }
+
+    private static func unescapePointer(segment: String): String {
+        return segment.replace("~1", "/").replace("~0", "~")
+    }
+
+    private static func escapePath(segment: String): String {
+        return segment.replace(".", "\\.").replace("[", "\\[").replace("]", "\\]")
+    }
+
+    private static func unescapePath(segment: String): String {
+        return segment.replace("\\.", ".").replace("\\[", "[").replace("\\]", "]")
+    }
+
+    private static func escapeSchema(segment: String): String {
+        return segment.replace("~", "~0").replace("/", "~1").replace("%", "~2")
+    }
+
+    private static func unescapeSchema(segment: String): String {
+        return segment.replace("~2", "%").replace("~1", "/").replace("~0", "~")
+    }
+
+    private static func isNumeric(str: String): Bool {
+        for (i in 0..str.size) {
+            let c = str[i]
+            if (c < b'0' || c > b'9') {
+                return false
+            }
+        }
+        return true
+    }
+}

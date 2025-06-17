@@ -31,7 +31,7 @@ public class JsonSchema <: BaseJsonValidator {
     }
 
     public func getEvaluationPath(): JsonNodePath {
-        return JsonNodePath()
+        return JsonNodePath.root(PathType.JSON_POINTER)
     }
 
     public func getKeyword(): String {
