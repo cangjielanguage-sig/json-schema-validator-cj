@@ -1,6 +1,5 @@
 package jsonschemavalidator
 
-import stdx.encoding.hex.*
 import stdx.encoding.url.Form
 import stdx.encoding.url
 
@@ -9,135 +8,30 @@ import stdx.encoding.url
  */
 public class AbsoluteIris {
 
-    /**
-     * URL-encodes a string for use in URI path segments
-     */
-    private static func toHex(b: Int64): String {
-        let hexChars = "0123456789ABCDEF"
-        let high = (b >> 4) & 0x0F
-        let low = b & 0x0F
-        let result = StringBuilder()
-        result.append(String(hexChars.toRuneArray()[high]))
-        result.append(String(hexChars.toRuneArray()[low]))
-        return result.toString()
-    }
 
-    /**
-     * URL encodes a string, preserving the equals sign in query strings
-     */
-    private static func urlEncode(input: String): String {
-        let result = StringBuilder()
-        let runes = input.toRuneArray()
 
-        for (i in 0..runes.size) {
-            let rune = runes[i]
-            let code = UInt32(rune)
 
-            if (code == UInt32(b'=')) {
+
+    private static func handleQuery(result: StringBuilder, query: String) {
+        let queryParts = query.split("&")
+        for (y in 0..queryParts.size) {
+            let queryPart = queryParts[y]
+            let nameValue = queryPart.split("=")
+
+            // Encode the name part
+            result.append(UrlUtils.encode(nameValue[0]))
+
+            // If there's a value part, add = and encode the value
+            if (nameValue.size == 2) {
                 result.append("=")
-            } else if (code == UInt32(b'[')) {
-                result.append("%5B")
-            } else if (code == UInt32(b']')) {
-                result.append("%5D")
-            } else if (code == UInt32(b'&')) {
-                result.append("%26")
-            } else if (code == UInt32(b'+')) {
-                result.append("%2B")
-            } else if (code == UInt32(b' ')) {
-                result.append("%20")
-            } else if (code == UInt32(b'#')) {
-                result.append("%23")
-            } else if (code == UInt32(b'%')) {
-                result.append("%25")
-            } else if (code == UInt32(b';')) {
-                result.append("%3B")
-            } else if (code == UInt32(b',')) {
-                result.append("%2C")
-            } else if (code == UInt32(b'/')) {
-                result.append("%2F")
-            } else if (code == UInt32(b'?')) {
-                result.append("%3F")
-            } else if (code == UInt32(b':')) {
-                result.append("%3A")
-            } else if (code == UInt32(b'@')) {
-                result.append("%40")
-            } else if (code == UInt32(b'$')) {
-                result.append("%24")
-            } else if (code == UInt32(b'!')) {
-                result.append("%21")
-            } else if (code == UInt32(b'\'')) {
-                result.append("%27")
-            } else if (code == UInt32(b'(')) {
-                result.append("%28")
-            } else if (code == UInt32(b')')) {
-                result.append("%29")
-            } else if (code == UInt32(b'*')) {
-                result.append("%2A")
-            } else if (code == UInt32(b'-')) {
-                result.append("-")
-            } else if (code == UInt32(b'.')) {
-                result.append(".")
-            } else if (code == UInt32(b'_')) {
-                result.append("_")
-            } else if (code == UInt32(b'~')) {
-                result.append("~")
-            } else if (code >= UInt32(b'a') && code <= UInt32(b'z')) {
-                result.append(String(rune))
-            } else if (code >= UInt32(b'A') && code <= UInt32(b'Z')) {
-                result.append(String(rune))
-            } else if (code >= UInt32(b'0') && code <= UInt32(b'9')) {
-                result.append(String(rune))
-            } else {
-                // UTF-8 percent encoding
-                if (code <= 0x7F) {
-                    // 1 byte: 0xxxxxxx
-                    result.append("%")
-                    result.append(toHex(Int64(code)))
-                } else if (code <= 0x7FF) {
-                    // 2 bytes: 110xxxxx 10xxxxxx
-                    let byte1 = Int64((code >> 6) | 0xC0)
-                    let byte2 = Int64((code & 0x3F) | 0x80)
-                    result.append("%")
-                    result.append(toHex(byte1))
-                    result.append("%")
-                    result.append(toHex(byte2))
-                } else if (code <= 0xFFFF) {
-                    // 3 bytes: 1110xxxx 10xxxxxx 10xxxxxx
-                    let byte1 = Int64((code >> 12) | 0xE0)
-                    let byte2 = Int64(((code >> 6) & 0x3F) | 0x80)
-                    let byte3 = Int64((code & 0x3F) | 0x80)
-                    result.append("%")
-                    result.append(toHex(byte1))
-                    result.append("%")
-                    result.append(toHex(byte2))
-                    result.append("%")
-                    result.append(toHex(byte3))
-                } else if (code <= 0x10FFFF) {
-                    // 4 bytes: 11110xxx 10xxxxxx 10xxxxxx 10xxxxxx
-                    let byte1 = Int64((code >> 18) | 0xF0)
-                    let byte2 = Int64(((code >> 12) & 0x3F) | 0x80)
-                    let byte3 = Int64(((code >> 6) & 0x3F) | 0x80)
-                    let byte4 = Int64((code & 0x3F) | 0x80)
-                    result.append("%")
-                    result.append(toHex(byte1))
-                    result.append("%")
-                    result.append(toHex(byte2))
-                    result.append("%")
-                    result.append(toHex(byte3))
-                    result.append("%")
-                    result.append(toHex(byte4))
-                }
+                result.append(UrlUtils.encode(nameValue[1]))
+            }
+
+            // Add & separator between parameters (but not after the last one)
+            if (y != queryParts.size - 1) {
+                result.append("&")
             }
         }
-
-        return result.toString()
-    }
-
-    /**
-     * Handles query string encoding
-     */
-    private static func handleQuery(result: StringBuilder, query: String) {
-        result.append(urlEncode(query))
     }
 
     /**
@@ -214,7 +108,7 @@ public class AbsoluteIris {
                     if (!isFirst) {
                         result.append("/")
                     }
-                    result.append(urlEncode(pathSegments[i]))
+                    result.append(UrlUtils.encode(pathSegments[i]))
                     isFirst = false
                 }
             }
@@ -224,7 +118,7 @@ public class AbsoluteIris {
         }
         if (query.size > 0) {
             result.append("?")
-            result.append(urlEncode(query))
+            handleQuery(result, query)
         }
         return result.toString()
     }

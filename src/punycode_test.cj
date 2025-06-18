@@ -1,7 +1,7 @@
 package jsonschemavalidator
 
-import std.unittest.*
-import std.unittest.testmacro.*
+import std.unittest.testmacro.Test
+import std.unittest.testmacro.Assert
 
 @Test
 public class PunycodeTest {

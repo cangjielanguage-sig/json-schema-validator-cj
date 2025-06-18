@@ -14,15 +14,17 @@ public class NamePrep {
      * @throws IllegalArgumentException if the string contains invalid characters
      */
     public static func prepare(input: String): String {
-        // Since flag = 0, we don't need to do NFKC normalization or BiDi checks
-        // We only need to check for prohibited characters
-        let runes = input.toRuneArray()
+        // Step 1: Map characters according to RFC 3491
+        let mappedInput = mapCharacters(input)
+
+        // Step 2: Check for prohibited characters
+        let runes = mappedInput.toRuneArray()
         for (i in 0..runes.size) {
             if (isProhibited(runes[i])) {
                 throw IllegalArgumentException("String contains prohibited characters")
             }
         }
-        return input
+        return mappedInput
     }
 
     /**
@@ -87,8 +89,8 @@ public class NamePrep {
      * Converts a character to lowercase.
      */
     private static func toLowerCase(c: Rune): Rune {
-        let code = UInt32(c)
         if (isUpperCase(c)) {
+            let code = UInt32(c)
             return Rune(code + 32)
         }
         return c
