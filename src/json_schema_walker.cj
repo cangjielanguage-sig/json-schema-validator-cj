@@ -1,7 +1,7 @@
-package json_schema_validator
+package jsonschemavalidator
 
 import std.collection.Set
-import json_schema_validator.exceptions.ValidationMessage
+import jsonschemavalidator.exceptions.ValidationMessage
 
 
 public interface JsonSchemaWalker {

@@ -1,9 +1,9 @@
-package json_schema_validator
+package jsonschemavalidator
 
 import std.collection.ArrayList
 import std.collection.HashMap
 import std.fs.Path
-import json_schema_validator.exceptions.JsonSchemaException
+import jsonschemavalidator.exceptions.JsonSchemaException
 
 
 public class SpecVersionDetector {

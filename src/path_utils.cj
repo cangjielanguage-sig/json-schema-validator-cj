@@ -1,11 +1,11 @@
-package json_schema_validator
+package jsonschemavalidator
 
 import std.unicode.UnicodeStringExtension
 import std.collection.List
 import std.collection.ArrayList
 import std.core.StringBuilder
-import json_schema_validator.exceptions.JsonSchemaException
-import json_schema_validator.exceptions.ValidationMessage
+import jsonschemavalidator.exceptions.JsonSchemaException
+import jsonschemavalidator.exceptions.ValidationMessage
 
 /**
  * Utility class for formatting and parsing paths according to different path types.

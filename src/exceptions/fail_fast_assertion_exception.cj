@@ -1,4 +1,4 @@
-package json_schema_validator.exceptions
+package jsonschemavalidator.exceptions
 
 import std.collection.HashSet
 

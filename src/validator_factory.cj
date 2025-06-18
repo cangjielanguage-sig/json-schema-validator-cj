@@ -1,4 +1,4 @@
-package json_schema_validator
+package jsonschemavalidator
 
 public interface ValidatorFactory {
     func newInstance(schemaLocation: SchemaLocation, evaluationPath: JsonNodePath, schemaNode: JsonNode,

@@ -1,10 +1,10 @@
-package json_schema_validator
+package jsonschemavalidator
 
 import std.unicode.UnicodeStringExtension
 import std.collection.Map
 import std.collection.HashMap
-import json_schema_validator.exceptions.ValidationMessage
-import json_schema_validator.exceptions.JsonSchemaException
+import jsonschemavalidator.exceptions.ValidationMessage
+import jsonschemavalidator.exceptions.JsonSchemaException
 
 
 public class JsonMetaSchema {

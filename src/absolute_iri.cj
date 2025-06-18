@@ -1,4 +1,4 @@
-package json_schema_validator
+package jsonschemavalidator
 
 /**
  * The absolute IRI is an IRI without the fragment.
