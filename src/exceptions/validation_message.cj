@@ -1,4 +1,4 @@
-package json_schema_validator.exceptions
+package jsonschemavalidator.exceptions
 
 /**
  * The output format.

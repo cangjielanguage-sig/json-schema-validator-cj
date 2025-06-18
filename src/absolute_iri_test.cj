@@ -1,4 +1,4 @@
-package json_schema_validator
+package jsonschemavalidator
 
 import std.unittest.*
 import std.unittest.testmacro.*

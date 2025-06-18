@@ -1,4 +1,4 @@
-package json_schema_validator
+package jsonschemavalidator
 
 /**
  * Punycode converter implementation based on RFC 3492.

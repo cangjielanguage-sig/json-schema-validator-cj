@@ -1,4 +1,4 @@
-package json_schema_validator
+package jsonschemavalidator
 
 /**
  * Enum representing the type of path used in JSON schema validation.

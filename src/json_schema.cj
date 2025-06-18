@@ -1,8 +1,8 @@
-package json_schema_validator
+package jsonschemavalidator
 
 import std.collection.Set
 import std.collection.HashSet
-import json_schema_validator.exceptions.ValidationMessage
+import jsonschemavalidator.exceptions.ValidationMessage
 
 
 /**

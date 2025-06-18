@@ -1,4 +1,4 @@
-package json_schema_validator
+package jsonschemavalidator
 
 /**
  * Implements string preparation according to RFC 3491.

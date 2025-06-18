@@ -1,4 +1,4 @@
-package json_schema_validator
+package jsonschemavalidator
 
 // cjlint-ignore -start !G.OTH.03 http://domain.tld is public url, hard-coded in the program
 
