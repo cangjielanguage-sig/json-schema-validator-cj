@@ -4,6 +4,8 @@ import std.unittest.*
 import std.unittest.testmacro.*
 import stdx.encoding.url.URL
 
+// cjlint-ignore -start !G.OTH.03 http://domain.tld is public url, hard-coded in the program
+
 @Test
 public class AbsoluteIrisTest {
     @TestCase
@@ -85,3 +87,5 @@ public class AbsoluteIrisTest {
         @Assert(result, "www.example.org/test")
     }
 }
+
+// cjlint-ignore -end

@@ -3,6 +3,8 @@ package json_schema_validator
 import std.collection.ArrayList
 import std.collection.HashMap
 
+// cjlint-ignore -start !G.OTH.03 http://domain.tld is public url, hard-coded in the program
+
 /**
  * Draft 2020-12 dialect.
  */
@@ -44,3 +46,5 @@ public class Version202012 <: JsonSchemaVersion {
         return INSTANCE
     }
 }
+
+// cjlint-ignore -end
