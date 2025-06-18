@@ -1,5 +1,7 @@
 package json_schema_validator
 
+// cjlint-ignore -start !G.OTH.03 http://domain.tld is public url, hard-coded in the program
+
 /**
  * The schema location is the canonical IRI of the schema object plus a JSON
  * Pointer fragment indicating the subschema that produced a result. In contrast
@@ -137,3 +139,5 @@ public class SchemaLocation {
         return SchemaLocation(resolvedIri, JsonNodePath.fromString(pointer, PathType.JSON_POINTER))
     }
 }
+
+// cjlint-ignore -end

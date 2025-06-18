@@ -1,5 +1,6 @@
 package json_schema_validator
 
+// cjlint-ignore -start !G.OTH.03 http://domain.tld is public url, hard-coded in the program
 
 /**
  * Schema Identifier used in $schema.
@@ -40,3 +41,5 @@ public class SchemaId {
      */
     static public const OPENAPI_3_1: String = "https://spec.openapis.org/oas/3.1/dialect/base"
 }
+
+// cjlint-ignore -end

@@ -5,6 +5,8 @@ import std.collection.ArrayList
 import std.unittest.*
 import std.unittest.testmacro.*
 
+// cjlint-ignore -start !G.OTH.03 http://domain.tld is public url, hard-coded in the program
+
 @Test
 public class PathUtilsTest {
     @TestCase
@@ -224,3 +226,5 @@ public class PathUtilsTest {
         @Assert(PathUtils.isAnchorFragment(""), false)
     }
 }
+
+// cjlint-ignore -end

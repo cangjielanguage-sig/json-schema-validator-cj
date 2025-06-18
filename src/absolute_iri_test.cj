@@ -3,6 +3,8 @@ package json_schema_validator
 import std.unittest.*
 import std.unittest.testmacro.*
 
+// cjlint-ignore -start !G.OTH.03 http://domain.tld is public url, hard-coded in the program
+
 @Test
 public class AbsoluteIriTest {
     @TestCase
@@ -224,3 +226,5 @@ public class AbsoluteIriTest {
         @Assert(AbsoluteIri.of("ftp://🌐.example").getScheme(), "ftp")
     }
 }
+
+// cjlint-ignore -end

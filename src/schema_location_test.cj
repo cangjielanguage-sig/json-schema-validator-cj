@@ -3,6 +3,8 @@ package json_schema_validator
 import std.unittest.*
 import std.unittest.testmacro.*
 
+// cjlint-ignore -start !G.OTH.03 http://domain.tld is public url, hard-coded in the program
+
 @Test
 public class SchemaLocationTest {
     @TestCase
@@ -62,3 +64,5 @@ public class SchemaLocationTest {
         @Assert(resolved.toString(), "http://example.com/other.json#/baz")
     }
 }
+
+// cjlint-ignore -end
