@@ -2,8 +2,8 @@ package jsonschemavalidator
 
 import std.collection.List
 import std.collection.ArrayList
-import std.unittest.*
-import std.unittest.testmacro.*
+import std.unittest.testmacro.Test
+import std.unittest.testmacro.Assert
 
 // cjlint-ignore -start !G.OTH.03 http://domain.tld is public url, hard-coded in the program
 

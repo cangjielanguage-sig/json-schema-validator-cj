@@ -2,8 +2,8 @@ package jsonschemavalidator
 
 import std.collection.List
 import std.collection.ArrayList
-import std.unittest.*
-import std.unittest.testmacro.*
+import std.unittest.testmacro.Test
+import std.unittest.testmacro.Assert
 
 @Test
 public class JsonNodePathTest {

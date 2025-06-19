@@ -103,15 +103,12 @@ public class AbsoluteIri {
             } else {
                 // IRI is relative to this path
                 var base = parent
-                let schemeIndex = parent.indexOf("://")
-                let scheme = match (schemeIndex) {
-                    case Option<Int64>.Some(index) => index + 3
-                    case Option<Int64>.None =>
-                        let colonIndex = parent.indexOf(':')
-                        match (colonIndex) {
-                            case Option<Int64>.Some(index) => index
-                            case Option<Int64>.None => 0
-                        }
+                let scheme = if (let Some(index) <- parent.indexOf("://")) {
+                    index + 3
+                } else if (let Some(index) <- parent.indexOf(':')) {
+                    index
+                } else {
+                    0
                 }
                 base = AbsoluteIri.parent(base, scheme)
 
