@@ -8,7 +8,7 @@ import std.collection.ArrayList
  * Represents a path to a JSON node.
  * Immutable and supports path segment operations and formatting for different path types.
  */
-public class JsonNodePath <: Comparable<JsonNodePath> {
+public class JsonNodePath <: Comparable<JsonNodePath> & Hashable {
     private let segments: ArrayList<String>
     private let pathType: PathType
 
