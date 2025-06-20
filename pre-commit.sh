@@ -12,6 +12,15 @@ cjpm build
 echo "cjpm test"
 cjpm test
 
+echo "cjpm build --coverage"
+cjpm build --coverage
+
+echo "cjpm test --coverage"
+cjpm test --coverage
+
+echo "cjcov ..."
+cjcov --html-details --verbose --output=./cov_output
+
 echo "cjlint"
 cjlint_output=$(cjlint -f ./src 2>&1)
 echo "$cjlint_output"
