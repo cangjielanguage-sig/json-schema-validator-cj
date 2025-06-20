@@ -2,7 +2,6 @@ package jsonschemavalidator
 
 import std.regex.Regex
 
-
 /**
  * Format using a regex pattern.
  */
@@ -12,43 +11,27 @@ public class PatternFormat <: Format {
     private let messageKey: String
     private let errorMessageDescription: String
 
-    /**
-     * Constructor.
-     * <p>
-     * Use {@link #of(String, String, String)} instead.
-     * 
-     * @param name the name
-     * @param regex the regex
-     * @param errorMessageDescription the error message description
-     */
-    public PatternFormat(name: String, regex: String, errorMessageDescription: Option<String>) {
-        this.name = name;
-        this.errorMessageDescription = errorMessageDescription.getOrDefault({ => regex })
-        this.pattern = Regex(regex)
-        this.messageKey = "format"
-    }
-    
-    init(name: String, regex: String, errorMessageDescription: Option<String>, messageKey: String) {
-        this.name = name;
-        this.errorMessageDescription = errorMessageDescription.getOrDefault({ => regex })
-        this.pattern = Regex(regex)
-        this.messageKey = messageKey;
+    public init(name: String, regex: String, errorMessageDescription: ?String) {
+        this(name, regex, errorMessageDescription, "format")
     }
 
-    /**
-     * Creates a pattern format.
-     * 
-     * @param name the name
-     * @param regex the regex pattern
-     * @param messageKey the message key
-     * @return the pattern format
-     */
-    static public func of(name: String, regex: String, messageKey: Option<String>): PatternFormat {
-        return PatternFormat(name, regex, Option<String>.None, messageKey.getOrDefault({ => "format" }))
+    private init(name: String, regex: String, errorMessageDescription: ?String, messageKey: String) {
+        this.name = name
+        this.errorMessageDescription = errorMessageDescription ?? regex
+        this.messageKey = messageKey
+        this.pattern = Regex(regex)
     }
 
-    public func matches(executionContext: ExecutionContext, value: String): Bool {
-        return this.pattern.matches(value)
+    public static func of(name: String, regex: String, messageKey: ?String): PatternFormat {
+        let key = messageKey ?? "format"
+        return PatternFormat(name, regex, Option.None, key)
+    }
+
+    public func matches(_: ExecutionContext, value: ?String): Bool {
+        if (let Some(v) <- value) {
+            return this.pattern.matches(v)
+        }
+        return false
     }
 
     public func getName(): String {
@@ -60,6 +43,6 @@ public class PatternFormat <: Format {
     }
 
     public func getErrorMessageDescription(): String {
-        return this.errorMessageDescription;
+        return this.errorMessageDescription
     }
 }

@@ -39,6 +39,14 @@ public enum VersionFlag {
                 case _ => Option.None
             }
         }
+
+        public operator func ==(other: VersionFlag): Bool {
+            this == other
+        }
+
+        public operator func !=(other: VersionFlag): Bool {
+            this != other
+        }
     }
 
 class SpecVersion {

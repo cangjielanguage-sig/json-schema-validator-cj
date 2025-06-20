@@ -1,17 +1,11 @@
 package jsonschemavalidator
 
-import std.collection.Set
 import std.collection.HashSet
+import std.collection.Set
 import jsonschemavalidator.exceptions.ValidationMessage
 
-
 /**
- * !!! STUB 
- * TODO: Implement this
- *
  * Used to implement the various formats for the format keyword.
- * <p>
- * Simple implementations need only override {@link #matches(ExecutionContext, String)}.
  */
 public interface Format {
     /**
@@ -20,118 +14,102 @@ public interface Format {
      * @return the format name as referred to in a json schema format node.
      */
     func getName(): String
-    
+
     /**
      * Gets the message key to use for the message.
-     * <p>
-     * See jsv-messages.properties.
-     * <p>
-     * The following are the arguments.<br>
-     * {0} The instance location<br>
-     * {1} The format name<br>
-     * {2} The error message description<br>
-     * {3} The input value
-     * 
-     * @return the message key
      */
     func getMessageKey(): String {
         return "format"
     }
-    
+
     /**
      * Gets the error message description.
-     * <p>
-     * Deprecated. Override getMessageKey() and set the localized message in the
-     * resource bundle or message source.
-     *
-     * @return the error message description.
      */
     func getErrorMessageDescription(): String {
-        return "";
-    }
-
-
-    /**
-     * Determines if the value matches the format.
-     * <p>
-     * This should be implemented for string node types.
-     *
-     * @param executionContext the execution context
-     * @param value            to match
-     * @return true if matches
-     */
-    func matches(executionContext: ExecutionContext, value: String): Bool {
-        return true;
+        return ""
     }
 
     /**
      * Determines if the value matches the format.
-     *
-     * @param executionContext  the execution context
-     * @param validationContext the validation context
-     * @param value             to match
-     * @return true if matches
      */
-    func matches(executionContext: ExecutionContext, validationContext: ValidationContext, value: String): Bool {
-        return matches(executionContext, value)
-    }
-    
-    /**
-     * !!! STUB 
-     * TODO: Implement this
-     *
-     * Determines if the value matches the format.
-     * 
-     * @param executionContext  the execution context
-     * @param validationContext the validation context
-     * @param value             to match
-     * @return true if matches
-     */
-    func matches(executionContext: ExecutionContext, validationContext: ValidationContext, value: JsonNode): Bool {
+    // cjlint-ignore -start !G.FUN.02
+    func matches(executionContext: ExecutionContext, value: ?String): Bool {
         return true
     }
+    // cjlint-ignore -end !G.FUN.02
 
     /**
      * Determines if the value matches the format.
-     * <p>
-     * This can be implemented for non-string node types.
-     *
-     * @param executionContext the execution context
-     * @param validationContext the validation context
-     * @param node the node
-     * @param rootNode the root node
-     * @param instanceLocation the instance location
-     * @param assertionsEnabled if assertions are enabled
-     * @param formatValidator the format validator
-     * @return true if matches
      */
-    func matches(executionContext: ExecutionContext, validationContext: ValidationContext, node: JsonNode,
-            rootNode: JsonNode, instanceLocation: JsonNodePath, assertionsEnabled: Bool, formatValidator: FormatValidator): Bool {
-        return matches(executionContext, validationContext, node)
+    // cjlint-ignore -start !G.FUN.02
+    func matches(executionContext: ExecutionContext, validationContext: ValidationContext, value: ?String): Bool {
+        return matches(executionContext, value)
     }
+    // cjlint-ignore -end !G.FUN.02
 
     /**
-     * !!! STUB 
-     * TODO: Implement this
-     *
-     * Validates the format.
-     * <p>
-     * This is the most flexible method to implement.
-     *
-     * @param executionContext the execution context
-     * @param validationContext the validation context
-     * @param node the node
-     * @param rootNode the root node
-     * @param instanceLocation the instance locaiton
-     * @param assertionsEnabled if assertions are enabled
-     * @param message the message builder
-     * @param formatValidator the format validator
-     * @return the messages
+     * Determines if the value matches the format.
      */
-    func validate(executionContext: ExecutionContext, validationContext: ValidationContext, node: JsonNode,
-            rootNode: JsonNode, instanceLocation: JsonNodePath, assertionsEnabled: Bool,
-            
-            message: Supplier<MessageSourceValidationMessageBuilder>, formatValidator: FormatValidator): Set<ValidationMessage> {
+    // cjlint-ignore -start !G.FUN.02
+    func matches(executionContext: ExecutionContext, validationContext: ValidationContext, value: JsonNode): Bool {
+        let nodeType = TypeFactory.getValueNodeType(value, validationContext.getConfig())
+        if (nodeType != JsonType.STRING) {
+            return true
+        }
+        return matches(executionContext, validationContext, value.textValue())
+    }
+    // cjlint-ignore -end !G.FUN.02
+
+    /**
+     * Determines if the value matches the format.
+     */
+    // cjlint-ignore -start !G.FUN.01
+    // cjlint-ignore -start !G.FUN.02
+    func matches(
+        executionContext: ExecutionContext,
+        validationContext: ValidationContext,
+        node: JsonNode,
+        rootNode: JsonNode,
+        instanceLocation: JsonNodePath,
+        assertionsEnabled: Bool,
+        formatValidator: FormatValidator
+    ): Bool {
+        return matches(executionContext, validationContext, node)
+    }
+    // cjlint-ignore -end !G.FUN.01
+    // cjlint-ignore -end !G.FUN.02
+
+    /**
+     * Validates the format.
+     */
+    // cjlint-ignore -start !G.FUN.01
+    // cjlint-ignore -start !G.FUN.02
+    func validate(
+        executionContext: ExecutionContext,
+        validationContext: ValidationContext,
+        node: JsonNode,
+        rootNode: JsonNode,
+        instanceLocation: JsonNodePath,
+        assertionsEnabled: Bool,
+        message: () -> MessageSourceValidationMessageBuilder,
+        formatValidator: FormatValidator
+    ): HashSet<ValidationMessage> {
+        if (assertionsEnabled) {
+            if (!matches(
+                executionContext,
+                validationContext,
+                node,
+                rootNode,
+                instanceLocation,
+                assertionsEnabled,
+                formatValidator
+            )) {
+                return HashSet<ValidationMessage>(
+                    message().arguments(getName(), getErrorMessageDescription(), node.asText()).build())
+            }
+        }
         return HashSet<ValidationMessage>()
     }
+    // cjlint-ignore -end !G.FUN.01
+    // cjlint-ignore -end !G.FUN.02
 }

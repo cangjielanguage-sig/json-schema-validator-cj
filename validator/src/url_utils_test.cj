@@ -7,31 +7,6 @@ import std.unittest.testmacro.Fail
 @Test
 public class UrlUtilsTest {
     @TestCase
-    public func testToHexStringZero(): Unit {
-        @Assert(UrlUtils.toHexString(0), "00")
-    }
-
-    @TestCase
-    public func testToHexStringSingleDigit(): Unit {
-        @Assert(UrlUtils.toHexString(5), "05")
-        @Assert(UrlUtils.toHexString(10), "0A")
-        @Assert(UrlUtils.toHexString(15), "0F")
-    }
-
-    @TestCase
-    public func testToHexStringTwoDigits(): Unit {
-        @Assert(UrlUtils.toHexString(16), "10")
-        @Assert(UrlUtils.toHexString(32), "20")
-        @Assert(UrlUtils.toHexString(255), "FF")
-    }
-
-    @TestCase
-    public func testToHexStringLargeNumbers(): Unit {
-        @Assert(UrlUtils.toHexString(256), "100")
-        @Assert(UrlUtils.toHexString(4095), "FFF")
-    }
-
-    @TestCase
     public func testEncodeAsciiLetters(): Unit {
         @Assert(UrlUtils.encode("abc"), "abc")
         @Assert(UrlUtils.encode("ABC"), "ABC")

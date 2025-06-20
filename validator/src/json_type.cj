@@ -1,7 +1,6 @@
 package jsonschemavalidator
 
-
-enum JsonType {
+public enum JsonType {
     | OBJECT
     | ARRAY
     | STRING
@@ -28,7 +27,7 @@ enum JsonType {
         }
     }
 
-    static public func fromString(jsonTypeAsString: String): JsonType {
+    public static func fromString(jsonTypeAsString: String): JsonType {
         return match (jsonTypeAsString) {
             case "object" => OBJECT
             case "array" => ARRAY
@@ -41,5 +40,13 @@ enum JsonType {
             case "union" => UNION
             case _ => UNKNOWN
         }
+    }
+
+    public operator func ==(right: JsonType): Bool {
+        this == right
+    }
+
+    public operator func !=(right: JsonType): Bool {
+        this != right
     }
 }

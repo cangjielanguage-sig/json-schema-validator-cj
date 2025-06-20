@@ -10,11 +10,12 @@ enum JsonNodeType {
     | OBJECT
     | POJO
     | STRING
+
+    public operator func ==(right: JsonNodeType): Bool {
+        this == right
+    }
 }
 
-/**
- * Simple stub for JsonNode (placeholder for Jackson JsonNode)
- */
 public class JsonNode {
     private var value: String = ""
 
@@ -36,10 +37,11 @@ public class JsonNode {
     /**
         !!! STUB
      */
+    // cjlint-ignore -start !G.FUN.02
     func get(fieldName: String): Option<JsonNode> {
         return Option<JsonNode>.None
     }
-
+    // cjlint-ignore -end !G.FUN.02
     /**
         !!! STUB
      */
@@ -59,6 +61,18 @@ public class JsonNode {
      */
     func getNodeType(): JsonNodeType {
         return JsonNodeType.NUMBER
+    }
+
+    public func isTextual(): Bool {
+        getNodeType() == JsonNodeType.STRING
+    }
+
+    public func isIntegralNumber(): Bool {
+        false
+    }
+
+    public func canConvertToExactIntegral(): Bool {
+        isIntegralNumber()
     }
 
     func isValueNode(): Bool {

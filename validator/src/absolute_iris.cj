@@ -7,11 +7,6 @@ import stdx.encoding.url
  * Utility functions for AbsoluteIri.
  */
 public class AbsoluteIris {
-
-
-
-
-
     private static func handleQuery(result: StringBuilder, query: String) {
         let queryParts = query.split("&")
         for (y in 0..queryParts.size) {
@@ -37,6 +32,7 @@ public class AbsoluteIris {
     /**
      * Converts IRI to URI with proper encoding
      */
+    // cjlint-ignore -start !G.FUN.01
     public static func toUri(iri: AbsoluteIri): String {
         let iriString: String = iri.toString()
         if (iriString.isAscii()) {
@@ -99,10 +95,12 @@ public class AbsoluteIris {
         result.append(IDN.toASCII(authority))
         if (path.size > 0) {
             let pathSegments = path.split("/")
-            var isFirst = true
             if (path.startsWith("/")) {
                 result.append("/")
             }
+            // cjlint-ignore -start !G.VAR.02
+            var isFirst = true
+            // cjlint-ignore -end !G.VAR.02
             for (i in 0..pathSegments.size) {
                 if (pathSegments[i].size > 0) {
                     if (!isFirst) {
@@ -122,6 +120,7 @@ public class AbsoluteIris {
         }
         return result.toString()
     }
+    // cjlint-ignore -end !G.FUN.01
 
     /**
      * Converts Unicode domain to ASCII (Punycode)

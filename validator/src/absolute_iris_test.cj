@@ -4,10 +4,10 @@ import std.unittest.testmacro.Test
 import std.unittest.testmacro.Assert
 import stdx.encoding.url.URL
 
-// cjlint-ignore -start !G.OTH.03 http://domain.tld is public url, hard-coded in the program
-
 @Test
 public class AbsoluteIrisTest {
+    // cjlint-ignore -start !G.OTH.03 http://domain.tld is public url, hard-coded in the program
+
     @TestCase
     public static func testUri(): Unit {
         let result = AbsoluteIris.toUri(AbsoluteIri.of("https://www.example.org/test"))
@@ -86,6 +86,6 @@ public class AbsoluteIrisTest {
         let result = AbsoluteIris.toUri(AbsoluteIri.of("www.example.org/test"))
         @Assert(result, "www.example.org/test")
     }
-}
 
-// cjlint-ignore -end
+    // cjlint-ignore -end
+}

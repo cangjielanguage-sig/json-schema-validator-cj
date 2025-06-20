@@ -173,7 +173,7 @@ public class Punycode {
             let punycodeLength = runes.size - (delimiterOpt.getOrThrow() + 1)
             punycodeRunes = runes.slice(delimiterOpt.getOrThrow() + 1, punycodeLength)
         } else {
-            punycodeRunes = Array<Rune>(0, {i => Rune(0)})
+            punycodeRunes = Array<Rune>(0, {_ => Rune(0)})
         }
 
         // Step 3: Main decoding loop

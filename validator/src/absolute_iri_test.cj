@@ -3,10 +3,10 @@ package jsonschemavalidator
 import std.unittest.testmacro.Test
 import std.unittest.testmacro.Assert
 
-// cjlint-ignore -start !G.OTH.03 http://domain.tld is public url, hard-coded in the program
-
 @Test
 public class AbsoluteIriTest {
+    // cjlint-ignore -start !G.OTH.03
+
     @TestCase
     public func testAbsolute(): Unit {
         let iri = AbsoluteIri("http://www.example.org/foo/bar.json")
@@ -225,6 +225,5 @@ public class AbsoluteIriTest {
         @Assert(AbsoluteIri.of("http://测试.中国").getScheme(), "http")
         @Assert(AbsoluteIri.of("ftp://🌐.example").getScheme(), "ftp")
     }
+    // cjlint-ignore -end
 }
-
-// cjlint-ignore -end
