@@ -3,8 +3,10 @@
 set -eu
 
 script_home_directory=$(cd -P -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
+validator_directory=$script_home_directory/validator
+coverage_report_directory=$script_home_directory/reports/coverage
 
-cd $script_home_directory
+cd "$validator_directory"
 
 echo "cjpm build"
 cjpm build
@@ -18,11 +20,16 @@ cjpm build --coverage
 echo "cjpm test --coverage"
 cjpm test --coverage
 
+if [ ! -d "$coverage_report_directory" ]; then
+    echo "Create directory for coverage report"
+    mkdir -p "$coverage_report_directory"
+fi
+
 echo "cjcov ..."
-cjcov --html-details --verbose --output=./cov_output
+cjcov --html-details --verbose --output="$coverage_report_directory"
 
 echo "cjlint"
-cjlint_output=$(cjlint -f ./src 2>&1)
+cjlint_output=$(cjlint -f "$validator_directory" 2>&1)
 echo "$cjlint_output"
 
 if echo "$cjlint_output" | grep -q "error"; then

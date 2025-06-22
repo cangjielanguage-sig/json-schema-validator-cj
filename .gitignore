@@ -1,11 +1,18 @@
-.cache
+# IDE directories and files
 .vscode
 .cursor
-cjpm.lock
+
+**/*.code-workspace
+
+# Cangjie directories and files
+.cache
 target
+cov_output
+
+cjpm.lock
 *.cjo
 *.gcno
 **/*.macrocall
-target
-json-schema-validator-cj.code-workspace
-src/schema/AbsoluteIris_test.cj.macrocall
+
+# Project directories and files
+reports
