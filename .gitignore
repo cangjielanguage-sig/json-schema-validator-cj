@@ -10,6 +10,7 @@ target
 cov_output
 
 cjpm.lock
+cjlintignore.cfg
 *.cjo
 *.gcno
 **/*.macrocall
