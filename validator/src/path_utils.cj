@@ -71,7 +71,7 @@ public class PathUtils {
                     throw JsonSchemaException(ValidationMessage("Invalid array index: ${path}"))
                 }
                 if (arrayStartIdx < 0 && arrayEndIdx >= 0) {
-                throw JsonSchemaException(ValidationMessage("Missing start array index: ${path}"))
+                    throw JsonSchemaException(ValidationMessage("Missing start array index: ${path}"))
                 }
                 if (arrayStartIdx >= 0 && arrayEndIdx < 0) {
                     throw JsonSchemaException(ValidationMessage("Missing end array index: ${path}"))

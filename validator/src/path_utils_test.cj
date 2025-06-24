@@ -5,10 +5,9 @@ import std.collection.ArrayList
 import std.unittest.testmacro.Test
 import std.unittest.testmacro.Assert
 
-// cjlint-ignore -start !G.OTH.03 http://domain.tld is public url, hard-coded in the program
-
 @Test
 public class PathUtilsTest {
+    // cjlint-ignore -start !G.OTH.03
     @TestCase
     public func testParseJsonPointer(): Unit {
         // Test basic JSON Pointer parsing
@@ -225,6 +224,5 @@ public class PathUtilsTest {
         @Assert(PathUtils.isAnchorFragment("#/"), false)
         @Assert(PathUtils.isAnchorFragment(""), false)
     }
+    // cjlint-ignore -end
 }
-
-// cjlint-ignore -end

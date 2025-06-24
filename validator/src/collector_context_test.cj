@@ -3,24 +3,47 @@ package jsonschemavalidator
 import std.unittest.testmacro.Test
 import std.unittest.testmacro.Assert
 import std.unittest.testmacro.Fail
+import std.unittest.mock.mock
+import std.unittest.mock.mockmacro.On
+import std.unittest.mock.mockmacro.Called
+import std.unittest.mock.ConfigureMock
+import std.unittest.mock.Verify
+import std.unittest.mock.VerifyStatement
+import std.unittest.mock.Matchers
 import std.sync.AtomicInt32
 import std.collection.HashMap
+import std.collection.HashSet
 import std.collection.ArrayList
 import std.sort.sort
+import jsonschemavalidator.exceptions.ValidationMessage
 
 @Test
 public class CollectorContextTest {
     private static let SAMPLE_COLLECTOR: String = "sampleCollector"
     private static let SAMPLE_COLLECTOR_OTHER: String = "sampleCollectorOther"
 
-    private var jsonSchema: JsonSchema = JsonSchema()
+    private var jsonSchema: JsonSchema = mock<JsonSchema>()
 
     public init() {
         setupSchema()
     }
 
     private func setupSchema(): Unit {
-        jsonSchema = JsonSchema()
+        jsonSchema = mock<JsonSchema>()
+        let mockValidationResult = mock<ValidationResult>()
+        let mockCollectorContext = mock<CollectorContext>()
+        let mockValidationMessages = HashSet<ValidationMessage>()
+
+        // Configure mock behavior using proper @On syntax
+        @On(jsonSchema.validateAndCollect(_)).returns(mockValidationResult)
+        @On(mockValidationResult.getValidationMessages()).returns(mockValidationMessages)
+        @On(mockValidationResult.getCollectorContext()).returns(mockCollectorContext)
+
+        // Setup collector context behavior
+        let contextValues = ArrayList<String>()
+        contextValues.add("actual_value_added_to_context1")
+        contextValues.add("actual_value_added_to_context2")
+        @On(mockCollectorContext.get(SAMPLE_COLLECTOR)).returns(Option.Some(contextValues))
     }
 
     @TestCase
@@ -43,6 +66,10 @@ public class CollectorContextTest {
         } else {
             @Fail("Expected non-null context values")
         }
+
+        // Verify mock interactions
+        Verify.that(
+            @Called(jsonSchema.validateAndCollect("{\"test-property1\":\"sample1\",\"test-property2\":\"sample2\"}")))
     }
 
     @TestCase

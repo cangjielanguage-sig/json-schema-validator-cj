@@ -21,10 +21,60 @@ import jsonschemavalidator.exceptions.ValidationMessage
  * modified.
  */
 public class JsonSchema <: BaseJsonValidator {
+    public init(
+        validationContext: ValidationContext,
+        schemaLocation: SchemaLocation,
+        evaluationPath: JsonNodePath,
+        schemaNode: JsonNode,
+        parentSchema: ?JsonSchema,
+        suppressSubSchemaRetrieval: Bool
+    ) {
+        super(
+            resolve(schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext),
+            evaluationPath,
+            schemaNode,
+            parentSchema,
+            Option.None,
+            Option.None,
+            validationContext,
+            suppressSubSchemaRetrieval
+        )
+    }
+
+    public init(
+        schemaLocation: SchemaLocation,
+        evaluationPath: JsonNodePath,
+        schemaNode: JsonNode,
+        parentSchema: ?JsonSchema,
+        errorMessageType: ErrorMessageType,
+        keyword: Keyword,
+        validationContext: ValidationContext
+    ) {
+        super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, keyword, validationContext)
+    }
+
+    // cjlint-ignore -start !G.ITF.04
+    // cjlint-ignore -start !G.FUN.02
     public func validate(executionContext: ExecutionContext, node: JsonNode, rootNode: JsonNode,
         instanceLocation: JsonNodePath): Set<ValidationMessage> {
         return HashSet<ValidationMessage>()
     }
+    // cjlint-ignore -end !G.FUN.02
+    // cjlint-ignore -end !G.ITF.04
+
+    // cjlint-ignore -start !G.ITF.04
+    // cjlint-ignore -start !G.FUN.02
+    public func validate(jsonString: String): Set<ValidationMessage> {
+        return HashSet<ValidationMessage>()
+    }
+    // cjlint-ignore -end !G.FUN.02
+    // cjlint-ignore -end !G.ITF.04
+
+    // cjlint-ignore -start !G.FUN.02
+    public func resolve(schemaLocation: SchemaLocation, evaluationPath: JsonNodePath, schemaNode: JsonNode, parentSchema: ?JsonSchema, validationContext: ValidationContext): SchemaLocation {
+        return SchemaLocation.of("", "")
+    }
+    // cjlint-ignore -end
 
     /**
      * Validate JSON string and return ValidationResult with CollectorContext

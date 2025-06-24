@@ -1,7 +1,5 @@
 package jsonschemavalidator
 
-// cjlint-ignore -start !G.OTH.03 http://domain.tld is public url, hard-coded in the program
-
 /**
  * The schema location is the canonical IRI of the schema object plus a JSON
  * Pointer fragment indicating the subschema that produced a result. In contrast
@@ -88,9 +86,11 @@ public class SchemaLocation {
         return SchemaLocation(AbsoluteIri.of(iri), JsonNodePath.fromString(pointer, PathType.JSON_POINTER))
     }
 
+    // cjlint-ignore -start !G.OTH.03
     /**
      * Returns a new SchemaLocation from a single string containing both IRI and fragment (e.g., 'http://example.com/schema#/foo/bar').
      */
+    // cjlint-ignore -end !G.OTH.03
     public static func of(iriWithFragment: String): SchemaLocation {
         let iri = PathUtils.removeFragment(iriWithFragment)
         let fragment = PathUtils.extractFragment(iriWithFragment)
@@ -139,5 +139,3 @@ public class SchemaLocation {
         return SchemaLocation(resolvedIri, JsonNodePath.fromString(pointer, PathType.JSON_POINTER))
     }
 }
-
-// cjlint-ignore -end

@@ -1,5 +1,7 @@
 package jsonschemavalidator
 
+import std.collection.ArrayStack as Stack
+
 /**
  * Stores the execution context for the validation run.
  */
@@ -119,7 +121,7 @@ public class ExecutionContext {
 
     public func getCurrentDiscriminatorContext(): ?DiscriminatorContext {
         if (let Some(stack) <- discriminatorContexts) {
-            if (!stack.empty()) {
+            if (stack.size > 0) {
                 return stack.peek()
             }
         }
@@ -130,10 +132,10 @@ public class ExecutionContext {
         if (let Some(stack) <- discriminatorContexts) {
             discriminatorContexts = Stack<DiscriminatorContext>()
         }
-        discriminatorContexts?.push(ctx)
+        discriminatorContexts?.add(ctx)
     }
 
     public func leaveDiscriminatorContextImmediately(_: JsonNodePath): Unit {
-        discriminatorContexts?.pop()
+        discriminatorContexts?.remove()
     }
 }

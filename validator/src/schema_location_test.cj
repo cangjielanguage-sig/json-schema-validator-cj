@@ -3,10 +3,10 @@ package jsonschemavalidator
 import std.unittest.testmacro.Test
 import std.unittest.testmacro.Assert
 
-// cjlint-ignore -start !G.OTH.03 http://domain.tld is public url, hard-coded in the program
-
 @Test
 public class SchemaLocationTest {
+    // cjlint-ignore -start !G.OTH.03
+
     @TestCase
     public func testOfIriAndFragment(): Unit {
         let loc = SchemaLocation.of("http://example.com/schema", "/foo/bar")
@@ -63,6 +63,6 @@ public class SchemaLocationTest {
         @Assert(resolved.getFragment(), "/baz")
         @Assert(resolved.toString(), "http://example.com/other.json#/baz")
     }
-}
 
-// cjlint-ignore -end
+    // cjlint-ignore -end
+}

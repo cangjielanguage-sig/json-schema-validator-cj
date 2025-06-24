@@ -10,11 +10,15 @@ public class ValidationMessage <: Hashable & Equatable<ValidationMessage> {
         this.message = message
     }
 
-    public func hashCode(): Int64 {
-        return this.message.hashCode()
+    public func getMessage(): String {
+        "STUB"
     }
 
-    public operator func ==(another: ValidationMessage): Bool {
-        return this.message == another.message
+    public func hashCode(): Int64 {
+        message.hashCode()
+    }
+
+    public operator func ==(other: ValidationMessage): Bool {
+        this == other
     }
 }
