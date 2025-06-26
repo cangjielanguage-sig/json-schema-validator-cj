@@ -6,6 +6,8 @@ import std.unittest.testmacro.TestCase
 
 @Test
 public class IriReferenceFormatTest {
+    // cjlint-ignore -start !G.OTH.03
+
     private let format = IriReferenceFormat()
     private let executionContext = ExecutionContext()
 
@@ -43,4 +45,6 @@ public class IriReferenceFormatTest {
     public func testNoPathShouldPass(): Unit {
         @Assert(format.matches(executionContext, Option.Some("about:")), true)
     }
+
+    // cjlint-ignore -end !G.OTH.03
 }

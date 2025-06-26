@@ -10,7 +10,6 @@ import std.collection.Set
 import stdx.encoding.json.JsonValue
 import stdx.encoding.json.JsonString
 import stdx.encoding.json.JsonObject
-import jsonschemavalidator.exceptions.ValidationMessage
 
 /**
  * Test implementation of Keyword interface

@@ -1,7 +1,6 @@
 package jsonschemavalidator
 
 import std.collection.HashSet
-import jsonschemavalidator.exceptions.ValidationMessage
 
 /**
  * The result of JSON schema validation containing validation messages and collector context

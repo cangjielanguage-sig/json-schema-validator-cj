@@ -2,9 +2,6 @@ package jsonschemavalidator
 
 import std.collection.Set
 import std.collection.HashSet
-import std.collection.ArrayList
-import jsonschemavalidator.exceptions.ValidationMessage
-import jsonschemavalidator.exceptions.JsonSchemaException
 import std.collection.HashMap
 import stdx.encoding.json.JsonValue
 import stdx.encoding.json.JsonKind

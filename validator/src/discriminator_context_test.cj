@@ -8,7 +8,9 @@ import std.unittest.testmacro.Fail
 
 @Test
 public class DiscriminatorContextTest {
-    let absoluteIri = AbsoluteIri.of("https://example.com/schema.json")
+    // cjlint-ignore -start !G.OTH.03
+    let absoluteIri = AbsoluteIri.of("https://example.com/schema.json") // cjlint-ignore -end !G.OTH.03
+
     let jsonPointer = JsonNodePath.root(PathType.URI_REFERENCE)
 
     @TestCase

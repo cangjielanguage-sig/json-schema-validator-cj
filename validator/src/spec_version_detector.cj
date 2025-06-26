@@ -3,7 +3,6 @@ package jsonschemavalidator
 import std.collection.ArrayList
 import std.collection.HashMap
 import std.fs.Path
-import jsonschemavalidator.exceptions.JsonSchemaException
 
 
 public class SpecVersionDetector {
@@ -83,8 +82,6 @@ public class SpecVersionDetector {
             if (pathElement.isEmpty() || pathElement.fileName.isEmpty()) {
                 return Option<VersionFlag>.None
             }
-
-            //println("base path = ${path.parent}, filename = ${path.fileName}")
 
             let versionFlag: Option<VersionFlag> = SUPPORTED_VERSIONS.get(path.fileName)
             if (versionFlag.isSome()) {

@@ -1,10 +1,9 @@
 package jsonschemavalidator
 
-/**
- * !!! STUB
- */
 public class DefaultMessageSource {
+    private static let instance = ResourceBundleMessageSource()
+
     public static func getInstance(): MessageSource {
-        ResourceBundleMessageSource() //TODO
+        instance
     }
 }

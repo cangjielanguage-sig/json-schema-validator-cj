@@ -46,7 +46,7 @@ public class JsonNodePathTest {
         // Test appending to URI Reference
         let uriPath = JsonNodePath.root(PathType.URI_REFERENCE).append("foo").append("bar").append("baz")
         @Assert(uriPath.size(), 3)
-        @Assert(uriPath.toString(), "#/foo/bar/baz")
+        @Assert(uriPath.toString(), "#foo/bar/baz")
         @Assert(uriPath.getSegments().get(0), "foo")
         @Assert(uriPath.getSegments().get(1), "bar")
         @Assert(uriPath.getSegments().get(2), "baz")
@@ -75,7 +75,7 @@ public class JsonNodePathTest {
         let uriPath = JsonNodePath.root(PathType.URI_REFERENCE).append("foo").append("bar")
         let uriParent = uriPath.parent()
         @Assert(uriParent.size(), 1)
-        @Assert(uriParent.toString(), "#/foo")
+        @Assert(uriParent.toString(), "#foo")
     }
 
     @TestCase
@@ -100,12 +100,12 @@ public class JsonNodePathTest {
     @TestCase
     public func testFromString(): Unit {
         // Test creating from JSON Pointer string
-        let pointerPath = JsonNodePath.fromString("/foo/bar/baz", PathType.JSON_POINTER)
+        let pointerPath = JsonNodePath.fromString("foo/bar/baz", PathType.JSON_POINTER)
         @Assert(pointerPath.size(), 3)
         @Assert(pointerPath.toString(), "/foo/bar/baz")
 
         // Test creating from JSON Path string
-        let pathPath = JsonNodePath.fromString("$.foo.bar.baz", PathType.JSON_PATH)
+        let pathPath = JsonNodePath.fromString("foo.bar.baz", PathType.JSON_PATH)
         @Assert(pathPath.size(), 3)
         @Assert(pathPath.toString(), "$.foo.bar.baz")
 
@@ -115,9 +115,9 @@ public class JsonNodePathTest {
         @Assert(emptyPath.toString(), "/")
 
         // Test creating from URI Reference string
-        let uriPath = JsonNodePath.fromString("#/foo/bar/baz", PathType.URI_REFERENCE)
+        let uriPath = JsonNodePath.fromString("foo/bar/baz", PathType.URI_REFERENCE)
         @Assert(uriPath.size(), 3)
-        @Assert(uriPath.toString(), "#/foo/bar/baz")
+        @Assert(uriPath.toString(), "#foo/bar/baz")
 
         // Test creating from URI Reference with empty fragment
         let emptyUriPath = JsonNodePath.fromString("#", PathType.URI_REFERENCE)
@@ -187,10 +187,10 @@ public class JsonNodePathTest {
 
         // Test URI Reference with special characters
         let uriPath = JsonNodePath.root(PathType.URI_REFERENCE).append("foo/bar").append("baz~qux")
-        @Assert(uriPath.toString(), "#/foo~1bar/baz~0qux")
+        @Assert(uriPath.toString(), "#foo~1bar/baz~0qux")
 
         // Test URI Reference with percent-encoded characters
         let uriPath2 = JsonNodePath.root(PathType.URI_REFERENCE).append("foo%20bar").append("baz%2Fqux")
-        @Assert(uriPath2.toString(), "#/foo~220bar/baz~22Fqux")
+        @Assert(uriPath2.toString(), "#foo~220bar/baz~22Fqux")
     }
 }

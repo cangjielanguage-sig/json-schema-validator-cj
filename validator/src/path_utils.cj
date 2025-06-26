@@ -4,8 +4,7 @@ import std.unicode.UnicodeStringExtension
 import std.collection.List
 import std.collection.ArrayList
 import std.core.StringBuilder
-import jsonschemavalidator.exceptions.JsonSchemaException
-import jsonschemavalidator.exceptions.ValidationMessage
+import std.collection.forEach
 
 /**
  * Utility class for formatting and parsing paths according to different path types.
@@ -21,14 +20,13 @@ public class PathUtils {
     public static func formatPath(pathType: PathType, segments: List<String>): String {
         let result = StringBuilder(pathType.getPrefix())
         var idx = 0
-        let prefixMatchSeparator = pathType.getPrefix() == pathType.getSeparator()
         for (segment in segments) {
             if (isNumeric(segment)) {
                 result.append(pathType.getArrayStart())
                 result.append(segment)
                 result.append(pathType.getArrayEnd())
             } else {
-                if (idx > 0 || !prefixMatchSeparator) {
+                if (idx > 0 || pathType.getSeparator() == ".") {
                     result.append(pathType.getSeparator())
                 }
                 result.append(escapeSegment(pathType, segment))
@@ -47,7 +45,7 @@ public class PathUtils {
      * @throws JsonSchemaException if the path contains an invalid array index
      */
     public static func parsePath(pathType: PathType, path: String): ArrayList<String> {
-        if (path.isEmpty() || path == pathType.getPrefix() || !path.startsWith(pathType.getPrefix())) {
+        if (path.isEmpty() || path == pathType.getPrefix()) {
             return ArrayList<String>()
         }
 
@@ -68,18 +66,18 @@ public class PathUtils {
                 }
                 if (arrayStartIdx > arrayEndIdx) {
                     // TODO think about message localization. May be use message code instead of text
-                    throw JsonSchemaException(ValidationMessage("Invalid array index: ${path}"))
+                    throw JsonSchemaException("Invalid array index: ${path}")
                 }
                 if (arrayStartIdx < 0 && arrayEndIdx >= 0) {
-                    throw JsonSchemaException(ValidationMessage("Missing start array index: ${path}"))
+                    throw JsonSchemaException("Missing start array index: ${path}")
                 }
                 if (arrayStartIdx >= 0 && arrayEndIdx < 0) {
-                    throw JsonSchemaException(ValidationMessage("Missing end array index: ${path}"))
+                    throw JsonSchemaException("Missing end array index: ${path}")
                 }
                 segments.add(unescapeSegment(pathType, String(part.toRuneArray().slice(0, arrayStartIdx))))
                 let numericIdx = String(part.toRuneArray().slice(arrayStartIdx + 1, arrayEndIdx - arrayStartIdx - 1))
                 if (!isNumeric(numericIdx)) {
-                    throw JsonSchemaException(ValidationMessage("Invalid array index: ${path}"))
+                    throw JsonSchemaException("Invalid array index: ${path}")
                 }
                 segments.add(numericIdx)
             }

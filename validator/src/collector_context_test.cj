@@ -15,7 +15,6 @@ import std.collection.HashMap
 import std.collection.HashSet
 import std.collection.ArrayList
 import std.sort.sort
-import jsonschemavalidator.exceptions.ValidationMessage
 
 @Test
 public class CollectorContextTest {
