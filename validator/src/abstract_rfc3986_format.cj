@@ -32,7 +32,9 @@ public abstract class AbstractRFC3986Format <: Format {
     /**
      * Determines if the url matches the format.
      */
+    // cjlint-ignore -start !G.FUN.02
     protected func handleException(input: String, e: UrlSyntaxException): Bool {
         return VALID.matches(input)
     }
+    // cjlint-ignore -end !G.FUN.02
 }

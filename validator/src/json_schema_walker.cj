@@ -1,13 +1,12 @@
 package jsonschemavalidator
 
 import std.collection.Set
-import jsonschemavalidator.exceptions.ValidationMessage
 import stdx.encoding.json.JsonValue
 
 
 public interface JsonSchemaWalker {
 	/**
-	 * 
+	 *
 	 * This method gives the capability to walk through the given JsonValue, allowing
 	 * functionality beyond validation like collecting information,handling cross-cutting
 	 * concerns like logging or instrumentation. This method also performs
@@ -17,7 +16,7 @@ public interface JsonSchemaWalker {
 	 * a default implementation of this method. However, validators that parse
 	 * sub-schemas should override this method to call walk method on those
 	 * sub-schemas.
-	 * 
+	 *
 	 * @param executionContext     ExecutionContext
 	 * @param node                 JsonValue
 	 * @param rootNode             JsonValue

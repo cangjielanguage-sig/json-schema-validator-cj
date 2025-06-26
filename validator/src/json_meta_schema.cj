@@ -3,8 +3,6 @@ package jsonschemavalidator
 import std.unicode.UnicodeStringExtension
 import std.collection.Map
 import std.collection.HashMap
-import jsonschemavalidator.exceptions.ValidationMessage
-import jsonschemavalidator.exceptions.JsonSchemaException
 import stdx.encoding.json.JsonValue
 
 
@@ -16,8 +14,8 @@ public class JsonMetaSchema {
 
     private let iri: String
     private let idKeyword: String
-    private let keywords: HashMap<String, Keyword> 
-    private let vocabularies: HashMap<String, Bool> 
+    private let keywords: HashMap<String, Keyword>
+    private let vocabularies: HashMap<String, Bool>
     private let specification: ?VersionFlag
 
     private let _builder: JsonMetaSchemaBuilder
@@ -27,8 +25,7 @@ public class JsonMetaSchema {
      */
     JsonMetaSchema(iri: String, idKeyword: String, keywords: HashMap<String, Keyword>, vocabularies: HashMap<String, Bool>,
             specification: ?VersionFlag, builder: JsonMetaSchemaBuilder) {
-        
-        
+
         if (iri.isBlank()) {
             throw IllegalArgumentException("iri must not be null or blank")
         }
@@ -88,7 +85,7 @@ public class JsonMetaSchema {
 
     /**
      * Create a builder.
-     * 
+     *
      * @param iri       the IRI of your new JsonMetaSchema that will be defined via
      *                  this builder.
      * @param blueprint the JsonMetaSchema to base your custom JsonMetaSchema on.
@@ -103,7 +100,7 @@ public class JsonMetaSchema {
 
     /**
      * Create a builder.
-     * 
+     *
      * @param blueprint the JsonMetaSchema to base your custom JsonMetaSchema on.
      * @return a builder instance preconfigured to be the same as blueprint
      */
@@ -163,7 +160,7 @@ public class JsonMetaSchema {
     public func getVocabularies(): HashMap<String, Bool> {
         return this.vocabularies
     }
-    
+
     public func getSpecification(): ?VersionFlag {
         return this.specification
     }
@@ -236,7 +233,7 @@ public class JsonMetaSchemaBuilder {
 
     /**
         * Sets the format keyword factory.
-        * 
+        *
         * @param formatKeywordFactory the format keyword factory
         * @return the builder
         */
@@ -247,7 +244,7 @@ public class JsonMetaSchemaBuilder {
 
     /**
         * Sets the vocabulary factory for handling custom vocabularies.
-        * 
+        *
         * @param vocabularyFactory the factory
         * @return the builder
         */
@@ -258,7 +255,7 @@ public class JsonMetaSchemaBuilder {
 
     /**
         * Sets the keyword factory for handling unknown keywords.
-        * 
+        *
         * @param unknownKeywordFactory the factory
         * @return the builder
         */
@@ -268,8 +265,8 @@ public class JsonMetaSchemaBuilder {
     }
 
     /**
-        * Customize the formats. 
-        * 
+        * Customize the formats.
+        *
         * @param customizer the customizer
         * @return the builder
         */
@@ -280,7 +277,7 @@ public class JsonMetaSchemaBuilder {
 
     /**
         * Customize the keywords.
-        * 
+        *
         * @param customizer the customizer
         * @return the builder
         */
@@ -291,7 +288,7 @@ public class JsonMetaSchemaBuilder {
 
     /**
         * Adds the keyword.
-        * 
+        *
         * @param keyword the keyword
         * @return the builder
         */
@@ -302,7 +299,7 @@ public class JsonMetaSchemaBuilder {
 
     /**
         * Adds the keywords.
-        * 
+        *
         * @param keywords the keywords
         * @return the builder
         */
@@ -315,7 +312,7 @@ public class JsonMetaSchemaBuilder {
 
     /**
         * Adds the format.
-        * 
+        *
         * @param format the format
         * @return the builder
         */
@@ -326,7 +323,7 @@ public class JsonMetaSchemaBuilder {
 
     /**
         * Adds the formats.
-        * 
+        *
         * @param formats the formats
         * @return the builder
         */
@@ -341,7 +338,7 @@ public class JsonMetaSchemaBuilder {
         * Adds a required vocabulary.
         * <p>
         * Note that an error will be raised if this vocabulary is unknown.
-        * 
+        *
         * @param vocabulary the vocabulary IRI
         * @return the builder
         */
@@ -351,7 +348,7 @@ public class JsonMetaSchemaBuilder {
 
     /**
         * Adds a vocabulary.
-        * 
+        *
         * @param vocabulary the vocabulary IRI
         * @param required   true indicates if the vocabulary is not recognized
         *                   processing should stop
@@ -364,7 +361,7 @@ public class JsonMetaSchemaBuilder {
 
     /**
         * Adds the vocabularies.
-        * 
+        *
         * @param vocabularies the vocabularies to add
         * @return the builder
         */
@@ -386,7 +383,7 @@ public class JsonMetaSchemaBuilder {
 
     /**
         * Sets the specification.
-        * 
+        *
         * @param specification the specification
         * @return the builder
         */
@@ -397,7 +394,7 @@ public class JsonMetaSchemaBuilder {
 
     /**
         * Sets the id keyword.
-        * 
+        *
         * @param idKeyword the id keyword
         * @return the builder
         */

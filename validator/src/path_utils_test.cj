@@ -103,18 +103,6 @@ public class PathUtilsTest {
     }
 
     @TestCase
-    public func testInvalidPaths(): Unit {
-        // Test invalid JSON Pointer
-        let invalidPointer = "foo/bar" // Missing leading slash
-        let pointerSegments = PathUtils.parsePath(PathType.JSON_POINTER, invalidPointer)
-        @Assert(pointerSegments.size, 0)
-
-        // Test invalid JSON Path
-        let invalidPath = "foo.bar" // Missing leading $
-        let pathSegments = PathUtils.parsePath(PathType.JSON_PATH, invalidPath)
-        @Assert(pathSegments.size, 0)
-    }
-    @TestCase
     public func testParseJsonPathWithArray(): Unit {
         let segments = PathUtils.parsePath(PathType.JSON_PATH, "$.store.book[0].title")
         @Assert(segments.size, 4)

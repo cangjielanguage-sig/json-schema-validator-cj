@@ -1,12 +1,9 @@
 package jsonschemavalidator
 
-import std.collection.Set
-import std.collection.List
-import std.collection.Map
 import std.collection.HashMap
+import std.collection.Map
 import std.collection.map
 import std.collection.forEach
-import jsonschemavalidator.exceptions.ValidationMessage
 import stdx.encoding.json.JsonValue
 import stdx.encoding.json.JsonKind
 import stdx.encoding.json.JsonObject
@@ -101,8 +98,8 @@ public abstract class ValidationMessageHandler {
                         match (messageNode.kind()) {
                             case JsonKind.JsObject =>
                                 let result = HashMap<String, String>()
-                                ((messageNode as JsonObject)?.getFields() ?? HashMap<String, JsonValue>()) |> 
-                                    map { entry: (String, JsonValue) => (entry[0], entry[1].toJsonString())} |> 
+                                ((messageNode as JsonObject)?.getFields() ?? HashMap<String, JsonValue>()) |>
+                                    map { entry: (String, JsonValue) => (entry[0], entry[1].toJsonString())} |>
                                         forEach { entry: (String, String) => result[entry[0]] = entry[1]}
                                 return result
                             case JsonKind.JsString | JsonKind.JsInt | JsonKind.JsFloat | JsonKind.JsBool =>
@@ -147,7 +144,7 @@ public abstract class ValidationMessageHandler {
                     if (let Some(ps) <- parentSchema) {
                         if (let Some(psn) <- (ps.schemaNode as JsonObject)?.get(errorMessageKeyword)) {
                             return psn
-                        } 
+                        }
                         return getMessageNode(errorMessageKeyword, ps.schemaNode, ps.getParentSchema(), pname)
                     } else {
                         return None

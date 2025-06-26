@@ -2,7 +2,6 @@ package jsonschemavalidator
 
 import std.collection.Set
 import std.collection.HashSet
-import jsonschemavalidator.exceptions.ValidationMessage
 import stdx.encoding.json.JsonValue
 
 public interface JsonValidator <: JsonSchemaWalker {

@@ -35,14 +35,7 @@ public class SchemaLocation {
      * Returns the fragment as a string (without leading '#').
      */
     public func getFragment(): String {
-        let pointerStr = this.jsonPointer.toString(PathType.JSON_POINTER)
-        if (pointerStr.isEmpty()) {
-            return "/"
-        } else if (pointerStr.startsWith("/")) {
-            return pointerStr
-        } else {
-            return "/" + pointerStr
-        }
+        return this.jsonPointer.toString()
     }
 
     /**
@@ -50,8 +43,10 @@ public class SchemaLocation {
      */
     public func toString(): String {
         let frag = this.getFragment()
-        if (frag == "/") {
+        if (frag == "/" || frag.isEmpty()) {
             return this.absoluteIri.toString()
+        } else if (this.jsonPointer.getPathType() == PathType.URI_REFERENCE) {
+            return this.absoluteIri.toString() + frag
         } else {
             return this.absoluteIri.toString() + "#" + frag
         }
@@ -72,7 +67,9 @@ public class SchemaLocation {
     }
 
     public operator func ==(other: SchemaLocation): Bool {
+        // cjlint-ignore -start !G.EXP.03
         return this.absoluteIri == other.absoluteIri && this.jsonPointer == other.jsonPointer
+        // cjlint-ignore -end !G.EXP.03
     }
 
     public func hashCode(): Int64 {
@@ -94,14 +91,12 @@ public class SchemaLocation {
     public static func of(iriWithFragment: String): SchemaLocation {
         let iri = PathUtils.removeFragment(iriWithFragment)
         let fragment = PathUtils.extractFragment(iriWithFragment)
-        let pointer = if (fragment.isEmpty()) {
-            "/"
-        } else if (fragment.startsWith("/")) {
-            fragment
+        let pathType = if (fragment.isEmpty() || fragment.startsWith("/")) {
+            PathType.JSON_POINTER
         } else {
-            "/" + fragment
+            PathType.URI_REFERENCE
         }
-        return SchemaLocation(AbsoluteIri.of(iri), JsonNodePath.fromString(pointer, PathType.JSON_POINTER))
+        return SchemaLocation(AbsoluteIri.of(iri), JsonNodePath.fromString(fragment, pathType))
     }
 
     /**

@@ -2,7 +2,6 @@ package jsonschemavalidator
 
 import std.collection.HashSet
 import std.collection.Set
-import jsonschemavalidator.exceptions.ValidationMessage
 
 /**
  * Used to implement the various formats for the format keyword.
@@ -91,7 +90,7 @@ public interface Format {
         rootNode: JsonNode,
         instanceLocation: JsonNodePath,
         assertionsEnabled: Bool,
-        message: () -> MessageSourceValidationMessageBuilder,
+        messageBuilder: () -> MessageSourceValidationMessageBuilder,
         formatValidator: FormatValidator
     ): HashSet<ValidationMessage> {
         if (assertionsEnabled) {
@@ -105,7 +104,11 @@ public interface Format {
                 formatValidator
             )) {
                 return HashSet<ValidationMessage>(
-                    message().arguments(getName(), getErrorMessageDescription(), node.asText()).build())
+                    messageBuilder().setArguments(
+                        getName(),
+                        getErrorMessageDescription(),
+                        node.asText()
+                    ).build())
             }
         }
         return HashSet<ValidationMessage>()

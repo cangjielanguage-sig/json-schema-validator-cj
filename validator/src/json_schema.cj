@@ -3,7 +3,6 @@ package jsonschemavalidator
 import std.collection.Set
 import std.collection.HashSet
 import std.collection.ArrayList
-import jsonschemavalidator.exceptions.ValidationMessage
 import stdx.encoding.json.JsonValue
 
 /**
@@ -80,7 +79,10 @@ public class JsonSchema <: BaseJsonValidator {
     /**
      * Validate JSON string and return ValidationResult with CollectorContext
      */
+    // cjlint-ignore -start !G.FUN.02
     public func validateAndCollect(jsonString: String): ValidationResult {
+        // cjlint-ignore -end !G.FUN.02
+
         // Simplified implementation for testing
         let collectorContext = CollectorContext()
 

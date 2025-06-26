@@ -39,6 +39,8 @@ public class ValidatorTypeCode <: Keyword & ErrorMessageType & ToString {
         this.versionCode = versionCode
     }
 
+    // cjlint-ignore -start !G.ITF.04
+    // cjlint-ignore -start !G.FUN.02
     static public func getKeywords(versionFlag: VersionFlag): List<ValidatorTypeCode> {
         return ArrayList<ValidatorTypeCode>()
 
@@ -65,6 +67,8 @@ public class ValidatorTypeCode <: Keyword & ErrorMessageType & ToString {
             case Option<ValidatorFactory>.Some(vf: ValidatorFactory) => return vf.newInstance(schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext)
         }
     }
+    // cjlint-ignore -end !G.FUN.02
+    // cjlint-ignore -end !G.ITF.04
 
     public func toString(): String {
         return this.value

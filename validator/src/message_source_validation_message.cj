@@ -1,53 +1,83 @@
 package jsonschemavalidator
 
-import jsonschemavalidator.exceptions.ValidationMessage
+import std.collection.ArrayList
+import stdx.encoding.json.JsonValue
+import std.collection.Map
+import std.collection.HashMap
 
-/**
- * !!! STUB 
- * TODO: Implement this
- */
-public class MessageSourceValidationMessage {}
+public class MessageSourceValidationMessage {
+    public static func builder(
+        messageSource: MessageSource,
+        errorMessage: ?Map<String, String>,
+        observer: (ValidationMessage, Bool) -> Unit
+    ): MessageSourceValidationMessageBuilder {
+        return MessageSourceValidationMessageBuilder(
+            messageSource,
+            errorMessage,
+            observer
+        )
+    }
+}
 
 /**
  * Builder for creating validation messages with various properties.
  */
-public class MessageSourceValidationMessageBuilder {
-    private var _arguments: Array<String> = []
-    private var _instanceLocation: ?JsonNodePath = Option.None
-    private var _errorCode: ?String = Option.None
-    private var _message: ?String = Option.None
+public class MessageSourceValidationMessageBuilder <: ValidationMessageBuilder {
+    private let messageSource: MessageSource
+    private let errorMessage: ?Map<String, String>
+    private let observer: ?(ValidationMessage, Bool) -> Unit
+    private var failFast: Bool = false
 
-    public func arguments(arguments: Array<String>): MessageSourceValidationMessageBuilder {
-        _arguments = arguments
-        return this
+    public init(
+        messageSource: MessageSource,
+        errorMessage: ?Map<String, String>,
+        observer: ?(ValidationMessage, Bool) -> Unit
+    ) {
+        this.messageSource = messageSource
+        this.errorMessage = errorMessage
+        this.observer = observer
     }
 
-    public func instanceLocation(location: JsonNodePath): MessageSourceValidationMessageBuilder {
-        _instanceLocation = Option.Some(location)
-        return this
-    }
+    public override func build(): ValidationMessage {
+        var messagePattern = Option<String>.None
+        if (let Some(em) <- this.errorMessage) {
+            messagePattern = em[""]
+            if (let Some(p) <- this.property) {
+                if (em.contains(p)) {
+                    messagePattern = em[p]
+                }
+            }
+            if (let Some(mp) <- messagePattern && !mp.isEmpty()) {
+                this.message = mp
+            }
+            if (this.message.isNone() && this.messageSupplier.isNone() && this.messageFormatter.isNone()) {
+                this.messageFormatter = {
+                    _ => messageSource.getMessage(
+                        this.messageKey,
+                        this.arguments
+                    )
+                }
+            }
+            let validationMessage = super.build()
 
-    public func errorCode(code: String): MessageSourceValidationMessageBuilder {
-        _errorCode = Option.Some(code)
-        return this
-    }
+            this.observer?(validationMessage, this.failFast)
 
-    public func message(msg: String): MessageSourceValidationMessageBuilder {
-        _message = Option.Some(msg)
-        return this
-    }
-
-    public func build(): ValidationMessage {
-        // For now, return a simple validation message
-        // TODO: Implement proper message formatting with arguments, location, etc.
-        let messageText = if (let Some(msg) <- _message) {
-            msg
-        } else if (let Some(code) <- _errorCode) {
-            "Error: ${code}"
-        } else {
-            "Validation failed"
+            return validationMessage
         }
-        
-        return ValidationMessage(messageText)
+
+        ValidationMessage(
+            "type",
+            "code",
+            JsonNodePath(ArrayList<String>(), PathType.JSON_PATH),
+            SchemaLocation(AbsoluteIri.of("iri"), JsonNodePath(ArrayList<String>(), PathType.JSON_PATH)),
+            JsonNodePath(ArrayList<String>(), PathType.JSON_PATH),
+            "property",
+            Array<Any>(),
+            "messageKey",
+            {=> "messageSupplier"},
+            HashMap<String, Any>(),
+            JsonValue.fromStr("instanceNode"),
+            JsonValue.fromStr("schemaNode")
+        )
     }
 }

@@ -1,11 +1,13 @@
 package jsonschemavalidator
 
-public open class MessageSource {
-    /**
-     * Creates a new message builder for constructing validation messages.
-     */
-    public open func newMessageBuilder(): MessageSourceValidationMessageBuilder {
-        return MessageSourceValidationMessageBuilder()
+public interface MessageSource {
+    func getMessage(key: ?String, defaultMessage: ?() -> String, args: ?Array<Any>): String
+
+    func getMessage(key: ?String, defaultMessage: String, args: ?Array<Any>): String {
+        return getMessage(key, {=> defaultMessage}, args)
+    }
+
+    func getMessage(key: ?String, args: ?Array<Any>): String {
+        return getMessage(key, Option.None, args)
     }
 }
-

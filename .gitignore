@@ -1,5 +1,6 @@
 # IDE directories and files
 .vscode
+.idea
 .cursor
 
 **/*.code-workspace

@@ -1,4 +1,4 @@
-package jsonschemavalidator.exceptions
+package jsonschemavalidator
 
 /**
  * Thrown when an invalid schema ref is used.
