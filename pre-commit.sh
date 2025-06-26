@@ -20,27 +20,31 @@ while [[ $# -gt 0 ]]; do
     esac
 done
 
+# Clean up temporary files before building and testing
+echo "Cleaning up temporary files..."
+"$script_home_directory/clean.sh"
+
 validator_directory=$script_home_directory/validator
 coverage_report_directory=$script_home_directory/reports/coverage
+
 if [ ! -d "$coverage_report_directory" ]; then
     echo "Create directory for coverage report"
     mkdir -p "$coverage_report_directory"
 fi
 
-
 cd "$validator_directory"
 
-# Build with or without lint based on the --lint parameter
+cjpm build # --verbose
+cjpm test # --verbose
+
+# Bulid and test one more time with coverage enabled
+cjpm build --coverage # --verbose
+cjpm test --coverage # --verbose
+
+cjcov --html-details --verbose --output="$coverage_report_directory"
+
 if [ "$use_lint" = true ]; then
-    cjpm build --lint --verbose
-    cjpm test --verbose
-    # Bulid and test one more time with coverage enabled
-    cjpm build --lint --coverage
-else
-    cjpm build --verbose
-    cjpm test --verbose
-    # Bulid and test one more time with coverage enabled
-    cjpm build --coverage
+    cjpm build --lint # --verbose
 fi
 
 echo "Pre-commit checks passed successfully"
