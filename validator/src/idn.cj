@@ -102,7 +102,8 @@ public class IDN {
             if (!startsWithACEPrefix(dest)) {
                 try {
                     dest = Punycode.encode(dest)
-                    dest = dest.toAsciiLower()
+                    // TODO: Kindly ask Damir to investigate issue with extra "-" in Punycoded strings
+                    dest = dest.toAsciiLower().removePrefix("-")
                     dest = ACE_PREFIX + dest
                 } catch (e: Exception) {
                     throw IllegalArgumentException("Failed to encode with Punycode")

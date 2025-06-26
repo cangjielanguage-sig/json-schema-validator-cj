@@ -1,18 +1,21 @@
 package jsonschemavalidator
 
+import std.regex.MatchData
+import std.regex.Regex
+
+/**
+ * TODO: Implement STUB
+ */
 public open class EmailValidator {
-    public static func getInstance(allowLocal: Bool, allowTld: Bool): EmailValidator {
-        return EmailValidator(allowLocal, allowTld)
+
+    public init(allowLocal: Bool, allowTld: Bool) {
     }
 
-    protected init(_: Bool, _: Bool) {
+    public func isValid(email: Option<String>): Bool {
+        return true
     }
 
-    public func isValid(_: ?String): Bool {
-        false
-    }
-
-    public open func isValidDomain(_: String): Bool {
-        false
+    public open func isValidDomain(domain: String): Bool {
+        return true
     }
 }

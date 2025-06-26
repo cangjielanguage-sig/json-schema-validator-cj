@@ -1,11 +1,181 @@
 package jsonschemavalidator
 
+import std.collection.ArrayList
+import std.convert.Parsable
+import std.convert.RadixConvertible
+import std.regex.Regex
+import std.unicode.UnicodeStringExtension
+
+
 public class InetAddressValidator {
-    public static func getInstance(): InetAddressValidator {
-        InetAddressValidator()
+
+    static const MAX_BYTE: UInt8 = 128
+    static const BASE_16 = 16
+    static const IPV4_REGEX = "^(\\d{1,3})\\.(\\d{1,3})\\.(\\d{1,3})\\.(\\d{1,3})$"
+    static const IPV6_MAX_HEX_GROUPS = 8
+    static const IPV6_MAX_HEX_DIGITS_PER_GROUP = 4
+
+    static let DIGITS_PATTERN = Regex("\\d{1,3}")
+
+    static let ID_CHECK_PATTERN = Regex("^[^^\\s/%]+$")
+
+    static let IPV4_VALIDATOR = RegexValidator(IPV4_REGEX)
+
+    static let INSTANCE = InetAddressValidator()
+        
+    static public func getInstance(): InetAddressValidator {
+        return INSTANCE
+    }
+    
+    public func isValid(inetAddress: Option<String>): Bool {
+        return isValidInet4Address(inetAddress) || isValidInet6Address(inetAddress)
+    }
+    
+    public func isValidInet4Address(inet4Address: Option<String>): Bool {
+        let matcher = IPV4_VALIDATOR.matchCj(inet4Address)
+
+        match (matcher) {
+            case Option<Array<String>>.None =>
+                return false
+
+            case Option<Array<String>>.Some(ipSegments: Array<String>) =>
+                for (segment in ipSegments) {
+                    if (segment.isBlank() || (segment.size > 1 && segment.startsWith("0"))) {
+                        return false
+                    }
+                    
+                    let ipSegement = UInt8.tryParse(segment)
+                    if (ipSegement.isNone()) {
+                        return false
+                    }
+                }
+                return true
+        }
     }
 
-    public func isValid(_: String): Bool {
-        return true
+    static func removeLastEmptyItems(inputArray: Array<String>): ArrayList<String> {
+        var i = inputArray.size - 1
+        while (i >= 0 && inputArray[i].isEmpty()) {
+            i--
+        }
+
+        if (i < 0) {
+            return ArrayList<String>()
+        }
+
+        let outputArray = inputArray.slice(0, i+1)
+        return ArrayList<String>(outputArray)
     }
-}
+    
+    // cjlint-ignore -start !G.FUN.01
+    public func isValidInet6Address(inet6Address: Option<String>): Bool {
+        match (inet6Address) {
+            case Option<String>.None => return false
+            case Option<String>.Some(addr: String) =>
+                if (addr.isBlank()) {
+                    return false
+                }
+                let parts: Array<String> = addr.split("/", -1)
+                if (parts.size > 2) {
+                    return false
+                }
+
+                if (parts.size == 2) {
+                    if (!DIGITS_PATTERN.matches(parts[1])) {
+                        return false
+                    }
+
+                    let bits: Option<UInt8> = UInt8.tryParse(parts[1])
+                    match (bits) {
+                        case Option<UInt8>.None =>
+                            return false
+
+                        case Option<UInt8>.Some(b: UInt8) =>
+                            if (b > MAX_BYTE) { return false }
+                    }
+                }
+
+                // remove zone-id
+                let partsWithoutZoneIds = parts[0].split("%", -1)
+                if (partsWithoutZoneIds.size > 2) {
+                    return false
+                }
+
+                // The id syntax is implementation independent, but it presumably cannot allow:
+                // whitespace, '/' or '%'
+                
+                if (partsWithoutZoneIds.size == 2 && !ID_CHECK_PATTERN.matches(partsWithoutZoneIds[1])) {
+                    // invalid id
+                    return false
+                }
+
+                let realAddress = partsWithoutZoneIds[0]
+                let containsCompressedZeroes = realAddress.contains("::")
+
+                if (containsCompressedZeroes && realAddress.indexOf("::") != realAddress.lastIndexOf("::")) {
+                    return false
+                }
+
+                if (realAddress.startsWith(":") && !realAddress.startsWith("::") ||
+                        realAddress.endsWith(":") && !realAddress.endsWith("::")) {
+                    return false
+                }
+
+                var octets: Array<String> = realAddress.split(":", -1)
+                let octetList = removeLastEmptyItems(octets)
+
+                if (containsCompressedZeroes) {
+                    if (realAddress.endsWith("::")) {
+                        // String.split() drops ending empty segments
+                        octetList.add("")
+                    } else if (realAddress.startsWith("::") && !octetList.isEmpty()) {
+                        octetList.remove(at: 0)
+                    }
+                }
+                octets = octetList.toArray()
+                if (octets.size > IPV6_MAX_HEX_GROUPS) {
+                    return false
+                }
+
+                var validOctets = 0
+                
+                // cjlint-ignore -start !G.VAR.02
+                var emptyOctets = 0
+                // cjlint-ignore -end !G.VAR.02
+
+                for (index in 0..octets.size) {
+                    let octet = octets[index]
+                    if (octet.isEmpty()) {
+                        emptyOctets++
+                        if (emptyOctets > 1) {
+                            return false
+                        }
+                    } else {
+                        emptyOctets = 0
+                        // Is last chunk an IPv4 address?
+                        if (index == octets.size - 1 && octet.contains(".")) {
+                            let isValidInet4AddressSVP = isValidInet4Address(octet)
+                            if (!isValidInet4AddressSVP) {
+                                return false
+                            }
+                            validOctets += 2
+                            continue
+                        }
+                        if (octet.size > IPV6_MAX_HEX_DIGITS_PER_GROUP) {
+                            return false
+                        }
+                        let octetInt = UInt16.tryParse(octet, radix: BASE_16)
+                        if (octetInt.isNone()) {
+                            return false
+                        }
+                    }
+                    validOctets++
+                }
+
+                let validOctetsLessIPV6_MAX_HEX_GROUPS = validOctets <= IPV6_MAX_HEX_GROUPS
+                let validOctetsMoreIPV6_MAX_HEX_GROUPS = (validOctets >= IPV6_MAX_HEX_GROUPS || containsCompressedZeroes)
+                
+                return validOctetsLessIPV6_MAX_HEX_GROUPS && validOctetsMoreIPV6_MAX_HEX_GROUPS
+        }
+    } // cjlint-ignore -end !G.FUN.01
+} 
