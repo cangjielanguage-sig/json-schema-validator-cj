@@ -188,7 +188,7 @@ public class DomainValidator {
     // ----- Authoritative and comprehensive list at:
     // ----- https://data.iana.org/TLD/tlds-alpha-by-domain.txt
 
-    // Note that the above list is in UPPER case.
+    // Notice that IANA provides the list of top level domains in UPPERCASE.
     // The code currently converts strings to lower case (as per the tables below)
 
     // IANA also provide an HTML list at http://www.iana.org/domains/root/db
