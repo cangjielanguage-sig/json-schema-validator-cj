@@ -2,8 +2,9 @@ package jsonschemavalidator
 
 import stdx.encoding.json.JsonValue
 
-public abstract class FormatValidator <: BaseFormatJsonValidator & JsonValidator {
-    private let format: Format
+public class FormatValidator <: BaseFormatJsonValidator & JsonValidator {
+
+    private let format: ?Format
 
     public init(
         schemaLocation: SchemaLocation,
@@ -11,7 +12,7 @@ public abstract class FormatValidator <: BaseFormatJsonValidator & JsonValidator
         schemaNode: JsonValue,
         parentSchema: JsonSchema,
         validationContext: ValidationContext,
-        format: Format,
+        format: ?Format,
         errorMessageType: ErrorMessageType,
         keyword: Keyword
     ) {

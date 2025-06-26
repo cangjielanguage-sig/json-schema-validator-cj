@@ -6,7 +6,7 @@ package jsonschemavalidator
  * with the evaluation path, the schema location MUST NOT include by-reference
  * applicators such as $ref or $dynamicRef.
  */
-public class SchemaLocation {
+public class SchemaLocation <: Hashable & Equatable<SchemaLocation> & ToString {
     private let absoluteIri: AbsoluteIri
     private let jsonPointer: JsonNodePath
     private static let EMPTY_DOCUMENT_LOCATION: SchemaLocation = SchemaLocation(AbsoluteIri.of(""),

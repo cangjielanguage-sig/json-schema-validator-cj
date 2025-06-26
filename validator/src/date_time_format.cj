@@ -2,7 +2,6 @@ package jsonschemavalidator
 
 import std.time.DateTime
 import stdx.log.Logger
-import stdx.log.LogLevel
 import stdx.log.getGlobalLogger
 
 /**
@@ -32,7 +31,7 @@ public class DateTimeFormat <: Format {
                 false
             }
         } catch (e: Exception) {
-            LOGGER.log(LogLevel.ERROR, "Invalid date-time: ${e.toString()}")
+            LOGGER.error("Invalid date-time: ${e.toString()}")
             false
         }
     }

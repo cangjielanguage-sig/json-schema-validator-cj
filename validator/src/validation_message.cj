@@ -264,7 +264,6 @@ public open class ValidationMessageBuilder {
     protected var messageSupplier: ?() -> String = Option.None
 
     protected var messageFormatter: ?MessageFormatter = Option.None
-    protected var messageFormat: ?MessageFormatter = Option.None
 
     protected var messageKey: ?String = Option.None
 
@@ -326,11 +325,6 @@ public open class ValidationMessageBuilder {
         this
     }
 
-    public func setMessageFormat(messageFormat: ?MessageFormatter): ValidationMessageBuilder {
-        this.messageFormat = messageFormat
-        this
-    }
-
     public func setMessageKey(messageKey: String): ValidationMessageBuilder {
         this.messageKey = messageKey
         this
@@ -358,7 +352,7 @@ public open class ValidationMessageBuilder {
                 msgSupplier = {
                     // cjlint-ignore -start !G.EXP.03
                     // cjlint-ignore -start !G.ERR.01
-                    => messageFormatter?(getMessageArguments()) ?? messageFormat?(getMessageArguments()) ?? throw IllegalStateException(
+                    => messageFormatter?(getMessageArguments()) ?? throw IllegalStateException(
                         "message formatter is not set")
                     // cjlint-ignore -end !G.EXP.03, !G.ERR.01
                     // cjlint-ignore -end !G.ERR.01

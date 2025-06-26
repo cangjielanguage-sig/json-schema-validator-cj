@@ -1,10 +1,7 @@
-package jsonschemavalidator.annotation
+package jsonschemavalidator
 
 import std.unittest.*
 import std.unittest.testmacro.*
-import jsonschemavalidator.JsonNodePath
-import jsonschemavalidator.PathType
-import jsonschemavalidator.SchemaLocation
 import stdx.encoding.json.JsonValue
 import stdx.encoding.json.JsonString
 
@@ -25,10 +22,10 @@ public class JsonNodeAnnotationTest {
 
         let annotation = JsonNodeAnnotation(instanceLoc, schemaLoc, evalPath, keyword, value)
         @Assert(annotation.getInstanceLocation(), instanceLoc)
-        @Assert(annotation.getSchemaLocation().toString(), schemaLoc.toString())
+        @Assert(annotation.getSchemaLocation().toString(), Some(schemaLoc).toString())
         @Assert(annotation.getEvaluationPath(), evalPath)
         @Assert(annotation.getKeyword(), keyword)
-        @Assert(annotation.getValue().toJsonString(), value.toJsonString())
+        @Assert(annotation.getValue().toString(), Some(value).toString())
     }
 
     @TestCase
