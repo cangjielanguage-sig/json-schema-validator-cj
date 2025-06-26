@@ -8,7 +8,7 @@ import std.collection.Set
 import std.collection.ArrayList
 import stdx.encoding.json.JsonValue
 import stdx.encoding.json.JsonObject
-import jsonschemavalidator.exceptions.ValidationMessage
+import jsonschemavalidator.ValidationMessage
 import jsonschemavalidator.ExecutionContext
 import jsonschemavalidator.JsonNodePath
 import jsonschemavalidator.JsonSchema
