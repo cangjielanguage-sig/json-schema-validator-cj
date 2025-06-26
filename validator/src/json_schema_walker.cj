@@ -2,12 +2,13 @@ package jsonschemavalidator
 
 import std.collection.Set
 import jsonschemavalidator.exceptions.ValidationMessage
+import stdx.encoding.json.JsonValue
 
 
 public interface JsonSchemaWalker {
 	/**
 	 * 
-	 * This method gives the capability to walk through the given JsonNode, allowing
+	 * This method gives the capability to walk through the given JsonValue, allowing
 	 * functionality beyond validation like collecting information,handling cross-cutting
 	 * concerns like logging or instrumentation. This method also performs
 	 * the validation if {@code shouldValidateSchema} is set to true. <br>
@@ -18,12 +19,12 @@ public interface JsonSchemaWalker {
 	 * sub-schemas.
 	 * 
 	 * @param executionContext     ExecutionContext
-	 * @param node                 JsonNode
-	 * @param rootNode             JsonNode
+	 * @param node                 JsonValue
+	 * @param rootNode             JsonValue
 	 * @param instanceLocation     JsonNodePath
 	 * @param shouldValidateSchema boolean
 	 * @return a set of validation messages if shouldValidateSchema is true.
 	 */
-    func walk(executionContext: ExecutionContext, node: JsonNode, rootNode: JsonNode,
+    func walk(executionContext: ExecutionContext, node: JsonValue, rootNode: JsonValue,
             instanceLocation: JsonNodePath, shouldValidateSchema: Bool): Set<ValidationMessage>
 }

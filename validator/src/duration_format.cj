@@ -38,11 +38,7 @@ public class DurationFormat <: Format {
     }
 
     protected func isStrictValidation(validationContext: ValidationContext): Bool {
-        if (let Some(config) <- validationContext.getConfig()) {
-            config.isStrict("duration")
-        } else {
-            true
-        }
+        validationContext.getConfig().isStrict("duration")
     }
 
     public override func getName(): String {

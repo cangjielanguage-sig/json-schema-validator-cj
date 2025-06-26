@@ -4,6 +4,7 @@ import std.collection.Set
 import std.collection.HashSet
 import std.collection.ArrayList
 import jsonschemavalidator.exceptions.ValidationMessage
+import stdx.encoding.json.JsonValue
 
 /**
  * !!! STUB
@@ -25,7 +26,7 @@ public class JsonSchema <: BaseJsonValidator {
         validationContext: ValidationContext,
         schemaLocation: SchemaLocation,
         evaluationPath: JsonNodePath,
-        schemaNode: JsonNode,
+        schemaNode: JsonValue,
         parentSchema: ?JsonSchema,
         suppressSubSchemaRetrieval: Bool
     ) {
@@ -44,7 +45,7 @@ public class JsonSchema <: BaseJsonValidator {
     public init(
         schemaLocation: SchemaLocation,
         evaluationPath: JsonNodePath,
-        schemaNode: JsonNode,
+        schemaNode: JsonValue,
         parentSchema: ?JsonSchema,
         errorMessageType: ErrorMessageType,
         keyword: Keyword,
@@ -71,7 +72,7 @@ public class JsonSchema <: BaseJsonValidator {
     // cjlint-ignore -end !G.ITF.04
 
     // cjlint-ignore -start !G.FUN.02
-    public func resolve(schemaLocation: SchemaLocation, evaluationPath: JsonNodePath, schemaNode: JsonNode, parentSchema: ?JsonSchema, validationContext: ValidationContext): SchemaLocation {
+    public func resolve(schemaLocation: SchemaLocation, evaluationPath: JsonNodePath, schemaNode: JsonValue, parentSchema: ?JsonSchema, validationContext: ValidationContext): SchemaLocation {
         return SchemaLocation.of("", "")
     }
     // cjlint-ignore -end
@@ -102,5 +103,9 @@ public class JsonSchema <: BaseJsonValidator {
 
     public func getKeyword(): String {
         return "STUB: getKeyword()"
+    }
+
+    public func getParentSchema(): ?JsonSchema {
+        return this.parentSchema
     }
 }

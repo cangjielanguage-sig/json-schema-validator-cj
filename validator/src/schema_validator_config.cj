@@ -11,6 +11,7 @@ public class SchemaValidatorsConfig {
     private let messageSource: ?MessageSource
 
     private let strictness: HashMap<String, Bool> = HashMap<String, Bool>()
+    private let pathType: PathType = PathType.JSON_POINTER
 
     public init() {
         //TODO
@@ -50,6 +51,10 @@ public class SchemaValidatorsConfig {
 
     public func isFormatAssertionsEnabled(): Bool {
         true
+    }
+
+    public func getPathType(): PathType {
+        pathType
     }
 
     public static func builder(): SchemaValidatorsConfigBuilder {

@@ -1,6 +1,8 @@
 package jsonschemavalidator
 
 import std.collection.HashMap
+import stdx.encoding.json.JsonString
+import stdx.encoding.json.JsonValue
 
 public class JsonSchemaFactory {
     // cjlint-ignore -start !G.FUN.02
@@ -10,7 +12,7 @@ public class JsonSchemaFactory {
     }
 
     // cjlint-ignore -start !G.FUN.02
-    public func getSchema(schemaData: String, config: SchemaValidatorsConfig): JsonSchema {
+    public func getSchema(schemaLocation: SchemaLocation, config: SchemaValidatorsConfig): JsonSchema {
         // cjlint-ignore -end !G.FUN.02
         let validationContext = ValidationContext(
             JsonMetaSchemaBuilder("IRI").build(),
@@ -19,14 +21,14 @@ public class JsonSchemaFactory {
         )
         return JsonSchema(
             validationContext,
-            SchemaLocation.of("", ""),
+            schemaLocation,
             JsonNodePath.root(PathType.JSON_POINTER),
-            JsonNode(),
+            JsonString(String.empty),
             JsonSchema(
                 validationContext,
-                SchemaLocation.of("", ""),
+                SchemaLocation.of(String.empty, String.empty),
                 JsonNodePath.root(PathType.JSON_POINTER),
-                JsonNode(),
+                JsonString(String.empty),
                 Option.None,
                 false
             ),
@@ -35,7 +37,7 @@ public class JsonSchemaFactory {
     }
 
     public func create(validationContext: ValidationContext, schemaLocation: SchemaLocation,
-        evaluationPath: JsonNodePath, schemaNode: JsonNode, parentSchema: JsonSchema): JsonSchema {
+        evaluationPath: JsonNodePath, schemaNode: JsonValue, parentSchema: JsonSchema): JsonSchema {
         return JsonSchema(
             validationContext,
             schemaLocation,
