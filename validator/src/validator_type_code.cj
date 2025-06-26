@@ -3,6 +3,7 @@ package jsonschemavalidator
 import std.collection.ArrayList
 import std.collection.HashMap
 import std.collection.List
+import stdx.encoding.json.JsonValue
 
 
 /**
@@ -56,7 +57,7 @@ public class ValidatorTypeCode <: Keyword & ErrorMessageType & ToString {
          */
     }
 
-    public func newValidator(schemaLocation: SchemaLocation, evaluationPath: JsonNodePath, schemaNode: JsonNode,
+    public func newValidator(schemaLocation: SchemaLocation, evaluationPath: JsonNodePath, schemaNode: JsonValue,
             parentSchema: JsonSchema, validationContext: ValidationContext): JsonValidator {
         
         match (this.validatorFactory) {

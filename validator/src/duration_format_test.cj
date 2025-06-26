@@ -21,7 +21,7 @@ public class DurationFormatTest {
     private let validationContext = mock<ValidationContext>()
 
     init() {
-        @On(validationContext.getConfig()).returns(Option.Some(mockConfig))
+        @On(validationContext.getConfig()).returns(mockConfig)
     }
 
     /**

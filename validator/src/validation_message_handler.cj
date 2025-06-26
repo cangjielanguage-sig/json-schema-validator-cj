@@ -1,36 +1,39 @@
 package jsonschemavalidator
 
-import jsonschemavalidator.exceptions.ValidationMessage
+import std.collection.Set
+import std.collection.List
+import std.collection.Map
 import std.collection.HashMap
+import std.collection.map
+import std.collection.forEach
+import jsonschemavalidator.exceptions.ValidationMessage
+import stdx.encoding.json.JsonValue
+import stdx.encoding.json.JsonKind
+import stdx.encoding.json.JsonObject
 
 /**
- * !!! STUB
- * TODO: Implement this
- *
- * Validation message handler.
+ * Abstract base class for handling validation messages.
+ * Provides methods for creating and managing validation messages during JSON schema validation.
  */
 public abstract class ValidationMessageHandler {
     protected let errorMessageType: ?ErrorMessageType
     protected let errorMessageKeyword: ?String
-    protected let messageSource: MessageSource
     protected let keyword: ?Keyword
     protected let parentSchema: ?JsonSchema
     protected let schemaLocation: SchemaLocation
     protected let evaluationPath: JsonNodePath
     protected let evaluationParentSchema: ?JsonSchema
-    protected let errorMessage: ?HashMap<String, String>
+    protected let errorMessage: ?Map<String, String>
 
     protected init(
         errorMessageType: ?ErrorMessageType,
         errorMessageKeyword: ?String,
-        messageSource: MessageSource,
         keyword: ?Keyword,
         parentSchema: ?JsonSchema,
         schemaLocation: SchemaLocation,
         evaluationPath: JsonNodePath
     ) {
         this.errorMessageType = errorMessageType
-        this.messageSource = messageSource
         this.schemaLocation = schemaLocation
         this.evaluationPath = evaluationPath
         this.parentSchema = parentSchema
@@ -42,7 +45,7 @@ public abstract class ValidationMessageHandler {
         errorMessage = if (let Some(k) <- keyword) {
             // cjlint-ignore -end !G.VAR.02
             if (let Some(errorMessageKeyword) <- errorMessageKeyword && let Some(parentSchema) <- parentSchema) {
-                Option.Some(getErrorMessage(errorMessageKeyword, parentSchema.getSchemaNode(), k.getValue()))
+                Option.Some(__getErrorMessage(errorMessageKeyword, parentSchema.getSchemaNode(), parentSchema, k.getValue()))
             } else {
                 Option.None
             }
@@ -54,7 +57,6 @@ public abstract class ValidationMessageHandler {
     public init(
         errorMessageType: ?ErrorMessageType,
         errorMessageKeyword: String,
-        messageSource: MessageSource,
         // cjlint-ignore -start !G.ITF.04
         keyword: Keyword,
         // cjlint-ignore -end !G.ITF.04
@@ -66,7 +68,6 @@ public abstract class ValidationMessageHandler {
     ) {
         this.errorMessageType = errorMessageType
         this.errorMessageKeyword = errorMessageKeyword
-        this.messageSource = messageSource
         this.keyword = keyword
         this.parentSchema = parentSchema
         this.schemaLocation = schemaLocation
@@ -75,17 +76,85 @@ public abstract class ValidationMessageHandler {
         this.errorMessage = errorMessage
     }
 
-    // TODO
-    // cjlint-ignore -start !G.FUN.02
-    private static func getErrorMessage(errorMessageKeyword: ?String, schemaNode: JsonNode, keyword: ?String): HashMap<String,
-        String> {
-        HashMap<String, String>()
+    // cjlint-ignore -start !G.ITF.04
+    public func getErrorMessage(errorMessageKeyword: String, schemaNode: JsonValue, keyword: String): Map<String, String> {
+        return __getErrorMessage(errorMessageKeyword, schemaNode, this.parentSchema, keyword)
     }
-    // cjlint-ignore -end !G.FUN.02
+    // cjlint-ignore -end !G.ITF.04
 
-    // TODO
-    // cjlint-ignore -start !G.FUN.02
-    public func handle(message: ValidationMessage): Unit {
+    /**
+     * Gets the error message for the given key.
+     * Returns the message from the schema or errorMessage map, or the key itself if not found.
+     */
+     // cjlint-ignore -start !G.FUN.01
+     // cjlint-ignore -start !G.ITF.04
+    private static func __getErrorMessage(errorMessageKeyword: String, schemaNode: JsonValue, parentSchema: ?JsonSchema, keyword: String): Map<String, String> {
+        // First try to get message from schema using getMessageNode
+
+        let message = getMessageNode(errorMessageKeyword, schemaNode, parentSchema, keyword)
+        match (message) {
+            case Some(messageNode) =>
+                match (messageNode.kind()) {
+                    case JsonKind.JsObject =>
+                    let messageObject = messageNode.asObject()
+                    if (let Some(messageNode) <- messageObject.get(keyword)) {
+                        match (messageNode.kind()) {
+                            case JsonKind.JsObject =>
+                                let result = HashMap<String, String>()
+                                ((messageNode as JsonObject)?.getFields() ?? HashMap<String, JsonValue>()) |> 
+                                    map { entry: (String, JsonValue) => (entry[0], entry[1].toJsonString())} |> 
+                                        forEach { entry: (String, String) => result[entry[0]] = entry[1]}
+                                return result
+                            case JsonKind.JsString | JsonKind.JsInt | JsonKind.JsFloat | JsonKind.JsBool =>
+                                return HashMap<String, String>(Array<(String, String)>(1, repeat: ("", messageNode.toJsonString())))
+                            case _ =>
+                                return HashMap<String, String>()
+                        }
+                    } else {
+                        return HashMap<String, String>()
+                    }
+                case _ => return HashMap<String, String>()
+            }
+            case None =>
+                return HashMap<String, String>()
+        }
+        return HashMap<String, String>()
     }
-    // cjlint-ignore -end !G.FUN.02
+
+    // cjlint-ignore -end
+    // cjlint-ignore -end !G.ITF.04
+
+    /**
+     * Gets the message node for the given key.
+     * Returns a JsonNode containing the message, or null if not found.
+     */
+    protected static func getMessageNode(errorMessageKeyword: String, schemaNode: JsonValue, parentSchema: ?JsonSchema,
+        pname: String): ?JsonValue {
+        match (schemaNode.kind()) {
+            case JsonKind.JsObject =>
+                let schemaObject = schemaNode.asObject()
+                if (let Some(message) <- schemaObject.get(errorMessageKeyword)) {
+                    match (message.kind()) {
+                        case JsonKind.JsObject =>
+                            let messageObject = message.asObject()
+                            if (let Some(pname) <- messageObject.get(pname)) {
+                                return pname
+                            }
+                        case _ => None
+                    }
+                }
+                if (schemaObject.get(errorMessageKeyword).isNone()) {
+                    if (let Some(ps) <- parentSchema) {
+                        if (let Some(psn) <- (ps.schemaNode as JsonObject)?.get(errorMessageKeyword)) {
+                            return psn
+                        } 
+                        return getMessageNode(errorMessageKeyword, ps.schemaNode, ps.getParentSchema(), pname)
+                    } else {
+                        return None
+                    }
+                }
+            case _ => None
+        }
+        return None
+    }
 }

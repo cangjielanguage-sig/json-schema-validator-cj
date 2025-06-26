@@ -1,6 +1,7 @@
 package jsonschemavalidator
 
 import std.collection.concurrent.ConcurrentHashMap
+import stdx.encoding.json.JsonValue
 
 public class ValidationContext {
     private let metaSchema: JsonMetaSchema
@@ -45,7 +46,7 @@ public class ValidationContext {
         this.dynamicAnchors = dynamicAnchors
     }
 
-    public func newSchema(schemaLocation: SchemaLocation, evaluationPath: JsonNodePath, schemaNode: JsonNode,
+    public func newSchema(schemaLocation: SchemaLocation, evaluationPath: JsonNodePath, schemaNode: JsonValue,
         parentSchema: JsonSchema): JsonSchema {
         return getJsonSchemaFactory().create(this, schemaLocation, evaluationPath, schemaNode, parentSchema)
     }
@@ -54,7 +55,7 @@ public class ValidationContext {
         schemaLocation: SchemaLocation,
         evaluationPath: JsonNodePath,
         keyword: String,
-        schemaNode: JsonNode,
+        schemaNode: JsonValue,
         parentSchema: JsonSchema
     ): JsonValidator {
         metaSchema.newValidator(this, schemaLocation, evaluationPath, keyword, schemaNode, parentSchema)
@@ -68,7 +69,7 @@ public class ValidationContext {
         jsonSchemaFactory
     }
 
-    public func getConfig(): ?SchemaValidatorsConfig {
+    public func getConfig(): SchemaValidatorsConfig {
         config
     }
 

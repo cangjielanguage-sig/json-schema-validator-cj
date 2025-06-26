@@ -1,5 +1,7 @@
 package jsonschemavalidator
 
+import stdx.encoding.json.JsonValue
+
 /**
  * Represents a keyword.
  */
@@ -23,6 +25,6 @@ public interface Keyword {
      * @throws JsonSchemaException the exception
      * @throws Exception the exception
      */
-    func newValidator(schemaLocation: SchemaLocation, evaluationPath: JsonNodePath, schemaNode: JsonNode,
+    func newValidator(schemaLocation: SchemaLocation, evaluationPath: JsonNodePath, schemaNode: JsonValue,
             parentSchema: JsonSchema, validationContext: ValidationContext): JsonValidator
 }

@@ -1,6 +1,7 @@
 package jsonschemavalidator
 
 import std.collection.HashMap
+import stdx.encoding.json.JsonValue
 
 public abstract class BaseFormatJsonValidator <: BaseJsonValidator {
     protected let assertionsEnabled: Bool
@@ -8,7 +9,7 @@ public abstract class BaseFormatJsonValidator <: BaseJsonValidator {
     public init(
         schemaLocation: SchemaLocation,
         evaluationPath: JsonNodePath,
-        schemaNode: JsonNode,
+        schemaNode: JsonValue,
         parentSchema: JsonSchema,
         // cjlint-ignore -start !G.ITF.04
         errorMessageType: ErrorMessageType,

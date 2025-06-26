@@ -5,6 +5,7 @@ import std.collection.Map
 import std.collection.HashMap
 import jsonschemavalidator.exceptions.ValidationMessage
 import jsonschemavalidator.exceptions.JsonSchemaException
+import stdx.encoding.json.JsonValue
 
 
 // cjlint-ignore -start !G.ITF.04
@@ -182,7 +183,7 @@ public class JsonMetaSchema {
      * @return the validator
      */
     public func newValidator(validationContext: ValidationContext, schemaLocation: SchemaLocation,
-            evaluationPath: JsonNodePath, keyword: String, schemaNode: JsonNode, parentSchema: JsonSchema): JsonValidator {
+            evaluationPath: JsonNodePath, keyword: String, schemaNode: JsonValue, parentSchema: JsonSchema): JsonValidator {
 
         let kwOption = this.keywords.get(keyword)
         match (kwOption) {
