@@ -1,10 +1,7 @@
-package jsonschemavalidator.annotation
+package jsonschemavalidator
 
 import std.unittest.*
 import std.unittest.testmacro.*
-import jsonschemavalidator.JsonNodePath
-import jsonschemavalidator.PathType
-import jsonschemavalidator.SchemaLocation
 import stdx.encoding.json.JsonString
 import std.collection.ArrayList
 import std.collection.HashSet
@@ -32,11 +29,11 @@ public class JsonNodeAnnotationsTest {
         annotations.add(ann1)
         annotations.add(ann2)
         annotations.add(ann3)
-        let list1 = annotations.getAnnotations(ann1.getInstanceLocation())
+        let list1 = annotations.getAnnotations(ann1.getInstanceLocation().getOrThrow())
         @Assert(list1.size, 2)
         @Assert(list1.get(0), ann1)
         @Assert(list1.get(1), ann2)
-        let list2 = annotations.getAnnotations(ann3.getInstanceLocation())
+        let list2 = annotations.getAnnotations(ann3.getInstanceLocation().getOrThrow())
         @Assert(list2.size, 1)
         @Assert(list2.get(0), ann3)
     }
@@ -62,13 +59,13 @@ public class JsonNodeAnnotationsTest {
         let ann2 = makeAnnotation("/foo/bar", "kw2", "val2")
         annotations.add(ann1)
         annotations.add(ann2)
-        let byKw1 = annotations.getAnnotations(ann1.getInstanceLocation(), "kw1")
+        let byKw1 = annotations.getAnnotations(ann1.getInstanceLocation().getOrThrow(), "kw1")
         @Assert(byKw1.size, 1)
         @Assert(byKw1.get(0).getOrThrow().toString(), ann1.toString())
-        let byKw2 = annotations.getAnnotations(ann1.getInstanceLocation(), "kw2")
+        let byKw2 = annotations.getAnnotations(ann1.getInstanceLocation().getOrThrow(), "kw2")
         @Assert(byKw2.size, 1)
         @Assert(byKw2.get(0).getOrThrow().toString(), ann2.toString())
-        let byKwNone = annotations.getAnnotations(ann1.getInstanceLocation(), "none")
+        let byKwNone = annotations.getAnnotations(ann1.getInstanceLocation().getOrThrow(), "none")
         @Assert(byKwNone.isEmpty(), true)
     }
 
@@ -77,9 +74,9 @@ public class JsonNodeAnnotationsTest {
         let annotations = JsonNodeAnnotations()
         let ann1 = makeAnnotation("/foo/bar", "kw1", "val1")
         annotations.add(ann1)
-        @Assert(annotations.hasAnnotations(ann1.getInstanceLocation()), true)
-        @Assert(annotations.hasAnnotations(ann1.getInstanceLocation(), "kw1"), true)
-        @Assert(annotations.hasAnnotations(ann1.getInstanceLocation(), "kw2"), false)
+        @Assert(annotations.hasAnnotations(ann1.getInstanceLocation().getOrThrow()), true)
+        @Assert(annotations.hasAnnotations(ann1.getInstanceLocation().getOrThrow(), "kw1"), true)
+        @Assert(annotations.hasAnnotations(ann1.getInstanceLocation().getOrThrow(), "kw2"), false)
         @Assert(annotations.hasAnnotations(JsonNodePath.fromString("/none", PathType.JSON_POINTER)), false)
     }
 
@@ -90,8 +87,8 @@ public class JsonNodeAnnotationsTest {
         let ann2 = makeAnnotation("/foo/bar", "kw2", "val2")
         annotations.add(ann1)
         annotations.add(ann2)
-        annotations.removeAnnotations(ann1.getInstanceLocation())
-        @Assert(annotations.getAnnotations(ann1.getInstanceLocation()).isEmpty(), true)
+        annotations.removeAnnotations(ann1.getInstanceLocation().getOrThrow())
+        @Assert(annotations.getAnnotations(ann1.getInstanceLocation().getOrThrow()).isEmpty(), true)
     }
 
     @TestCase
@@ -101,8 +98,8 @@ public class JsonNodeAnnotationsTest {
         let ann2 = makeAnnotation("/foo/bar", "kw2", "val2")
         annotations.add(ann1)
         annotations.add(ann2)
-        annotations.removeAnnotations(ann1.getInstanceLocation(), "kw1")
-        let remaining = annotations.getAnnotations(ann1.getInstanceLocation())
+        annotations.removeAnnotations(ann1.getInstanceLocation().getOrThrow(), "kw1")
+        let remaining = annotations.getAnnotations(ann1.getInstanceLocation().getOrThrow())
         @Assert(remaining.size, 1)
         @Assert(remaining.get(0).getOrThrow().toString(), ann2.toString())
     }

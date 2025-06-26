@@ -4,6 +4,8 @@ import std.unicode.UnicodeStringExtension
 import std.collection.Map
 import std.collection.HashMap
 import stdx.encoding.json.JsonValue
+import stdx.encoding.json.JsonObject
+import stdx.encoding.json.JsonKind
 
 
 // cjlint-ignore -start !G.ITF.04
@@ -121,11 +123,11 @@ public class JsonMetaSchema {
         return this.idKeyword
     }
 
-    public func readId(schemaNode: JsonNode): Option<String> {
+    public func readId(schemaNode: JsonValue): Option<String> {
         return readText(schemaNode, this.idKeyword)
     }
 
-    public func readAnchor(schemaNode: JsonNode): Option<String> {
+    public func readAnchor(schemaNode: JsonValue): Option<String> {
         let supportsAnchor: Bool = this.keywords.contains("$anchor")
         if (supportsAnchor) {
             return readText(schemaNode, "$anchor")
@@ -133,7 +135,7 @@ public class JsonMetaSchema {
         return Option<String>.None
     }
 
-    public func readDynamicAnchor(schemaNode: JsonNode): Option<String> {
+    public func readDynamicAnchor(schemaNode: JsonValue): Option<String> {
         let supportsDynamicAnchor: Bool = this.keywords.contains("$dynamicAnchor")
         if (supportsDynamicAnchor) {
             return readText(schemaNode, "$dynamicAnchor")
@@ -141,12 +143,8 @@ public class JsonMetaSchema {
         return Option<String>.None
     }
 
-    static private func readText(node: JsonNode, field: String): Option<String> {
-        let fieldNode = node.get(field)
-        match (fieldNode) {
-            case Option<JsonNode>.None => return Option<String>.None
-            case Option<JsonNode>.Some(t: JsonNode) => return t.textValue()
-        }
+    static private func readText(value: JsonValue, field: String): Option<String> {
+        value.tryStringField(field)
     }
 
     public func getIri(): String {

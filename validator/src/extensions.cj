@@ -1,9 +1,7 @@
 package jsonschemavalidator
 
 import std.collection.HashMap
-
-// It is unable to specify extensions without a class declaration
-private class Extension {}
+import stdx.encoding.json.JsonValue
 
 extend<T> HashMap<String, T> where T <: Any {
     public func hashCode(): Int64 {
@@ -23,5 +21,20 @@ extend<T> Array<T> where T <: Any {
             hasher.write((item as Hashable).hashCode())
         }
         return hasher.finish()
+    }
+}
+
+extend<T> Option<T> where T <: Any {
+    public func equals(other: Option<T>): Bool {
+        if (let Some(value) <- this && let Some(otherValue) <- other) {
+            if (value is Hashable && otherValue is Hashable) {
+                return (otherValue as Hashable).hashCode() == (value as Hashable).hashCode()
+            }
+            if (value is JsonValue && otherValue is JsonValue) {
+                return (otherValue as JsonValue).toString() == (value as JsonValue).toString()
+            }
+            return false
+        }
+        return false
     }
 }

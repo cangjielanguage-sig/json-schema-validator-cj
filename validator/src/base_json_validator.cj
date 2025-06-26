@@ -252,4 +252,12 @@ abstract class BaseJsonValidator <: ValidationMessageHandler & JsonValidator {
             case _ => return None
         }
     }
+
+    public open func getEvaluationPath(): JsonNodePath {
+        return evaluationPath
+    }
+
+    public open func getSchemaLocation(): SchemaLocation {
+        return schemaLocation
+    }
 }
