@@ -9,7 +9,7 @@ import std.collection.ArrayList
 import std.collection.HashMap
 import stdx.encoding.json.JsonValue
 import stdx.encoding.json.JsonObject
-import jsonschemavalidator.exceptions.ValidationMessage
+import jsonschemavalidator.ValidationMessage
 import jsonschemavalidator.ExecutionContext
 import jsonschemavalidator.JsonNodePath
 import jsonschemavalidator.JsonSchema
