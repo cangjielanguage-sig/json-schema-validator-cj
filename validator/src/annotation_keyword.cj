@@ -35,13 +35,14 @@ public class AnnotationKeywordValidator <: AbstractJsonValidator {
         // cjlint-ignore -end !G.ITF.04
         if (collectAnnotations(executionContext)) {
             if (let Some(annotationValue) <- getAnnotationValue(getSchemaNode())) {
-                let builder = JsonNodeAnnotationBuilder()
-                    .setKeyword(getKeyword())
-                    .setSchemaLocation(getSchemaLocation())
-                    .setEvaluationPath(getEvaluationPath())
-                    .setInstanceLocation(instanceLocation)
-                    .setValue(annotationValue)
-                executionContext.getAnnotations().add(builder.build())
+                let annotation = JsonNodeAnnotation(
+                    instanceLocation, 
+                    getSchemaLocation(), 
+                    getEvaluationPath(), 
+                    getKeyword(), 
+                    annotationValue
+                )
+                executionContext.getAnnotations().add(annotation)
             }
         }
         return HashSet<ValidationMessage>()

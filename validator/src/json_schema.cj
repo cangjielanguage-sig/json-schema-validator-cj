@@ -92,7 +92,9 @@ public class JsonSchema <: BaseJsonValidator {
         contextValues.add("actual_value_added_to_context2")
         collectorContext.add("sampleCollector", contextValues)
 
-        return ValidationResult(HashSet<ValidationMessage>(), collectorContext)
+        let executionContext = ExecutionContext(ExecutionConfig(), collectorContext)   
+
+        return ValidationResult(HashSet<ValidationMessage>(), executionContext)
     }
 
     public func getSchemaLocation(): SchemaLocation {

@@ -1,4 +1,4 @@
-package jsonschemavalidator.walk
+package jsonschemavalidator
 
 import std.collection.Set
 import std.collection.HashMap
@@ -7,11 +7,7 @@ import std.collection.filter
 import std.collection.map
 import std.collection.flatMap
 import stdx.encoding.json.JsonValue
-import jsonschemavalidator.ValidationMessage
-import jsonschemavalidator.ExecutionContext
-import jsonschemavalidator.JsonNodePath
-import jsonschemavalidator.JsonSchema
-import jsonschemavalidator.JsonValidator
+
 
 /**
  * Default implementation of WalkListenerRunner for keyword listeners.
@@ -20,7 +16,7 @@ import jsonschemavalidator.JsonValidator
  * It maintains a map of registered listeners and executes them in sequence.
  */
 public class DefaultKeywordWalkListenerRunner <: AbstractWalkListenerRunner {
-    private static const ALL_KEYWORD = "jsonschemavalidator.AllKeywordWalkListener"
+
 
     private let walkListeners: HashMap<String, Collection<JsonSchemaWalkListener>>
 
@@ -69,7 +65,7 @@ public class DefaultKeywordWalkListenerRunner <: AbstractWalkListenerRunner {
         let preWalkResult = runPreWalkListeners(walkListeners.get(keyword) ?? ArrayList<JsonSchemaWalkListener>(),
             walkEvent)
         if (preWalkResult) {
-            runPreWalkListeners(walkListeners.get(ALL_KEYWORD) ?? ArrayList<JsonSchemaWalkListener>(), walkEvent)
+            runPreWalkListeners(walkListeners.get(SchemaValidatorsConfig.ALL_KEYWORD) ?? ArrayList<JsonSchemaWalkListener>(), walkEvent)
         }
         return preWalkResult
     }
@@ -110,7 +106,7 @@ public class DefaultKeywordWalkListenerRunner <: AbstractWalkListenerRunner {
 
         runPostWalkListeners(walkListeners.get(keyword) ?? ArrayList<JsonSchemaWalkListener>(), walkEvent,
             validationMessages)
-        runPostWalkListeners(walkListeners.get(ALL_KEYWORD) ?? ArrayList<JsonSchemaWalkListener>(), walkEvent,
+        runPostWalkListeners(walkListeners.get(SchemaValidatorsConfig.ALL_KEYWORD) ?? ArrayList<JsonSchemaWalkListener>(), walkEvent,
             validationMessages)
     }
     // cjlint-ignore -end !G.FUN.01

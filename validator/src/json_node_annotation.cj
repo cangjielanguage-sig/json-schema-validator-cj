@@ -9,11 +9,11 @@ import stdx.encoding.json.JsonValue
  * in both the instance document and the schema.
  */
 public class JsonNodeAnnotation <: Hashable & Equatable<JsonNodeAnnotation> {
-    private let instanceLocation: ?JsonNodePath
-    private let schemaLocation: ?SchemaLocation
-    private let evaluationPath: ?JsonNodePath
-    private let keyword: ?String
-    private let value: ?JsonValue
+    private let instanceLocation: JsonNodePath
+    private let schemaLocation: SchemaLocation
+    private let evaluationPath: JsonNodePath
+    private let keyword: String
+    private let value: JsonValue
 
     /**
      * Creates a new JsonNodeAnnotation.
@@ -24,8 +24,7 @@ public class JsonNodeAnnotation <: Hashable & Equatable<JsonNodeAnnotation> {
      * @param keyword the keyword that produced this annotation
      * @param value the value of the annotation
      */
-    public init(instanceLocation: ?JsonNodePath, schemaLocation: ?SchemaLocation, evaluationPath: ?JsonNodePath,
-        keyword: ?String, value: ?JsonValue) {
+    public init(instanceLocation: JsonNodePath, schemaLocation: SchemaLocation, evaluationPath: JsonNodePath, keyword: String, value: JsonValue) {
         this.instanceLocation = instanceLocation
         this.schemaLocation = schemaLocation
         this.evaluationPath = evaluationPath
@@ -36,59 +35,57 @@ public class JsonNodeAnnotation <: Hashable & Equatable<JsonNodeAnnotation> {
     /**
      * Returns the location in the instance document.
      */
-    public func getInstanceLocation(): ?JsonNodePath {
-        instanceLocation
+    public func getInstanceLocation(): JsonNodePath {
+        return this.instanceLocation
     }
 
     /**
      * Returns the location in the schema.
      */
-    public func getSchemaLocation(): ?SchemaLocation {
-        schemaLocation
+    public func getSchemaLocation(): SchemaLocation {
+        return this.schemaLocation
     }
 
     /**
      * Returns the evaluation path.
      */
-    public func getEvaluationPath(): ?JsonNodePath {
-        evaluationPath
+    public func getEvaluationPath(): JsonNodePath {
+        return this.evaluationPath
     }
 
     /**
      * Returns the keyword that produced this annotation.
      */
-    public func getKeyword(): ?String {
-        keyword
+    public func getKeyword(): String {
+        return this.keyword
     }
 
     /**
      * Returns the value of the annotation.
      */
-    public func getValue(): ?JsonValue {
-        value
+    public func getValue(): JsonValue {
+        return this.value
     }
 
     /**
      * Equality check.
      */
     public operator func ==(other: JsonNodeAnnotation): Bool {
-        if (!value.equals(other.value)) {
-            return false
-        }
         return this.instanceLocation == other.instanceLocation &&
-            this.schemaLocation == other.schemaLocation &&
-            this.evaluationPath == other.evaluationPath &&
-            this.keyword == other.keyword
-        }
+               this.schemaLocation == other.schemaLocation &&
+               this.evaluationPath == other.evaluationPath &&
+               this.keyword == other.keyword &&
+               this.value.toJsonString() == other.value.toJsonString()
+    }
 
     /**
      * Hash code.
      */
     public func hashCode(): Int64 {
         var hasher = DefaultHasher()
-        hasher.write(this.instanceLocation?.toString() ?? "")
+        hasher.write(this.instanceLocation.toString())
         hasher.write(this.schemaLocation.toString())
-        hasher.write(this.evaluationPath?.toString() ?? "")
+        hasher.write(this.evaluationPath.toString())
         hasher.write(this.keyword.toString())
         hasher.write(this.value.toString())
         return hasher.finish()
@@ -100,62 +97,12 @@ public class JsonNodeAnnotation <: Hashable & Equatable<JsonNodeAnnotation> {
     public func toString(): String {
         return """
         JsonNodeAnnotation {
-            instanceLocation: ${this.instanceLocation?.toString()},
-            schemaLocation: ${this
-            .schemaLocation
-            .toString()},
-            evaluationPath: ${this.evaluationPath?.toString()},
-            keyword: ${this
-            .keyword},
-            value: ${value.toString()}
+            instanceLocation: ${this.instanceLocation.toString()},
+            schemaLocation: ${this.schemaLocation.toString()},
+            evaluationPath: ${this.evaluationPath.toString()},
+            keyword: ${this.keyword},
+            value: ${this.value.toString()}
         }
         """
     }
-}
-
-public class JsonNodeAnnotationBuilder {
-    private var instanceLocation: ?JsonNodePath = Option.None
-    private var schemaLocation: ?SchemaLocation = Option.None
-    private var evaluationPath: ?JsonNodePath = Option.None
-    private var keyword: ?String = Option.None
-    private var value: ?JsonValue = Option.None
-
-    public func setKeyword(keyword: Keyword): JsonNodeAnnotationBuilder {
-        this.keyword = keyword.getValue()
-        this
-    }
-    public func setKeyword(keyword: String): JsonNodeAnnotationBuilder {
-        this.keyword = keyword
-        this
-    }
-
-    public func setInstanceLocation(instanceLocation: JsonNodePath): JsonNodeAnnotationBuilder {
-        this.instanceLocation = instanceLocation
-        this
-    }
-
-    public func setSchemaLocation(schemaLocation: SchemaLocation): JsonNodeAnnotationBuilder {
-        this.schemaLocation = schemaLocation
-        this
-    }
-
-    public func setEvaluationPath(evaluationPath: JsonNodePath): JsonNodeAnnotationBuilder {
-        this.evaluationPath = evaluationPath
-        this
-    }
-
-    public func setValue(value: JsonValue): JsonNodeAnnotationBuilder {
-        this.value = value
-        this
-    }
-
-    public func build(): JsonNodeAnnotation {
-        return JsonNodeAnnotation(
-            instanceLocation,
-            schemaLocation,
-            evaluationPath,
-            keyword,
-            value
-        )
-    }
-}
+} 

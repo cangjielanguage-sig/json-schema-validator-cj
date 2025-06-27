@@ -1,4 +1,4 @@
-package jsonschemavalidator.walk
+package jsonschemavalidator
 
 /**
  * Enumeration representing the flow control for schema walking.

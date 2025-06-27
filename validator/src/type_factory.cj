@@ -37,7 +37,7 @@ public class TypeFactory {
                 } else {
                     if (let Some(conf) <- config) {
                         let canConvertToExactIntegral = node?.canConvertToExactIntegral() ?? false
-                        if (conf.isJavaSemantics() || conf.isLosslessNarrowing() && canConvertToExactIntegral) {
+                        if (conf.isLosslessNarrowing() && canConvertToExactIntegral) {
                             JsonType.INTEGER
                         } else {
                             JsonType.NUMBER

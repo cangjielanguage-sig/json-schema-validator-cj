@@ -25,11 +25,10 @@ public class JsonNodeAnnotations {
      * @param annotation the annotation to add
      */
     public func add(annotation: JsonNodeAnnotation): Unit {
-        if (let Some(path) <- annotation.getInstanceLocation()) {
-            let pathAnnotations = annotations.get(path).getOrDefault() { ArrayList<JsonNodeAnnotation>() }
-            pathAnnotations.add(annotation)
-            annotations.add(path, pathAnnotations)
-        }
+        let path = annotation.getInstanceLocation()
+        let pathAnnotations = annotations.get(path).getOrDefault() {ArrayList<JsonNodeAnnotation>()}
+        pathAnnotations.add(annotation)
+        annotations.add(path, pathAnnotations)
     }
 
     /**
@@ -50,7 +49,7 @@ public class JsonNodeAnnotations {
      * @return a list of annotations for the path, or an empty list if none exist
      */
     public func getAnnotations(path: JsonNodePath): List<JsonNodeAnnotation> {
-        return this.annotations.get(path).getOrDefault() { ArrayList<JsonNodeAnnotation>() }
+        return this.annotations.get(path).getOrDefault() {ArrayList<JsonNodeAnnotation>()}
     }
 
     /**
@@ -155,5 +154,4 @@ public class JsonNodeAnnotations {
     public func isEmpty(): Bool {
         return this.annotations.isEmpty()
     }
-
-} 
+}

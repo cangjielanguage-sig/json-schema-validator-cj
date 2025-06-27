@@ -1,15 +1,10 @@
-package jsonschemavalidator.walk
+package jsonschemavalidator
 
 import std.unittest.testmacro.Test
 import std.unittest.testmacro.Assert
 import std.unittest.mock.mock
 import stdx.encoding.json.JsonValue
 import stdx.encoding.json.JsonObject
-import jsonschemavalidator.ExecutionContext
-import jsonschemavalidator.JsonNodePath
-import jsonschemavalidator.JsonSchema
-import jsonschemavalidator.JsonValidator
-import jsonschemavalidator.PathType
 
 @Test
 public class WalkEventTest {

@@ -3,7 +3,7 @@ package jsonschemavalidator
 import std.collection.HashMap
 import std.collection.Map
 import std.collection.map
-import std.collection.forEach
+import std.collection.collectHashMap
 import stdx.encoding.json.JsonValue
 import stdx.encoding.json.JsonKind
 import stdx.encoding.json.JsonObject
@@ -42,7 +42,7 @@ public abstract class ValidationMessageHandler {
         errorMessage = if (let Some(k) <- keyword) {
             // cjlint-ignore -end !G.VAR.02
             if (let Some(errorMessageKeyword) <- errorMessageKeyword && let Some(parentSchema) <- parentSchema) {
-                Option.Some(__getErrorMessage(errorMessageKeyword, parentSchema.getSchemaNode(), parentSchema, k.getValue()))
+                Option.Some(getErrorMessageInternal(errorMessageKeyword, parentSchema.getSchemaNode(), parentSchema, k.getValue()))
             } else {
                 Option.None
             }
@@ -75,9 +75,26 @@ public abstract class ValidationMessageHandler {
 
     // cjlint-ignore -start !G.ITF.04
     public func getErrorMessage(errorMessageKeyword: String, schemaNode: JsonValue, keyword: String): Map<String, String> {
-        return __getErrorMessage(errorMessageKeyword, schemaNode, this.parentSchema, keyword)
+        return getErrorMessageInternal(errorMessageKeyword, schemaNode, this.parentSchema, keyword)
     }
     // cjlint-ignore -end !G.ITF.04
+
+    /**
+     * Creates a MessageSourceValidationMessageBuilder for building validation messages.
+     * Uses DefaultMessageSource.getInstance() to get the MessageSource.
+     *
+     * @return a MessageSourceValidationMessageBuilder
+     * @throws FailFastAssertionException when failFast is true in the observer callback
+     */
+    public func message(): MessageSourceValidationMessageBuilder {
+        return MessageSourceValidationMessage.builder(
+            DefaultMessageSource.getInstance(),
+            this.errorMessage,
+            { validationMessage, failFast =>  
+                if (failFast) {throw FailFastAssertionException(validationMessage)}
+            }
+        )
+    }
 
     /**
      * Gets the error message for the given key.
@@ -85,7 +102,7 @@ public abstract class ValidationMessageHandler {
      */
      // cjlint-ignore -start !G.FUN.01
      // cjlint-ignore -start !G.ITF.04
-    private static func __getErrorMessage(errorMessageKeyword: String, schemaNode: JsonValue, parentSchema: ?JsonSchema, keyword: String): Map<String, String> {
+    private static func getErrorMessageInternal(errorMessageKeyword: String, schemaNode: JsonValue, parentSchema: ?JsonSchema, keyword: String): Map<String, String> {
         // First try to get message from schema using getMessageNode
 
         let message = getMessageNode(errorMessageKeyword, schemaNode, parentSchema, keyword)
@@ -97,11 +114,9 @@ public abstract class ValidationMessageHandler {
                     if (let Some(messageNode) <- messageObject.get(keyword)) {
                         match (messageNode.kind()) {
                             case JsonKind.JsObject =>
-                                let result = HashMap<String, String>()
-                                ((messageNode as JsonObject)?.getFields() ?? HashMap<String, JsonValue>()) |>
+                                return ((messageNode as JsonObject)?.getFields() ?? HashMap<String, JsonValue>()) |>
                                     map { entry: (String, JsonValue) => (entry[0], entry[1].toJsonString())} |>
-                                        forEach { entry: (String, String) => result[entry[0]] = entry[1]}
-                                return result
+                                        collectHashMap
                             case JsonKind.JsString | JsonKind.JsInt | JsonKind.JsFloat | JsonKind.JsBool =>
                                 return HashMap<String, String>(Array<(String, String)>(1, repeat: ("", messageNode.toJsonString())))
                             case _ =>

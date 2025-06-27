@@ -1,6 +1,10 @@
 package jsonschemavalidator
 
+import std.deriving.Derive
+import std.core.Hashable
+import std.core.Comparable
 
+@Derive[Hashable, Comparable]
 public enum VersionFlag {
         | V4
         | V6
@@ -38,14 +42,6 @@ public enum VersionFlag {
                 case id == SchemaId.V202012 => Option<VersionFlag>.Some(VersionFlag.V202012)
                 case _ => Option.None
             }
-        }
-
-        public operator func ==(other: VersionFlag): Bool {
-            this == other
-        }
-
-        public operator func !=(other: VersionFlag): Bool {
-            this != other
         }
     }
 

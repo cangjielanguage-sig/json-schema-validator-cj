@@ -1,13 +1,8 @@
-package jsonschemavalidator.walk
+package jsonschemavalidator
 
 import std.collection.Set
 import std.collection.List
 import stdx.encoding.json.JsonValue
-import jsonschemavalidator.ValidationMessage
-import jsonschemavalidator.ExecutionContext
-import jsonschemavalidator.JsonNodePath
-import jsonschemavalidator.JsonSchema
-import jsonschemavalidator.JsonValidator
 
 /**
  * Abstract implementation of WalkListenerRunner that provides common functionality

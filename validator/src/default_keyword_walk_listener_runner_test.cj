@@ -1,4 +1,4 @@
-package jsonschemavalidator.walk
+package jsonschemavalidator
 
 import std.unittest.testmacro.Test
 import std.unittest.testmacro.Assert
@@ -6,23 +6,18 @@ import std.unittest.mock.mock
 import std.collection.HashSet
 import std.collection.Set
 import std.collection.ArrayList
+import std.collection.HashMap
 import stdx.encoding.json.JsonValue
 import stdx.encoding.json.JsonObject
-import jsonschemavalidator.ValidationMessage
-import jsonschemavalidator.ExecutionContext
-import jsonschemavalidator.JsonNodePath
-import jsonschemavalidator.JsonSchema
-import jsonschemavalidator.JsonValidator
-import jsonschemavalidator.PathType
 
 @Test
-public class DefaultItemWalkListenerRunnerTest {
-    private var testListener1: TestWalkListener = TestWalkListener()
-    private let testListener2: TestWalkListener = TestWalkListener()
+public class DefaultKeywordWalkListenerRunnerTest {
+    private var testListener1 = TestWalkListener()
+    private let testListener2 = TestWalkListener()
 
     @TestCase
     public func testRunPreWalkListenersWithNoListeners(): Unit {
-        let emptyRunner = DefaultItemWalkListenerRunner(ArrayList<JsonSchemaWalkListener>())
+        let emptyRunner = DefaultKeywordWalkListenerRunner(HashMap<String, Collection<JsonSchemaWalkListener>>())
 
         let executionContext = ExecutionContext()
         let keyword = "test-keyword"
@@ -50,10 +45,14 @@ public class DefaultItemWalkListenerRunnerTest {
         let listeners = ArrayList<JsonSchemaWalkListener>()
         listeners.add(testListener1)
         listeners.add(testListener2)
+
+        let listenersMap = HashMap<String, Collection<JsonSchemaWalkListener>>()
+        listenersMap["test-keyword"] = listeners
+
         testListener1.reset()
         testListener2.reset()
 
-        let runnerWithListeners = DefaultItemWalkListenerRunner(listeners)
+        let runnerWithListeners = DefaultKeywordWalkListenerRunner(listenersMap)
 
         let executionContext = ExecutionContext()
         let keyword = "test-keyword"
@@ -83,11 +82,15 @@ public class DefaultItemWalkListenerRunnerTest {
         let listeners = ArrayList<JsonSchemaWalkListener>()
         listeners.add(testListener1)
         listeners.add(testListener2)
+
+        let listenersMap = HashMap<String, Collection<JsonSchemaWalkListener>>()
+        listenersMap["test-keyword"] = listeners
+
         testListener1.reset()
         testListener2.reset()
         testListener1.flowToReturn = WalkFlow.TERMINATE
 
-        let runnerWithListeners = DefaultItemWalkListenerRunner(listeners)
+        let runnerWithListeners = DefaultKeywordWalkListenerRunner(listenersMap)
 
         let executionContext = ExecutionContext()
         let keyword = "test-keyword"
@@ -117,11 +120,15 @@ public class DefaultItemWalkListenerRunnerTest {
         let listeners = ArrayList<JsonSchemaWalkListener>()
         listeners.add(testListener1)
         listeners.add(testListener2)
+
+        let listenersMap = HashMap<String, Collection<JsonSchemaWalkListener>>()
+        listenersMap["test-keyword"] = listeners
+
         testListener1.reset()
         testListener2.reset()
         testListener1.flowToReturn = WalkFlow.SKIP
 
-        let runnerWithListeners = DefaultItemWalkListenerRunner(listeners)
+        let runnerWithListeners = DefaultKeywordWalkListenerRunner(listenersMap)
 
         let executionContext = ExecutionContext()
         let keyword = "test-keyword"
@@ -143,12 +150,93 @@ public class DefaultItemWalkListenerRunnerTest {
 
         @Assert(shouldContinue, false) // SKIP should return false
         @Assert(testListener1.walkStartCalled, true)
-        @Assert(testListener2.walkStartCalled, true) // Should not be called due to SKIP
+        @Assert(testListener2.walkStartCalled, true) // Should be called even with SKIP
+    }
+
+    @TestCase
+    public func testRunPreWalkListenersWithAllKeyword(): Unit {
+        let keywordListeners = ArrayList<JsonSchemaWalkListener>()
+        keywordListeners.add(testListener1)
+
+        let allKeywordListeners = ArrayList<JsonSchemaWalkListener>()
+        allKeywordListeners.add(testListener2)
+
+        let listenersMap = HashMap<String, Collection<JsonSchemaWalkListener>>()
+        listenersMap["test-keyword"] = keywordListeners
+        listenersMap["jsonschemavalidator.AllKeywordWalkListener"] = allKeywordListeners
+
+        testListener1.reset()
+        testListener2.reset()
+
+        let runnerWithListeners = DefaultKeywordWalkListenerRunner(listenersMap)
+
+        let executionContext = ExecutionContext()
+        let keyword = "test-keyword"
+        let instanceNode = JsonObject()
+        let rootNode = JsonObject()
+        let instanceLocation = JsonNodePath.root(PathType.JSON_POINTER)
+        let schema = mock<JsonSchema>()
+        let validator = mock<JsonValidator>()
+
+        let shouldContinue = runnerWithListeners.runPreWalkListeners(
+            executionContext,
+            keyword,
+            instanceNode,
+            rootNode,
+            instanceLocation,
+            schema,
+            validator
+        )
+
+        @Assert(shouldContinue, true)
+        @Assert(testListener1.walkStartCalled, true)
+        @Assert(testListener2.walkStartCalled, true) // ALL_KEYWORD listeners should be called
+    }
+
+    @TestCase
+    public func testRunPreWalkListenersWithAllKeywordTerminate(): Unit {
+        let keywordListeners = ArrayList<JsonSchemaWalkListener>()
+        keywordListeners.add(testListener1)
+
+        let allKeywordListeners = ArrayList<JsonSchemaWalkListener>()
+        allKeywordListeners.add(testListener2)
+
+        let listenersMap = HashMap<String, Collection<JsonSchemaWalkListener>>()
+        listenersMap["test-keyword"] = keywordListeners
+        listenersMap["jsonschemavalidator.AllKeywordWalkListener"] = allKeywordListeners
+
+        testListener1.reset()
+        testListener2.reset()
+        testListener1.flowToReturn = WalkFlow.TERMINATE
+
+        let runnerWithListeners = DefaultKeywordWalkListenerRunner(listenersMap)
+
+        let executionContext = ExecutionContext()
+        let keyword = "test-keyword"
+        let instanceNode = JsonObject()
+        let rootNode = JsonObject()
+        let instanceLocation = JsonNodePath.root(PathType.JSON_POINTER)
+        let schema = mock<JsonSchema>()
+        let validator = mock<JsonValidator>()
+
+        let shouldContinue = runnerWithListeners.runPreWalkListeners(
+            executionContext,
+            keyword,
+            instanceNode,
+            rootNode,
+            instanceLocation,
+            schema,
+            validator
+        )
+
+        @Assert(shouldContinue, false)
+        @Assert(testListener1.walkStartCalled, true)
+        @Assert(testListener2.walkStartCalled, false) // Should not be called due to TERMINATE
     }
 
     @TestCase
     public func testRunPostWalkListenersWithNoListeners(): Unit {
-        let emptyRunner = DefaultItemWalkListenerRunner(ArrayList<JsonSchemaWalkListener>())
+        let emptyRunner = DefaultKeywordWalkListenerRunner(HashMap<String, Collection<JsonSchemaWalkListener>>())
 
         let executionContext = ExecutionContext()
         let keyword = "test-keyword"
@@ -180,10 +268,14 @@ public class DefaultItemWalkListenerRunnerTest {
         let listeners = ArrayList<JsonSchemaWalkListener>()
         listeners.add(testListener1)
         listeners.add(testListener2)
+
+        let listenersMap = HashMap<String, Collection<JsonSchemaWalkListener>>()
+        listenersMap["test-keyword"] = listeners
+
         testListener1.reset()
         testListener2.reset()
 
-        let runnerWithListeners = DefaultItemWalkListenerRunner(listeners)
+        let runnerWithListeners = DefaultKeywordWalkListenerRunner(listenersMap)
 
         let executionContext = ExecutionContext()
         let keyword = "test-keyword"
@@ -210,12 +302,57 @@ public class DefaultItemWalkListenerRunnerTest {
     }
 
     @TestCase
+    public func testRunPostWalkListenersWithAllKeyword(): Unit {
+        let keywordListeners = ArrayList<JsonSchemaWalkListener>()
+        keywordListeners.add(testListener1)
+
+        let allKeywordListeners = ArrayList<JsonSchemaWalkListener>()
+        allKeywordListeners.add(testListener2)
+
+        let listenersMap = HashMap<String, Collection<JsonSchemaWalkListener>>()
+        listenersMap["test-keyword"] = keywordListeners
+        listenersMap["jsonschemavalidator.AllKeywordWalkListener"] = allKeywordListeners
+
+        testListener1.reset()
+        testListener2.reset()
+
+        let runnerWithListeners = DefaultKeywordWalkListenerRunner(listenersMap)
+
+        let executionContext = ExecutionContext()
+        let keyword = "test-keyword"
+        let instanceNode = JsonObject()
+        let rootNode = JsonObject()
+        let instanceLocation = JsonNodePath.root(PathType.JSON_POINTER)
+        let schema = mock<JsonSchema>()
+        let validator = mock<JsonValidator>()
+        let validationMessages = HashSet<ValidationMessage>()
+
+        runnerWithListeners.runPostWalkListeners(
+            executionContext,
+            keyword,
+            instanceNode,
+            rootNode,
+            instanceLocation,
+            schema,
+            validator,
+            validationMessages
+        )
+
+        @Assert(testListener1.walkEndCalled, true)
+        @Assert(testListener2.walkEndCalled, true) // ALL_KEYWORD listeners should be called
+    }
+
+    @TestCase
     public func testWalkEventConstruction(): Unit {
         let listeners = ArrayList<JsonSchemaWalkListener>()
         listeners.add(testListener1)
+
+        let listenersMap = HashMap<String, Collection<JsonSchemaWalkListener>>()
+        listenersMap["test-keyword"] = listeners
+
         testListener1.reset()
 
-        let runnerWithListeners = DefaultItemWalkListenerRunner(listeners)
+        let runnerWithListeners = DefaultKeywordWalkListenerRunner(listenersMap)
 
         let executionContext = ExecutionContext()
         let keyword = "test-keyword"
@@ -256,7 +393,10 @@ public class DefaultItemWalkListenerRunnerTest {
         listeners.add(listener2)
         listeners.add(listener3)
 
-        let runnerWithListeners = DefaultItemWalkListenerRunner(listeners)
+        let listenersMap = HashMap<String, Collection<JsonSchemaWalkListener>>()
+        listenersMap["test-keyword"] = listeners
+
+        let runnerWithListeners = DefaultKeywordWalkListenerRunner(listenersMap)
 
         let executionContext = ExecutionContext()
         let keyword = "test-keyword"
@@ -286,9 +426,13 @@ public class DefaultItemWalkListenerRunnerTest {
     public func testValidationMessagesPassedToListeners(): Unit {
         let listeners = ArrayList<JsonSchemaWalkListener>()
         listeners.add(testListener1)
+
+        let listenersMap = HashMap<String, Collection<JsonSchemaWalkListener>>()
+        listenersMap["test-keyword"] = listeners
+
         testListener1.reset()
 
-        let runnerWithListeners = DefaultItemWalkListenerRunner(listeners)
+        let runnerWithListeners = DefaultKeywordWalkListenerRunner(listenersMap)
 
         let executionContext = ExecutionContext()
         let keyword = "test-keyword"
@@ -321,8 +465,13 @@ public class DefaultItemWalkListenerRunnerTest {
     public func testDifferentKeywords(): Unit {
         let listeners = ArrayList<JsonSchemaWalkListener>()
         listeners.add(testListener1)
+
+        let listenersMap = HashMap<String, Collection<JsonSchemaWalkListener>>()
+        listenersMap["properties"] = listeners
+
         testListener1.reset()
-        let runnerWithListeners = DefaultItemWalkListenerRunner(listeners)
+
+        let runnerWithListeners = DefaultKeywordWalkListenerRunner(listenersMap)
 
         let executionContext = ExecutionContext()
         let instanceNode = JsonObject()
@@ -332,8 +481,8 @@ public class DefaultItemWalkListenerRunnerTest {
         let validator = mock<JsonValidator>()
 
         // Test with different keywords
-        let keyword1 = "items"
-        let keyword2 = "additionalItems"
+        let keyword1 = "properties"
+        let keyword2 = "items"
 
         runnerWithListeners.runPreWalkListeners(
             executionContext,
@@ -354,7 +503,8 @@ public class DefaultItemWalkListenerRunnerTest {
         testListener1 = TestWalkListener()
         listeners.clear()
         listeners.add(testListener1)
-        testListener1.reset()
+        listenersMap.clear()
+        listenersMap["items"] = listeners
 
         runnerWithListeners.runPreWalkListeners(
             executionContext,
@@ -377,10 +527,14 @@ public class DefaultItemWalkListenerRunnerTest {
         let listeners = ArrayList<JsonSchemaWalkListener>()
         listeners.add(testListener1)
         listeners.add(testListener2)
+
+        let listenersMap = HashMap<String, Collection<JsonSchemaWalkListener>>()
+        listenersMap["test-keyword"] = listeners
+
         testListener1.reset()
         testListener2.reset()
 
-        let runnerWithListeners = DefaultItemWalkListenerRunner(listeners)
+        let runnerWithListeners = DefaultKeywordWalkListenerRunner(listenersMap)
 
         let executionContext = ExecutionContext()
         let keyword = "test-keyword"
@@ -408,37 +562,4 @@ public class DefaultItemWalkListenerRunnerTest {
         @Assert(testListener1.walkStartCalled, true)
         @Assert(testListener2.walkStartCalled, true)
     }
-}
-
-/**
- * Test implementation of JsonSchemaWalkListener for testing purposes.
- */
-class TestWalkListener <: JsonSchemaWalkListener {
-    public var walkStartCalled: Bool = false
-    public var walkEndCalled: Bool = false
-    public var flowToReturn: WalkFlow = WalkFlow.CONTINUE
-    public var lastWalkEvent: ?WalkEvent = None
-    public var lastValidationMessages: ?Set<ValidationMessage> = Option.None
-
-    // cjlint-ignore -start !G.FUN.02
-    public func onWalkStart(walkEvent: WalkEvent): WalkFlow {
-        walkStartCalled = true
-        lastWalkEvent = Some(walkEvent)
-        return flowToReturn
-    }
-
-    public func onWalkEnd(walkEvent: WalkEvent, validationMessages: Set<ValidationMessage>): Unit {
-        walkEndCalled = true
-        lastWalkEvent = walkEvent
-        lastValidationMessages = validationMessages
-    }
-
-    public func reset(): Unit {
-        walkStartCalled = false
-        walkEndCalled = false
-        flowToReturn = WalkFlow.CONTINUE
-        lastWalkEvent = Option.None
-        lastValidationMessages = Option.None
-    }
-    // cjlint-ignore -end !G.FUN.02
 }

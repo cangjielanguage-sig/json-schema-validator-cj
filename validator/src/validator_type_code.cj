@@ -3,7 +3,10 @@ package jsonschemavalidator
 import std.collection.ArrayList
 import std.collection.HashMap
 import std.collection.List
+import std.collection.filter
+import std.collection.collectArrayList
 import stdx.encoding.json.JsonValue
+import std.core.IllegalStateException
 
 
 /**
@@ -21,10 +24,8 @@ public class ValidatorTypeCode <: Keyword & ErrorMessageType & ToString {
     static private let CONSTANTS: HashMap<String, ValidatorTypeCode> = HashMap<String, ValidatorTypeCode>()
 
     static init() {
-        /**
-         * !!! STUB
-         * TODO: Implement CONSTANTS
-         */
+        // TODO ValidatorFactory is not ready yet. Set it to map and remove Option
+        CONSTANTS.add("const", ValidatorTypeCode("const", "const", Option<ValidatorFactory>.None, VersionCode.None))
     }
 
     private let value: String
@@ -42,28 +43,23 @@ public class ValidatorTypeCode <: Keyword & ErrorMessageType & ToString {
     // cjlint-ignore -start !G.ITF.04
     // cjlint-ignore -start !G.FUN.02
     static public func getKeywords(versionFlag: VersionFlag): List<ValidatorTypeCode> {
-        return ArrayList<ValidatorTypeCode>()
-
-        /**
-         * !!! STUB
-         * TODO: Implement this
-         */
+        return CONSTANTS.values() |> 
+            filter { validatorTypeCode: ValidatorTypeCode => validatorTypeCode.getVersionCode().getVersions().contains(versionFlag) } |> 
+            collectArrayList
     }
 
-    static public func fromValue(value: String): Option<ValidatorTypeCode> {
-        return Option<ValidatorTypeCode>.None
-
-        /**
-         * !!! STUB
-         * TODO: Implement this
-         */
+    static public func fromValue(value: String): ValidatorTypeCode {
+        if (let Some(constant) <- CONSTANTS.get(value)) {
+            return constant
+        }
+        throw Exception("No suitable validator for ${value}" )
     }
 
     public func newValidator(schemaLocation: SchemaLocation, evaluationPath: JsonNodePath, schemaNode: JsonValue,
             parentSchema: JsonSchema, validationContext: ValidationContext): JsonValidator {
         
         match (this.validatorFactory) {
-            case Option<ValidatorFactory>.None => throw IllegalStateException("No suitable validator for " + getValue())
+            case Option<ValidatorFactory>.None => throw IllegalStateException("No suitable validator for ${getValue()}")
             case Option<ValidatorFactory>.Some(vf: ValidatorFactory) => return vf.newInstance(schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext)
         }
     }
