@@ -3,86 +3,402 @@ package jsonschemavalidator
 import std.collection.ArrayList
 import std.collection.HashMap
 import std.collection.List
-import std.collection.filter
-import std.collection.collectArrayList
 import stdx.encoding.json.JsonValue
-import std.core.IllegalStateException
 
-
-/**
- * !!! STUB
- * TODO: Gotta implement this !
- *
- */
-public class ValidatorTypeCode <: Keyword & ErrorMessageType & ToString {
-    
-        /**
-         * !!! STUB
-         * TODO: Implement PROPERTIES
-         */
-
-    static private let CONSTANTS: HashMap<String, ValidatorTypeCode> = HashMap<String, ValidatorTypeCode>()
-
-    static init() {
-        // TODO ValidatorFactory is not ready yet. Set it to map and remove Option
-        CONSTANTS.add("const", ValidatorTypeCode("const", "const", Option<ValidatorFactory>.None, VersionCode.None))
-    }
+// cjlint-ignore -start !G.ITF.04
+// cjlint-ignore -start !G.ERR.01
+public class ValidatorTypeCode <: Keyword & ErrorMessageType {
+    public static let ADDITIONAL_PROPERTIES: ValidatorTypeCode = ValidatorTypeCode(
+        "additionalProperties",
+        "1001",
+        AdditionalPropertiesValidator.newInstance,
+        VersionCode.MaxV7
+    )
+    public static let ALL_OF: ValidatorTypeCode = ValidatorTypeCode(
+        "allOf",
+        "1002",
+        AllOfValidator.newInstance,
+        VersionCode.MaxV7
+    )
+    public static let ANY_OF: ValidatorTypeCode = ValidatorTypeCode(
+        "anyOf",
+        "1003",
+        AnyOfValidator.newInstance,
+        VersionCode.MaxV7
+    )
+    public static let CONST: ValidatorTypeCode = ValidatorTypeCode(
+        "const",
+        "1042",
+        ConstValidator.newInstance,
+        VersionCode.MinV6MaxV7
+    )
+    public static let CONTAINS: ValidatorTypeCode = ValidatorTypeCode(
+        "contains",
+        "1043",
+        ContainsValidator.newInstance,
+        VersionCode.MinV6MaxV7
+    )
+    public static let CONTENT_ENCODING: ValidatorTypeCode = ValidatorTypeCode(
+        "contentEncoding",
+        "1052",
+        ContentEncodingValidator.newInstance,
+        VersionCode.V7
+    )
+    public static let CONTENT_MEDIA_TYPE: ValidatorTypeCode = ValidatorTypeCode(
+        "contentMediaType",
+        "1053",
+        ContentMediaTypeValidator.newInstance,
+        VersionCode.V7
+    )
+    public static let DEPENDENCIES: ValidatorTypeCode = ValidatorTypeCode(
+        "dependencies",
+        "1007",
+        DependenciesValidator.newInstance,
+        VersionCode.AllVersions
+    )
+    public static let DEPENDENT_REQUIRED: ValidatorTypeCode = ValidatorTypeCode(
+        "dependentRequired",
+        "1045",
+        DependentRequiredValidator.newInstance,
+        VersionCode.None
+    )
+    public static let DEPENDENT_SCHEMAS: ValidatorTypeCode = ValidatorTypeCode(
+        "dependentSchemas",
+        "1046",
+        DependentSchemasValidator.newInstance,
+        VersionCode.None
+    )
+    public static let DISCRIMINATOR: ValidatorTypeCode = ValidatorTypeCode(
+        "discriminator",
+        "2001",
+        DiscriminatorValidator.newInstance,
+        VersionCode.None
+    )
+    public static let DYNAMIC_REF: ValidatorTypeCode = ValidatorTypeCode(
+        "$dynamicRef",
+        "1051",
+        DynamicRefValidator.newInstance,
+        VersionCode.None
+    )
+    public static let ENUM: ValidatorTypeCode = ValidatorTypeCode(
+        "enum",
+        "1008",
+        EnumValidator.newInstance,
+        VersionCode.MaxV7
+    )
+    public static let EXCLUSIVE_MAXIMUM: ValidatorTypeCode = ValidatorTypeCode(
+        "exclusiveMaximum",
+        "1038",
+        ExclusiveMaximumValidator.newInstance,
+        VersionCode.MinV6MaxV7
+    )
+    public static let EXCLUSIVE_MINIMUM: ValidatorTypeCode = ValidatorTypeCode(
+        "exclusiveMinimum",
+        "1039",
+        ExclusiveMinimumValidator.newInstance,
+        VersionCode.MinV6MaxV7
+    )
+    public static let FALSE: ValidatorTypeCode = ValidatorTypeCode(
+        "false",
+        "1041",
+        FalseValidator.newInstance,
+        VersionCode.MinV6
+    )
+    public static let FORMAT: ValidatorTypeCode = ValidatorTypeCode(
+        "format",
+        "1009",
+        FormatValidator.newInstance,
+        VersionCode.MaxV7
+    )
+    public static let ID: ValidatorTypeCode = ValidatorTypeCode(
+        "id",
+        "1036",
+        Option<ValidatorFactory>.None,
+        VersionCode.AllVersions
+    )
+    public static let IF_THEN_ELSE: ValidatorTypeCode = ValidatorTypeCode(
+        "if",
+        "1037",
+        IfThenElseValidator.newInstance,
+        VersionCode.V7
+    )
+    public static let ITEMS_202012: ValidatorTypeCode = ValidatorTypeCode(
+        "items",
+        "1010",
+        Items202012Validator.newInstance,
+        VersionCode.None
+    )
+    public static let ITEMS: ValidatorTypeCode = ValidatorTypeCode(
+        "items",
+        "1010",
+        ItemsValidator.newInstance,
+        VersionCode.MaxV7
+    )
+    public static let MAX_CONTAINS: ValidatorTypeCode = ValidatorTypeCode(
+        "maxContains",
+        "1006",
+        MaxContainsValidator.newInstance,
+        VersionCode.None
+    )
+    public static let MAX_ITEMS: ValidatorTypeCode = ValidatorTypeCode(
+        "maxItems",
+        "1012",
+        MaxItemsValidator.newInstance,
+        VersionCode.MaxV7
+    )
+    public static let MAX_LENGTH: ValidatorTypeCode = ValidatorTypeCode(
+        "maxLength",
+        "1013",
+        MaxLengthValidator.newInstance,
+        VersionCode.MaxV7
+    )
+    public static let MAX_PROPERTIES: ValidatorTypeCode = ValidatorTypeCode(
+        "maxProperties",
+        "1014",
+        MaxPropertiesValidator.newInstance,
+        VersionCode.MaxV7
+    )
+    public static let MAXIMUM: ValidatorTypeCode = ValidatorTypeCode(
+        "maximum",
+        "1011",
+        MaximumValidator.newInstance,
+        VersionCode.MaxV7
+    )
+    public static let MIN_CONTAINS: ValidatorTypeCode = ValidatorTypeCode(
+        "minContains",
+        "1049",
+        MinContainsValidator.newInstance,
+        VersionCode.None
+    )
+    public static let MIN_ITEMS: ValidatorTypeCode = ValidatorTypeCode(
+        "minItems",
+        "1016",
+        MinItemsValidator.newInstance,
+        VersionCode.MaxV7
+    )
+    public static let MIN_LENGTH: ValidatorTypeCode = ValidatorTypeCode(
+        "minLength",
+        "1017",
+        MinLengthValidator.newInstance,
+        VersionCode.MaxV7
+    )
+    public static let MIN_PROPERTIES: ValidatorTypeCode = ValidatorTypeCode(
+        "minProperties",
+        "1018",
+        MinPropertiesValidator.newInstance,
+        VersionCode.MaxV7
+    )
+    public static let MINIMUM: ValidatorTypeCode = ValidatorTypeCode(
+        "minimum",
+        "1015",
+        MinimumValidator.newInstance,
+        VersionCode.MaxV7
+    )
+    public static let MULTIPLE_OF: ValidatorTypeCode = ValidatorTypeCode(
+        "multipleOf",
+        "1019",
+        MultipleOfValidator.newInstance,
+        VersionCode.MaxV7
+    )
+    public static let NOT_ALLOWED: ValidatorTypeCode = ValidatorTypeCode(
+        "notAllowed",
+        "1033",
+        NotAllowedValidator.newInstance,
+        VersionCode.AllVersions
+    )
+    public static let NOT: ValidatorTypeCode = ValidatorTypeCode(
+        "not",
+        "1020",
+        NotValidator.newInstance,
+        VersionCode.MaxV7
+    )
+    public static let ONE_OF: ValidatorTypeCode = ValidatorTypeCode(
+        "oneOf",
+        "1022",
+        OneOfValidator.newInstance,
+        VersionCode.MaxV7
+    )
+    public static let PATTERN_PROPERTIES: ValidatorTypeCode = ValidatorTypeCode(
+        "patternProperties",
+        "1024",
+        PatternPropertiesValidator.newInstance,
+        VersionCode.MaxV7
+    )
+    public static let PATTERN: ValidatorTypeCode = ValidatorTypeCode(
+        "pattern",
+        "1023",
+        PatternValidator.newInstance,
+        VersionCode.MaxV7
+    )
+    public static let PREFIX_ITEMS: ValidatorTypeCode = ValidatorTypeCode(
+        "prefixItems",
+        "1048",
+        PrefixItemsValidator.newInstance,
+        VersionCode.None
+    )
+    public static let PROPERTIES: ValidatorTypeCode = ValidatorTypeCode(
+        "properties",
+        "1025",
+        PropertiesValidator.newInstance,
+        VersionCode.MaxV7
+    )
+    public static let PROPERTYNAMES: ValidatorTypeCode = ValidatorTypeCode(
+        "propertyNames",
+        "1044",
+        PropertyNamesValidator.newInstance,
+        VersionCode.MinV6MaxV7
+    )
+    public static let READ_ONLY: ValidatorTypeCode = ValidatorTypeCode(
+        "readOnly",
+        "1032",
+        ReadOnlyValidator.newInstance,
+        VersionCode.V7
+    )
+    public static let RECURSIVE_REF: ValidatorTypeCode = ValidatorTypeCode(
+        "$recursiveRef",
+        "1050",
+        RecursiveRefValidator.newInstance,
+        VersionCode.None
+    )
+    public static let REF: ValidatorTypeCode = ValidatorTypeCode(
+        "$ref",
+        "1026",
+        RefValidator.newInstance,
+        VersionCode.MaxV7
+    )
+    public static let REQUIRED: ValidatorTypeCode = ValidatorTypeCode(
+        "required",
+        "1028",
+        RequiredValidator.newInstance,
+        VersionCode.MaxV7
+    )
+    public static let TRUE: ValidatorTypeCode = ValidatorTypeCode(
+        "true",
+        "1040",
+        TrueValidator.newInstance,
+        VersionCode.MinV6
+    )
+    public static let TYPE: ValidatorTypeCode = ValidatorTypeCode(
+        "type",
+        "1029",
+        TypeValidator.newInstance,
+        VersionCode.MaxV7
+    )
+    public static let UNEVALUATED_ITEMS: ValidatorTypeCode = ValidatorTypeCode(
+        "unevaluatedItems",
+        "1021",
+        UnevaluatedItemsValidator.newInstance,
+        VersionCode.None
+    )
+    public static let UNEVALUATED_PROPERTIES: ValidatorTypeCode = ValidatorTypeCode(
+        "unevaluatedProperties",
+        "1047",
+        UnevaluatedPropertiesValidator.newInstance,
+        VersionCode.None
+    )
+    public static let UNION_TYPE: ValidatorTypeCode = ValidatorTypeCode(
+        "unionType",
+        "1030",
+        UnionTypeValidator.newInstance,
+        VersionCode.None
+    )
+    public static let UNIQUE_ITEMS: ValidatorTypeCode = ValidatorTypeCode(
+        "uniqueItems",
+        "1031",
+        UniqueItemsValidator.newInstance,
+        VersionCode.MaxV7
+    )
+    public static let WRITE_ONLY: ValidatorTypeCode = ValidatorTypeCode(
+        "writeOnly",
+        "1027",
+        WriteOnlyValidator.newInstance,
+        VersionCode.V7
+    )
 
     private let value: String
     private let errorCode: String
-    private let validatorFactory: Option<ValidatorFactory>
+    private let validatorFactory: ?ValidatorFactory
     private let versionCode: VersionCode
 
-    public init(value: String, errorCode: String, validatorFactory: Option<ValidatorFactory>, versionCode: VersionCode) {
+    private init(value: String, errorCode: String, validatorFactory: ?ValidatorFactory, versionCode: VersionCode) {
         this.value = value
         this.errorCode = errorCode
         this.validatorFactory = validatorFactory
         this.versionCode = versionCode
     }
 
-    // cjlint-ignore -start !G.ITF.04
-    // cjlint-ignore -start !G.FUN.02
-    static public func getKeywords(versionFlag: VersionFlag): List<ValidatorTypeCode> {
-        return CONSTANTS.values() |> 
-            filter { validatorTypeCode: ValidatorTypeCode => validatorTypeCode.getVersionCode().getVersions().contains(versionFlag) } |> 
-            collectArrayList
-    }
-
-    static public func fromValue(value: String): ValidatorTypeCode {
-        if (let Some(constant) <- CONSTANTS.get(value)) {
-            return constant
-        }
-        throw Exception("No suitable validator for ${value}" )
-    }
-
-    public func newValidator(schemaLocation: SchemaLocation, evaluationPath: JsonNodePath, schemaNode: JsonValue,
-            parentSchema: JsonSchema, validationContext: ValidationContext): JsonValidator {
-        
-        match (this.validatorFactory) {
-            case Option<ValidatorFactory>.None => throw IllegalStateException("No suitable validator for ${getValue()}")
-            case Option<ValidatorFactory>.Some(vf: ValidatorFactory) => return vf.newInstance(schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext)
-        }
-    }
-    // cjlint-ignore -end !G.FUN.02
-    // cjlint-ignore -end !G.ITF.04
-
-    public func toString(): String {
-        return this.value
-    }
-
     public func getValue(): String {
-        return this.value
+        return value
     }
 
     public func getErrorCode(): String {
-        return this.errorCode
+        return errorCode
     }
 
     public func getVersionCode(): VersionCode {
-        return this.versionCode
+        return versionCode
     }
 
     public func getErrorCodeValue(): String {
         return getValue()
     }
+
+    public func newValidator(schemaLocation: SchemaLocation, evaluationPath: JsonNodePath, schemaNode: JsonValue,
+        parentSchema: JsonSchema, validationContext: ValidationContext): JsonValidator {
+        match (validatorFactory) {
+            case Option<ValidatorFactory>.Some(factory) => return factory(this)(
+                schemaLocation,
+                evaluationPath,
+                schemaNode,
+                parentSchema,
+                validationContext
+            )
+            case Option<ValidatorFactory>.None => throw UnsupportedException("No suitable validator for ${getValue()}")
+        }
+    }
+
+    public func toString(): String {
+        return getValue()
+    }
+
+    public func hashCode(): Int64 {
+        return value.hashCode()
+    }
+
+    public operator func ==(other: ValidatorTypeCode): Bool {
+        return value == other.value
+    }
+
+    private static func getAllValues(): Array<ValidatorTypeCode> {
+        return [ADDITIONAL_PROPERTIES, ALL_OF, ANY_OF, CONST, CONTAINS, CONTENT_ENCODING, CONTENT_MEDIA_TYPE,
+            DEPENDENCIES, DEPENDENT_REQUIRED, DEPENDENT_SCHEMAS, DISCRIMINATOR, DYNAMIC_REF, ENUM, EXCLUSIVE_MAXIMUM,
+            EXCLUSIVE_MINIMUM, FALSE, FORMAT, ID, IF_THEN_ELSE, ITEMS_202012, ITEMS, MAX_CONTAINS, MAX_ITEMS, MAX_LENGTH,
+            MAX_PROPERTIES, MAXIMUM, MIN_CONTAINS, MIN_ITEMS, MIN_LENGTH, MIN_PROPERTIES, MINIMUM, MULTIPLE_OF,
+            NOT_ALLOWED, NOT, ONE_OF, PATTERN_PROPERTIES, PATTERN, PREFIX_ITEMS, PROPERTIES, PROPERTYNAMES, READ_ONLY,
+            RECURSIVE_REF, REF, REQUIRED, TRUE, TYPE, UNEVALUATED_ITEMS, UNEVALUATED_PROPERTIES, UNION_TYPE,
+            UNIQUE_ITEMS, WRITE_ONLY]
+    }
+
+    public static func getKeywords(versionFlag: VersionFlag): List<ValidatorTypeCode> {
+        let result = ArrayList<ValidatorTypeCode>()
+        let values = getAllValues()
+        for (keyword in values) {
+            if (keyword.getVersionCode().getVersions().contains(versionFlag)) {
+                result.add(keyword)
+            }
+        }
+        return result
+    }
+
+    public static func fromValue(value: String): ValidatorTypeCode {
+        let values = getAllValues()
+        for (constant in values) {
+            if (constant.getValue() == value) {
+                return constant
+            }
+        }
+        throw IllegalArgumentException(value)
+    }
 }
+// cjlint-ignore -end !G.ERR.01
+// cjlint-ignore -end !G.ITF.04

@@ -2,6 +2,7 @@ package jsonschemavalidator
 
 import std.collection.Set
 import std.collection.HashSet
+import std.collection.HashMap
 import std.collection.ArrayList
 import stdx.encoding.json.JsonValue
 
@@ -50,7 +51,19 @@ public class JsonSchema <: BaseJsonValidator {
         keyword: Keyword,
         validationContext: ValidationContext
     ) {
-        super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, keyword, validationContext)
+        super(
+            false,
+            schemaNode,
+            validationContext,
+            errorMessageType,
+            keyword.getValue(),
+            keyword,
+            parentSchema,
+            schemaLocation,
+            evaluationPath,
+            this,
+            HashMap<String, String>()
+        )
     }
 
     // cjlint-ignore -start !G.ITF.04
