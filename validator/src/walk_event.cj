@@ -1,10 +1,6 @@
-package jsonschemavalidator.walk
+package jsonschemavalidator
 
 import stdx.encoding.json.JsonValue
-import jsonschemavalidator.ExecutionContext
-import jsonschemavalidator.JsonNodePath
-import jsonschemavalidator.JsonSchema
-import jsonschemavalidator.JsonValidator
 
 /**
  * Represents an event that occurs during schema walking.

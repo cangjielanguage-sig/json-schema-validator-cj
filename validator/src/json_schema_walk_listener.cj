@@ -1,12 +1,7 @@
-package jsonschemavalidator.walk
+package jsonschemavalidator
 
 import std.collection.Set
 import stdx.encoding.json.JsonValue
-import jsonschemavalidator.ValidationMessage
-import jsonschemavalidator.ExecutionContext
-import jsonschemavalidator.JsonNodePath
-import jsonschemavalidator.JsonSchema
-import jsonschemavalidator.JsonValidator
 
 /**
  * Interface for listeners that can be notified during JSON schema walking.

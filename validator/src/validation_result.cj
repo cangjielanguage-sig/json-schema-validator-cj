@@ -7,23 +7,27 @@ import std.collection.HashSet
  */
 public class ValidationResult {
     private let validationMessages: HashSet<ValidationMessage>
-    private let collectorContext: CollectorContext
+    private let executionContext: ExecutionContext
 
-    public init(validationMessages: HashSet<ValidationMessage>, collectorContext: CollectorContext) {
+    public init(validationMessages: HashSet<ValidationMessage>, executionContext: ExecutionContext) {
         this.validationMessages = validationMessages
-        this.collectorContext = collectorContext
+        this.executionContext = executionContext
     }
 
     public init() {
         this.validationMessages = HashSet<ValidationMessage>()
-        this.collectorContext = CollectorContext()
+        this.executionContext = ExecutionContext()
     }
 
     public func getValidationMessages(): HashSet<ValidationMessage> {
         return this.validationMessages
     }
 
+    public func getExecutionContext(): ExecutionContext {
+        return this.executionContext
+    }
+
     public func getCollectorContext(): CollectorContext {
-        return this.collectorContext
+        return this.executionContext.getCollectorContext()
     }
 }

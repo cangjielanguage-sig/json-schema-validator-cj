@@ -1,17 +1,32 @@
 package jsonschemavalidator
 
+import std.collection.HashMap
+import std.collection.Map
+import std.collection.Set
+import std.collection.HashSet
 import stdx.encoding.json.JsonValue
 
-public abstract class AbstractJsonValidator <: JsonValidator & ToString {
-    private let schemaLocation: SchemaLocation
-    private let evaluationPath: JsonNodePath
-    private let schemaNode: JsonValue
-    private let keyword: String
+type JsonNodeAnnotationCreator = (JsonValidator) -> JsonNodeAnnotation
 
-    public init(schemaLocation: SchemaLocation, evaluationPath: JsonNodePath, schemaNode: JsonValue, keyword: Keyword) {
+/**
+ * Abstract base class for JSON schema validators.
+ * Provides keyword, error message, and schema location handling, as well as utility methods.
+ */
+public abstract class AbstractJsonValidator <: JsonValidator {
+    protected let keyword: String
+    protected let schemaLocation: SchemaLocation
+    protected let schemaNode: JsonValue
+    protected let evaluationPath: JsonNodePath
+
+    public init(
+        schemaLocation: SchemaLocation,
+        evaluationPath: JsonNodePath,
+        schemaNode: JsonValue,
+        keyword: Keyword
+    ) {
         this.schemaLocation = schemaLocation
-        this.evaluationPath = evaluationPath
         this.schemaNode = schemaNode
+        this.evaluationPath = evaluationPath
         this.keyword = keyword.getValue()
     }
 
@@ -20,27 +35,46 @@ public abstract class AbstractJsonValidator <: JsonValidator & ToString {
     }
 
     public func getEvaluationPath(): JsonNodePath {
-        evaluationPath
-    }
-
-    public func getSchemaNode(): JsonValue {
-        schemaNode
+        return this.evaluationPath
     }
 
     public func getKeyword(): String {
-        keyword
+        return this.keyword
     }
 
-    public func toString(): String {
-        "TODO: getEvaluationPath().getName(-1)"
+    public func getSchemaNode(): JsonValue {
+        return this.schemaNode
     }
 
-    protected func collectAnnotations(executionContext: ExecutionContext) {
-        collectAnnotations(executionContext, getKeyword())
-    }
-
-    protected func collectAnnotations(executionContext: ExecutionContext, keyword: String) {
-        executionContext.getExecutionConfig().isAnnotationCollectionEnabled() &&
+    /**
+     * Collects annotations if annotation collection is enabled in the execution context.
+     * This method should be called by validators when they want to collect annotations.
+     *
+     * @param executionContext the execution context
+     * @param keyword the keyword to filter annotations
+     * @return true if annotation collection is enabled and the keyword matches the filter, false otherwise
+     */
+    protected func collectAnnotations(executionContext: ExecutionContext, keyword: String): Bool {
+        return executionContext.getExecutionConfig().isAnnotationCollectionEnabled() &&
             executionContext.getExecutionConfig().getAnnotationCollectionFilter()(keyword)
+    }
+
+    /**
+     * Convenience method: collects annotations using the validator's evaluationPath and schemaNode.
+     */
+    protected func collectAnnotations(executionContext: ExecutionContext): Bool {
+        return collectAnnotations(executionContext, this.keyword)
+    }
+
+    /**
+     * Puts an annotation into the execution context.
+     *
+     * @param executionContext the execution context
+     * @param instanceLocation the location in the instance document
+     * @param value the value to annotate
+     */
+    protected func putAnnotation(executionContext: ExecutionContext, creator: JsonNodeAnnotationCreator): Unit {
+        let jsonNodeAnnotation = creator(this)
+        executionContext.getAnnotations().add(jsonNodeAnnotation)
     }
 }
