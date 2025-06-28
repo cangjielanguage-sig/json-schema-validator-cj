@@ -57,7 +57,7 @@ public abstract class ValidationMessageHandler {
         // cjlint-ignore -start !G.ITF.04
         keyword: Keyword,
         // cjlint-ignore -end !G.ITF.04
-        parentSchema: JsonSchema,
+        parentSchema: ?JsonSchema,
         schemaLocation: SchemaLocation,
         evaluationPath: JsonNodePath,
         evaluationParentSchema: JsonSchema,
@@ -152,7 +152,7 @@ public abstract class ValidationMessageHandler {
                             if (let Some(pname) <- messageObject.get(pname)) {
                                 return pname
                             }
-                        case _ => None
+                        case _ => Option<JsonValue>.None
                     }
                 }
                 if (schemaObject.get(errorMessageKeyword).isNone()) {
@@ -162,11 +162,11 @@ public abstract class ValidationMessageHandler {
                         }
                         return getMessageNode(errorMessageKeyword, ps.schemaNode, ps.getParentSchema(), pname)
                     } else {
-                        return None
+                        return Option<JsonValue>.None
                     }
                 }
-            case _ => None
+            case _ => Option<JsonValue>.None
         }
-        return None
+        return Option<JsonValue>.None
     }
 }
