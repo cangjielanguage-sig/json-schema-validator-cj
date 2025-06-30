@@ -1,9 +1,12 @@
 package jsonschemavalidator.utils
 
-
 import std.collection.ArrayList
 import std.collection.Set
 import std.collection.ReadOnlySet
+import std.collection.flatMap
+import std.collection.collectArray
+
+
 /**
  * View of a list of sets.
  *
@@ -38,11 +41,7 @@ import std.collection.ReadOnlySet
    }
 
    public override func toArray(): Array<E> {
-      let r = ArrayList<E>(_size)
-      for (s in sets) {
-         s.iterator().forEach({ item => r.add(item) })
-      }
-      return r.toArray()
+      return sets |> flatMap({ s => s }) |> collectArray
    }
 
    // Methods of ReadOnlySet<E>
