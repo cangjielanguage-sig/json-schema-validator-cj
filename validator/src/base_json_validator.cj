@@ -6,8 +6,13 @@ import std.collection.Map
 import stdx.encoding.json.JsonValue
 import stdx.encoding.json.JsonKind
 import stdx.encoding.json.JsonString
+import stdx.log.Logger
+import stdx.log.getGlobalLogger
 
 abstract class BaseJsonValidator <: ValidationMessageHandler & JsonValidator {
+
+    private static let LOGGER: Logger = getGlobalLogger()
+
     // Static variables for each root type
     private static let JSON_POINTER_ROOT: JsonNodePath = JsonNodePath.root(PathType.JSON_POINTER)
     private static let JSON_PATH_ROOT: JsonNodePath = JsonNodePath.root(PathType.JSON_PATH)
@@ -132,8 +137,8 @@ abstract class BaseJsonValidator <: ValidationMessageHandler & JsonValidator {
         }
     }
 
-    protected func message(): ValidationMessageBuilder {
-        return super.message().setSchemaNode(this.schemaNode);
+    public open func message(): MessageSourceValidationMessageBuilder {
+        super.message().setSchemaNode(this.schemaNode)
     }
 
     /**
@@ -262,5 +267,10 @@ abstract class BaseJsonValidator <: ValidationMessageHandler & JsonValidator {
 
     public open func getSchemaLocation(): SchemaLocation {
         return schemaLocation
+    }
+
+    public func debug(executionContext: ExecutionContext, node: JsonValue, rootNode: JsonValue, instanceLocation: JsonNodePath): Unit {
+        // TODO: if (LOGGER.isDebugEnabled()) {
+        LOGGER.debug("validate(${node.toString()}, rootNode=${rootNode.toString()}, instanceLocation=${instanceLocation.toString()})")
     }
 }

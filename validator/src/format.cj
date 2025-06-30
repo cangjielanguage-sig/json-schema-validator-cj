@@ -2,6 +2,7 @@ package jsonschemavalidator
 
 import std.collection.HashSet
 import std.collection.Set
+import stdx.encoding.json.JsonValue
 
 /**
  * Used to implement the various formats for the format keyword.
@@ -50,12 +51,12 @@ public interface Format {
      * Determines if the value matches the format.
      */
     // cjlint-ignore -start !G.FUN.02
-    func matches(executionContext: ExecutionContext, validationContext: ValidationContext, value: JsonNode): Bool {
+    func matches(executionContext: ExecutionContext, validationContext: ValidationContext, value: JsonValue): Bool {
         let nodeType = TypeFactory.getValueNodeType(value, validationContext.getConfig())
         if (nodeType != JsonType.STRING) {
             return true
         }
-        return matches(executionContext, validationContext, value.textValue())
+        return matches(executionContext, validationContext, value.tryAsString())
     }
     // cjlint-ignore -end !G.FUN.02
 
@@ -67,8 +68,8 @@ public interface Format {
     func matches(
         executionContext: ExecutionContext,
         validationContext: ValidationContext,
-        node: JsonNode,
-        rootNode: JsonNode,
+        node: JsonValue,
+        rootNode: JsonValue,
         instanceLocation: JsonNodePath,
         assertionsEnabled: Bool,
         formatValidator: FormatValidator
@@ -86,8 +87,8 @@ public interface Format {
     func validate(
         executionContext: ExecutionContext,
         validationContext: ValidationContext,
-        node: JsonNode,
-        rootNode: JsonNode,
+        node: JsonValue,
+        rootNode: JsonValue,
         instanceLocation: JsonNodePath,
         assertionsEnabled: Bool,
         messageBuilder: () -> MessageSourceValidationMessageBuilder,
@@ -107,7 +108,7 @@ public interface Format {
                     messageBuilder().setArguments(
                         getName(),
                         getErrorMessageDescription(),
-                        node.asText()
+                        node.tryAsString()
                     ).build())
             }
         }

@@ -178,7 +178,7 @@ public class JsonMetaSchema {
      * @return the validator
      */
     public func newValidator(validationContext: ValidationContext, schemaLocation: SchemaLocation,
-            evaluationPath: JsonNodePath, keyword: String, schemaNode: JsonValue, parentSchema: JsonSchema): JsonValidator {
+            evaluationPath: JsonNodePath, keyword: String, schemaNode: JsonValue, parentSchema: ?JsonSchema): JsonValidator {
 
         let kwOption = this.keywords.get(keyword)
         match (kwOption) {

@@ -47,7 +47,7 @@ public class ValidationContext {
     }
 
     public func newSchema(schemaLocation: SchemaLocation, evaluationPath: JsonNodePath, schemaNode: JsonValue,
-        parentSchema: JsonSchema): JsonSchema {
+        parentSchema: ?JsonSchema): JsonSchema {
         return getJsonSchemaFactory().create(this, schemaLocation, evaluationPath, schemaNode, parentSchema)
     }
 
@@ -56,7 +56,7 @@ public class ValidationContext {
         evaluationPath: JsonNodePath,
         keyword: String,
         schemaNode: JsonValue,
-        parentSchema: JsonSchema
+        parentSchema: ?JsonSchema
     ): JsonValidator {
         metaSchema.newValidator(this, schemaLocation, evaluationPath, keyword, schemaNode, parentSchema)
     }

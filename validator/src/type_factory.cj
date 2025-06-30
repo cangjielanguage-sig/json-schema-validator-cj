@@ -1,23 +1,26 @@
 package jsonschemavalidator
 
+import stdx.encoding.json.JsonValue
+import stdx.encoding.json.JsonKind
+
 /**
  * Type factory.
  */
 public class TypeFactory {
-    public static func getSchemaNodeType(node: JsonNode): JsonType {
-        match {
-            case node.isTextual() => match (node.textValue()) {
-                case "object" => JsonType.OBJECT
-                case "array" => JsonType.ARRAY
-                case "string" => JsonType.STRING
-                case "number" => JsonType.NUMBER
-                case "integer" => JsonType.INTEGER
-                case "boolean" => JsonType.BOOLEAN
-                case "any" => JsonType.ANY
-                case "null" => JsonType.NULL
+    public static func getSchemaNodeType(node: JsonValue): JsonType {
+        match (node.kind()) {
+            case JsonKind.JsString => match (node.tryAsString()) {
+                case Some("object") => JsonType.OBJECT
+                case Some("array") => JsonType.ARRAY
+                case Some("string") => JsonType.STRING
+                case Some("number") => JsonType.NUMBER
+                case Some("integer") => JsonType.INTEGER
+                case Some("boolean") => JsonType.BOOLEAN
+                case Some("any") => JsonType.ANY
+                case Some("null") => JsonType.NULL
                 case _ => JsonType.UNKNOWN
             }
-            case node.isArray() => JsonType.UNION
+            case JsonKind.JsArray => JsonType.UNION
             case _ => JsonType.UNKNOWN
         }
     }
@@ -25,19 +28,18 @@ public class TypeFactory {
     /**
      * Gets the {@link JsonType} of the value node.
      */
-    public static func getValueNodeType(node: ?JsonNode, config: ?SchemaValidatorsConfig): JsonType {
-        match (node?.getNodeType() ?? JsonNodeType.MISSING) {
-            case JsonNodeType.OBJECT => JsonType.OBJECT
-            case JsonNodeType.ARRAY => JsonType.ARRAY
-            case JsonNodeType.STRING | JsonNodeType.BINARY => JsonType.STRING
-            case JsonNodeType.NUMBER =>
-                let isIntegralNumber = node?.isIntegralNumber() ?? false
-                if (isIntegralNumber) {
+    public static func getValueNodeType(node: JsonValue, config: ?SchemaValidatorsConfig): JsonType {
+        match (node.kind()) {
+            case JsonKind.JsObject => JsonType.OBJECT
+            case JsonKind.JsArray => JsonType.ARRAY
+            case JsonKind.JsString => JsonType.STRING
+            case JsonKind.JsInt =>
+                let isIntegralNumber = node.tryAsInt()
+                if (isIntegralNumber.isSome()) {
                     JsonType.INTEGER
                 } else {
                     if (let Some(conf) <- config) {
-                        let canConvertToExactIntegral = node?.canConvertToExactIntegral() ?? false
-                        if (conf.isLosslessNarrowing() && canConvertToExactIntegral) {
+                        if (conf.isLosslessNarrowing()) {
                             JsonType.INTEGER
                         } else {
                             JsonType.NUMBER
@@ -46,8 +48,8 @@ public class TypeFactory {
                         JsonType.NUMBER
                     }
                 }
-            case JsonNodeType.BOOLEAN => JsonType.BOOLEAN
-            case JsonNodeType.NULL => JsonType.NULL
+            case JsonKind.JsBool => JsonType.BOOLEAN
+            case JsonKind.JsNull => JsonType.NULL
             case _ => JsonType.UNKNOWN
         }
     }

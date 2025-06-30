@@ -1,4 +1,5 @@
 package jsonschemavalidator
+import stdx.encoding.json.ToJson
 
 import std.unittest.testmacro.Test
 import std.unittest.testmacro.Assert
@@ -10,7 +11,7 @@ import std.sort.sort
 
 @Test
 public class VersionCodeTest {
-    
+
     @TestCase
     public func testNoneVersionCode(): Unit {
         let versionCode = VersionCode.None

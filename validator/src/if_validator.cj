@@ -1,0 +1,182 @@
+package jsonschemavalidator
+
+import stdx.encoding.json.JsonValue
+import std.collection.Set
+import std.collection.HashSet
+import stdx.log.Logger
+import stdx.log.getGlobalLogger
+
+public class IfValidator <: BaseJsonValidator {
+    private static let LOGGER: Logger = getGlobalLogger()
+    private static let KEYWORDS: Array<String> = ["if", "then", "else"]
+
+    public static let newInstance: ValidatorFactory = {
+        typeCode => {
+            schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => IfValidator(
+                typeCode,
+                schemaLocation,
+                evaluationPath,
+                schemaNode,
+                parentSchema,
+                validationContext
+            )
+        }
+    }
+
+    private let ifSchema: JsonSchema
+    private let thenSchema: ?JsonSchema
+    private let elseSchema: ?JsonSchema
+
+    // cjlint-ignore -start !G.FUN.01
+    // cjlint-ignore -start !G.FUN.02
+    public init(
+        typeCode: ValidatorTypeCode,
+        schemaLocation: SchemaLocation,
+        evaluationPath: JsonNodePath,
+        schemaNode: JsonValue,
+        parentSchema: ?JsonSchema,
+        validationContext: ValidationContext
+    ) {
+        super(schemaLocation, evaluationPath, schemaNode, parentSchema, typeCode, validationContext)
+
+        var foundIfSchema: ?JsonSchema = Option.None
+        var foundThenSchema: ?JsonSchema = Option.None
+        var foundElseSchema: ?JsonSchema = Option.None
+
+        if (let Some(parent) <- parentSchema) {
+            let parentSchemaNode = parent.getSchemaNode()
+            if (parentSchemaNode.isJsObject()) {
+                let parentObject = parentSchemaNode.asObject()
+
+                for (keyword in KEYWORDS) {
+                    if (let Some(node) <- parentObject.get(keyword)) {
+                        let schemaLocationOfSchema = parent.getSchemaLocation().append(keyword)
+                        let evaluationPathOfSchema = parent.getEvaluationPath().append(keyword)
+
+                        if (keyword == "if") {
+                            foundIfSchema = validationContext.newSchema(
+                                schemaLocationOfSchema,
+                                evaluationPathOfSchema,
+                                node,
+                                parent
+                            )
+                        } else if (keyword == "then") {
+                            foundThenSchema = validationContext.newSchema(
+                                schemaLocationOfSchema,
+                                evaluationPathOfSchema,
+                                node,
+                                parent
+                            )
+                        } else if (keyword == "else") {
+                            foundElseSchema = validationContext.newSchema(
+                                schemaLocationOfSchema,
+                                evaluationPathOfSchema,
+                                node,
+                                parent
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        ifSchema = foundIfSchema.getOrThrow {
+            JsonSchemaException("if schema is required")
+        }
+        thenSchema = foundThenSchema
+        elseSchema = foundElseSchema
+
+        LOGGER.debug(
+            "Loaded IfThenElseValidator with if=${ifSchema.toString()}, then=${thenSchema?.toString() ?? ""}, else=${elseSchema?.toString() ?? ""}",
+            [])
+    }
+
+    // cjlint-ignore -start !G.ITF.04
+    public func validate(
+        executionContext: ExecutionContext,
+        node: JsonValue,
+        rootNode: JsonValue,
+        instanceLocation: JsonNodePath
+    ): Set<ValidationMessage> {
+        debug(executionContext, node, rootNode, instanceLocation)
+
+        var ifConditionPassed = false
+
+        // Save flag as nested schema evaluation shouldn't trigger fail fast
+        // cjlint-ignore -start !G.VAR.02
+        let failFast = executionContext.isFailFast()
+        // cjlint-ignore -end !G.VAR.02
+        try {
+            executionContext.setFailFast(false)
+            ifConditionPassed = ifSchema.validate(executionContext, node, rootNode, instanceLocation).isEmpty()
+        } finally {
+            // Restore flag
+            executionContext.setFailFast(failFast)
+        }
+
+        if (ifConditionPassed && let Some(thenSchema) <- thenSchema) {
+            return thenSchema.validate(executionContext, node, rootNode, instanceLocation)
+        } else if (!ifConditionPassed && let Some(elseSchema) <- elseSchema) {
+            return elseSchema.validate(executionContext, node, rootNode, instanceLocation)
+        }
+
+        return HashSet<ValidationMessage>()
+    }
+
+    public override func preloadJsonSchema(): Unit {
+        ifSchema.initializeValidators()
+
+        if (let Some(thenSch) <- thenSchema) {
+            thenSch.initializeValidators()
+        }
+
+        if (let Some(elseSch) <- elseSchema) {
+            elseSch.initializeValidators()
+        }
+    }
+
+    public override func walk(
+        executionContext: ExecutionContext,
+        node: JsonValue,
+        rootNode: JsonValue,
+        instanceLocation: JsonNodePath,
+        shouldValidateSchema: Bool
+    ): Set<ValidationMessage> {
+        let checkCondition = shouldValidateSchema
+        var ifConditionPassed = false
+
+        // Save flag as nested schema evaluation shouldn't trigger fail fast
+        // cjlint-ignore -start !G.VAR.02
+        let failFast = executionContext.isFailFast()
+        // cjlint-ignore -end !G.VAR.02
+        try {
+            executionContext.setFailFast(false)
+            ifConditionPassed = ifSchema
+                .walk(executionContext, node, rootNode, instanceLocation, shouldValidateSchema)
+                .isEmpty()
+        } finally {
+            // Restore flag
+            executionContext.setFailFast(failFast)
+        }
+
+        if (!checkCondition) {
+            if (let Some(thenSch) <- thenSchema) {
+                thenSch.walk(executionContext, node, rootNode, instanceLocation, shouldValidateSchema)
+            }
+            if (let Some(elseSch) <- elseSchema) {
+                elseSch.walk(executionContext, node, rootNode, instanceLocation, shouldValidateSchema)
+            }
+        } else {
+            if (let Some(thenSch) <- thenSchema && ifConditionPassed) {
+                return thenSch.walk(executionContext, node, rootNode, instanceLocation, shouldValidateSchema)
+            } else if (let Some(elseSch) <- elseSchema && !ifConditionPassed) {
+                return elseSch.walk(executionContext, node, rootNode, instanceLocation, shouldValidateSchema)
+            }
+        }
+
+        return HashSet<ValidationMessage>()
+    }
+    // cjlint-ignore -end !G.ITF.04
+    // cjlint-ignore -end !G.FUN.02
+    // cjlint-ignore -end !G.FUN.01
+}
