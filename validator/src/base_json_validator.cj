@@ -25,7 +25,8 @@ abstract class BaseJsonValidator <: ValidationMessageHandler & JsonValidator {
         validatorTypeCode: ValidatorTypeCode,
         validationContext: ValidationContext
     ) {
-        this(schemaLocation, evaluationPath, schemaNode, parentSchema, validatorTypeCode, validatorTypeCode, validationContext, false)
+        this(schemaLocation, evaluationPath, schemaNode, parentSchema, validatorTypeCode, validatorTypeCode,
+            validationContext, false)
     }
 
     public init(
@@ -33,7 +34,7 @@ abstract class BaseJsonValidator <: ValidationMessageHandler & JsonValidator {
         evaluationPath: JsonNodePath,
         schemaNode: JsonValue,
         parentSchema: ?JsonSchema,
-        errorMessageType: ?ErrorMessageType,
+        errorMessageType: ErrorMessageType,
         keyword: ?Keyword,
         validationContext: ValidationContext,
         suppressSubSchemaRetrieval: Bool
@@ -129,6 +130,10 @@ abstract class BaseJsonValidator <: ValidationMessageHandler & JsonValidator {
         for (schema in schemas) {
             // TODO call initialize on each schema
         }
+    }
+
+    protected func message(): ValidationMessageBuilder {
+        return super.message().setSchemaNode(this.schemaNode);
     }
 
     /**

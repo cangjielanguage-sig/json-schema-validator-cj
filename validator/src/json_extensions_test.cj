@@ -2,6 +2,10 @@ package jsonschemavalidator
 
 import stdx.encoding.json.JsonValue
 import stdx.encoding.json.JsonKind
+import stdx.encoding.json.JsonFloat
+import stdx.encoding.json.JsonBool
+import stdx.encoding.json.JsonObject
+import stdx.encoding.json.JsonArray
 import std.unittest.testmacro.Test
 import std.unittest.testmacro.Assert
 import std.unittest.testmacro.TestCase
@@ -158,5 +162,48 @@ class JsonExtensionsTest {
         @Assert(Option<String>.None, json.tryStringField("nullValue"))
         @Assert(Option<Int64>.None, json.tryIntField("nullValue"))
         @Assert(Option<Bool>.None, json.tryBoolField("nullValue"))
+    }
+
+    @TestCase
+    public func testTryAsFloat(): Unit {
+        let json = JsonValue.fromStr(##"{"pi": 3.14, "integer": 42}"##)
+        
+        // Test float field - get the pi field specifically
+        if (let Some(pi) <- json.asObject().get("pi")?.tryAsFloat()) {
+            @Assert(pi, 3.14)
+        } else {
+            @Fail("Expected float value")
+        }
+        
+        // Test integer field (should not be convertible to float via tryAsFloat)
+        @Assert(Option<Float64>.None, json.asObject().get("integer")?.tryAsFloat())
+        
+        // Test non-numeric field
+        let jsonString = JsonValue.fromStr(##"{"text": "hello"}"##)
+        @Assert(Option<Float64>.None, jsonString.asObject().get("text")?.tryAsFloat())
+    }
+
+    @TestCase
+    public func testIsJsNumber(): Unit {
+        let jsonInt = JsonValue.fromStr("42")
+        @Assert(true, jsonInt.isJsNumber())
+        
+        let jsonFloat = JsonValue.fromStr("3.14")
+        @Assert(true, jsonFloat.isJsNumber())
+        
+        let jsonString = JsonValue.fromStr(##""42""##)
+        @Assert(false, jsonString.isJsNumber())
+        
+        let jsonBool = JsonValue.fromStr("true")
+        @Assert(false, jsonBool.isJsNumber())
+        
+        let jsonNull = JsonValue.fromStr("null")
+        @Assert(false, jsonNull.isJsNumber())
+        
+        let jsonObject = JsonValue.fromStr(##"{"num": 42}"##)
+        @Assert(false, jsonObject.isJsNumber())
+        
+        let jsonArray = JsonValue.fromStr("[1, 2, 3]")
+        @Assert(false, jsonArray.isJsNumber())
     }
 }

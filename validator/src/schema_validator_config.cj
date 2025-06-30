@@ -9,37 +9,88 @@ import std.collection.ArrayList
 public class SchemaValidatorsConfig {
     public static const ALL_KEYWORD = "jsonschemavalidator.AllKeywordWalkListener"
     public static const DEFAULT_PRELOAD_JSON_SCHEMA_REF_MAX_NESTING_DEPTH: Int64 = 40
-    
+
     public static const DEFAULT_OPENAPI3_DISCRIMINATOR_FAIL_FAST = true
     public static const DEFAULT_OPENAPI3_DISCRIMINATOR_LOOKUP_FAIL_FAST = true
     public static const DEFAULT_OPENAPI3_DISCRIMINATOR_LOOKUP_FAIL_FAST_STRICT = false
     public static const DEFAULT_OPENAPI3_DISCRIMINATOR_LOOKUP_FAIL_FAST_STRICT_STRICT = false
     public static const DEFAULT_OPENAPI3_DISCRIMINATOR_LOOKUP_FAIL_FAST_STRICT_STRICT_STRICT = false
-    
+
     // Configuration fields
-    private let errorMessageKeyword: String = "message"
-    private let messageSource = DefaultMessageSource.getInstance()
-    private let strictness: HashMap<String, Bool> = HashMap<String, Bool>()
-    private let pathType: PathType = PathType.JSON_POINTER
-    private let failFast: Bool = false
-    private let formatAssertionsEnabled: Bool = true
-    private let losslessNarrowing: Bool = false
-    private let openApi3DiscriminatorFailFast: Bool = DEFAULT_OPENAPI3_DISCRIMINATOR_FAIL_FAST
-    private let openApi3DiscriminatorLookupFailFast: Bool = DEFAULT_OPENAPI3_DISCRIMINATOR_LOOKUP_FAIL_FAST
-    private let openApi3DiscriminatorLookupFailFastStrict: Bool = DEFAULT_OPENAPI3_DISCRIMINATOR_LOOKUP_FAIL_FAST_STRICT
-    private let openApi3DiscriminatorLookupFailFastStrictStrict: Bool = DEFAULT_OPENAPI3_DISCRIMINATOR_LOOKUP_FAIL_FAST_STRICT_STRICT
-    private let openApi3DiscriminatorLookupFailFastStrictStrictStrict: Bool = DEFAULT_OPENAPI3_DISCRIMINATOR_LOOKUP_FAIL_FAST_STRICT_STRICT_STRICT
-    private let preloadJsonSchemas: Bool = true
-    private let preloadJsonSchemaRefMaxNestingDepth: Int64 = DEFAULT_PRELOAD_JSON_SCHEMA_REF_MAX_NESTING_DEPTH
-    private let readOnlyDefault: Bool = false
-    private let writeOnlyDefault: Bool = false
-    private let crossDraftValidation: Bool = false
-    private let executionConfig: ExecutionConfig = ExecutionConfig()
-    private let walkListeners: HashMap<String, ArrayList<JsonSchemaWalkListener>> = HashMap<String, ArrayList<JsonSchemaWalkListener>>()
-    private let schemaIdValidator: ?JsonSchemaIdValidator = Option.None
+    private let errorMessageKeyword: String
+    private let messageSource: MessageSource
+    private let strictness: HashMap<String, Bool>
+    private let pathType: PathType
+    private let failFast: Bool
+    private let formatAssertionsEnabled: Bool
+    private let losslessNarrowing: Bool
+    private let typeLoose: Bool
+    private let openApi3DiscriminatorFailFast: Bool
+    private let openApi3DiscriminatorLookupFailFast: Bool
+    private let openApi3DiscriminatorLookupFailFastStrict: Bool
+    private let openApi3DiscriminatorLookupFailFastStrictStrict: Bool
+    private let openApi3DiscriminatorLookupFailFastStrictStrictStrict: Bool
+    private let preloadJsonSchemas: Bool
+    private let preloadJsonSchemaRefMaxNestingDepth: Int64
+    private let readOnly: Bool
+    private let writeOnly: Bool
+    private let crossDraftValidation: Bool
+    private let executionConfig: ExecutionConfig
+    private let walkListeners: HashMap<String, ArrayList<JsonSchemaWalkListener>>
+    private let schemaIdValidator: ?JsonSchemaIdValidator
+
+    public init(
+        errorMessageKeyword: String,
+        messageSource: MessageSource,
+        strictness: HashMap<String, Bool>,
+        pathType: PathType,
+        failFast: Bool,
+        formatAssertionsEnabled: Bool,
+        losslessNarrowing: Bool,
+        typeLoose: Bool,
+        openApi3DiscriminatorFailFast: Bool,
+        openApi3DiscriminatorLookupFailFast: Bool,
+        openApi3DiscriminatorLookupFailFastStrict: Bool,
+        openApi3DiscriminatorLookupFailFastStrictStrict: Bool,
+        openApi3DiscriminatorLookupFailFastStrictStrictStrict: Bool,
+        preloadJsonSchemas: Bool,
+        preloadJsonSchemaRefMaxNestingDepth: Int64,
+        readOnly: Bool,
+        writeOnly: Bool,
+        crossDraftValidation: Bool,
+        executionConfig: ExecutionConfig,
+        walkListeners: HashMap<String, ArrayList<JsonSchemaWalkListener>>,
+        schemaIdValidator: ?JsonSchemaIdValidator
+    ) {
+        this.errorMessageKeyword = errorMessageKeyword
+        this.messageSource = messageSource
+        this.strictness = strictness
+        this.pathType = pathType
+        this.failFast = failFast
+        this.formatAssertionsEnabled = formatAssertionsEnabled
+        this.losslessNarrowing = losslessNarrowing
+        this.typeLoose = typeLoose
+        this.openApi3DiscriminatorFailFast = openApi3DiscriminatorFailFast
+        this.openApi3DiscriminatorLookupFailFast = openApi3DiscriminatorLookupFailFast
+        this.openApi3DiscriminatorLookupFailFastStrict = openApi3DiscriminatorLookupFailFastStrict
+        this.openApi3DiscriminatorLookupFailFastStrictStrict = openApi3DiscriminatorLookupFailFastStrictStrict
+        this.openApi3DiscriminatorLookupFailFastStrictStrictStrict = openApi3DiscriminatorLookupFailFastStrictStrictStrict
+        this.preloadJsonSchemas = preloadJsonSchemas
+        this.preloadJsonSchemaRefMaxNestingDepth = preloadJsonSchemaRefMaxNestingDepth
+        this.readOnly = readOnly
+        this.writeOnly = writeOnly
+        this.crossDraftValidation = crossDraftValidation
+        this.executionConfig = executionConfig
+        this.walkListeners = walkListeners
+        this.schemaIdValidator = schemaIdValidator
+    }
 
     public func isLosslessNarrowing(): Bool {
         losslessNarrowing
+    }
+
+    public func isTypeLoose(): Bool {
+        typeLoose
     }
 
     public func getErrorMessageKeyword(): String {
@@ -65,65 +116,65 @@ public class SchemaValidatorsConfig {
     public func getPathType(): PathType {
         pathType
     }
-    
+
     public func isFailFast(): Bool {
         failFast
     }
-    
+
     public func getFormatAssertionsEnabled(): Bool {
         formatAssertionsEnabled
     }
-    
+
     public func isOpenApi3DiscriminatorFailFast(): Bool {
         openApi3DiscriminatorFailFast
     }
-    
+
     public func isOpenApi3DiscriminatorLookupFailFast(): Bool {
         openApi3DiscriminatorLookupFailFast
     }
-    
+
     public func isOpenApi3DiscriminatorLookupFailFastStrict(): Bool {
         openApi3DiscriminatorLookupFailFastStrict
     }
-    
+
     public func isOpenApi3DiscriminatorLookupFailFastStrictStrict(): Bool {
         openApi3DiscriminatorLookupFailFastStrictStrict
     }
-    
+
     public func isOpenApi3DiscriminatorLookupFailFastStrictStrictStrict(): Bool {
         openApi3DiscriminatorLookupFailFastStrictStrictStrict
     }
-    
+
     public func isPreloadJsonSchemas(): Bool {
         preloadJsonSchemas
     }
-    
+
     public func getPreloadJsonSchemaRefMaxNestingDepth(): Int64 {
         preloadJsonSchemaRefMaxNestingDepth
     }
-    
-    public func isReadOnlyDefault(): Bool {
-        readOnlyDefault
+
+    public func isReadOnly(): Bool {
+        readOnly
     }
-    
-    public func isWriteOnlyDefault(): Bool {
-        writeOnlyDefault
+
+    public func isWriteOnly(): Bool {
+        writeOnly
     }
-    
+
     public func isCrossDraftValidation(): Bool {
         crossDraftValidation
     }
-    
+
     public func getExecutionConfig(): ExecutionConfig {
         executionConfig
     }
-    
+
     public func getWalkListeners(): HashMap<String, ArrayList<JsonSchemaWalkListener>> {
         walkListeners
     }
-    
+
     public func getWalkListeners(keyword: String): ArrayList<JsonSchemaWalkListener> {
-        walkListeners.get(keyword).getOrDefault { ArrayList<JsonSchemaWalkListener>() }
+        walkListeners.get(keyword).getOrDefault {ArrayList<JsonSchemaWalkListener>()}
     }
 
     public func getSchemaIdValidator(): ?JsonSchemaIdValidator {
@@ -135,11 +186,169 @@ public class SchemaValidatorsConfig {
     }
 }
 
-/*
- * Stub
+/**
+ * Builder class for creating SchemaValidatorsConfig instances with fluent API.
  */
 public class SchemaValidatorsConfigBuilder {
-    func build(): SchemaValidatorsConfig {
-        SchemaValidatorsConfig()
+    private var errorMessageKeywordField: String = "message"
+    private var messageSourceField: MessageSource = DefaultMessageSource.getInstance()
+    private var strictnessField: HashMap<String, Bool> = HashMap<String, Bool>()
+    private var pathTypeField: PathType = PathType.JSON_POINTER
+    private var failFastField: Bool = false
+    private var formatAssertionsEnabledField: Bool = true
+    private var losslessNarrowingField: Bool = false
+    private var typeLooseField: Bool = false
+    private var openApi3DiscriminatorFailFastField: Bool = SchemaValidatorsConfig
+        .DEFAULT_OPENAPI3_DISCRIMINATOR_FAIL_FAST
+    private var openApi3DiscriminatorLookupFailFastField: Bool = SchemaValidatorsConfig
+        .DEFAULT_OPENAPI3_DISCRIMINATOR_LOOKUP_FAIL_FAST
+    private var openApi3DiscriminatorLookupFailFastStrictField: Bool = SchemaValidatorsConfig
+        .DEFAULT_OPENAPI3_DISCRIMINATOR_LOOKUP_FAIL_FAST_STRICT
+    private var openApi3DiscriminatorLookupFailFastStrictStrictField: Bool = SchemaValidatorsConfig
+        .DEFAULT_OPENAPI3_DISCRIMINATOR_LOOKUP_FAIL_FAST_STRICT_STRICT
+    private var openApi3DiscriminatorLookupFailFastStrictStrictStrictField: Bool = SchemaValidatorsConfig
+        .DEFAULT_OPENAPI3_DISCRIMINATOR_LOOKUP_FAIL_FAST_STRICT_STRICT_STRICT
+    private var preloadJsonSchemasField: Bool = true
+    private var preloadJsonSchemaRefMaxNestingDepthField: Int64 = SchemaValidatorsConfig
+        .DEFAULT_PRELOAD_JSON_SCHEMA_REF_MAX_NESTING_DEPTH
+    private var readOnlyField: Bool = false
+    private var writeOnlyField: Bool = false
+    private var crossDraftValidationField: Bool = false
+    private var executionConfigField: ExecutionConfig = ExecutionConfig()
+    private var walkListenersField: HashMap<String, ArrayList<JsonSchemaWalkListener>> = HashMap<String, ArrayList<JsonSchemaWalkListener>>(
+    )
+    private var schemaIdValidatorField: ?JsonSchemaIdValidator = Option.None
+
+    public func errorMessageKeyword(keyword: String): SchemaValidatorsConfigBuilder {
+        this.errorMessageKeywordField = keyword
+        return this
+    }
+
+    public func messageSource(source: MessageSource): SchemaValidatorsConfigBuilder {
+        this.messageSourceField = source
+        return this
+    }
+
+    public func strict(keyword: String, strict: Bool): SchemaValidatorsConfigBuilder {
+        this.strictnessField.add(keyword, strict)
+        return this
+    }
+
+    public func pathType(pathType: PathType): SchemaValidatorsConfigBuilder {
+        this.pathTypeField = pathType
+        return this
+    }
+
+    public func failFast(failFast: Bool): SchemaValidatorsConfigBuilder {
+        this.failFastField = failFast
+        return this
+    }
+
+    public func formatAssertionsEnabled(enabled: Bool): SchemaValidatorsConfigBuilder {
+        this.formatAssertionsEnabledField = enabled
+        return this
+    }
+
+    public func losslessNarrowing(losslessNarrowing: Bool): SchemaValidatorsConfigBuilder {
+        this.losslessNarrowingField = losslessNarrowing
+        return this
+    }
+
+    public func typeLoose(typeLoose: Bool): SchemaValidatorsConfigBuilder {
+        this.typeLooseField = typeLoose
+        return this
+    }
+
+    public func openApi3DiscriminatorFailFast(failFast: Bool): SchemaValidatorsConfigBuilder {
+        this.openApi3DiscriminatorFailFastField = failFast
+        return this
+    }
+
+    public func openApi3DiscriminatorLookupFailFast(failFast: Bool): SchemaValidatorsConfigBuilder {
+        this.openApi3DiscriminatorLookupFailFastField = failFast
+        return this
+    }
+
+    public func openApi3DiscriminatorLookupFailFastStrict(failFast: Bool): SchemaValidatorsConfigBuilder {
+        this.openApi3DiscriminatorLookupFailFastStrictField = failFast
+        return this
+    }
+
+    public func openApi3DiscriminatorLookupFailFastStrictStrict(failFast: Bool): SchemaValidatorsConfigBuilder {
+        this.openApi3DiscriminatorLookupFailFastStrictStrictField = failFast
+        return this
+    }
+
+    public func openApi3DiscriminatorLookupFailFastStrictStrictStrict(failFast: Bool): SchemaValidatorsConfigBuilder {
+        this.openApi3DiscriminatorLookupFailFastStrictStrictStrictField = failFast
+        return this
+    }
+
+    public func preloadJsonSchemas(preload: Bool): SchemaValidatorsConfigBuilder {
+        this.preloadJsonSchemasField = preload
+        return this
+    }
+
+    public func preloadJsonSchemaRefMaxNestingDepth(depth: Int64): SchemaValidatorsConfigBuilder {
+        this.preloadJsonSchemaRefMaxNestingDepthField = depth
+        return this
+    }
+
+    public func readOnly(readOnly: Bool): SchemaValidatorsConfigBuilder {
+        this.readOnlyField = readOnly
+        return this
+    }
+
+    public func writeOnly(writeOnly: Bool): SchemaValidatorsConfigBuilder {
+        this.writeOnlyField = writeOnly
+        return this
+    }
+
+    public func crossDraftValidation(crossDraft: Bool): SchemaValidatorsConfigBuilder {
+        this.crossDraftValidationField = crossDraft
+        return this
+    }
+
+    public func executionConfig(config: ExecutionConfig): SchemaValidatorsConfigBuilder {
+        this.executionConfigField = config
+        return this
+    }
+
+    public func walkListener(keyword: String, listener: JsonSchemaWalkListener): SchemaValidatorsConfigBuilder {
+        let listeners = this.walkListenersField.get(keyword).getOrDefault {ArrayList<JsonSchemaWalkListener>()}
+        listeners.add(listener)
+        this.walkListenersField.add(keyword, listeners)
+        return this
+    }
+
+    public func schemaIdValidator(validator: JsonSchemaIdValidator): SchemaValidatorsConfigBuilder {
+        this.schemaIdValidatorField = Option.Some(validator)
+        return this
+    }
+
+    public func build(): SchemaValidatorsConfig {
+        return SchemaValidatorsConfig(
+            errorMessageKeywordField,
+            messageSourceField,
+            strictnessField,
+            pathTypeField,
+            failFastField,
+            formatAssertionsEnabledField,
+            losslessNarrowingField,
+            typeLooseField,
+            openApi3DiscriminatorFailFastField,
+            openApi3DiscriminatorLookupFailFastField,
+            openApi3DiscriminatorLookupFailFastStrictField,
+            openApi3DiscriminatorLookupFailFastStrictStrictField,
+            openApi3DiscriminatorLookupFailFastStrictStrictStrictField,
+            preloadJsonSchemasField,
+            preloadJsonSchemaRefMaxNestingDepthField,
+            readOnlyField,
+            writeOnlyField,
+            crossDraftValidationField,
+            executionConfigField,
+            walkListenersField,
+            schemaIdValidatorField
+        )
     }
 }

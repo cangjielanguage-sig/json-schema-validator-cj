@@ -35,7 +35,7 @@ public class JsonSchema <: BaseJsonValidator {
             evaluationPath,
             schemaNode,
             parentSchema,
-            Option.None,
+            CustomErrorMessageType.of(String.empty),
             Option.None,
             validationContext,
             suppressSubSchemaRetrieval
@@ -84,7 +84,8 @@ public class JsonSchema <: BaseJsonValidator {
     // cjlint-ignore -end !G.ITF.04
 
     // cjlint-ignore -start !G.FUN.02
-    public func resolve(schemaLocation: SchemaLocation, evaluationPath: JsonNodePath, schemaNode: JsonValue, parentSchema: ?JsonSchema, validationContext: ValidationContext): SchemaLocation {
+    public func resolve(schemaLocation: SchemaLocation, evaluationPath: JsonNodePath, schemaNode: JsonValue,
+        parentSchema: ?JsonSchema, validationContext: ValidationContext): SchemaLocation {
         return SchemaLocation.of("", "")
     }
     // cjlint-ignore -end
@@ -105,7 +106,7 @@ public class JsonSchema <: BaseJsonValidator {
         contextValues.add("actual_value_added_to_context2")
         collectorContext.add("sampleCollector", contextValues)
 
-        let executionContext = ExecutionContext(ExecutionConfig(), collectorContext)   
+        let executionContext = ExecutionContext(ExecutionConfig(), collectorContext)
 
         return ValidationResult(HashSet<ValidationMessage>(), executionContext)
     }

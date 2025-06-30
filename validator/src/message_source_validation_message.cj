@@ -64,20 +64,19 @@ public class MessageSourceValidationMessageBuilder <: ValidationMessageBuilder {
 
             return validationMessage
         }
-
         ValidationMessage(
-            "type",
-            "code",
+            this.mType,
+            this.code,
             JsonNodePath(ArrayList<String>(), PathType.JSON_PATH),
             SchemaLocation(AbsoluteIri.of("iri"), JsonNodePath(ArrayList<String>(), PathType.JSON_PATH)),
             JsonNodePath(ArrayList<String>(), PathType.JSON_PATH),
             "property",
-            Array<Any>(),
+            Array<ToString>(),
             "messageKey",
-            {=> "messageSupplier"},
+            {=> messageSource.getMessage(this.messageKey, this.arguments)},
             HashMap<String, Any>(),
-            JsonValue.fromStr("instanceNode"),
-            JsonValue.fromStr("schemaNode")
+            this.instanceNode,
+            this.schemaNode
         )
     }
 }
