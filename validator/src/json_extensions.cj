@@ -62,6 +62,13 @@ extend JsonValue {
         Option<JsonValue>.Some(this).tryAsInt()
     }
 
+    public func tryAsFloat(): Option<Float64> {
+        return match (this.kind()) {
+            case JsonKind.JsFloat => this.asFloat().getValue()
+            case _ => Option<Float64>.None
+        }
+    }
+
     public func tryIntField(field: String): Option<Int64> {
         match (kind()) {
             case JsonKind.JsObject => asObject().get(field).tryAsInt()
@@ -125,6 +132,14 @@ extend JsonValue {
     public func isJsBool(): Bool {
         match (kind()) {
             case JsonKind.JsBool => true
+            case _ => false
+        }
+    }
+
+    public func isJsNumber(): Bool {
+        match (kind()) {
+            case JsonKind.JsInt => true
+            case JsonKind.JsFloat => true
             case _ => false
         }
     }

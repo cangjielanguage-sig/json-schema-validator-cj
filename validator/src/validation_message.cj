@@ -25,7 +25,7 @@ public class ValidationMessage <: ToString & Hashable & Equatable<ValidationMess
 
     private let property: ?String
 
-    private let arguments: ?Array<Any>
+    private let arguments: ?Array<ToString>
 
     private let messageKey: ?String
 
@@ -44,7 +44,7 @@ public class ValidationMessage <: ToString & Hashable & Equatable<ValidationMess
         schemaLocation: ?SchemaLocation,
         instanceLocation: ?JsonNodePath,
         property: ?String,
-        arguments: ?Array<Any>,
+        arguments: ?Array<ToString>,
         messageKey: ?String,
         messageSupplier: ?() -> String,
         details: ?HashMap<String, Any>,
@@ -89,7 +89,7 @@ public class ValidationMessage <: ToString & Hashable & Equatable<ValidationMess
         this.property
     }
 
-    public func getArguments(): ?Array<Any> {
+    public func getArguments(): ?Array<ToString> {
         this.arguments
     }
 
@@ -255,7 +255,7 @@ public open class ValidationMessageBuilder {
 
     protected var property: ?String = Option.None
 
-    protected var arguments: ?Array<Any> = Option.None
+    protected var arguments: ?Array<ToString> = Option.None
 
     protected var details: ?HashMap<String, Any> = Option.None
 
@@ -300,7 +300,7 @@ public open class ValidationMessageBuilder {
         this
     }
 
-    public func setArguments(arguments: Array<Any>): ValidationMessageBuilder {
+    public func setArguments(arguments: Array<ToString>): ValidationMessageBuilder {
         this.arguments = arguments
         this
     }
@@ -359,7 +359,6 @@ public open class ValidationMessageBuilder {
                 }
             }
         }
-
         return ValidationMessage(
             this.mType,
             this.code,
