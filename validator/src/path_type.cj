@@ -1,10 +1,15 @@
 package jsonschemavalidator
 
+import std.deriving.Derive
+import std.core.Hashable
+import std.core.Comparable
+
 /**
  * Enum representing the type of path used in JSON schema validation.
  * This determines how paths are formatted and interpreted during validation.
  * TODO get rid of LEGACY
  */
+ @Derive[Hashable, Comparable]
 public enum PathType <: ToString {
     | JSON_POINTER
     | JSON_PATH
@@ -108,12 +113,5 @@ public enum PathType <: ToString {
             case LEGACY => return "LEGACY"
             case URI_REFERENCE => return "URI_REFERENCE"
         }
-    }
-
-    /**
-     * Equality operator for PathType.
-     */
-    public operator func ==(right: PathType): Bool {
-        return this.toString() == right.toString()
     }
 }
