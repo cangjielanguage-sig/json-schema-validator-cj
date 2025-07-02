@@ -6,7 +6,7 @@ import std.collection.Set
 import std.collection.HashSet
 import std.core.Ordering
 
-public class ExclusiveMaximumValidator <: BaseNumericValidator {
+public class ExclusiveMaximumValidator <: BaseNumericCompareValidator {
     public static let newInstance: ValidatorFactory = {
         typeCode => {
             schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => ExclusiveMaximumValidator(
@@ -20,7 +20,18 @@ public class ExclusiveMaximumValidator <: BaseNumericValidator {
         }
     }
 
-    // cjlint-ignore -start !G.FUN.02
+    // cjlint-ignore -start !G.FUN.01
+    /**
+     * Creates a new ExclusiveMaximumValidator.
+     *
+     * @param typeCode the validator type code
+     * @param schemaLocation the schema location
+     * @param evaluationPath the evaluation path
+     * @param schemaNode the schema node containing the exclusive maximum value
+     * @param parentSchema the parent schema (optional)
+     * @param validationContext the validation context
+     * @throws JsonSchemaException if the schema node is not a number
+     */
     public init(
         typeCode: ValidatorTypeCode,
         schemaLocation: SchemaLocation,
@@ -29,64 +40,14 @@ public class ExclusiveMaximumValidator <: BaseNumericValidator {
         parentSchema: ?JsonSchema,
         validationContext: ValidationContext
     ) {
-        super(schemaLocation, evaluationPath, schemaNode, parentSchema, typeCode, validationContext)
+        super(typeCode, schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext)
         if (!schemaNode.isJsNumber()) {
             throw JsonSchemaException("exclusiveMaximum value is not a number")
         }
     }
     // cjlint-ignore -start !G.FUN.01
-    // cjlint-ignore -start !G.ITF.04
 
-    public func validate(
-        executionContext: ExecutionContext,
-        node: JsonValue,
-        rootNode: JsonValue,
-        instanceLocation: JsonNodePath
-    ): Set<ValidationMessage> {
-        if (!JsonNodeUtil.isNumber(node, getValidationContext().getConfig())) {
-            return HashSet<ValidationMessage>()
-        }
-        if (node.isJsNumber()) {
-            if (node.isJsInt()) {
-                let (compare, nodeIntValue) = compareIntThreshold(node)
-                if (compare == Ordering.EQ || compare == Ordering.GT) {
-                    return HashSet<ValidationMessage>(
-                        [message()
-                            .setInstanceLocation(instanceLocation)
-                            .setInstanceNode(node)
-                            .setSchemaNode(getSchemaNode())
-                            .setArguments([nodeIntValue.toString(), schemaThresholdInt.toString()])
-                            .build()])
-                }
-            }
-            if (node.isJsFloat()) {
-                let (compare, nodeFloatValue) = compareFloatThreshold(node)
-                if (compare == Ordering.EQ || compare == Ordering.GT) {
-                    return HashSet<ValidationMessage>(
-                        [message()
-                            .setInstanceLocation(instanceLocation)
-                            .setInstanceNode(node)
-                            .setSchemaNode(getSchemaNode())
-                            .setArguments([nodeFloatValue.toString(), schemaThresholdFloat.toString()])
-                            .build()])
-                }
-            }
-        }
-        if (node.isJsString()) {
-            let (compare, nodeFloatValue) = compareStringThreshold(node)
-            if (compare == Ordering.EQ || compare == Ordering.GT) {
-                return HashSet<ValidationMessage>(
-                    [message()
-                        .setInstanceLocation(instanceLocation)
-                        .setInstanceNode(node)
-                        .setSchemaNode(getSchemaNode())
-                        .setArguments([this.schemaThresholdFloat.toString(), nodeFloatValue.toString()])
-                        .build()])
-            }
-        }
-        return HashSet<ValidationMessage>()
+    protected func thresholdPredicate(ordering: Ordering): Bool {
+        return ordering == Ordering.EQ || ordering == Ordering.GT
     }
-
-    // cjlint-ignore -end !G.ITF.04
-    // cjlint-ignore -end !G.FUN.01`
 }

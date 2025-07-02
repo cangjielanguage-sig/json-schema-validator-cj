@@ -1,0 +1,93 @@
+package jsonschemavalidator
+
+import stdx.encoding.json.JsonValue
+import std.collection.Set
+import std.collection.ArrayList
+import std.collection.map
+import std.collection.collectHashSet
+
+type Analysis = (String, JsonValue)
+
+public class MinMaxContainsValidator <: BaseJsonValidator {
+    private var minContains: Int = 1
+    private var maxContains: Int = Int.Max
+    private let analysis = ArrayList<Analysis>(3)
+
+    public static let newInstance: ValidatorFactory = {
+        typeCode => {
+            schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => MinMaxContainsValidator(
+                typeCode,
+                schemaLocation,
+                evaluationPath,
+                schemaNode,
+                parentSchema,
+                validationContext
+            )
+        }
+    }
+
+    // cjlint-ignore -start !G.FUN.02
+    public init(
+        typeCode: ValidatorTypeCode,
+        schemaLocation: SchemaLocation,
+        evaluationPath: JsonNodePath,
+        schemaNode: JsonValue,
+        parentSchema: ?JsonSchema,
+        validationContext: ValidationContext
+    ) {
+        super(schemaLocation, evaluationPath, schemaNode, parentSchema, typeCode, validationContext)
+
+        if (let Some(parentSchema) <- parentSchema) {
+            if (parentSchema.getSchemaNode().isJsObject()) {
+                let minContains = parentSchema.getSchemaNode().tryIntField("minContains")
+                if (let Some(minContains) <- minContains) {
+                    if (minContains < 0) {
+                        this.analysis.add(("minContains", parentSchema.getSchemaNode()))
+                    } else {
+                        this.minContains = minContains
+                    }
+                } else {
+                    this.analysis.add(("minContains", parentSchema.getSchemaNode()))
+                }
+                let maxContains = parentSchema.getSchemaNode().tryIntField("maxContains")
+                if (let Some(maxContains) <- maxContains) {
+                    if (maxContains < 0) {
+                        this.analysis.add(("maxContains", parentSchema.getSchemaNode()))
+                    } else {
+                        this.maxContains = maxContains
+                    }
+                } else {
+                    this.analysis.add(("maxContains", parentSchema.getSchemaNode()))
+                }
+                if (this.minContains > this.maxContains) {
+                    this.analysis.add(("minContainsVsMaxContains", parentSchema.getSchemaNode()))
+                }
+            }
+        }
+    }
+    // cjlint-ignore -end !G.FUN.02
+
+    // cjlint-ignore -start !G.FUN.02
+    // cjlint-ignore -start !G.ITF.04
+    public func validate(
+        executionContext: ExecutionContext,
+        node: JsonValue,
+        rootNode: JsonValue,
+        instanceLocation: JsonNodePath
+    ): Set<ValidationMessage> {
+        analysis |>
+            map {
+            analysis: Analysis =>
+            let (msg, schemaNode) = analysis
+            message()
+                .setInstanceLocation(instanceLocation)
+                .setInstanceNode(node)
+                .setMessageKey(msg)
+                .setType(msg)
+                .setArguments([parentSchema?.getSchemaNode().toJsonString() ?? ""])
+                .build()
+        } |> collectHashSet
+    }
+    // cjlint-ignore -end !G.ITF.04
+    // cjlint-ignore -end !G.FUN.02
+}

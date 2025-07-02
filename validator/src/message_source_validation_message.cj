@@ -4,6 +4,7 @@ import std.collection.ArrayList
 import stdx.encoding.json.JsonValue
 import std.collection.Map
 import std.collection.HashMap
+import std.collection.forEach
 
 public class MessageSourceValidationMessage {
     public static func builder(
@@ -40,7 +41,7 @@ public class MessageSourceValidationMessageBuilder <: ValidationMessageBuilder {
 
     public override func build(): ValidationMessage {
         var messagePattern = Option<String>.None
-        if (let Some(em) <- this.errorMessage) {
+        if (let Some(em) <- this.errorMessage && !em.isEmpty()) {
             messagePattern = em[""]
             if (let Some(p) <- this.property) {
                 if (em.contains(p)) {
@@ -67,12 +68,12 @@ public class MessageSourceValidationMessageBuilder <: ValidationMessageBuilder {
         ValidationMessage(
             this.mType,
             this.code,
-            JsonNodePath(ArrayList<String>(), PathType.JSON_PATH),
-            SchemaLocation(AbsoluteIri.of("iri"), JsonNodePath(ArrayList<String>(), PathType.JSON_PATH)),
-            JsonNodePath(ArrayList<String>(), PathType.JSON_PATH),
-            "property",
-            Array<ToString>(),
-            "messageKey",
+            this.evaluationPath,
+            this.schemaLocation,
+            this.instanceLocation,
+            this.property,
+            this.arguments,
+            this.messageKey,
             {=> messageSource.getMessage(this.messageKey, this.arguments)},
             HashMap<String, Any>(),
             this.instanceNode,
