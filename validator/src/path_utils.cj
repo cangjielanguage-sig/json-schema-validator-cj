@@ -48,9 +48,14 @@ public class PathUtils {
         if (path.isEmpty() || path == pathType.getPrefix()) {
             return ArrayList<String>()
         }
+        let pathWithoutPrefix = if (path.startsWith(pathType.getPrefix())) {
+            String(path.toRuneArray().slice(pathType.getPrefix().size, path.size - pathType.getPrefix().size))
+        } else {
+            path
+        }
 
         let segments = ArrayList<String>()
-        let parts: Array<String> = path.split(pathType.getSeparator())
+        let parts: Array<String> = pathWithoutPrefix.split(pathType.getSeparator())
         for (part in parts) {
             if (part.trim().isEmpty() || part == pathType.getPrefix()) {
                 continue
