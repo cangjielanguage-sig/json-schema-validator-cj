@@ -137,7 +137,7 @@ public class ValidatorTypeCode <: Keyword & ErrorMessageType {
     public static let MAX_CONTAINS: ValidatorTypeCode = ValidatorTypeCode(
         "maxContains",
         "1006",
-        MaxContainsValidator.newInstance,
+        MinMaxContainsValidator.newInstance,
         VersionCode.None
     )
     public static let MAX_ITEMS: ValidatorTypeCode = ValidatorTypeCode(
@@ -167,7 +167,7 @@ public class ValidatorTypeCode <: Keyword & ErrorMessageType {
     public static let MIN_CONTAINS: ValidatorTypeCode = ValidatorTypeCode(
         "minContains",
         "1049",
-        MinContainsValidator.newInstance,
+        MinMaxContainsValidator.newInstance,
         VersionCode.None
     )
     public static let MIN_ITEMS: ValidatorTypeCode = ValidatorTypeCode(

@@ -2,6 +2,7 @@ package jsonschemavalidator
 
 import stdx.encoding.json.JsonValue
 import stdx.encoding.json.JsonKind
+import stdx.encoding.json.JsonObject
 import std.collection.map
 import std.collection.HashMap
 import std.collection.forEach
@@ -15,6 +16,16 @@ extend Option<JsonValue> {
             }
         }
         return Option<String>.None
+    }
+
+    public func tryAsObject(): Option<JsonObject> {
+        if (let Some(object) <- this) {
+            match (object.kind()) {
+                case JsonKind.JsObject => return object.asObject()
+                case _ => return Option<JsonObject>.None
+            }
+        }
+        return Option<JsonObject>.None
     }
 
     public func tryAsInt(): Option<Int64> {
@@ -55,6 +66,13 @@ extend JsonValue {
         match (kind()) {
             case JsonKind.JsObject => asObject().get(field).tryAsString()
             case _ => return Option<String>.None
+        }
+    }
+
+    public func tryObjectField(field: String): Option<JsonObject> {
+        match (kind()) {
+            case JsonKind.JsObject => asObject().get(field).tryAsObject()
+            case _ => return Option<JsonObject>.None
         }
     }
 
