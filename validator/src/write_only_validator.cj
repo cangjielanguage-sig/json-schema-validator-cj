@@ -46,7 +46,7 @@ public class WriteOnlyValidator <: BaseJsonValidator {
         rootNode: JsonValue,
         instanceLocation: JsonNodePath
     ): Set<ValidationMessage> {
-        debug(executionContext, node, rootNode, instanceLocation)
+        logDebug(executionContext, node, rootNode, instanceLocation)
 
         if (writeOnly) {
             let validationMessage = message()

@@ -37,7 +37,7 @@ public class ConstValidator <: BaseJsonValidator {
         rootNode: JsonValue,
         instanceLocation: JsonNodePath
     ): Set<ValidationMessage> {
-        debug(executionContext, node, rootNode, instanceLocation)
+        logDebug(executionContext, node, rootNode, instanceLocation)
         let result = HashSet<ValidationMessage>()
 
         if (schemaNode.tryAsInt() != node.tryAsInt()) {
