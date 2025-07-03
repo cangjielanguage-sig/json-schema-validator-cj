@@ -2,7 +2,7 @@ package jsonschemavalidator
 
 import std.collection.Set
 import std.collection.HashSet
-import std.collection.HashMap
+import std.collection.Map
 import stdx.encoding.json.JsonValue
 import stdx.encoding.json.JsonKind
 import stdx.encoding.json.JsonString
@@ -58,13 +58,13 @@ abstract class BaseJsonValidator <: ValidationMessageHandler & JsonValidator {
         schemaNode: JsonValue,
         validationContext: ValidationContext,
         errorMessageType: ErrorMessageType,
-        errorMessageKeyword: String,
-        keyword: Keyword,
+        errorMessageKeyword: ?String,
+        keyword: ?Keyword,
         parentSchema: ?JsonSchema,
         schemaLocation: SchemaLocation,
         evaluationPath: JsonNodePath,
         evaluationParentSchema: JsonSchema,
-        errorMessage: HashMap<String, String>
+        errorMessage: ?Map<String, String>
     ) {
         super(
             errorMessageType,

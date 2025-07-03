@@ -155,8 +155,9 @@ public class SchemaValidatorsConfigTest {
  */
 class TestSchemaIdValidator <: JsonSchemaIdValidator {
     public func validate(id: String, rootSchema: Bool, schemaLocation: SchemaLocation,
-        resolvedSchemaLocation: SchemaLocation, validationContext: ValidationContext): Unit {
+        resolvedSchemaLocation: SchemaLocation, validationContext: ValidationContext): Bool {
         // Test implementation
+        return true
     }
 
     public func toString(): String {

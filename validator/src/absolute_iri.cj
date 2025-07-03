@@ -208,4 +208,8 @@ public class AbsoluteIri {
     public operator func ==(other: AbsoluteIri): Bool {
         return this.value == other.value
     }
+
+    public operator func !=(other: AbsoluteIri): Bool {
+        return this.value != other.value
+    }
 }

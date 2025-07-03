@@ -2,9 +2,43 @@ package jsonschemavalidator
 
 import std.collection.Set
 import std.collection.HashSet
+import std.collection.Map
 import std.collection.HashMap
 import std.collection.ArrayList
 import stdx.encoding.json.JsonValue
+import std.convert.Parsable
+
+type JsonSchemaRefSupplier = () -> JsonSchema
+
+open class JsonSchemaRef {
+    protected let supplier: JsonSchemaRefSupplier
+
+    public init(supplier: JsonSchemaRefSupplier) {
+        this.supplier = supplier
+    }
+
+    public open func getSchema(): JsonSchema {
+        return this.supplier()
+    }
+}
+
+class CachedJsonSchemaRef <: JsonSchemaRef {
+    private var schema: ?JsonSchema = None
+
+    public init(supplier: JsonSchemaRefSupplier) {
+        super(supplier)
+    }
+
+    public func getSchema(): JsonSchema {
+        if (let Some(schema) <- this.schema) {
+            return schema
+        }
+
+        let sch = super.getSchema()
+        this.schema = Some(sch)
+        return sch
+    }
+}
 
 /**
  * !!! STUB
@@ -22,6 +56,12 @@ import stdx.encoding.json.JsonValue
  * modified.
  */
 public class JsonSchema <: BaseJsonValidator {
+    private var id: ?String = None
+    private var validators: ArrayList<JsonValidator> = ArrayList<JsonValidator>()
+    private var validatorsLoaded: Bool = false
+    private var recursiveAnchor: Bool = false
+    private var typeValidator: ?TypeValidator = None
+
     public init(
         validationContext: ValidationContext,
         schemaLocation: SchemaLocation,
@@ -31,7 +71,7 @@ public class JsonSchema <: BaseJsonValidator {
         suppressSubSchemaRetrieval: Bool
     ) {
         super(
-            resolve(schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext),
+            resolve(schemaLocation, schemaNode, parentSchema.isNone(), validationContext),
             evaluationPath,
             schemaNode,
             parentSchema,
@@ -40,6 +80,54 @@ public class JsonSchema <: BaseJsonValidator {
             validationContext,
             suppressSubSchemaRetrieval
         )
+        let maybeId = validationContext.resolveSchemaId(schemaNode)
+        let schemaResources = this.validationContext.getSchemaResources()
+
+        if (let Some(idValue) <- maybeId) {
+            // In earlier drafts $id may contain an anchor fragment see draft4/idRef.json
+            // Note that json pointer fragments in $id are not allowed
+            let result = if (idValue.indexOf('#').isSome()) {
+                schemaLocation.resolve(idValue)
+            } else {
+                this.schemaLocation
+            }
+            if (hasNoFragment(result)) {
+                this.id = idValue
+            } else {
+                // This is an anchor fragment and is not a document
+                // This will be added to schema resources later
+                this.id = None
+            }
+            schemaResources.addIfAbsent(result.toString(), this)
+        } else {
+            if (hasNoFragment(schemaLocation)) {
+                // No $id but there is no fragment and is thus a schema resource
+                this.id = schemaLocation.getAbsoluteIri().toString()
+                schemaResources.addIfAbsent(schemaLocation.toString(), this)
+            } else {
+                this.id = None
+            }
+        }
+
+        let anchor = this.validationContext.getMetaSchema().readAnchor(this.schemaNode)
+        let absoluteIri = this.schemaLocation.getAbsoluteIri().toString()
+        if (let Some(anchorValue) <- anchor) {
+            this.validationContext.getSchemaResources().addIfAbsent(absoluteIri + "#" + anchorValue, this)
+        }
+
+        let dynamicAnchor = this.validationContext.getMetaSchema().readDynamicAnchor(schemaNode)
+        if (let Some(dynamicAnchorValue) <- dynamicAnchor) {
+            this.validationContext.getDynamicAnchors().addIfAbsent(absoluteIri + "#" + dynamicAnchorValue, this)
+        }
+        // TODO uncomment and fix tests
+        // getValidators()
+    }
+
+    /**
+     * Checks if the schema location has no fragment.
+     */
+    private func hasNoFragment(schemaLocation: SchemaLocation): Bool {
+        return schemaLocation.getJsonPointer().isRoot()
     }
 
     public init(
@@ -66,6 +154,44 @@ public class JsonSchema <: BaseJsonValidator {
         )
     }
 
+    public init(
+        validators: ArrayList<JsonValidator>,
+        validatorsLoaded: Bool,
+        recursiveAnchor: Bool,
+        typeValidator: ?TypeValidator,
+        id: ?String,
+        suppressSubSchemaRetrieval: Bool,
+        schemaNode: JsonValue,
+        validationContext: ValidationContext,
+        errorMessageType: ErrorMessageType,
+        errorMessageKeyword: ?String,
+        keyword: ?Keyword,
+        parentSchema: ?JsonSchema,
+        schemaLocation: SchemaLocation,
+        evaluationPath: JsonNodePath,
+        evaluationParentSchema: ?JsonSchema,
+        errorMessage: ?Map<String, String>
+    ) {
+        super(
+            suppressSubSchemaRetrieval,
+            schemaNode,
+            validationContext,
+            errorMessageType,
+            errorMessageKeyword,
+            keyword,
+            parentSchema,
+            schemaLocation,
+            evaluationPath,
+            evaluationParentSchema ?? throw Exception("EvaluationParentSchema cannot be null"),
+            errorMessage
+        )
+        this.validators = validators
+        this.validatorsLoaded = validatorsLoaded
+        this.recursiveAnchor = recursiveAnchor
+        this.typeValidator = typeValidator
+        this.id = id
+    }
+
     // cjlint-ignore -start !G.ITF.04
     // cjlint-ignore -start !G.FUN.02
     public func validate(executionContext: ExecutionContext, node: JsonNode, rootNode: JsonNode,
@@ -83,12 +209,68 @@ public class JsonSchema <: BaseJsonValidator {
     // cjlint-ignore -end !G.FUN.02
     // cjlint-ignore -end !G.ITF.04
 
-    // cjlint-ignore -start !G.FUN.02
-    public func resolve(schemaLocation: SchemaLocation, evaluationPath: JsonNodePath, schemaNode: JsonValue,
-        parentSchema: ?JsonSchema, validationContext: ValidationContext): SchemaLocation {
-        return SchemaLocation.of("", "")
+    /**
+     * Resolves the schema location based on the schema node's ID.
+     * This method handles ID resolution, validation, and error handling.
+     *
+     * @param schemaLocation the current schema location
+     * @param evaluationPath the evaluation path
+     * @param schemaNode the schema node
+     * @param parentSchema the parent schema
+     * @param validationContext the validation context
+     * @return the resolved schema location
+     */
+    private func resolve(schemaLocation: SchemaLocation, schemaNode: JsonValue, rootSchema: Bool,
+        validationContext: ValidationContext): SchemaLocation {
+        let id = validationContext.resolveSchemaId(schemaNode)
+        if (let Some(idValue) <- id) {
+            var resolve = idValue
+            // Check if there is a non-empty fragment
+            if (let Some(fragment) <- idValue.indexOf('#') && (fragment + 1 < idValue.size)) {
+                // strip the fragment when resolving
+                let resolveValue = String(idValue.toRuneArray().slice(0, fragment))
+                if (!resolveValue.isEmpty()) {
+                    resolve = resolveValue
+                }
+            }
+
+            let result = if (!resolve.isEmpty()) {
+                schemaLocation.resolve(resolve)
+            } else {
+                schemaLocation
+            }
+
+            let validator = validationContext.getConfig().getSchemaIdValidator()
+            if (let Some(schemaIdValidator) <- validator) {
+                if (!schemaIdValidator.validate(idValue, rootSchema, schemaLocation, result, validationContext)) {
+                    let idSchemaLocation = schemaLocation.append(validationContext.getMetaSchema().getIdKeyword())
+                    let validationMessage = message()
+                        .setCode(ValidatorTypeCode.ID.getValue())
+                        .setType(ValidatorTypeCode.ID.getValue())
+                        .setInstanceLocation(idSchemaLocation.getJsonPointer())
+                        .setArguments([idValue, validationContext.getMetaSchema().getIdKeyword(), idSchemaLocation])
+                        .setSchemaLocation(idSchemaLocation)
+                        .setSchemaNode(schemaNode)
+                        .setMessageFormatter(
+                            {
+                                args => DefaultMessageSource
+                                    .getInstance()
+                                    .getMessage(ValidatorTypeCode.ID.getValue(), args)
+                            })
+                        .build()
+                    throw InvalidSchemaException(validationMessage)
+                }
+            }
+
+            return result
+        } else {
+            return schemaLocation
+        }
     }
-    // cjlint-ignore -end
+
+    public func getId(): ?String {
+        return this.id
+    }
 
     /**
      * Validate JSON string and return ValidationResult with CollectorContext
@@ -111,8 +293,76 @@ public class JsonSchema <: BaseJsonValidator {
         return ValidationResult(HashSet<ValidationMessage>(), executionContext)
     }
 
+    /**
+     * Creates a schema using the current one as a template with the parent as the ref.
+     * This is typically used if this schema is a schema resource that can be
+     * pointed to by various references.
+     *
+     * @param refEvaluationParentSchema the parent ref
+     * @param refEvaluationPath the ref evaluation path
+     * @return the schema
+     */
+    public func fromRef(refEvaluationParentSchema: JsonSchema, refEvaluationPath: JsonNodePath): JsonSchema {
+        // Create a new ValidationContext with the parent schema's context
+        let validationContext = ValidationContext(
+            this.getValidationContext().getMetaSchema(),
+            this.getValidationContext().getJsonSchemaFactory(),
+            refEvaluationParentSchema.getValidationContext().getConfig(),
+            refEvaluationParentSchema.getValidationContext().getSchemaReferences(),
+            refEvaluationParentSchema.getValidationContext().getSchemaResources(),
+            refEvaluationParentSchema.getValidationContext().getDynamicAnchors()
+        )
+
+        let evaluationPath = refEvaluationPath
+        let evaluationParentSchema = refEvaluationParentSchema
+
+        // Validator state is reset due to the changes in evaluation path
+        // Note: In the current stub implementation, these fields are not yet implemented
+        // let validatorsLoaded = false
+        // let typeValidator = null
+        // let validators = null
+
+        return JsonSchema(
+            this.validators,
+            this.validatorsLoaded,
+            this.recursiveAnchor,
+            this.typeValidator,
+            this.id,
+            this.suppressSubSchemaRetrieval,
+            this.schemaNode,
+            validationContext,
+            this.errorMessageType,
+            this.errorMessageKeyword,
+            this.keyword,
+            this.parentSchema,
+            this.schemaLocation,
+            evaluationPath,
+            evaluationParentSchema,
+            this.errorMessage
+        )
+    }
+
+    /**
+     * Finds the root of the schema resource.
+     * <p>
+     * This is either the schema document root or the subschema resource root.
+     *
+     * @return the root of the schema
+     */
+    public func findSchemaResourceRoot(): JsonSchema {
+        var ancestor = this
+        while (!ancestor.isSchemaResourceRoot()) {
+            if (let Some(parent) <- ancestor.getParentSchema()) {
+                ancestor = parent
+            } else {
+                break
+            }
+        }
+        return ancestor
+    }
+
     public func getSchemaLocation(): SchemaLocation {
-        return SchemaLocation.of("", "")
+        return SchemaLocation.of(String.empty, String.empty)
     }
 
     public func getEvaluationPath(): JsonNodePath {
@@ -125,5 +375,202 @@ public class JsonSchema <: BaseJsonValidator {
 
     public func getParentSchema(): ?JsonSchema {
         return this.parentSchema
+    }
+
+    /**
+     * Determines if this schema resource is a schema resource root.
+     * <p>
+     * This is either the schema document root or the subschema resource root.
+     *
+     * @return if this schema is a schema resource root
+     */
+    public func isSchemaResourceRoot(): Bool {
+        if (let Some(id) <- getId()) {
+            return true
+        }
+        if (getParentSchema().isNone()) {
+            return true
+        }
+        // The schema should not cross
+        if (let Some(parentSchema) <- getParentSchema()) {
+            return getSchemaLocation().getAbsoluteIri() != parentSchema.getSchemaLocation().getAbsoluteIri()
+        }
+        return true
+    }
+
+    /**
+     * Gets the sub schema given the json pointer fragment.
+     *
+     * @param fragment the json pointer fragment
+     * @return the schema
+     */
+    // cjlint-ignore -start !G.FUN.01
+    public func getSubSchema(fragment: JsonNodePath): ?JsonSchema {
+        let document = findSchemaResourceRoot()
+        var parent = document
+        var subSchema: ?JsonSchema = None
+        var parentNode = parent.getSchemaNode()
+        var schemaLocation = document.getSchemaLocation()
+        var evaluationPath = document.getEvaluationPath()
+        let nameCount = fragment.size()
+
+        for (x in 0..nameCount) {
+            /*
+             * The sub schema is created by iterating through the parents in order to
+             * maintain the lexical parent schema context.
+             *
+             * If this is created directly from the schema node pointed to by the json
+             * pointer, the lexical context is lost and this will affect $ref resolution due
+             * to $id changes in the lexical scope.
+             */
+            if (let Some(subSchemaNode) <- parentNode.tryNestedValueByIndex(fragment, x)) {
+                let segment = fragment.getElement(x)
+                schemaLocation = schemaLocation.append(segment)
+                evaluationPath = evaluationPath.append(segment)
+                /*
+                 * The parent validation context is used to create as there can be changes in
+                 * $schema is later drafts which means the validation context can change.
+                 */
+                let id = parent.getValidationContext().resolveSchemaId(subSchemaNode)
+                if (id.isSome() || x == nameCount - 1) {
+                    subSchema = parent
+                        .getValidationContext()
+                        .newSchema(schemaLocation, evaluationPath, subSchemaNode, parent)
+                    if (let Some(schema) <- subSchema) {
+                        parent = schema
+                        schemaLocation = schema.getSchemaLocation()
+                    }
+                }
+                parentNode = subSchemaNode
+            } else {
+                /*
+                 * This means that the fragment was not found in the document.
+                 *
+                 * In Draft 4-7 the $id indicates a base uri change and not a schema resource so this might not be the right document.
+                 *
+                 * See test for draft4\extra\classpath\schema.json
+                 */
+                let found = document.findSchemaResourceRoot().fetchSubSchemaNode()
+                if (let Some(foundSchema) <- found) {
+                    if (let Some(subFoundSchema) <- foundSchema.getSubSchema(fragment)) {
+                        return subFoundSchema
+                    }
+                }
+
+                // Create validation message for unresolved reference
+                let validationMessage = message()
+                    .setType(ValidatorTypeCode.REF.getValue())
+                    .setCode("internal.unresolvedRef")
+                    .setMessage("{0}: Reference {1} cannot be resolved")
+                    .setInstanceLocation(schemaLocation.getJsonPointer())
+                    .setSchemaLocation(schemaLocation)
+                    .setEvaluationPath(evaluationPath)
+                    .setArguments([fragment])
+                    .build()
+
+                throw InvalidSchemaRefException(validationMessage)
+            }
+        }
+        return subSchema
+    }
+    // cjlint-ignore -end !G.FUN.01
+
+    /**
+     * Please note that the key in validators map is the evaluation path.
+     */
+    // parse schema and create validators
+    private func read(schemaNode: JsonValue): ArrayList<JsonValidator> {
+        let validators: ArrayList<JsonValidator>
+
+        if (schemaNode.isJsBool()) {
+            validators = ArrayList<JsonValidator>(1)
+            if (schemaNode.tryAsBool() ?? false) {
+                let path = getEvaluationPath().append("true")
+                let validator = this
+                    .validationContext
+                    .newValidator(
+                        getSchemaLocation().append("true"),
+                        path,
+                        "true",
+                        schemaNode,
+                        this
+                    )
+                validators.add(validator)
+            } else {
+                let path = getEvaluationPath().append("false")
+                let validator = this
+                    .validationContext
+                    .newValidator(
+                        getSchemaLocation().append("false"),
+                        path,
+                        "false",
+                        schemaNode,
+                        this
+                    )
+                validators.add(validator)
+            }
+        } else {
+            var refValidator: ?JsonValidator = None
+
+            let fields = schemaNode.asObject().getFields()
+            validators = ArrayList<JsonValidator>(fields.size)
+
+            for ((pname, nodeToUse) in fields) {
+                let path = getEvaluationPath().append(pname)
+                let schemaPath = getSchemaLocation().append(pname)
+
+                if ("$recursiveAnchor" == pname) {
+                    if (!nodeToUse.isJsBool()) {
+                        let validationMessage = message()
+                            .setType("$recursiveAnchor")
+                            .setCode("internal.invalidRecursiveAnchor")
+                            .setMessage("{0}: The value of a $recursiveAnchor must be a Boolean literal but is {1}")
+                            .setInstanceLocation(path)
+                            .setEvaluationPath(path)
+                            .setSchemaLocation(schemaPath)
+                            .setArguments([nodeToUse.kind().toString()])
+                            .build()
+                        throw JsonSchemaException(validationMessage)
+                    }
+                    this.recursiveAnchor = nodeToUse.tryAsBool() ?? false
+                }
+
+                let validator = this.validationContext.newValidator(schemaPath, path, pname, nodeToUse, this)
+                validators.add(validator)
+
+                if ("$ref" == pname) {
+                    refValidator = validator
+                } else if ("type" == pname) {
+                    if (validator is TypeValidator) {
+                        this.typeValidator = validator as TypeValidator
+                    }
+                }
+            }
+
+            // Ignore siblings for older drafts
+            if (refValidator.isSome() && activeDialect() < VersionFlag.V201909.getVersionFlagValue()) {
+                validators.clear()
+                if (let Some(refV) <- refValidator) {
+                    validators.add(refV)
+                }
+            }
+        }
+        // TODO sort validators by evaluation path. That's not implemented yet.
+        return validators
+    }
+
+    /**
+     * Gets the active dialect version flag value.
+     */
+    private func activeDialect(): Int64 {
+        return this.validationContext.getMetaSchema().getSpecification()?.getVersionFlagValue() ?? Int64.Max
+    }
+
+    public func getValidators(): ArrayList<JsonValidator> {
+        if (!this.validatorsLoaded) {
+            this.validators = read(getSchemaNode())
+            this.validatorsLoaded = true
+        }
+        return this.validators
     }
 }
