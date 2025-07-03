@@ -55,15 +55,15 @@ public abstract class ValidationMessageHandler {
 
     public init(
         errorMessageType: ErrorMessageType,
-        errorMessageKeyword: String,
+        errorMessageKeyword: ?String,
         // cjlint-ignore -start !G.ITF.04
-        keyword: Keyword,
+        keyword: ?Keyword,
         // cjlint-ignore -end !G.ITF.04
         parentSchema: ?JsonSchema,
         schemaLocation: SchemaLocation,
         evaluationPath: JsonNodePath,
         evaluationParentSchema: JsonSchema,
-        errorMessage: HashMap<String, String>
+        errorMessage: ?Map<String, String>
     ) {
         this.errorMessageType = errorMessageType
         this.errorMessageKeyword = errorMessageKeyword

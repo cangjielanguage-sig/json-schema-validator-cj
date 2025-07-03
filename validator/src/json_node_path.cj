@@ -7,29 +7,29 @@ import std.collection.collectString
 
 /**
  * Represents a path to a JSON node.
- * 
+ *
  * This class provides an immutable representation of paths to JSON nodes, supporting
  * multiple path formats including JSON Pointer, JSON Path, and URI Reference formats.
  * The class is thread-safe and provides methods for path manipulation, comparison,
  * and formatting.
- * 
+ *
  * @example
  * // Create a JSON Pointer path
  * let pointerPath = JsonNodePath.fromString("/foo/bar/baz", PathType.JSON_POINTER)
- * 
+ *
  * // Create a JSON Path
  * let pathPath = JsonNodePath.fromString("foo.bar.baz", PathType.JSON_PATH)
- * 
+ *
  * // Create a URI Reference path
  * let uriPath = JsonNodePath.fromString("foo/bar/baz", PathType.URI_REFERENCE)
  */
-public class JsonNodePath <: Comparable<JsonNodePath> & Hashable {
+public class JsonNodePath <: Comparable<JsonNodePath> & Hashable & ToString {
     private let segments: ArrayList<String>
     private let pathType: PathType
 
     /**
      * Creates a new JsonNodePath from a list of segments and a path type.
-     * 
+     *
      * @param segments the list of path segments
      * @param pathType the type of path format
      */
@@ -40,13 +40,13 @@ public class JsonNodePath <: Comparable<JsonNodePath> & Hashable {
 
     /**
      * Creates a new, empty JsonNodePath (root) for a given path type.
-     * 
+     *
      * This method creates a root path with no segments. The string representation
      * will be the root indicator for the specified path type.
-     * 
+     *
      * @param pathType the type of path format
      * @return a new root JsonNodePath
-     * 
+     *
      * @example
      * let pointerRoot = JsonNodePath.root(PathType.JSON_POINTER)  // "/"
      * let pathRoot = JsonNodePath.root(PathType.JSON_PATH)        // "$"
@@ -58,13 +58,13 @@ public class JsonNodePath <: Comparable<JsonNodePath> & Hashable {
 
     /**
      * Returns a new JsonNodePath with the given segment appended.
-     * 
+     *
      * This method creates a new path by adding the specified segment to the end
      * of the current path. The original path remains unchanged.
-     * 
+     *
      * @param segment the segment to append
      * @return a new JsonNodePath with the appended segment
-     * 
+     *
      * @example
      * let path = JsonNodePath.root(PathType.JSON_POINTER)
      * let newPath = path.append("foo").append("bar")  // "/foo/bar"
@@ -80,12 +80,12 @@ public class JsonNodePath <: Comparable<JsonNodePath> & Hashable {
 
     /**
      * Returns the parent path, or root if already at root.
-     * 
+     *
      * This method creates a new path by removing the last segment from the current path.
      * If the current path is already at root (has no segments), it returns the same path.
-     * 
+     *
      * @return the parent path, or the current path if already at root
-     * 
+     *
      * @example
      * let path = JsonNodePath.fromString("/foo/bar/baz", PathType.JSON_POINTER)
      * let parent = path.parent()  // "/foo/bar"
@@ -103,13 +103,13 @@ public class JsonNodePath <: Comparable<JsonNodePath> & Hashable {
 
     /**
      * Returns the last segment, or empty string if at root.
-     * 
+     *
      * @return the last segment of the path, or empty string if the path is at root
-     * 
+     *
      * @example
      * let path = JsonNodePath.fromString("/foo/bar/baz", PathType.JSON_POINTER)
      * @Assert(path.last(), "baz")
-     * 
+     *
      * let root = JsonNodePath.root(PathType.JSON_POINTER)
      * @Assert(root.last(), "")
      */
@@ -119,13 +119,13 @@ public class JsonNodePath <: Comparable<JsonNodePath> & Hashable {
 
     /**
      * Returns the number of segments in the path.
-     * 
+     *
      * @return the number of segments in the path
-     * 
+     *
      * @example
      * let path = JsonNodePath.fromString("/foo/bar/baz", PathType.JSON_POINTER)
      * @Assert(path.size(), 3)
-     * 
+     *
      * let root = JsonNodePath.root(PathType.JSON_POINTER)
      * @Assert(root.size(), 0)
      */
@@ -135,13 +135,13 @@ public class JsonNodePath <: Comparable<JsonNodePath> & Hashable {
 
     /**
      * Returns true if this path is the root.
-     * 
+     *
      * @return true if the path has no segments, false otherwise
-     * 
+     *
      * @example
      * let root = JsonNodePath.root(PathType.JSON_POINTER)
      * @Assert(root.isRoot(), true)
-     * 
+     *
      * let path = JsonNodePath.fromString("/foo", PathType.JSON_POINTER)
      * @Assert(path.isRoot(), false)
      */
@@ -151,12 +151,12 @@ public class JsonNodePath <: Comparable<JsonNodePath> & Hashable {
 
     /**
      * Returns the segments as a list.
-     * 
+     *
      * This method returns a copy of the internal segments list to maintain
      * immutability of the original path.
-     * 
+     *
      * @return a copy of the segments list
-     * 
+     *
      * @example
      * let path = JsonNodePath.fromString("/foo/bar/baz", PathType.JSON_POINTER)
      * let segments = path.getSegments()
@@ -170,14 +170,14 @@ public class JsonNodePath <: Comparable<JsonNodePath> & Hashable {
 
     /**
      * Gets the element at the specified index.
-     * 
+     *
      * This method returns the segment at the given index. If the index is out of bounds,
      * an IllegalArgumentException is thrown.
-     * 
+     *
      * @param index the index of the segment to retrieve
      * @return the segment at the specified index
      * @throws IllegalArgumentException if the index is out of bounds
-     * 
+     *
      * @example
      * let path = JsonNodePath.fromString("/foo/bar/baz", PathType.JSON_POINTER)
      * @Assert(path.getElement(0), "foo")
@@ -193,13 +193,13 @@ public class JsonNodePath <: Comparable<JsonNodePath> & Hashable {
 
     /**
      * Checks if the element at the specified index represents an array index.
-     * 
+     *
      * This method determines if the segment at the given index can be parsed as an integer,
      * which typically indicates an array index in JSON paths.
-     * 
+     *
      * @param index the index of the segment to check
      * @return true if the segment can be parsed as an integer, false otherwise
-     * 
+     *
      * @example
      * let path = JsonNodePath.fromString("/items/0/name", PathType.JSON_POINTER)
      * @Assert(path.isElementArrayIndex(1), true)   // "0" is an array index
@@ -212,19 +212,19 @@ public class JsonNodePath <: Comparable<JsonNodePath> & Hashable {
 
     /**
      * Attempts to parse the element at the specified index as an array index.
-     * 
+     *
      * This method tries to parse the segment at the given index as an integer.
      * If successful, it returns the parsed integer; otherwise, it returns None.
-     * 
+     *
      * @param index the index of the segment to parse
      * @return Some(integer) if the segment can be parsed as an integer, None otherwise
-     * 
+     *
      * @example
      * let path = JsonNodePath.fromString("/items/0/name", PathType.JSON_POINTER)
      * if (let Some(arrayIndex) <- path.tryElementAsArrayIndex(1)) {
      *     @Assert(arrayIndex, 0)  // Successfully parsed "0" as integer
      * }
-     * 
+     *
      * let result = path.tryElementAsArrayIndex(0)  // None, "items" is not an integer
      * @Assert(result.isNone(), true)
      */
@@ -234,13 +234,13 @@ public class JsonNodePath <: Comparable<JsonNodePath> & Hashable {
 
     /**
      * Returns the path type of this path.
-     * 
+     *
      * @return the path type (JSON_POINTER, JSON_PATH, or URI_REFERENCE)
-     * 
+     *
      * @example
      * let pointerPath = JsonNodePath.fromString("/foo/bar", PathType.JSON_POINTER)
      * @Assert(pointerPath.getPathType(), PathType.JSON_POINTER)
-     * 
+     *
      * let pathPath = JsonNodePath.fromString("$.foo.bar", PathType.JSON_PATH)
      * @Assert(pathPath.getPathType(), PathType.JSON_PATH)
      */
@@ -250,24 +250,24 @@ public class JsonNodePath <: Comparable<JsonNodePath> & Hashable {
 
     /**
      * Tests if this path starts with the other path.
-     * 
+     *
      * This method checks if the current path begins with the segments of the other path.
      * The paths must have the same path type for this method to return true.
-     * 
+     *
      * @param other the other path to check against
      * @return true if this path starts with the other path, false otherwise
-     * 
+     *
      * @example
      * let path1 = JsonNodePath.fromString("/foo/bar/baz", PathType.JSON_POINTER)
      * let path2 = JsonNodePath.fromString("/foo/bar", PathType.JSON_POINTER)
      * @Assert(path1.startsWith(path2), true)  // path1 starts with path2
-     * 
+     *
      * let path3 = JsonNodePath.fromString("/foo/qux", PathType.JSON_POINTER)
      * @Assert(path1.startsWith(path3), false)  // path1 does not start with path3
-     * 
+     *
      * let path4 = JsonNodePath.fromString("/foo/bar/baz/qux", PathType.JSON_POINTER)
      * @Assert(path1.startsWith(path4), false)  // path1 does not start with longer path4
-     * 
+     *
      * // Different path types always return false
      * let path5 = JsonNodePath.fromString("$.foo.bar", PathType.JSON_PATH)
      * @Assert(path1.startsWith(path5), false)
@@ -293,20 +293,20 @@ public class JsonNodePath <: Comparable<JsonNodePath> & Hashable {
 
     /**
      * Tests if this path contains a string segment that is an exact match.
-     * 
+     *
      * This method checks if any segment in the path (including the current path and all its parent paths)
      * exactly matches the given string segment. This will not match if the segment is a number.
-     * 
+     *
      * @param segment the segment to test for
      * @return true if the string segment is found in any part of the path, false otherwise
-     * 
+     *
      * @example
      * let path = JsonNodePath.fromString("/foo/bar/baz", PathType.JSON_POINTER)
      * @Assert(path.contains("foo"), true)   // "foo" is found in the path
      * @Assert(path.contains("bar"), true)   // "bar" is found in the path
      * @Assert(path.contains("baz"), true)   // "baz" is found in the path
      * @Assert(path.contains("qux"), false)  // "qux" is not found in the path
-     * 
+     *
      * let numericPath = JsonNodePath.fromString("/items/0/name", PathType.JSON_POINTER)
      * @Assert(numericPath.contains("0"), false)  // Numbers are not matched
      * @Assert(numericPath.contains("items"), true)  // String segments are matched
@@ -321,13 +321,13 @@ public class JsonNodePath <: Comparable<JsonNodePath> & Hashable {
 
     /**
      * Returns the string representation in the specified path type format.
-     * 
+     *
      * This method formats the path segments according to the specified path type,
      * regardless of the current path's type.
-     * 
+     *
      * @param pathType the path type to use for formatting
      * @return the string representation in the specified format
-     * 
+     *
      * @example
      * let path = JsonNodePath.fromString("/foo/bar", PathType.JSON_POINTER)
      * @Assert(path.toString(PathType.JSON_POINTER), "/foo/bar")
@@ -340,13 +340,13 @@ public class JsonNodePath <: Comparable<JsonNodePath> & Hashable {
 
     /**
      * Returns the string representation in this path's type format.
-     * 
+     *
      * @return the string representation in the current path's format
-     * 
+     *
      * @example
      * let pointerPath = JsonNodePath.fromString("/foo/bar", PathType.JSON_POINTER)
      * @Assert(pointerPath.toString(), "/foo/bar")
-     * 
+     *
      * let pathPath = JsonNodePath.fromString("$.foo.bar", PathType.JSON_PATH)
      * @Assert(pathPath.toString(), "$.foo.bar")
      */
@@ -356,18 +356,18 @@ public class JsonNodePath <: Comparable<JsonNodePath> & Hashable {
 
     /**
      * Equality check.
-     * 
+     *
      * Two JsonNodePath objects are considered equal if they have the same path type
      * and the same segments in the same order.
-     * 
+     *
      * @param other the JsonNodePath to compare with
      * @return true if the paths are equal, false otherwise
-     * 
+     *
      * @example
      * let path1 = JsonNodePath.fromString("/foo/bar", PathType.JSON_POINTER)
      * let path2 = JsonNodePath.fromString("/foo/bar", PathType.JSON_POINTER)
      * @Assert(path1 == path2, true)
-     * 
+     *
      * let path3 = JsonNodePath.fromString("/foo/baz", PathType.JSON_POINTER)
      * @Assert(path1 == path3, false)
      */
@@ -393,9 +393,9 @@ public class JsonNodePath <: Comparable<JsonNodePath> & Hashable {
 
     /**
      * Hash code.
-     * 
+     *
      * The hash code is computed based on the path type and all segments.
-     * 
+     *
      * @return the hash code for this JsonNodePath
      */
     public func hashCode(): Int64 {
@@ -409,21 +409,21 @@ public class JsonNodePath <: Comparable<JsonNodePath> & Hashable {
 
     /**
      * Compares this JsonNodePath with another for ordering.
-     * 
+     *
      * The comparison is performed first by path type (alphabetically), then by
      * segments lexicographically. If all segments are equal, shorter paths come first.
-     * 
+     *
      * @param other the JsonNodePath to compare with
      * @return Ordering.LT if this path comes before other, Ordering.EQ if equal, Ordering.GT if after
-     * 
+     *
      * @example
      * let path1 = JsonNodePath.fromString("/foo/bar", PathType.JSON_POINTER)
      * let path2 = JsonNodePath.fromString("/foo/baz", PathType.JSON_POINTER)
      * @Assert(path1.compare(path2), Ordering.LT)  // "bar" < "baz"
-     * 
+     *
      * let path3 = JsonNodePath.fromString("$.foo.bar", PathType.JSON_PATH)
      * @Assert(path1.compare(path3) != Ordering.EQ, true)  // Different path types
-     * 
+     *
      * let path4 = JsonNodePath.fromString("/foo/bar", PathType.JSON_POINTER)
      * @Assert(path1.compare(path4), Ordering.EQ)  // Equal paths
      */
@@ -456,25 +456,25 @@ public class JsonNodePath <: Comparable<JsonNodePath> & Hashable {
 
     /**
      * Creates a JsonNodePath from a string and specified path type.
-     * 
+     *
      * This method parses the given path string according to the specified path type
      * and creates a JsonNodePath with the extracted segments. The path type determines
      * how the string is parsed and what format is expected.
-     * 
+     *
      * @param path the path string to parse
      * @param pathType the type of path format to use for parsing
      * @return a new JsonNodePath with the parsed segments and specified path type
      * @throws JsonSchemaException if the path contains invalid syntax for the specified path type
-     * 
+     *
      * @example
      * // JSON Pointer format
      * let pointerPath = JsonNodePath.fromString("/foo/bar/baz", PathType.JSON_POINTER)
      * // Result: segments = ["foo", "bar", "baz"], pathType = JSON_POINTER
-     * 
-     * // JSON Path format  
+     *
+     * // JSON Path format
      * let pathPath = JsonNodePath.fromString("foo.bar.baz", PathType.JSON_PATH)
      * // Result: segments = ["foo", "bar", "baz"], pathType = JSON_PATH
-     * 
+     *
      * // URI Reference format
      * let uriPath = JsonNodePath.fromString("foo/bar/baz", PathType.URI_REFERENCE)
      * // Result: segments = ["foo", "bar", "baz"], pathType = URI_REFERENCE
@@ -486,25 +486,25 @@ public class JsonNodePath <: Comparable<JsonNodePath> & Hashable {
 
     /**
      * Creates a JsonNodePath from a string by automatically detecting the path type.
-     * 
+     *
      * This method automatically determines the path type based on the string format:
      * - If the string starts with "#", it's treated as a URI fragment and the "#" is removed
      * - If the remaining string starts with "/", it's parsed as JSON Pointer format
      * - Otherwise, it's parsed as URI Reference format
-     * 
+     *
      * @param path the path string to parse
      * @return a new JsonNodePath with the parsed segments and automatically detected path type
      * @throws JsonSchemaException if the path contains invalid syntax for the detected path type
-     * 
+     *
      * @example
      * // JSON Pointer format (starts with /)
      * let pointerPath = JsonNodePath.fromString("/foo/bar/baz")
      * // Result: segments = ["foo", "bar", "baz"], pathType = JSON_POINTER
-     * 
+     *
      * // URI fragment format (starts with #)
      * let fragmentPath = JsonNodePath.fromString("#/foo/bar/baz")
      * // Result: segments = ["foo", "bar", "baz"], pathType = JSON_POINTER
-     * 
+     *
      * // URI Reference format (no leading /)
      * let uriPath = JsonNodePath.fromString("foo/bar/baz")
      * // Result: segments = ["foo", "bar", "baz"], pathType = URI_REFERENCE
@@ -522,6 +522,4 @@ public class JsonNodePath <: Comparable<JsonNodePath> & Hashable {
         }
         return fromString(withoutAnchor, pathType)
     }
-
-    
 }

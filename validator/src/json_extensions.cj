@@ -6,6 +6,21 @@ import stdx.encoding.json.JsonObject
 import std.collection.map
 import std.collection.HashMap
 import std.collection.forEach
+import std.convert.Parsable
+
+extend JsonKind {
+    public func toString(): String {
+        return match (this) {
+            case JsonKind.JsString => "JsString"
+            case JsonKind.JsInt => "JsInt"
+            case JsonKind.JsFloat => "JsFloat"
+            case JsonKind.JsBool => "JsBool"
+            case JsonKind.JsNull => "JsNull"
+            case JsonKind.JsArray => "JsArray"
+            case JsonKind.JsObject => "JsObject"
+        }
+    }
+}
 
 extend Option<JsonValue> {
     public func tryAsString(): Option<String> {
@@ -102,6 +117,14 @@ extend JsonValue {
         match (kind()) {
             case JsonKind.JsObject => asObject().get(field).tryAsBool()
             case _ => return Option<Bool>.None
+        }
+    }
+
+    public func tryNestedValueByIndex(path: JsonNodePath, index: Int): ?JsonValue {
+        if (this.isJsArray() && path.isElementArrayIndex(index)) {
+            return this.asArray().get(Int64.parse(path.getElement(index)))
+        } else {
+            return this.asObject().get(path.getElement(index))
         }
     }
 

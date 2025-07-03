@@ -3,6 +3,8 @@ package jsonschemavalidator
 import stdx.encoding.json.ToJson
 import std.unicode.UnicodeStringExtension
 import std.collection.HashMap
+import std.collection.concat
+import std.collection.collectArray
 import stdx.encoding.json.JsonValue
 import stdx.serialization.serialization.field
 import stdx.serialization.serialization.DataModel
@@ -375,19 +377,13 @@ public open class ValidationMessageBuilder {
         )
     }
 
-    protected func getMessageArguments(): ?Array<Any> {
-        let size = match (this.arguments) {
-            case Some(args) => args.size
-            case None => 0
-        } + 1
-        // cjlint-ignore -start !G.VAR.02
-        let initElement = {
-            i => match (i) {
-                case 0 => this.instanceLocation as Any
-                case _ => this.arguments?[i - 1]
-            }
+    protected func getMessageArguments(): ?Array<ToString> {
+        let args = this.arguments ?? []
+        return if (let Some(instanceLocation) <- this.instanceLocation) {
+            let args = this.arguments ?? []
+            [instanceLocation] |> concat(args) |> collectArray
+        } else {
+            this.arguments
         }
-        // cjlint-ignore -end !G.VAR.02
-        Array<Any>(size, {i => initElement(i)})
     }
 }

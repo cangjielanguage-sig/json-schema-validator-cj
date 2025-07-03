@@ -1,3 +1,3 @@
 package jsonschemavalidator
 
-type MessageFormatter = (Array<Any>) -> String
+type MessageFormatter = (Array<ToString>) -> String
