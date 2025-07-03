@@ -244,7 +244,14 @@ public class ValidationMessage <: ToString & Hashable & Equatable<ValidationMess
     }
 }
 
-public open class ValidationMessageBuilder {
+public class ValidationMessageBuilder <: ValidationMessageBuilderSupport<ValidationMessageBuilder> {
+
+    public func self(): ValidationMessageBuilder {
+        this
+    }
+}
+
+public abstract class ValidationMessageBuilderSupport<T> {
     protected var mType: ?String = Option.None
 
     protected var code: ?String = Option.None
@@ -273,73 +280,76 @@ public open class ValidationMessageBuilder {
 
     protected var schemaNode: ?JsonValue = Option.None
 
-    public func setType(mType: String): ValidationMessageBuilder {
+    public open func self(): T
+
+    public func setType(mType: String): T {
         this.mType = mType
-        this
+        self()
     }
 
-    public func setCode(code: String): ValidationMessageBuilder {
+    public func setCode(code: String): T {
         this.code = code
-        this
+        self()
     }
-    public func setInstanceLocation(instanceLocation: JsonNodePath): ValidationMessageBuilder {
+
+    public func setInstanceLocation(instanceLocation: JsonNodePath): T {
         this.instanceLocation = instanceLocation
-        this
+        self()
     }
 
-    public func setSchemaLocation(schemaLocation: SchemaLocation): ValidationMessageBuilder {
+    public func setSchemaLocation(schemaLocation: SchemaLocation): T {
         this.schemaLocation = schemaLocation
-        this
+        self()
     }
 
-    public func setEvaluationPath(evaluationPath: JsonNodePath): ValidationMessageBuilder {
+    public func setEvaluationPath(evaluationPath: JsonNodePath): T {
         this.evaluationPath = evaluationPath
-        this
+        self()
     }
 
-    public func setProperty(property: String): ValidationMessageBuilder {
+    public func setProperty(property: String): T {
         this.property = property
-        this
+        self()
     }
 
-    public func setArguments(arguments: Array<ToString>): ValidationMessageBuilder {
+    public func setArguments(arguments: Array<ToString>): T {
         this.arguments = arguments
-        this
+        self()
     }
 
-    public func setDetails(details: HashMap<String, Any>): ValidationMessageBuilder {
+    public func setDetails(details: HashMap<String, Any>): T {
         this.details = details
-        this
+        self()
     }
 
-    public func setMessage(message: String): ValidationMessageBuilder {
+    public func setMessage(message: String): T {
         this.message = message
-        this
+        self()
     }
 
-    public func setMessageSupplier(messageSupplier: () -> String): ValidationMessageBuilder {
+    public func setMessageSupplier(messageSupplier: () -> String): T {
         this.messageSupplier = messageSupplier
-        this
+        self()
     }
 
-    public func setMessageFormatter(messageFormatter: ?MessageFormatter): ValidationMessageBuilder {
+    public func setMessageFormatter(messageFormatter: ?MessageFormatter): T {
         this.messageFormatter = messageFormatter
-        this
+        self()
     }
 
-    public func setMessageKey(messageKey: String): ValidationMessageBuilder {
+    public func setMessageKey(messageKey: String): T {
         this.messageKey = messageKey
-        this
+        self()
     }
 
-    public func setInstanceNode(instanceNode: JsonValue): ValidationMessageBuilder {
+    public func setInstanceNode(instanceNode: JsonValue): T {
         this.instanceNode = instanceNode
-        this
+        self()
     }
 
-    public func setSchemaNode(schemaNode: JsonValue): ValidationMessageBuilder {
+    public func setSchemaNode(schemaNode: JsonValue): T {
         this.schemaNode = schemaNode
-        this
+        self()
     }
 
     public open func build(): ValidationMessage {

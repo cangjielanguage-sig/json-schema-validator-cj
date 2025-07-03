@@ -20,10 +20,24 @@ public class MessageSourceValidationMessage {
     }
 }
 
+public class MessageSourceValidationMessageBuilder <: MessageSourceValidationMessageBuilderSupport<MessageSourceValidationMessageBuilder> {
+    public init(
+        messageSource: MessageSource,
+        errorMessage: ?Map<String, String>,
+        observer: ?(ValidationMessage, Bool) -> Unit
+    ) {
+        super(messageSource, errorMessage, observer)
+    }
+
+    public func self(): MessageSourceValidationMessageBuilder {
+        this
+    }
+}
+
 /**
  * Builder for creating validation messages with various properties.
  */
-public class MessageSourceValidationMessageBuilder <: ValidationMessageBuilder {
+public abstract class MessageSourceValidationMessageBuilderSupport<T> <: ValidationMessageBuilderSupport<T> {
     private let messageSource: MessageSource
     private let errorMessage: ?Map<String, String>
     private let observer: ?(ValidationMessage, Bool) -> Unit
@@ -37,6 +51,11 @@ public class MessageSourceValidationMessageBuilder <: ValidationMessageBuilder {
         this.messageSource = messageSource
         this.errorMessage = errorMessage
         this.observer = observer
+    }
+
+    public func setFailFast(failFast: Bool): T {
+        this.failFast = failFast
+        self()
     }
 
     public override func build(): ValidationMessage {

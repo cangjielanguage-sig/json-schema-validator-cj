@@ -37,7 +37,7 @@ public class JsonSchemaFactory {
     }
 
     public func create(validationContext: ValidationContext, schemaLocation: SchemaLocation,
-        evaluationPath: JsonNodePath, schemaNode: JsonValue, parentSchema: JsonSchema): JsonSchema {
+        evaluationPath: JsonNodePath, schemaNode: JsonValue, parentSchema: ?JsonSchema): JsonSchema {
         return JsonSchema(
             validationContext,
             schemaLocation,

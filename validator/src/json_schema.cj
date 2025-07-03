@@ -245,8 +245,8 @@ public class JsonSchema <: BaseJsonValidator {
                 if (!schemaIdValidator.validate(idValue, rootSchema, schemaLocation, result, validationContext)) {
                     let idSchemaLocation = schemaLocation.append(validationContext.getMetaSchema().getIdKeyword())
                     let validationMessage = message()
-                        .setCode(ValidatorTypeCode.ID.getValue())
-                        .setType(ValidatorTypeCode.ID.getValue())
+                        .setCode(ValidatorTypeCodeValues.ID)
+                        .setType(ValidatorTypeCodeValues.ID)
                         .setInstanceLocation(idSchemaLocation.getJsonPointer())
                         .setArguments([idValue, validationContext.getMetaSchema().getIdKeyword(), idSchemaLocation])
                         .setSchemaLocation(idSchemaLocation)
@@ -255,7 +255,7 @@ public class JsonSchema <: BaseJsonValidator {
                             {
                                 args => DefaultMessageSource
                                     .getInstance()
-                                    .getMessage(ValidatorTypeCode.ID.getValue(), args)
+                                    .getMessage(ValidatorTypeCodeValues.ID, args)
                             })
                         .build()
                     throw InvalidSchemaException(validationMessage)
@@ -459,7 +459,7 @@ public class JsonSchema <: BaseJsonValidator {
 
                 // Create validation message for unresolved reference
                 let validationMessage = message()
-                    .setType(ValidatorTypeCode.REF.getValue())
+                    .setType(ValidatorTypeCodeValues.REF)
                     .setCode("internal.unresolvedRef")
                     .setMessage("{0}: Reference {1} cannot be resolved")
                     .setInstanceLocation(schemaLocation.getJsonPointer())
@@ -572,5 +572,13 @@ public class JsonSchema <: BaseJsonValidator {
             this.validatorsLoaded = true
         }
         return this.validators
+    }
+
+    public func toString(): String {
+        "JsonSchema(id=${id})"
+    }
+
+    public func initializeValidators(): Unit {
+        //TODO: Implement this
     }
 }

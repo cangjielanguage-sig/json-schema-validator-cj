@@ -13,18 +13,16 @@ public class NonValidationKeyword <: AbstractKeyword {
 
     // cjlint-ignore -start !G.ITF.04
     public func newValidator(schemaLocation: SchemaLocation, evaluationPath: JsonNodePath, schemaNode: JsonValue,
-        parentSchema: JsonSchema, validationContext: ValidationContext): JsonValidator {
+        parentSchema: ?JsonSchema, validationContext: ValidationContext): JsonValidator {
         // cjlint-ignore -end !G.ITF.04
         NonValidationKeywordValidator(schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext, this)
     }
 }
 
 public class NonValidationKeywordValidator <: AbstractJsonValidator {
+    // cjlint-ignore -start !G.ITF.04
     public init(schemaLocation: SchemaLocation, evaluationPath: JsonNodePath, schemaNode: JsonValue,
-        parentSchema: JsonSchema, validationContext: ValidationContext,
-        // cjlint-ignore -start !G.ITF.04
-         keyword: Keyword) {
-        // cjlint-ignore -end !G.ITF.04
+        parentSchema: ?JsonSchema, validationContext: ValidationContext, keyword: Keyword) {
         super(schemaLocation, evaluationPath, schemaNode, keyword)
 
         let id = validationContext.resolveSchemaId(schemaNode)
@@ -35,17 +33,21 @@ public class NonValidationKeywordValidator <: AbstractJsonValidator {
             validationContext.newSchema(schemaLocation, evaluationPath, schemaNode, parentSchema)
         }
         if ("$defs" == keyword.getValue() || "defenitions" == keyword.getValue()) {
-            schemaNode.tryObjectFields { fieldName: String, value: JsonValue  =>
+            schemaNode.tryObjectFields {
+                fieldName: String, value: JsonValue =>
                 let location = schemaLocation.append(fieldName)
-                let schema = validationContext.newSchema(location, evaluationPath.append(fieldName), value, parentSchema)
+                let schema = validationContext.newSchema(location, evaluationPath.append(fieldName), value, parentSchema
+                )
                 validationContext.getSchemaReferences().add(location.toString(), schema)
             }
         }
     }
 
-    // cjlint-ignore -start !G.ITF.04
-    public func validate(_Context: ExecutionContext, _: JsonValue, _Node: JsonValue, _: JsonNodePath): Set<ValidationMessage> {
-        // cjlint-ignore -end !G.ITF.04
+    // cjlint-ignore -start !G.FUN.02
+    public func validate(executionContext: ExecutionContext, node: JsonValue, rootNode: JsonValue,
+        instanceLocation: JsonNodePath): Set<ValidationMessage> {
         return HashSet<ValidationMessage>()
     }
+    // cjlint-ignore -end !G.FUN.02
+    // cjlint-ignore -end !G.ITF.04
 }

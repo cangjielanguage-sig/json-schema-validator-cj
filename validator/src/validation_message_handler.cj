@@ -88,7 +88,7 @@ public abstract class ValidationMessageHandler {
      * @return a MessageSourceValidationMessageBuilder
      * @throws FailFastAssertionException when failFast is true in the observer callback
      */
-    protected open func message(): ValidationMessageBuilder {
+    protected open func message(): MessageSourceValidationMessageBuilder {
         return MessageSourceValidationMessage
             .builder(
                 DefaultMessageSource.getInstance(),

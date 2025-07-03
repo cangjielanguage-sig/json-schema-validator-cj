@@ -14,15 +14,15 @@ public class AnnotationKeyword <: AbstractKeyword {
 
     // cjlint-ignore -start !G.ITF.04
     public func newValidator(schemaLocation: SchemaLocation, evaluationPath: JsonNodePath, schemaNode: JsonValue,
-        parentSchema: JsonSchema, validationContext: ValidationContext): JsonValidator {
+        parentSchema: ?JsonSchema, validationContext: ValidationContext): JsonValidator {
         // cjlint-ignore -end !G.ITF.04
         AnnotationKeywordValidator(schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext, this)
     }
 }
 
 public class AnnotationKeywordValidator <: AbstractJsonValidator {
-    public init(schemaLocation: SchemaLocation, evaluationPath: JsonNodePath, schemaNode: JsonValue, _: JsonSchema,
-        _: ValidationContext,
+    public init(schemaLocation: SchemaLocation, evaluationPath: JsonNodePath, schemaNode: JsonValue,
+        parentSchema: ?JsonSchema, validationContext: ValidationContext,
             // cjlint-ignore -start !G.ITF.04
             keyword: Keyword) {
         // cjlint-ignore -end !G.ITF.04
@@ -30,16 +30,15 @@ public class AnnotationKeywordValidator <: AbstractJsonValidator {
     }
 
     // cjlint-ignore -start !G.ITF.04
-    public func validate(executionContext: ExecutionContext, _: JsonValue, _: JsonValue,
-        instanceLocation: JsonNodePath): Set<ValidationMessage> {
+    public func validate(executionContext: ExecutionContext, _: JsonValue, _: JsonValue, instanceLocation: JsonNodePath): Set<ValidationMessage> {
         // cjlint-ignore -end !G.ITF.04
         if (collectAnnotations(executionContext)) {
             if (let Some(annotationValue) <- getAnnotationValue(getSchemaNode())) {
                 let annotation = JsonNodeAnnotation(
-                    instanceLocation, 
-                    getSchemaLocation(), 
-                    getEvaluationPath(), 
-                    getKeyword(), 
+                    instanceLocation,
+                    getSchemaLocation(),
+                    getEvaluationPath(),
+                    getKeyword(),
                     annotationValue
                 )
                 executionContext.getAnnotations().add(annotation)

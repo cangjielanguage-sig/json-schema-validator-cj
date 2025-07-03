@@ -26,7 +26,7 @@ class TestKeyword <: Keyword {
     }
     
     public func newValidator(schemaLocation: SchemaLocation, evaluationPath: JsonNodePath, schemaNode: JsonValue,
-            parentSchema: JsonSchema, validationContext: ValidationContext): JsonValidator {
+            parentSchema: ?JsonSchema, validationContext: ValidationContext): JsonValidator {
         // Return a simple stub validator for testing
         return TestValidator()
     }

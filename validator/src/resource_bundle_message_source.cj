@@ -6,16 +6,16 @@ import std.collection.forEach
 public class ResourceBundleMessageSource <: MessageSource {
     private let resourceBundleMap = ConcurrentHashMap<String, String>(
         [
-            (ValidatorTypeCode.EXCLUSIVE_MAXIMUM.getValue(), "{0}: must have an exclusive maximum value of {1}"),
-            (ValidatorTypeCode.EXCLUSIVE_MINIMUM.getValue(), "{0}: must have an exclusive minimum value of {1}"),
-            (ValidatorTypeCode.MAXIMUM.getValue(), "{0}: must have a maximum value of {1}"),
-            (ValidatorTypeCode.MINIMUM.getValue(), "{0}: must have a minimum value of {1}"),
-            (ValidatorTypeCode.MIN_ITEMS.getValue(), "{0}: must have at least {1} items but found {2}"),
-            (ValidatorTypeCode.MIN_CONTAINS.getValue(), "{0}: must be a non-negative integer in {1}"),
-            (ValidatorTypeCode.MAX_CONTAINS.getValue(), "{0}: must be a non-negative integer in {1}"),
+            (ValidatorTypeCodeValues.EXCLUSIVE_MAXIMUM, "{0}: must have an exclusive maximum value of {1}"),
+            (ValidatorTypeCodeValues.EXCLUSIVE_MINIMUM, "{0}: must have an exclusive minimum value of {1}"),
+            (ValidatorTypeCodeValues.MAXIMUM, "{0}: must have a maximum value of {1}"),
+            (ValidatorTypeCodeValues.MINIMUM, "{0}: must have a minimum value of {1}"),
+            (ValidatorTypeCodeValues.MIN_ITEMS, "{0}: must have at least {1} items but found {2}"),
+            (ValidatorTypeCodeValues.MIN_CONTAINS, "{0}: must be a non-negative integer in {1}"),
+            (ValidatorTypeCodeValues.MAX_CONTAINS, "{0}: must be a non-negative integer in {1}"),
             ("minContainsVsMaxContains", "{0}: minContains must less than or equal to maxContains in {1}"),
-            (ValidatorTypeCode.MAX_PROPERTIES.getValue(), "{0}: must have at most {1} properties"),
-            (ValidatorTypeCode.MIN_PROPERTIES.getValue(), "{0}: must have at least {1} properties")
+            (ValidatorTypeCodeValues.MAX_PROPERTIES, "{0}: must have at most {1} properties"),
+            (ValidatorTypeCodeValues.MIN_PROPERTIES, "{0}: must have at least {1} properties")
         ]
     )
 

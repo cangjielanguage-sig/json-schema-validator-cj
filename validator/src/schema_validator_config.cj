@@ -23,6 +23,7 @@ public class SchemaValidatorsConfig {
     private let pathType: PathType
     private let failFast: Bool
     private let formatAssertionsEnabled: Bool
+    private let nullableKeywordEnabled: Bool
     private let losslessNarrowing: Bool
     private let typeLoose: Bool
     private let openApi3DiscriminatorFailFast: Bool
@@ -46,6 +47,7 @@ public class SchemaValidatorsConfig {
         pathType: PathType,
         failFast: Bool,
         formatAssertionsEnabled: Bool,
+        nullableKeywordEnabled: Bool,
         losslessNarrowing: Bool,
         typeLoose: Bool,
         openApi3DiscriminatorFailFast: Bool,
@@ -68,6 +70,7 @@ public class SchemaValidatorsConfig {
         this.pathType = pathType
         this.failFast = failFast
         this.formatAssertionsEnabled = formatAssertionsEnabled
+        this.nullableKeywordEnabled = nullableKeywordEnabled
         this.losslessNarrowing = losslessNarrowing
         this.typeLoose = typeLoose
         this.openApi3DiscriminatorFailFast = openApi3DiscriminatorFailFast
@@ -83,6 +86,10 @@ public class SchemaValidatorsConfig {
         this.executionConfig = executionConfig
         this.walkListeners = walkListeners
         this.schemaIdValidator = schemaIdValidator
+    }
+
+    public func isNullableKeywordEnabled(): Bool {
+        nullableKeywordEnabled
     }
 
     public func isLosslessNarrowing(): Bool {
@@ -196,6 +203,7 @@ public class SchemaValidatorsConfigBuilder {
     private var pathTypeField: PathType = PathType.JSON_POINTER
     private var failFastField: Bool = false
     private var formatAssertionsEnabledField: Bool = true
+    private var nullableKeywordEnabledField: Bool = false
     private var losslessNarrowingField: Bool = false
     private var typeLooseField: Bool = false
     private var openApi3DiscriminatorFailFastField: Bool = SchemaValidatorsConfig
@@ -246,6 +254,11 @@ public class SchemaValidatorsConfigBuilder {
 
     public func formatAssertionsEnabled(enabled: Bool): SchemaValidatorsConfigBuilder {
         this.formatAssertionsEnabledField = enabled
+        return this
+    }
+
+    public func nullableKeywordEnabled(nullableKeywordEnabled: Bool): SchemaValidatorsConfigBuilder {
+        this.nullableKeywordEnabledField = nullableKeywordEnabled
         return this
     }
 
@@ -334,6 +347,7 @@ public class SchemaValidatorsConfigBuilder {
             pathTypeField,
             failFastField,
             formatAssertionsEnabledField,
+            nullableKeywordEnabledField,
             losslessNarrowingField,
             typeLooseField,
             openApi3DiscriminatorFailFastField,
