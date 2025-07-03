@@ -13,7 +13,9 @@ public class ResourceBundleMessageSource <: MessageSource {
             (ValidatorTypeCode.MIN_ITEMS.getValue(), "{0}: must have at least {1} items but found {2}"),
             (ValidatorTypeCode.MIN_CONTAINS.getValue(), "{0}: must be a non-negative integer in {1}"),
             (ValidatorTypeCode.MAX_CONTAINS.getValue(), "{0}: must be a non-negative integer in {1}"),
-            ("minContainsVsMaxContains", "{0}: minContains must less than or equal to maxContains in {1}")
+            ("minContainsVsMaxContains", "{0}: minContains must less than or equal to maxContains in {1}"),
+            (ValidatorTypeCode.MAX_PROPERTIES.getValue(), "{0}: must have at most {1} properties"),
+            (ValidatorTypeCode.MIN_PROPERTIES.getValue(), "{0}: must have at least {1} properties")
         ]
     )
 
