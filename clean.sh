@@ -23,6 +23,8 @@ fi
 directory_to_remove=$script_home_directory/validator/target
 if [ -d "$directory_to_remove" ]; then
     rm -rf "$directory_to_remove"
+    # mkdir "$script_home_directory/validator/target"
+    # ln -s "$script_home_directory/validator/target/mock/debug" "$script_home_directory/validator/target/debug"
 fi
 
 directory_to_remove=$script_home_directory/validator/cov_output
@@ -31,6 +33,7 @@ if [ -d "$directory_to_remove" ]; then
 fi
 
 cd "$script_home_directory"
-find . -maxdepth 3 -name "*.gcno" -delete
-find . -maxdepth 3 -name "*.gcda" -delete
-find . -maxdepth 3 -name "*.macrocall" -delete
+find . -maxdepth 6 -name "*.lock" -delete
+find . -maxdepth 6 -name "*.gcno" -delete
+find . -maxdepth 6 -name "*.gcda" -delete
+find . -maxdepth 6 -name "*.macrocall" -delete

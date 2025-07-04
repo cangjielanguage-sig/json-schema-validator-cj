@@ -1,22 +1,22 @@
 [package]
-  cjc-version = "0.60.5"
+  cjc-version = "1.0.0"
   name = "jsonschemavalidator"
   description = "JSON Schema Validator"
   version = "0.1.0"
   target-dir = ""
   src-dir = ""
-  output-type = "static"
-  compile-option = ""
+  output-type = "dynamic"
+  compile-option = "-ldl -Woff all --diagnostic-format=noColor"
   override-compile-option = ""
   link-option = ""
-  package-configuration = {}
+  [package.package-configuration]
 
 [dependencies]
 
-[target.x86_64-unknown-linux-gnu]
-  [target.x86_64-unknown-linux-gnu.bin-dependencies]
-    path-option = ["${CANGJIE_STDX_PATH}"]
-
-[target.aarch64-apple-darwin]
-  [target.aarch64-apple-darwin.bin-dependencies]
-    path-option = ["${CANGJIE_STDX_PATH}"]
+[target]
+  [target.x86_64-unknown-linux-gnu]
+    [target.x86_64-unknown-linux-gnu.bin-dependencies]
+      path-option = [ "${CANGJIE_STDX_PATH}/linux_x86_64_llvm/dynamic/stdx" ]
+  [target.aarch64-apple-darwin]
+    [target.aarch64-apple-darwin.bin-dependencies]
+      path-option = [ "${CANGJIE_STDX_PATH}/darwin_aarch64_llvm/dynamic/stdx" ]
