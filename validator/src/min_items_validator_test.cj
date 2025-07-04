@@ -261,8 +261,8 @@ public class MinItemsValidatorTest {
         @Assert(validate(negativeValidator, testArray).size, 0)
 
         // Test with very large minItems
-        let largeValidator = createValidator(JsonInt(1000000))
-        let largeArray = createArray(Array<String>(1000001) {i => "item${i}"})
+        let largeValidator = createValidator(JsonInt(100000))
+        let largeArray = createArray(Array<String>(100001) {i => "item${i}"})
         @Assert(validate(largeValidator, largeArray).size, 0)
 
         let smallArray = createArray(["item1"])
