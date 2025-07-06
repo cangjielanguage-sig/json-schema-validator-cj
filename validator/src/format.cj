@@ -91,8 +91,8 @@ public interface Format {
         rootNode: JsonValue,
         instanceLocation: JsonNodePath,
         assertionsEnabled: Bool,
-        messageBuilder: () -> MessageSourceValidationMessageBuilder,
-        formatValidator: FormatValidator
+        formatValidator: FormatValidator,
+        messageBuilder: () -> MessageSourceValidationMessageBuilder
     ): HashSet<ValidationMessage> {
         if (assertionsEnabled) {
             if (!matches(

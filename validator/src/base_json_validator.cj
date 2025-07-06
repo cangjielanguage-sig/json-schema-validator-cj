@@ -328,4 +328,20 @@ abstract class BaseJsonValidator <: ValidationMessageHandler & JsonValidator {
         return executionContext.getExecutionConfig().isAnnotationCollectionEnabled() &&
             executionContext.getExecutionConfig().getAnnotationCollectionFilter()(keyword)
     }
+
+    /**
+     * Puts an annotation into the execution context.
+     *
+     * @param executionContext the execution context
+     * @param instanceLocation the location in the instance document
+     * @param value the value to annotate
+     */
+    func putAnnotation(executionContext: ExecutionContext, creator: (JsonNodeAnnotationBuilder) -> Unit): Unit {
+        let builder = JsonNodeAnnotationBuilder()
+        builder.setEvaluationPath(getEvaluationPath())
+        builder.setSchemaLocation(getSchemaLocation())
+        builder.setKeyword(getKeyword())
+        creator(builder)
+        executionContext.getAnnotations().add(builder.build())
+    }
 }
