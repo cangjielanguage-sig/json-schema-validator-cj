@@ -1,0 +1,23 @@
+[package]
+  cjc-version = "1.0.0"
+  name = "jsonschemavalidatorperftest"
+  description = "JSON Schema Validator Performance Test"
+  version = "0.1.0"
+  src-dir = "src"
+  target-dir = "target"
+  compile-option = "-ldl -Woff all -Woff deprecated --diagnostic-format=noColor"
+  override-compile-option = ""
+  link-option = ""
+  output-type = "executable"
+  package-configuration = {}
+
+[dependencies]
+  jsonschemavalidator = { path = "./../validator" }
+
+[target]
+  [target.x86_64-unknown-linux-gnu]
+    [target.x86_64-unknown-linux-gnu.bin-dependencies]
+      path-option = [ "${CANGJIE_STDX_PATH}/linux_x86_64_llvm/dynamic/stdx" ]
+  [target.aarch64-apple-darwin]
+    [target.aarch64-apple-darwin.bin-dependencies]
+      path-option = [ "${CANGJIE_STDX_PATH}/darwin_aarch64_llvm/dynamic/stdx" ]
