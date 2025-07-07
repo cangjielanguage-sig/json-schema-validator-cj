@@ -2,6 +2,7 @@ package jsonschemavalidator.resource
 
 import std.collection.ArrayList
 import std.collection.List
+import std.collection.Map
 
 /**
  * SchemaLoaders is a list of SchemaLoader implementations.
@@ -64,4 +65,94 @@ public class SchemaLoaders {
     public func toString(): String {
         return "SchemaLoaders(count=" + this.size().toString() + ")"
     }
-} 
+
+    public static func builder(): SchemaLoadersBuilder {
+        return SchemaLoadersBuilder()
+    }
+}
+
+/**
+ * Builder class for creating SchemaLoaders instances.
+ */
+public class SchemaLoadersBuilder {
+    private let values: SchemaLoaders
+
+    public init() {
+        this.values = SchemaLoaders()
+    }
+
+    public init(copy: SchemaLoadersBuilder) {
+        this.values = SchemaLoaders()
+        for (loader in copy.values.getLoaders()) {
+            this.values.add(loader)
+        }
+    }
+
+    public func withBuilder(builder: SchemaLoadersBuilder): SchemaLoadersBuilder {
+        if (builder.values.size() > 0) {
+            for (loader in builder.values.getLoaders()) {
+                this.values.add(loader)
+            }
+        }
+        return this
+    }
+
+    /**
+     * Adds a schema loader.
+     *
+     * @param schemaLoader the schema loader
+     * @return the builder
+     */
+    public func add(schemaLoader: SchemaLoader): SchemaLoadersBuilder {
+        this.values.add(schemaLoader)
+        return this
+    }
+
+    /**
+     * Sets the schema data by absolute IRI.
+     *
+     * @param schemas the map of IRI to schema data
+     * @return the builder
+     */
+    public func schemas(schemas: Map<String, String>): SchemaLoadersBuilder {
+        this.values.add(MapSchemaLoader(schemas))
+        return this
+    }
+
+    /**
+     * Sets the schema data by absolute IRI function.
+     *
+     * @param schemas the function that returns schema data given IRI
+     * @return the builder
+     */
+    public func schemas(schemas: (String) -> ?String): SchemaLoadersBuilder {
+        this.values.add(MapSchemaLoader(schemas))
+        return this
+    }
+
+    /**
+     * Sets the schema data by using two mapping functions.
+     * <p>
+     * Firstly to map the IRI to an object. If the object is null no mapping is
+     * performed.
+     * <p>
+     * Next to map the object to the schema data.
+     *
+     * @param mapIriToObject  the mapping of IRI to object
+     * @param mapObjectToData the mapping of object to schema data
+     * @return the builder
+     */
+    public func schemas<T>(mapIriToObject: (String) -> ?Any, mapObjectToData: (Any) -> String): SchemaLoadersBuilder {
+        this.values.add(MapSchemaLoader(mapIriToObject, mapObjectToData))
+        return this
+    }
+
+    /**
+     * Builds a SchemaLoaders.
+     *
+     * @return the schema loaders
+     */
+    public func build(): SchemaLoaders {
+        return values
+    }
+}

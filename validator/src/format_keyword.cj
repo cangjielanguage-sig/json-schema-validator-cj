@@ -4,13 +4,20 @@ import std.collection.Map
 import stdx.encoding.json.JsonValue
 import stdx.encoding.json.JsonKind
 
-public abstract class FormatKeyword <: Keyword {
-
+public class FormatKeyword <: Keyword {
     private let value: String
 
     private let errorMessageType: ErrorMessageType
 
     private let formats: Map<String, Format>
+
+    public init(formats: Map<String, Format>) {
+        this(ValidatorTypeCode.FORMAT, formats)
+    }
+
+    public init(validatorTypeCode: ValidatorTypeCode, formats: Map<String, Format>) {
+        this(validatorTypeCode.getValue(), validatorTypeCode, formats)
+    }
 
     public init(value: String, errorMessageType: ErrorMessageType, formats: Map<String, Format>) {
         this.value = value
@@ -18,24 +25,25 @@ public abstract class FormatKeyword <: Keyword {
         this.formats = formats
     }
 
+    public func getValue(): String {
+        return value
+    }
+
     public func getFormats(): Collection<Format> {
         return formats.values()
     }
 
     public func newValidator(schemaLocation: SchemaLocation, evaluationPath: JsonNodePath, schemaNode: JsonValue,
-        parentSchema: JsonSchema, validationContext: ValidationContext): JsonValidator {
-        var format = Option<Format>.None
-        match (schemaNode.kind()) {
-            case JsonKind.JsString =>
-                format = formats[schemaNode.asString().getValue()]
-            case _ =>
-                format = Option<Format>.None
+        parentSchema: ?JsonSchema, validationContext: ValidationContext): JsonValidator {
+        let format = match (schemaNode.kind()) {
+            case JsonKind.JsString => formats[schemaNode.asString().getValue()]
+            case _ => Option<Format>.None
         }
         return FormatValidator(
             schemaLocation,
             evaluationPath,
             schemaNode,
-            parentSchema,
+            parentSchema.getOrThrow(),
             validationContext,
             format,
             errorMessageType,

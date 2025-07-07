@@ -1,10 +1,7 @@
-package jsonschemavalidator.result
+package jsonschemavalidator
 
 import std.unittest.*
 import std.unittest.testmacro.*
-import jsonschemavalidator.JsonNodePath
-import jsonschemavalidator.PathType
-import jsonschemavalidator.SchemaLocation
 import stdx.encoding.json.JsonString
 import std.collection.ArrayList
 import std.collection.HashSet
@@ -15,20 +12,19 @@ public class JsonNodeResultsTest {
         return JsonString(val)
     }
 
-    private func makeResult(pathStr: String, keyword: String, valueStr: String): JsonNodeResult {
+    private func makeResult(pathStr: String, valid: Bool): JsonNodeResult {
         let path = JsonNodePath.fromString(pathStr, PathType.JSON_POINTER)
         let schemaLoc = SchemaLocation.of("urn:example:schema", pathStr)
         let evalPath = path
-        let value = makeJsonValue(valueStr)
-        return JsonNodeResult(path, schemaLoc, evalPath, keyword, value)
+        return JsonNodeResult(path, schemaLoc, evalPath, valid)
     }
 
     @TestCase
     public func testAddAndGet(): Unit {
         let results = JsonNodeResults()
-        let res1 = makeResult("/foo/bar", "kw1", "val1")
-        let res2 = makeResult("/foo/bar", "kw2", "val2")
-        let res3 = makeResult("/baz", "kw1", "val3")
+        let res1 = makeResult("/foo/bar", true)
+        let res2 = makeResult("/foo/bar", false)
+        let res3 = makeResult("/baz", true)
         results.add(res1)
         results.add(res2)
         results.add(res3)
@@ -44,9 +40,9 @@ public class JsonNodeResultsTest {
     @TestCase
     public func testAddAllAndGetAll(): Unit {
         let results1 = JsonNodeResults()
-        let res1 = makeResult("/foo/bar", "kw1", "val1")
-        let res2 = makeResult("/foo/bar", "kw2", "val2")
-        let res3 = makeResult("/baz", "kw1", "val3")
+        let res1 = makeResult("/foo/bar", true)
+        let res2 = makeResult("/foo/bar", false)
+        let res3 = makeResult("/baz", true)
         results1.add(res1)
         results1.add(res2)
         let results2 = JsonNodeResults()
@@ -62,7 +58,7 @@ public class JsonNodeResultsTest {
     @TestCase
     public func testIsEmpty(): Unit {
         let results = JsonNodeResults()
-        let res1 = makeResult("/foo/bar", "kw1", "val1")
+        let res1 = makeResult("/foo/bar", true)
         results.add(res1)
         @Assert(results.isEmpty(), false)
     }
@@ -71,10 +67,10 @@ public class JsonNodeResultsTest {
     public func testSize(): Unit {
         let results = JsonNodeResults()
         @Assert(results.size(), 0)
-        let res1 = makeResult("/foo/bar", "kw1", "val1")
-        let res2 = makeResult("/baz", "kw2", "val2")
+        let res1 = makeResult("/foo/bar", true)
+        let res2 = makeResult("/baz", true)
         results.add(res1)
         results.add(res2)
         @Assert(results.size(), 2)
     }
-} 
+}

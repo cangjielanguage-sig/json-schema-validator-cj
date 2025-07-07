@@ -1,9 +1,20 @@
 package jsonschemavalidator
 
 import stdx.encoding.json.JsonValue
+import stdx.encoding.json.JsonKind
 import std.collection.Set
+import std.collection.HashSet
+import std.regex.Regex
+import std.regex.RegexFlag
 
+/**
+ * Validates that a JSON string value matches a specified regular expression pattern.
+ * This validator implements the "pattern" keyword from JSON Schema specification.
+ */
 public class PatternValidator <: BaseJsonValidator {
+    private let pattern: ?String
+    private let compiledPattern: ?Regex
+
     public static let newInstance: ValidatorFactory = {
         typeCode => {
             schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => PatternValidator(
@@ -17,7 +28,17 @@ public class PatternValidator <: BaseJsonValidator {
         }
     }
 
-    // cjlint-ignore -start !G.FUN.02
+    /**
+     * Creates a new PatternValidator.
+     *
+     * @param typeCode the validator type code
+     * @param schemaLocation the schema location
+     * @param evaluationPath the evaluation path
+     * @param schemaNode the schema node containing the pattern
+     * @param parentSchema the parent schema (optional)
+     * @param validationContext the validation context
+     * @throws JsonSchemaException if the pattern is invalid or cannot be compiled
+     */
     public init(
         typeCode: ValidatorTypeCode,
         schemaLocation: SchemaLocation,
@@ -27,17 +48,73 @@ public class PatternValidator <: BaseJsonValidator {
         validationContext: ValidationContext
     ) {
         super(schemaLocation, evaluationPath, schemaNode, parentSchema, typeCode, validationContext)
-    }
-    // cjlint-ignore -end !G.FUN.02
 
-    // cjlint-ignore -start !G.FUN.02
+        this.pattern = schemaNode.tryAsString()
+        if (let Some(patternValue) <- this.pattern) {
+            try {
+                this.compiledPattern = Regex(patternValue, [RegexFlag.Unicode, RegexFlag.MultiLine])
+            } catch (e: Exception) {
+                throw JsonSchemaException("Failed to compile pattern '" + patternValue + "': " + e.message)
+            }
+        } else {
+            this.compiledPattern = None
+        }
+    }
+
+    /**
+     * Checks if the given string value matches the compiled pattern.
+     *
+     * @param value the string value to check
+     * @return true if the value matches the pattern, false otherwise
+     */
+    private func matches(value: String): Bool {
+        if (let Some(regex) <- this.compiledPattern) {
+            return regex.matches(value)
+        }
+        return false
+    }
+
+    /**
+     * Validates that the given JSON node matches the pattern.
+     * Only string values are validated; other types are ignored.
+     *
+     * @param executionContext the execution context
+     * @param node the JSON node to validate
+     * @param rootNode the root JSON node
+     * @param instanceLocation the location of the node in the instance document
+     * @return a set of validation messages (empty if validation passes)
+     */
     public func validate(
         executionContext: ExecutionContext,
         node: JsonValue,
         rootNode: JsonValue,
         instanceLocation: JsonNodePath
     ): Set<ValidationMessage> {
-        throw Exception("TODO: Not implemented")
+        if (!node.isJsString()) {
+            return HashSet<ValidationMessage>()
+        }
+
+        try {
+            if (let Some(stringValue) <- node.tryAsString()) {
+                if (!matches(stringValue)) {
+                    return HashSet<ValidationMessage>(
+                        [message()
+                            .setInstanceNode(node)
+                            .setInstanceLocation(instanceLocation)
+                            .setArguments([this.pattern ?? ""])
+                            .build()])
+                }
+            }
+        } catch (e: JsonSchemaException) {
+            throw e
+        } catch (e: FailFastAssertionException) {
+            throw e
+        } catch (e: Exception) {
+            throw JsonSchemaException(
+                "Failed to apply pattern '" + (this.pattern ?? "") + "' at " + instanceLocation.toString() + ": " + e
+                    .message)
+        }
+
+        return HashSet<ValidationMessage>()
     }
-    // cjlint-ignore -end !G.FUN.02
 }

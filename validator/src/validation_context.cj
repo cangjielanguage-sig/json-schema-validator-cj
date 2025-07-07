@@ -58,7 +58,7 @@ public class ValidationContext {
         schemaNode: JsonValue,
         parentSchema: ?JsonSchema
     ): JsonValidator {
-        metaSchema.newValidator(this, schemaLocation, evaluationPath, keyword, schemaNode, parentSchema)
+        metaSchema.newValidator(this, schemaLocation, evaluationPath, keyword, schemaNode, parentSchema).getOrThrow()
     }
 
     public func resolveSchemaId(schemaNode: JsonValue): ?String {

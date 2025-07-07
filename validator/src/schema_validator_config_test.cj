@@ -29,6 +29,7 @@ public class SchemaValidatorsConfigTest {
         @Assert(config.isOpenApi3DiscriminatorLookupFailFastStrict(), false)
         @Assert(config.isOpenApi3DiscriminatorLookupFailFastStrictStrict(), false)
         @Assert(config.isOpenApi3DiscriminatorLookupFailFastStrictStrictStrict(), false)
+        @Assert(config.isDiscriminatorKeywordEnabled(), false)
     }
 
     @TestCase
@@ -51,6 +52,7 @@ public class SchemaValidatorsConfigTest {
             .openApi3DiscriminatorLookupFailFastStrict(true)
             .openApi3DiscriminatorLookupFailFastStrictStrict(true)
             .openApi3DiscriminatorLookupFailFastStrictStrictStrict(true)
+            .discriminatorKeywordEnabled(true)
             .build()
 
         // Test custom values
@@ -69,6 +71,7 @@ public class SchemaValidatorsConfigTest {
         @Assert(config.isOpenApi3DiscriminatorLookupFailFastStrict(), true)
         @Assert(config.isOpenApi3DiscriminatorLookupFailFastStrictStrict(), true)
         @Assert(config.isOpenApi3DiscriminatorLookupFailFastStrictStrictStrict(), true)
+        @Assert(config.isDiscriminatorKeywordEnabled(), true)
     }
 
     @TestCase

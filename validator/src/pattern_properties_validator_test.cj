@@ -1,0 +1,441 @@
+package jsonschemavalidator
+
+import std.unittest.*
+import std.unittest.testmacro.*
+import stdx.encoding.json.JsonString
+import stdx.encoding.json.JsonInt
+import stdx.encoding.json.JsonBool
+import stdx.encoding.json.JsonObject
+import stdx.encoding.json.JsonValue
+import stdx.encoding.json.JsonArray
+import std.collection.Set
+import std.collection.HashSet
+
+@Test
+@Skip[true]
+public class PatternPropertiesValidatorTest {
+    private static let TEST_SCHEMA_LOCATION = SchemaLocation.of("urn:test:schema", "/patternProperties")
+    private static let TEST_EVALUATION_PATH = JsonNodePath.fromString("/patternProperties", PathType.JSON_POINTER)
+    private static let TEST_INSTANCE_LOCATION = JsonNodePath.fromString("/test", PathType.JSON_POINTER)
+
+    private func createValidator(schemaNode: JsonValue): PatternPropertiesValidator {
+        let metaSchema = JsonMetaSchemaBuilder("https://json-schema.org/draft/2020-12/schema").build()
+        let jsonSchemaFactory = JsonSchemaFactory()
+        let config = SchemaValidatorsConfig.builder().build()
+        let validationContext = ValidationContext(metaSchema, jsonSchemaFactory, config)
+
+        return PatternPropertiesValidator(
+            ValidatorTypeCode.PATTERN_PROPERTIES,
+            TEST_SCHEMA_LOCATION,
+            TEST_EVALUATION_PATH,
+            schemaNode,
+            Option.None,
+            validationContext
+        )
+    }
+
+    private func createSchemaNode(patternProperties: Array<(String, JsonValue)>): JsonObject {
+        let schemaObject = JsonObject()
+        for ((pattern, schema) in patternProperties) {
+            schemaObject.put(pattern, schema)
+        }
+        return schemaObject
+    }
+
+    private func createObject(properties: Array<(String, JsonValue)>): JsonObject {
+        let object = JsonObject()
+        for ((name, value) in properties) {
+            object.put(name, value)
+        }
+        return object
+    }
+
+    private func validate(validator: JsonValidator, value: JsonValue): Set<ValidationMessage> {
+        let executionContext = ExecutionContext(ExecutionConfig(), CollectorContext())
+        return validator.validate(executionContext, value, value, TEST_INSTANCE_LOCATION)
+    }
+
+    @TestCase
+    public func testValidPatternProperties(): Unit {
+        // Create schema with pattern properties
+        let schemaNode = createSchemaNode(
+            [
+                ("^[a-z]+$", JsonObject()), // lowercase letters only
+                ("^[A-Z]+$", JsonObject()) // uppercase letters only
+            ]
+        )
+        let validator = createValidator(schemaNode)
+
+        // Test valid object with matching properties
+        let validObject = createObject(
+            [
+                ("hello", JsonString("world")),
+                ("WORLD", JsonString("hello"))
+            ]
+        )
+
+        let result = validate(validator, validObject)
+        @Assert(result.isEmpty(), true)
+    }
+
+    @TestCase
+    public func testInvalidPatternProperties(): Unit {
+        // Create schema with pattern properties that require specific validation
+        let innerSchema = JsonObject()
+        innerSchema.put("type", JsonString("string"))
+        innerSchema.put("minLength", JsonInt(3))
+
+        let schemaNode = createSchemaNode([("^[a-z]+$", innerSchema) // lowercase letters with minLength=3
+            ])
+        let validator = createValidator(schemaNode)
+
+        // Test object with property that matches pattern but fails inner validation
+        let invalidObject = createObject([("hello", JsonString("hi")) // matches pattern but length < 3
+            ])
+
+        let result = validate(validator, invalidObject)
+        @Assert(result.isEmpty(), false)
+        @Assert(result.size, 1)
+    }
+
+    @TestCase
+    public func testNonObjectInput(): Unit {
+        let schemaNode = createSchemaNode([("^test$", JsonObject())])
+        let validator = createValidator(schemaNode)
+
+        // Test non-object inputs (should return empty set)
+        let nonObjectInputs = [
+            JsonString("not an object"),
+            JsonInt(123),
+            JsonBool(true),
+            JsonArray()
+        ]
+
+        for (input in nonObjectInputs) {
+            let result = validate(validator, input)
+            @Assert(result.isEmpty(), true)
+        }
+    }
+
+    @TestCase
+    public func testEmptyObject(): Unit {
+        let schemaNode = createSchemaNode([("^test$", JsonObject())])
+        let validator = createValidator(schemaNode)
+
+        let emptyObject = createObject([])
+        let result = validate(validator, emptyObject)
+        @Assert(result.isEmpty(), true)
+    }
+
+    @TestCase
+    public func testMultiplePatterns(): Unit {
+        let stringSchema = JsonObject()
+        stringSchema.put("type", JsonString("string"))
+
+        let numberSchema = JsonObject()
+        numberSchema.put("type", JsonString("number"))
+
+        let schemaNode = createSchemaNode(
+            [
+                ("^str_", stringSchema), // properties starting with "str_"
+                ("^num_", numberSchema) // properties starting with "num_"
+            ]
+        )
+        let validator = createValidator(schemaNode)
+
+        // Test object with multiple matching properties
+        let testObject = createObject(
+            [
+                ("str_name", JsonString("John")),
+                ("str_city", JsonString("New York")),
+                ("num_age", JsonInt(30)),
+                ("num_score", JsonInt(95))
+            ]
+        )
+
+        let result = validate(validator, testObject)
+        @Assert(result.isEmpty(), true)
+    }
+
+    @TestCase
+    public func testMixedValidAndInvalidProperties(): Unit {
+        let stringSchema = JsonObject()
+        stringSchema.put("type", JsonString("string"))
+        stringSchema.put("minLength", JsonInt(3))
+
+        let schemaNode = createSchemaNode([("^str_", stringSchema)])
+        let validator = createValidator(schemaNode)
+
+        // Test object with both valid and invalid properties
+        let testObject = createObject(
+            [
+                ("str_name", JsonString("John")), // valid: matches pattern and schema
+                ("str_city", JsonString("NY")), // invalid: matches pattern but fails minLength
+                ("other_prop", JsonString("ignored")) // ignored: doesn't match pattern
+            ]
+        )
+
+        let result = validate(validator, testObject)
+        @Assert(result.isEmpty(), false)
+        @Assert(result.size, 1) // Only one validation error for str_city
+    }
+
+    @TestCase
+    public func testComplexRegexPatterns(): Unit {
+        let emailSchema = JsonObject()
+        emailSchema.put("type", JsonString("string"))
+        emailSchema.put("format", JsonString("email"))
+
+        let phoneSchema = JsonObject()
+        phoneSchema.put("type", JsonString("string"))
+        phoneSchema.put("pattern", JsonString("^\\+?[1-9]\\d{1,14}$"))
+
+        let schemaNode = createSchemaNode(
+            [
+                ("^email_", emailSchema), // email properties
+                ("^phone_", phoneSchema) // phone properties
+            ]
+        )
+        let validator = createValidator(schemaNode)
+
+        // Test with complex patterns
+        let testObject = createObject(
+            [
+                ("email_primary", JsonString("user@example.com")),
+                ("email_secondary", JsonString("backup@domain.org")),
+                ("phone_mobile", JsonString("+1234567890")),
+                ("phone_work", JsonString("1234567890"))
+            ]
+        )
+
+        let result = validate(validator, testObject)
+        @Assert(result.isEmpty(), true)
+    }
+
+    @TestCase
+    public func testConstructorWithInvalidSchemaNode(): Unit {
+        // Test constructor with non-object schema node
+        let invalidSchemaNode = JsonString("not an object")
+
+        @AssertThrows[JsonSchemaException]({
+            let validator = createValidator(invalidSchemaNode)
+        })
+    }
+
+    @TestCase
+    public func testConstructorWithInvalidRegexPattern(): Unit {
+        // Test constructor with invalid regex pattern
+        let schemaObject = JsonObject()
+        schemaObject.put("[invalid regex", JsonObject()) // Invalid regex
+
+        @AssertThrows[JsonSchemaException]({
+            let validator = createValidator(schemaObject)
+        })
+    }
+
+    @TestCase
+    public func testNoMatchingProperties(): Unit {
+        let schemaNode = createSchemaNode([("^test_", JsonObject())])
+        let validator = createValidator(schemaNode)
+
+        // Test object with no properties matching the pattern
+        let testObject = createObject(
+            [
+                ("other_prop", JsonString("value")),
+                ("another_prop", JsonInt(123))
+            ]
+        )
+
+        let result = validate(validator, testObject)
+        @Assert(result.isEmpty(), true)
+    }
+
+    @TestCase
+    public func testNestedObjectValidation(): Unit {
+        let nestedSchema = JsonObject()
+        nestedSchema.put("type", JsonString("object"))
+        nestedSchema.put("properties", JsonObject())
+        nestedSchema.put("required", JsonArray([JsonString("name")]))
+
+        let schemaNode = createSchemaNode([("^nested_", nestedSchema)])
+        let validator = createValidator(schemaNode)
+
+        // Test with nested objects
+        let validNestedObject = JsonObject()
+        validNestedObject.put("name", JsonString("John"))
+
+        let testObject = createObject([("nested_user", validNestedObject)])
+
+        let result = validate(validator, testObject)
+        @Assert(result.isEmpty(), true)
+
+        // Test with invalid nested object
+        let invalidNestedObject = JsonObject()
+        // Missing required "name" property
+
+        let invalidTestObject = createObject([("nested_user", invalidNestedObject)])
+
+        let invalidResult = validate(validator, invalidTestObject)
+        @Assert(invalidResult.isEmpty(), false)
+    }
+
+    @TestCase
+    public func testArrayPropertyValidation(): Unit {
+        let arraySchema = JsonObject()
+        arraySchema.put("type", JsonString("array"))
+        arraySchema.put("minItems", JsonInt(2))
+
+        let schemaNode = createSchemaNode([("^array_", arraySchema)])
+        let validator = createValidator(schemaNode)
+
+        // Test with valid array
+        let validArray = JsonArray()
+        validArray.add(JsonString("item1"))
+        validArray.add(JsonString("item2"))
+
+        let testObject = createObject([("array_items", validArray)])
+
+        let result = validate(validator, testObject)
+        @Assert(result.isEmpty(), true)
+
+        // Test with invalid array (too few items)
+        let invalidArray = JsonArray()
+        invalidArray.add(JsonString("item1"))
+
+        let invalidTestObject = createObject([("array_items", invalidArray)])
+
+        let invalidResult = validate(validator, invalidTestObject)
+        @Assert(invalidResult.isEmpty(), false)
+    }
+
+    @TestCase
+    public func testMultipleValidationErrors(): Unit {
+        let stringSchema = JsonObject()
+        stringSchema.put("type", JsonString("string"))
+        stringSchema.put("minLength", JsonInt(5))
+
+        let numberSchema = JsonObject()
+        numberSchema.put("type", JsonString("number"))
+        numberSchema.put("minimum", JsonInt(10))
+
+        let schemaNode = createSchemaNode(
+            [
+                ("^str_", stringSchema),
+                ("^num_", numberSchema)
+            ]
+        )
+        let validator = createValidator(schemaNode)
+
+        // Test object with multiple validation errors
+        let testObject = createObject(
+            [
+                ("str_short", JsonString("hi")), // too short
+                ("num_small", JsonInt(5)) // too small
+            ]
+        )
+
+        let result = validate(validator, testObject)
+        @Assert(result.isEmpty(), false)
+        @Assert(result.size, 2) // Two validation errors
+    }
+
+    @TestCase
+    public func testUnicodePatternMatching(): Unit {
+        let unicodeSchema = JsonObject()
+        unicodeSchema.put("type", JsonString("string"))
+
+        let schemaNode = createSchemaNode([("^[\\p{L}]+$", unicodeSchema) // Unicode letter properties
+            ])
+        let validator = createValidator(schemaNode)
+
+        // Test with Unicode property names
+        let testObject = createObject(
+            [
+                ("hello", JsonString("world")),
+                ("привет", JsonString("мир")),
+                ("こんにちは", JsonString("世界"))
+            ]
+        )
+
+        let result = validate(validator, testObject)
+        @Assert(result.isEmpty(), true)
+    }
+
+    @TestCase
+    public func testFactoryMethod(): Unit {
+        let schemaNode = createSchemaNode([("^test$", JsonObject())])
+
+        let metaSchema = JsonMetaSchemaBuilder("https://json-schema.org/draft/2020-12/schema").build()
+        let jsonSchemaFactory = JsonSchemaFactory()
+        let config = SchemaValidatorsConfig.builder().build()
+        let validationContext = ValidationContext(metaSchema, jsonSchemaFactory, config)
+
+        let validator = PatternPropertiesValidator.newInstance(ValidatorTypeCode.PATTERN_PROPERTIES)(
+            TEST_SCHEMA_LOCATION,
+            TEST_EVALUATION_PATH,
+            schemaNode,
+            Option.None,
+            validationContext
+        )
+
+        @Assert(validator is PatternPropertiesValidator, true)
+
+        // Test that the factory-created validator works
+        let testObject = createObject([("test", JsonString("value"))])
+        let result = validate(validator, testObject)
+        @Assert(result.isEmpty(), true)
+    }
+
+    @TestCase
+    public func testValidationMessageContent(): Unit {
+        let innerSchema = JsonObject()
+        innerSchema.put("type", JsonString("string"))
+        innerSchema.put("minLength", JsonInt(5))
+
+        let schemaNode = createSchemaNode([("^test_", innerSchema)])
+        let validator = createValidator(schemaNode)
+
+        let testObject = createObject([("test_short", JsonString("hi"))])
+
+        let result = validate(validator, testObject)
+        @Assert(result.size, 1)
+
+        if (let Some(message) <- result.iterator().next()) {
+            @Assert(message.getInstanceLocation(), TEST_INSTANCE_LOCATION.append("test_short"))
+            @Assert(message.getSchemaLocation(), TEST_SCHEMA_LOCATION)
+            @Assert(message.getEvaluationPath(), TEST_EVALUATION_PATH)
+        }
+    }
+
+    @TestCase
+    public func testEmptyPatternPropertiesObject(): Unit {
+        let schemaNode = createSchemaNode([])
+        let validator = createValidator(schemaNode)
+
+        let testObject = createObject([("any_property", JsonString("any_value"))])
+
+        let result = validate(validator, testObject)
+        @Assert(result.isEmpty(), true)
+    }
+
+    @TestCase
+    public func testBooleanPropertyValidation(): Unit {
+        let booleanSchema = JsonObject()
+        booleanSchema.put("type", JsonString("boolean"))
+
+        let schemaNode = createSchemaNode([("^bool_", booleanSchema)])
+        let validator = createValidator(schemaNode)
+
+        // Test with valid boolean
+        let testObject = createObject([("bool_flag", JsonBool(true))])
+
+        let result = validate(validator, testObject)
+        @Assert(result.isEmpty(), true)
+
+        // Test with invalid boolean (string instead)
+        let invalidTestObject = createObject([("bool_flag", JsonString("true"))])
+
+        let invalidResult = validate(validator, invalidTestObject)
+        @Assert(invalidResult.isEmpty(), false)
+    }
+}

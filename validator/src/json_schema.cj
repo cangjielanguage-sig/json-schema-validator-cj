@@ -7,6 +7,8 @@ import std.collection.HashMap
 import std.collection.ArrayList
 import stdx.encoding.json.JsonValue
 import std.convert.Parsable
+import std.core.StringBuilder
+import stdx.encoding.json.JsonObject
 
 type JsonSchemaRefSupplier = () -> JsonSchema
 
@@ -192,14 +194,74 @@ public class JsonSchema <: BaseJsonValidator {
         this.id = id
     }
 
-    // cjlint-ignore -start !G.ITF.04
-    // cjlint-ignore -start !G.FUN.02
-    public func validate(executionContext: ExecutionContext, node: JsonNode, rootNode: JsonNode,
+    public func validate(executionContext: ExecutionContext, jsonNode: JsonValue, rootNode: JsonValue,
         instanceLocation: JsonNodePath): Set<ValidationMessage> {
-        return HashSet<ValidationMessage>()
+        if (this.validationContext.getConfig().isDiscriminatorKeywordEnabled()) {
+            if (let Some(discriminator) <- this.schemaNode.tryObjectField("discriminator") && let Some(discriminatorContext) <- executionContext
+                .getCurrentDiscriminatorContext()) {
+                discriminatorContext.registerDiscriminator(schemaLocation, discriminator)
+            }
+        }
+
+        var errors: Set<ValidationMessage> = HashSet<ValidationMessage>()
+        for (v in getValidators()) {
+            var results: Set<ValidationMessage> = HashSet<ValidationMessage>()
+            try {
+                results = v.validate(executionContext, jsonNode, rootNode, instanceLocation)
+            } finally {
+                errors.add(all: results)
+            }
+        }
+
+        if (this.validationContext.getConfig().isDiscriminatorKeywordEnabled()) {
+            if (let Some(discriminator) <- this.schemaNode.tryObjectField("discriminator")
+                && let Some(discriminatorContext) <- executionContext.getCurrentDiscriminatorContext()) {
+                let discriminatorToUse = if (let Some(discriminatorFromContext) <- discriminatorContext
+                    .getDiscriminatorForPath(this.schemaLocation)) {
+                    discriminatorFromContext
+                } else {
+                    // register the current discriminator. This can only happen when the current context discriminator
+                    // was not registered via allOf. In that case we have a $ref to the schema with discriminator that gets
+                    // used for validation before allOf validation has kicked in
+                    discriminatorContext.registerDiscriminator(this.schemaLocation, discriminator)
+                    discriminator
+                }
+
+                let discriminatorPropertyName = discriminatorToUse.tryStringField("propertyName") ?? ""
+                let discriminatorNode = jsonNode.tryObjectField(discriminatorPropertyName)
+                let discriminatorPropertyValue = discriminatorNode?.tryAsString() ?? None
+                checkDiscriminatorMatch(discriminatorContext, discriminatorToUse, discriminatorPropertyValue, this)
+            }
+        }
+
+        if (!errors.isEmpty()) {
+            // Failed with assertion set result and drop all annotations from this schema
+            // and all subschemas
+            let result = JsonNodeResult(instanceLocation, getSchemaLocation(), getEvaluationPath(), false)
+            executionContext.getResults().add(result)
+        }
+        return errors
     }
-    // cjlint-ignore -end !G.FUN.02
-    // cjlint-ignore -end !G.ITF.04
+
+    /**
+     * Checks if the discriminator property value matches the expected value.
+     * This method validates discriminator-based schema selection.
+     *
+     * @param discriminatorContext the discriminator context
+     * @param discriminator the discriminator object
+     * @param discriminatorPropertyValue the actual property value
+     * @param schema the current schema
+     */
+    private func checkDiscriminatorMatch(
+        discriminatorContext: DiscriminatorContext,
+        discriminator: JsonObject,
+        discriminatorPropertyValue: ?String,
+        schema: JsonSchema
+    ): Unit {
+        // TODO: Implement discriminator matching logic
+        // This method should validate that the discriminator property value
+        // matches the expected value for the current schema
+    }
 
     // cjlint-ignore -start !G.ITF.04
     // cjlint-ignore -start !G.FUN.02
@@ -253,9 +315,7 @@ public class JsonSchema <: BaseJsonValidator {
                         .setSchemaNode(schemaNode)
                         .setMessageFormatter(
                             {
-                                args => DefaultMessageSource
-                                    .getInstance()
-                                    .getMessage(ValidatorTypeCodeValues.ID, args)
+                                args => DefaultMessageSource.getInstance().getMessage(ValidatorTypeCodeValues.ID, args)
                             })
                         .build()
                     throw InvalidSchemaException(validationMessage)
@@ -572,6 +632,37 @@ public class JsonSchema <: BaseJsonValidator {
             this.validatorsLoaded = true
         }
         return this.validators
+    }
+
+    protected func getNode(node: JsonValue, propertyOrIndex: String): JsonValue {
+        return node.tryNestedValueByPropertyOrIndex(propertyOrIndex).getOrThrow()
+    }
+
+    public func getRefSchema(fragment: JsonNodePath): JsonSchema {
+        if (PathType.JSON_POINTER == fragment.getPathType()) {
+            // Json Pointer
+            if (let Some(schema) <- getSubSchema(fragment)) {
+                return schema
+            } else {
+                throw JsonSchemaException("Unable to find sub schema for fragment: " + fragment.toString())
+            }
+        } else {
+            // Anchor
+            let base = this.getSchemaLocation().getAbsoluteIri().toString()
+            let sb = StringBuilder(base)
+            sb.append("#")
+            sb.append(fragment.toString())
+            let anchor = sb.toString()
+            var result = this.validationContext.getSchemaResources().get(anchor)
+            if (result.isNone()) {
+                result = this.validationContext.getDynamicAnchors().get(anchor)
+            }
+            if (let Some(schema) <- result) {
+                return schema
+            } else {
+                throw JsonSchemaException("Unable to find anchor " + anchor)
+            }
+        }
     }
 
     public func toString(): String {

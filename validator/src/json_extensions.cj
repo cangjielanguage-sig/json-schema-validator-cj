@@ -120,11 +120,34 @@ extend JsonValue {
         }
     }
 
+    /**
+     * Attempts to retrieve a nested value from a JSON structure using a JsonNodePath and index.
+     * This method handles both array and object access patterns.
+     *
+     * @param path the JsonNodePath containing the path elements
+     * @param index the index within the path to access
+     * @return Some(JsonValue) if the value exists and can be accessed, None otherwise
+     */
     public func tryNestedValueByIndex(path: JsonNodePath, index: Int): ?JsonValue {
         if (this.isJsArray() && path.isElementArrayIndex(index)) {
             return this.asArray().get(Int64.parse(path.getElement(index)))
         } else {
             return this.asObject().get(path.getElement(index))
+        }
+    }
+
+    /**
+     * Attempts to retrieve a nested value from a JSON structure using a property name or array index.
+     * This method automatically determines whether to treat the input as an array index or object property.
+     *
+     * @param propertyOrIndex a string that can be either a property name for objects or a numeric index for arrays
+     * @return Some(JsonValue) if the value exists and can be accessed, None otherwise
+     */
+    public func tryNestedValueByPropertyOrIndex(propertyOrIndex: String): ?JsonValue {
+        if (this.isJsArray() && Int64.tryParse(propertyOrIndex).isSome()) {
+            return this.asArray().get(Int64.parse(propertyOrIndex))
+        } else {
+            return this.asObject().get(propertyOrIndex)
         }
     }
 

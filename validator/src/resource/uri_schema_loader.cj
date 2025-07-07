@@ -16,7 +16,7 @@ public class UriSchemaLoader <: SchemaLoader {
 
     private static let DEFAULT_TLS_CONFIG = TlsClientConfig()
     private static let DEFAULT_CLIENT = ClientBuilder().tlsConfig(DEFAULT_TLS_CONFIG).build()
-    
+
     public init() {
         this.client = DEFAULT_CLIENT
     }
@@ -28,11 +28,12 @@ public class UriSchemaLoader <: SchemaLoader {
     /**
      * Load a schema by AbsoluteIri, returning an InputStreamSource (function returning InputStream).
      */
-    public override func loadSchema(iri: AbsoluteIri): InputStreamSource {
+    public override func loadSchema(iri: AbsoluteIri): ?InputStreamSource {
         let uri = AbsoluteIris.toUri(iri)
-        return { =>
+        return {
+            =>
             let resp = this.client.get(uri)
             return resp.body
-         }
+        }
     }
 }

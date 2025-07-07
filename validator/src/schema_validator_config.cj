@@ -36,6 +36,7 @@ public class SchemaValidatorsConfig {
     private let readOnly: Bool
     private let writeOnly: Bool
     private let crossDraftValidation: Bool
+    private let discriminatorKeywordEnabled: Bool
     private let executionConfig: ExecutionConfig
     private let walkListeners: HashMap<String, ArrayList<JsonSchemaWalkListener>>
     private let schemaIdValidator: ?JsonSchemaIdValidator
@@ -60,6 +61,7 @@ public class SchemaValidatorsConfig {
         readOnly: Bool,
         writeOnly: Bool,
         crossDraftValidation: Bool,
+        discriminatorKeywordEnabled: Bool,
         executionConfig: ExecutionConfig,
         walkListeners: HashMap<String, ArrayList<JsonSchemaWalkListener>>,
         schemaIdValidator: ?JsonSchemaIdValidator
@@ -83,6 +85,7 @@ public class SchemaValidatorsConfig {
         this.readOnly = readOnly
         this.writeOnly = writeOnly
         this.crossDraftValidation = crossDraftValidation
+        this.discriminatorKeywordEnabled = discriminatorKeywordEnabled
         this.executionConfig = executionConfig
         this.walkListeners = walkListeners
         this.schemaIdValidator = schemaIdValidator
@@ -172,6 +175,10 @@ public class SchemaValidatorsConfig {
         crossDraftValidation
     }
 
+    public func isDiscriminatorKeywordEnabled(): Bool {
+        discriminatorKeywordEnabled
+    }
+
     public func getExecutionConfig(): ExecutionConfig {
         executionConfig
     }
@@ -222,9 +229,9 @@ public class SchemaValidatorsConfigBuilder {
     private var readOnlyField: Bool = false
     private var writeOnlyField: Bool = false
     private var crossDraftValidationField: Bool = false
+    private var discriminatorKeywordEnabledField: Bool = false
     private var executionConfigField: ExecutionConfig = ExecutionConfig()
-    private var walkListenersField: HashMap<String, ArrayList<JsonSchemaWalkListener>> = HashMap<String, ArrayList<JsonSchemaWalkListener>>(
-    )
+    private var walkListenersField: HashMap<String, ArrayList<JsonSchemaWalkListener>> = HashMap<String, ArrayList<JsonSchemaWalkListener>>()
     private var schemaIdValidatorField: ?JsonSchemaIdValidator = Option.None
 
     public func errorMessageKeyword(keyword: String): SchemaValidatorsConfigBuilder {
@@ -322,6 +329,11 @@ public class SchemaValidatorsConfigBuilder {
         return this
     }
 
+    public func discriminatorKeywordEnabled(enabled: Bool): SchemaValidatorsConfigBuilder {
+        this.discriminatorKeywordEnabledField = enabled
+        return this
+    }
+
     public func executionConfig(config: ExecutionConfig): SchemaValidatorsConfigBuilder {
         this.executionConfigField = config
         return this
@@ -360,6 +372,7 @@ public class SchemaValidatorsConfigBuilder {
             readOnlyField,
             writeOnlyField,
             crossDraftValidationField,
+            discriminatorKeywordEnabledField,
             executionConfigField,
             walkListenersField,
             schemaIdValidatorField
