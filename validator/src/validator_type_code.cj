@@ -59,13 +59,13 @@ public class ValidatorTypeCode <: Keyword & ErrorMessageType {
     public static let DEPENDENT_REQUIRED: ValidatorTypeCode = ValidatorTypeCode(
         ValidatorTypeCodeValues.DEPENDENT_REQUIRED,
         "1045",
-        DependentRequiredValidator.newInstance,
+        DependentRequired.newInstance,
         VersionCode.None
     )
     public static let DEPENDENT_SCHEMAS: ValidatorTypeCode = ValidatorTypeCode(
         ValidatorTypeCodeValues.DEPENDENT_SCHEMAS,
         "1046",
-        DependentSchemasValidator.newInstance,
+        DependentSchemas.newInstance,
         VersionCode.None
     )
     public static let DISCRIMINATOR: ValidatorTypeCode = ValidatorTypeCode(

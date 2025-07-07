@@ -672,4 +672,9 @@ public class JsonSchema <: BaseJsonValidator {
     public func initializeValidators(): Unit {
         //TODO: Implement this
     }
+
+    public func walk(executionContext: ExecutionContext, node: JsonValue, rootNode: JsonValue, instanceLocation: JsonNodePath, shouldValidateSchema: Bool): Set<ValidationMessage> {
+        //TODO: Implement this
+        return HashSet<ValidationMessage>()
+    }
 }
