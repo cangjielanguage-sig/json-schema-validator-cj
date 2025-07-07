@@ -8,8 +8,8 @@ import std.collection.HashSet
 
 @Test
 public class JsonNodeAnnotationsTest {
-    private func makeJsonValue(val: String): JsonString {
-        return JsonString(val)
+    private func makeJsonValue(val: String): JsonNodeAnnotationValue {
+        return JsonNodeAnnotationValue.Value(JsonString(val))
     }
 
     private func makeAnnotation(pathStr: String, keyword: String, valueStr: String): JsonNodeAnnotation {

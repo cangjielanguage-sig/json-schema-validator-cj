@@ -1,19 +1,59 @@
 package jsonschemavalidator
 
-import std.collection.List
+import std.collection.collectString
+import std.collection.map
 import std.collection.ArrayList
+import std.collection.HashSet
+import std.collection.List
+import std.collection.Set
+
 import stdx.encoding.json.JsonValue
+
+/**
+ * Represents the value of a JSON node annotation.
+ *
+ * @param Value the value of the annotation as a JSON value
+ * @param StringValue the value of the annotation as a string
+ * @param SetValue the value of the annotation as a set of strings
+ */
+public enum JsonNodeAnnotationValue {
+    | Value(JsonValue)
+    | StringValue(String)
+    | SetValue(Set<String>)
+    | Null
+
+    public func toString(): String {
+        match (this) {
+            case Value(value) => value.toString()
+            case StringValue(value) => value
+            case SetValue(value) => value |> map { x => x.toString() } |> collectString(delimiter: ", ")
+            case Null => "Null"
+        }
+    }
+
+    // cjlint-ignore -start !G.OPR.01
+    public operator func ==(right: JsonNodeAnnotationValue): Bool {
+        match ((this, right)) {
+            case (Value(v1), Value(v2)) => v1.toJsonString() == v2.toJsonString()
+            case (StringValue(v1), StringValue(v2)) => v1 == v2
+            case (SetValue(v1), SetValue(v2)) => (v1 as HashSet<String>) == (v2 as HashSet<String>) //TODO
+            case (Null, Null) => true
+            case (_, _) => false
+        }
+    }
+    // cjlint-ignore -end !G.OPR.01
+}
 
 /**
  * Represents an annotation for a JSON node, containing information about its location
  * in both the instance document and the schema.
  */
 public class JsonNodeAnnotation <: Hashable & Equatable<JsonNodeAnnotation> {
-    private let instanceLocation: JsonNodePath
-    private let schemaLocation: SchemaLocation
-    private let evaluationPath: JsonNodePath
-    private let keyword: String
-    private let value: JsonValue
+    private var instanceLocation: JsonNodePath = JsonNodePath(ArrayList<String>(), PathType.JSON_PATH)
+    private var schemaLocation: SchemaLocation = SchemaLocation(AbsoluteIri.of(""), JsonNodePath(ArrayList<String>(), PathType.JSON_PATH))
+    private var evaluationPath: JsonNodePath = JsonNodePath(ArrayList<String>(), PathType.JSON_PATH)
+    private var keyword: String = ""
+    private var value: JsonNodeAnnotationValue = JsonNodeAnnotationValue.Null
 
     /**
      * Creates a new JsonNodeAnnotation.
@@ -24,7 +64,7 @@ public class JsonNodeAnnotation <: Hashable & Equatable<JsonNodeAnnotation> {
      * @param keyword the keyword that produced this annotation
      * @param value the value of the annotation
      */
-    public init(instanceLocation: JsonNodePath, schemaLocation: SchemaLocation, evaluationPath: JsonNodePath, keyword: String, value: JsonValue) {
+    public init(instanceLocation: JsonNodePath, schemaLocation: SchemaLocation, evaluationPath: JsonNodePath, keyword: String, value: JsonNodeAnnotationValue) {
         this.instanceLocation = instanceLocation
         this.schemaLocation = schemaLocation
         this.evaluationPath = evaluationPath
@@ -36,35 +76,49 @@ public class JsonNodeAnnotation <: Hashable & Equatable<JsonNodeAnnotation> {
      * Returns the location in the instance document.
      */
     public func getInstanceLocation(): JsonNodePath {
-        return this.instanceLocation
+        instanceLocation
+    }
+
+    /**
+     * Sets the location in the instance document.
+     */
+    public func setInstanceLocation(instanceLocation: JsonNodePath): Unit {
+        this.instanceLocation = instanceLocation
     }
 
     /**
      * Returns the location in the schema.
      */
     public func getSchemaLocation(): SchemaLocation {
-        return this.schemaLocation
+        schemaLocation
     }
 
     /**
      * Returns the evaluation path.
      */
     public func getEvaluationPath(): JsonNodePath {
-        return this.evaluationPath
+        evaluationPath
     }
 
     /**
      * Returns the keyword that produced this annotation.
      */
     public func getKeyword(): String {
-        return this.keyword
+        keyword
     }
 
     /**
      * Returns the value of the annotation.
      */
-    public func getValue(): JsonValue {
-        return this.value
+    public func getValue(): JsonNodeAnnotationValue {
+        value
+    }
+
+    /**
+     * Sets the value of the annotation.
+     */
+    public func setValue(value: JsonNodeAnnotationValue): Unit {
+        this.value = value
     }
 
     /**
@@ -75,7 +129,7 @@ public class JsonNodeAnnotation <: Hashable & Equatable<JsonNodeAnnotation> {
                this.schemaLocation == other.schemaLocation &&
                this.evaluationPath == other.evaluationPath &&
                this.keyword == other.keyword &&
-               this.value.toJsonString() == other.value.toJsonString()
+               this.value == other.value
     }
 
     /**
@@ -104,5 +158,42 @@ public class JsonNodeAnnotation <: Hashable & Equatable<JsonNodeAnnotation> {
             value: ${this.value.toString()}
         }
         """
+    }
+}
+
+public class JsonNodeAnnotationBuilder {
+    private var instanceLocation: JsonNodePath = JsonNodePath(ArrayList<String>(), PathType.JSON_PATH)
+    private var schemaLocation: SchemaLocation = SchemaLocation(AbsoluteIri.of(""), JsonNodePath(ArrayList<String>(), PathType.JSON_PATH))
+    private var evaluationPath: JsonNodePath = JsonNodePath(ArrayList<String>(), PathType.JSON_PATH)
+    private var keyword: String = ""
+    private var value: JsonNodeAnnotationValue = JsonNodeAnnotationValue.Null
+
+    public func setInstanceLocation(instanceLocation: JsonNodePath): JsonNodeAnnotationBuilder {
+        this.instanceLocation = instanceLocation
+        this
+    }
+
+    public func setSchemaLocation(schemaLocation: SchemaLocation): JsonNodeAnnotationBuilder {
+        this.schemaLocation = schemaLocation
+        this
+    }
+
+    public func setEvaluationPath(evaluationPath: JsonNodePath): JsonNodeAnnotationBuilder {
+        this.evaluationPath = evaluationPath
+        this
+    }
+
+    public func setKeyword(keyword: String): JsonNodeAnnotationBuilder {
+        this.keyword = keyword
+        this
+    }
+
+    public func setValue(value: JsonNodeAnnotationValue): JsonNodeAnnotationBuilder {
+        this.value = value
+        this
+    }
+
+    public func build(): JsonNodeAnnotation {
+        JsonNodeAnnotation(instanceLocation, schemaLocation, evaluationPath, keyword, value)
     }
 }

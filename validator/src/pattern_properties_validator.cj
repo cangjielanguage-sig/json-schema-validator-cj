@@ -106,7 +106,7 @@ public class PatternPropertiesValidator <: BaseJsonValidator {
                 getSchemaLocation(),
                 getEvaluationPath(),
                 getKeyword(),
-                JsonObject()
+                JsonNodeAnnotationValue.Null
             )
             executionContext.getAnnotations().add(annotation)
         }

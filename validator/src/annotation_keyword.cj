@@ -5,6 +5,7 @@ import std.collection.HashSet
 import std.collection.Map
 import std.collection.HashMap
 import stdx.encoding.json.JsonValue
+import stdx.encoding.json.JsonNull
 import std.collection.ArrayList
 
 public class AnnotationKeyword <: AbstractKeyword {
@@ -33,24 +34,24 @@ public class AnnotationKeywordValidator <: AbstractJsonValidator {
     public func validate(executionContext: ExecutionContext, _: JsonValue, _: JsonValue, instanceLocation: JsonNodePath): Set<ValidationMessage> {
         // cjlint-ignore -end !G.ITF.04
         if (collectAnnotations(executionContext)) {
-            if (let Some(annotationValue) <- getAnnotationValue(getSchemaNode())) {
-                let annotation = JsonNodeAnnotation(
-                    instanceLocation,
-                    getSchemaLocation(),
-                    getEvaluationPath(),
-                    getKeyword(),
-                    annotationValue
-                )
-                executionContext.getAnnotations().add(annotation)
-            }
+            let annotation = JsonNodeAnnotation(
+                instanceLocation,
+                getSchemaLocation(),
+                getEvaluationPath(),
+                getKeyword(),
+                getAnnotationValue(getSchemaNode())
+            )
+            executionContext.getAnnotations().add(annotation)
         }
         return HashSet<ValidationMessage>()
     }
 
-    private func getAnnotationValue(schemaNode: JsonValue): Option<JsonValue> {
-        if (schemaNode.isJsObject() || schemaNode.isJsString() || schemaNode.isJsInt()) {
-            return schemaNode
-        }
-        return Option.None
+    private func getAnnotationValue(schemaNode: JsonValue): JsonNodeAnnotationValue {
+        JsonNodeAnnotationValue.Value(
+            if (schemaNode.isJsObject() || schemaNode.isJsString() || schemaNode.isJsInt()) {
+                schemaNode
+            } else {
+                JsonNull()
+            })
     }
 }

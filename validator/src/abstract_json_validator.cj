@@ -6,8 +6,6 @@ import std.collection.Set
 import std.collection.HashSet
 import stdx.encoding.json.JsonValue
 
-type JsonNodeAnnotationCreator = (JsonValidator) -> JsonNodeAnnotation
-
 /**
  * Abstract base class for JSON schema validators.
  * Provides keyword, error message, and schema location handling, as well as utility methods.
@@ -63,7 +61,7 @@ public abstract class AbstractJsonValidator <: JsonValidator {
      * Convenience method: collects annotations using the validator's evaluationPath and schemaNode.
      */
     protected func collectAnnotations(executionContext: ExecutionContext): Bool {
-        return collectAnnotations(executionContext, this.keyword)
+        return collectAnnotations(executionContext, getKeyword())
     }
 
     /**
@@ -73,8 +71,12 @@ public abstract class AbstractJsonValidator <: JsonValidator {
      * @param instanceLocation the location in the instance document
      * @param value the value to annotate
      */
-    protected func putAnnotation(executionContext: ExecutionContext, creator: JsonNodeAnnotationCreator): Unit {
-        let jsonNodeAnnotation = creator(this)
-        executionContext.getAnnotations().add(jsonNodeAnnotation)
+    func putAnnotation(executionContext: ExecutionContext, creator: (JsonNodeAnnotationBuilder) -> Unit): Unit {
+        let builder = JsonNodeAnnotationBuilder()
+        builder.setEvaluationPath(getEvaluationPath())
+        builder.setSchemaLocation(getSchemaLocation())
+        builder.setKeyword(getKeyword())
+        creator(builder)
+        executionContext.getAnnotations().add(builder.build())
     }
 }

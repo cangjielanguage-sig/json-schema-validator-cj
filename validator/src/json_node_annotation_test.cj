@@ -8,8 +8,8 @@ import stdx.encoding.json.JsonString
 @Test
 public class JsonNodeAnnotationTest {
 
-    private func makeJsonValuePlaceholder(val: String): JsonValue {
-        return JsonString(val)
+    private func makeJsonValuePlaceholder(val: String): JsonNodeAnnotationValue {
+        return JsonNodeAnnotationValue.Value(JsonString(val))
     }
 
     @TestCase
@@ -25,7 +25,7 @@ public class JsonNodeAnnotationTest {
         @Assert(annotation.getSchemaLocation().toString(), schemaLoc.toString())
         @Assert(annotation.getEvaluationPath(), evalPath)
         @Assert(annotation.getKeyword(), keyword)
-        @Assert(annotation.getValue().toJsonString(), value.toJsonString())
+        @Assert(annotation.getValue().toString(), value.toString())
     }
 
     @TestCase
@@ -62,4 +62,4 @@ public class JsonNodeAnnotationTest {
         @Assert(str.contains("testKeyword"), true)
         @Assert(str.contains("testValue"), true)
     }
-} 
+}
