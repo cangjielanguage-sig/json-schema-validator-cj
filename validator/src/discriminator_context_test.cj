@@ -3,6 +3,7 @@ package jsonschemavalidator
 import std.unittest.testmacro.Test
 import std.unittest.testmacro.Assert
 import std.unittest.testmacro.Fail
+import stdx.encoding.json.JsonObject
 
 // cjlint-ignore -start !G.OTH.03 http://domain.tld is public url, hard-coded in the program
 
@@ -25,7 +26,7 @@ public class DiscriminatorContextTest {
     public func testRegisterDiscriminator(): Unit {
         let context = DiscriminatorContext()
         let schemaLocation = SchemaLocation(absoluteIri, jsonPointer)
-        let discriminator = ObjectNode()
+        let discriminator = JsonObject()
 
         context.registerDiscriminator(schemaLocation, discriminator)
         @Assert(context.isActive(), true)
@@ -35,14 +36,14 @@ public class DiscriminatorContextTest {
     public func testGetDiscriminatorForPathWithSchemaLocation(): Unit {
         let context = DiscriminatorContext()
         let schemaLocation = SchemaLocation(absoluteIri, jsonPointer)
-        let discriminator = ObjectNode()
+        let discriminator = JsonObject()
 
         context.registerDiscriminator(schemaLocation, discriminator)
 
         let result = context.getDiscriminatorForPath(schemaLocation)
         @Assert(result.isSome(), true)
         if (let Some(retrieved) <- result) {
-            // Since ObjectNode doesn't have equals, we verify it's not null
+            // Since JsonObject doesn't have equals, we verify it's not null
             @Assert(retrieved.toString(), "{}")
         } else {
             @Fail("result is not a Some")
@@ -53,7 +54,7 @@ public class DiscriminatorContextTest {
     public func testGetDiscriminatorForPathWithString(): Unit {
         let context = DiscriminatorContext()
         let schemaLocation = SchemaLocation(absoluteIri, jsonPointer)
-        let discriminator = ObjectNode()
+        let discriminator = JsonObject()
 
         context.registerDiscriminator(schemaLocation, discriminator)
 
@@ -104,8 +105,8 @@ public class DiscriminatorContextTest {
         let context = DiscriminatorContext()
         let schemaLocation1 = SchemaLocation(absoluteIri, jsonPointer)
         let schemaLocation2 = SchemaLocation(absoluteIri, jsonPointer)
-        let discriminator1 = ObjectNode()
-        let discriminator2 = ObjectNode()
+        let discriminator1 = JsonObject()
+        let discriminator2 = JsonObject()
 
         context.registerDiscriminator(schemaLocation1, discriminator1)
         context.registerDiscriminator(schemaLocation2, discriminator2)
@@ -124,8 +125,8 @@ public class DiscriminatorContextTest {
     public func testOverwriteDiscriminator(): Unit {
         let context = DiscriminatorContext()
         let schemaLocation = SchemaLocation(absoluteIri, jsonPointer)
-        let discriminator1 = ObjectNode()
-        let discriminator2 = ObjectNode()
+        let discriminator1 = JsonObject()
+        let discriminator2 = JsonObject()
 
         // Register first discriminator
         context.registerDiscriminator(schemaLocation, discriminator1)
@@ -143,7 +144,7 @@ public class DiscriminatorContextTest {
     @TestCase
     public func testStringPathLookup(): Unit {
         let context = DiscriminatorContext()
-        let discriminator = ObjectNode()
+        let discriminator = JsonObject()
 
         // Manually add discriminator with string key
         let schemaLocation = SchemaLocation(absoluteIri, jsonPointer)
@@ -177,7 +178,7 @@ public class DiscriminatorContextTest {
 
         // Becomes active after registering discriminator
         let schemaLocation = SchemaLocation(absoluteIri, jsonPointer)
-        let discriminator = ObjectNode()
+        let discriminator = JsonObject()
         context.registerDiscriminator(schemaLocation, discriminator)
         @Assert(context.isActive(), true)
     }
@@ -186,7 +187,7 @@ public class DiscriminatorContextTest {
     public func testContextAfterOperations(): Unit {
         let context = DiscriminatorContext()
         let schemaLocation = SchemaLocation(absoluteIri, jsonPointer)
-        let discriminator = ObjectNode()
+        let discriminator = JsonObject()
 
         // Perform various operations
         context.registerDiscriminator(schemaLocation, discriminator)

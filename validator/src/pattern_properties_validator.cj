@@ -1,9 +1,26 @@
 package jsonschemavalidator
 
 import stdx.encoding.json.JsonValue
+import stdx.encoding.json.JsonKind
+import stdx.encoding.json.JsonString
+import stdx.encoding.json.JsonArray
+import stdx.encoding.json.JsonObject
 import std.collection.Set
+import std.collection.HashSet
+import std.collection.HashMap
+import std.collection.ArrayList
+import std.collection.map
+import std.collection.collectArrayList
+import std.regex.Regex
+import std.regex.RegexFlag
+import stdx.log.Logger
+import stdx.log.getGlobalLogger
 
 public class PatternPropertiesValidator <: BaseJsonValidator {
+    public static const PROPERTY: String = "patternProperties"
+    private let schemas: HashMap<String, (Regex, JsonSchema)>
+    private var hasUnevaluatedPropertiesValidatorFlag: ?Bool = None
+
     public static let newInstance: ValidatorFactory = {
         typeCode => {
             schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => PatternPropertiesValidator(
@@ -17,7 +34,6 @@ public class PatternPropertiesValidator <: BaseJsonValidator {
         }
     }
 
-    // cjlint-ignore -start !G.FUN.02
     public init(
         typeCode: ValidatorTypeCode,
         schemaLocation: SchemaLocation,
@@ -27,17 +43,90 @@ public class PatternPropertiesValidator <: BaseJsonValidator {
         validationContext: ValidationContext
     ) {
         super(schemaLocation, evaluationPath, schemaNode, parentSchema, typeCode, validationContext)
-    }
-    // cjlint-ignore -end !G.FUN.02
 
-    // cjlint-ignore -start !G.FUN.02
+        if (!schemaNode.isJsObject()) {
+            throw JsonSchemaException("patternProperties must be an object node")
+        }
+
+        this.schemas = HashMap<String, (Regex, JsonSchema)>()
+        let object = schemaNode.asObject()
+        let fields = object.getFields()
+
+        for ((name, node) in fields) {
+            let pattern = Regex(name, [RegexFlag.Unicode, RegexFlag.MultiLine])
+            let schema = validationContext.newSchema(
+                schemaLocation.append(name),
+                evaluationPath.append(name),
+                node,
+                parentSchema
+            )
+            this.schemas.add(name, (pattern, schema))
+        }
+    }
+
     public func validate(
         executionContext: ExecutionContext,
         node: JsonValue,
         rootNode: JsonValue,
         instanceLocation: JsonNodePath
     ): Set<ValidationMessage> {
-        throw Exception("TODO: Not implemented")
+        logDebug(executionContext, node, rootNode, instanceLocation)
+
+        if (!node.isJsObject()) {
+            return HashSet<ValidationMessage>()
+        }
+
+        var errors = HashSet<ValidationMessage>()
+        var matchedInstancePropertyNames = HashSet<String>()
+        let object = node.asObject()
+        let fields = object.getFields()
+        let collectAnnotations = collectAnnotations() || collectAnnotations(executionContext)
+
+        for ((name, n) in fields) {
+            for ((patternText, (pattern, schema)) in this.schemas) {
+                if (pattern.matches(name)) {
+                    let path = instanceLocation.append(name)
+                    let results = schema.validate(executionContext, n, rootNode, path)
+
+                    if (results.isEmpty()) {
+                        if (collectAnnotations) {
+                            matchedInstancePropertyNames.add(name)
+                        }
+                    } else {
+                        errors.add(all: results)
+                    }
+                }
+            }
+        }
+
+        if (collectAnnotations) {
+            // TODO pass as JsonNodeAnnotation value set of   matchedInstancePropertyNames
+            let annotation = JsonNodeAnnotation(
+                instanceLocation,
+                getSchemaLocation(),
+                getEvaluationPath(),
+                getKeyword(),
+                JsonObject()
+            )
+            executionContext.getAnnotations().add(annotation)
+        }
+
+        return errors
     }
-    // cjlint-ignore -end !G.FUN.02
+
+    private func collectAnnotations(): Bool {
+        return hasUnevaluatedPropertiesValidator()
+    }
+
+    private func hasUnevaluatedPropertiesValidator(): Bool {
+        if (this.hasUnevaluatedPropertiesValidatorFlag.isNone()) {
+            this.hasUnevaluatedPropertiesValidatorFlag = hasAdjacentKeywordInEvaluationPath("unevaluatedProperties")
+        }
+        return this.hasUnevaluatedPropertiesValidatorFlag.getOrDefault() {false}
+    }
+
+    public override func preloadJsonSchema(): Unit {
+        preloadJsonSchemas(this.schemas.values() |> map {v => v[1]} |> collectArrayList)
+        collectAnnotations() // cache the flag
+    }
 }

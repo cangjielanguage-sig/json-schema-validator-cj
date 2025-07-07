@@ -10,7 +10,6 @@ import stdx.log.Logger
 import stdx.log.getGlobalLogger
 
 abstract class BaseJsonValidator <: ValidationMessageHandler & JsonValidator {
-
     private static let LOGGER: Logger = getGlobalLogger()
 
     // Static variables for each root type
@@ -269,8 +268,64 @@ abstract class BaseJsonValidator <: ValidationMessageHandler & JsonValidator {
         return schemaLocation
     }
 
-    public func logDebug(executionContext: ExecutionContext, node: JsonValue, rootNode: JsonValue, instanceLocation: JsonNodePath): Unit {
+    public func logDebug(executionContext: ExecutionContext, node: JsonValue, rootNode: JsonValue,
+        instanceLocation: JsonNodePath): Unit {
         // TODO: find out how to determine whether debug mode is enabled
-        LOGGER.debug("validate(${node.toString()}, rootNode=${rootNode.toString()}, instanceLocation=${instanceLocation.toString()})")
+        LOGGER.debug(
+            "validate(${node.toString()}, rootNode=${rootNode.toString()}, instanceLocation=${instanceLocation.toString()})")
+    }
+
+    /**
+     * Determines if the keyword exists adjacent in the evaluation path.
+     * <p>
+     * This does not check if the keyword exists in the current meta schema as this
+     * can be a cross-draft case where the properties keyword is in a Draft 7 schema
+     * and the unevaluatedProperties keyword is in an outer Draft 2020-12 schema.
+     * <p>
+     * The fact that the validator exists in the evaluation path implies that the
+     * keyword was valid in whatever meta schema for that schema it was created for.
+     *
+     * @param keyword the keyword to check
+     * @return true if found
+     */
+    protected func hasAdjacentKeywordInEvaluationPath(keyword: String): Bool {
+        var schemaOpt = getEvaluationParentSchema()
+        while (let Some(schema) <- schemaOpt) {
+            for (validator in schema.getValidators()) {
+                if (keyword == validator.getKeyword()) {
+                    return true
+                }
+            }
+            let evalPath = schema.getEvaluationPath()
+            let element = evalPath.last()
+            if (element == "properties" || element == "items") {
+                // If there is a change in instance location then return false
+                return false
+            }
+            schemaOpt = schema.getEvaluationParentSchema()
+        }
+        return false
+    }
+
+    /**
+     * Determine if annotations should be reported.
+     *
+     * @param executionContext the execution context
+     * @return true if annotations should be reported
+     */
+    protected func collectAnnotations(executionContext: ExecutionContext): Bool {
+        return collectAnnotations(executionContext, getKeyword())
+    }
+
+    /**
+     * Determine if annotations should be reported.
+     *
+     * @param executionContext the execution context
+     * @param keyword the keyword
+     * @return true if annotations should be reported
+     */
+    protected func collectAnnotations(executionContext: ExecutionContext, keyword: String): Bool {
+        return executionContext.getExecutionConfig().isAnnotationCollectionEnabled() &&
+            executionContext.getExecutionConfig().getAnnotationCollectionFilter()(keyword)
     }
 }

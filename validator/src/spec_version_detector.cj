@@ -3,12 +3,11 @@ package jsonschemavalidator
 import std.collection.ArrayList
 import std.collection.HashMap
 import std.fs.Path
-
+import stdx.encoding.json.JsonValue
 
 public class SpecVersionDetector {
-    
-    static private let SUPPORTED_VERSIONS = HashMap<String, VersionFlag>()
-    static private const SCHEMA_TAG: String = "$schema";
+    private static let SUPPORTED_VERSIONS = HashMap<String, VersionFlag>()
+    private static const SCHEMA_TAG: String = "$schema";
 
     static init() {
         SUPPORTED_VERSIONS.add("draft4", VersionFlag.V4)
@@ -25,8 +24,8 @@ public class SpecVersionDetector {
      * @param jsonNode JSON Node to read from
      * @return Spec version if present, otherwise throws an exception
      */
-    static public func detect(jsonNode: JsonNode): VersionFlag {
-        detectOptionalVersion(jsonNode, true).getOrThrow{
+    public static func detect(jsonNode: JsonValue): VersionFlag {
+        detectOptionalVersion(jsonNode, true).getOrThrow {
             JsonSchemaException("'" + SCHEMA_TAG + "' tag is not present")
         }
     }
@@ -40,13 +39,13 @@ public class SpecVersionDetector {
      * @return Spec version if present, otherwise empty
      * @throws JsonSchemaException
      */
-    static public func detectOptionalVersion(jsonNode: JsonNode, throwIfUnsupported: Bool): Option<VersionFlag> {
-        let schemaTagNode: Option<JsonNode> = jsonNode.get(SCHEMA_TAG)
+    public static func detectOptionalVersion(jsonNode: JsonValue, throwIfUnsupported: Bool): Option<VersionFlag> {
+        let schemaTagNode = jsonNode.tryStringField(SCHEMA_TAG)
         if (schemaTagNode.isNone()) {
             return Option<VersionFlag>.None
-        } 
+        }
 
-        let schemaTagValue: String = schemaTagNode.getOrThrow().asText()
+        let schemaTagValue: String = schemaTagNode.getOrThrow()
         let schemaUri: String = JsonSchemaFactory.normalizeMetaSchemaUri(schemaTagValue)
         let schemaVersion = VersionFlag.fromId(schemaUri)
 
@@ -63,21 +62,24 @@ public class SpecVersionDetector {
 
     // For 2019-09 and later published drafts, implementations that are able to
     // detect the draft of each schema via $schema SHOULD be configured to do so
-    public static func detectVersion(jsonNode: JsonNode, specification: Path, defaultVersion: VersionFlag, throwIfUnsupported: Bool): VersionFlag {
-        let versionFlags = ArrayList<Option<VersionFlag>>([detectOptionalVersion(jsonNode, throwIfUnsupported), detectVersionFromPath(specification)])
-        let nonEmptyVersionFlags = versionFlags.iterator().filter({ optionVersionFlag: Option<VersionFlag> => optionVersionFlag.isSome() })
-        return nonEmptyVersionFlags.first().getOrDefault({ => Option<VersionFlag>.Some(defaultVersion) }).getOrThrow()
+    public static func detectVersion(jsonNode: JsonValue, specification: Path, defaultVersion: VersionFlag,
+        throwIfUnsupported: Bool): VersionFlag {
+        let versionFlags = ArrayList<Option<VersionFlag>>(
+            [detectOptionalVersion(jsonNode, throwIfUnsupported), detectVersionFromPath(specification)])
+        let nonEmptyVersionFlags = versionFlags
+            .iterator()
+            .filter({optionVersionFlag: Option<VersionFlag> => optionVersionFlag.isSome()})
+        return nonEmptyVersionFlags.first().getOrDefault({=> Option<VersionFlag>.Some(defaultVersion)}).getOrThrow()
     }
-    
-    static public func detectOptionalVersion(schemaUri: String): Option<VersionFlag> {
+
+    public static func detectOptionalVersion(schemaUri: String): Option<VersionFlag> {
         return VersionFlag.fromId(schemaUri)
     }
-    
+
     // For draft-07 and earlier, draft-next, and implementations unable to
     // detect via $schema, implementations MUST be configured to expect the
     // draft matching the test directory name
-    static public func detectVersionFromPath(path: Path): Option<VersionFlag> {
-        
+    public static func detectVersionFromPath(path: Path): Option<VersionFlag> {
         func findSchemaVersionByPathElement(pathElement: Path): Option<VersionFlag> {
             if (pathElement.isEmpty() || pathElement.fileName.isEmpty()) {
                 return Option<VersionFlag>.None
@@ -90,8 +92,6 @@ public class SpecVersionDetector {
                 return findSchemaVersionByPathElement(pathElement.parent)
             }
         }
-    
         return findSchemaVersionByPathElement(path)
     }
-
 }

@@ -16,5 +16,5 @@ public interface SchemaLoader {
     /**
      * Load a schema by URI, returning the schema content as a function that returns a stream of bytes if found.
      */
-    func loadSchema(uri: AbsoluteIri): InputStreamSource
+    func loadSchema(uri: AbsoluteIri): ?InputStreamSource
 }

@@ -1,9 +1,10 @@
 package jsonschemavalidator
 
 import std.collection.HashMap
+import stdx.encoding.json.JsonObject
 
 public class DiscriminatorContext {
-    private var discriminators: HashMap<String, ObjectNode> = HashMap<String, ObjectNode>()
+    private var discriminators: HashMap<String, JsonObject> = HashMap<String, JsonObject>()
 
     private var discriminatorMatchFound: Bool = false
 
@@ -12,15 +13,15 @@ public class DiscriminatorContext {
     public init() {
     }
 
-    public func registerDiscriminator(schemaLocation: SchemaLocation, discriminator: ObjectNode): Unit {
+    public func registerDiscriminator(schemaLocation: SchemaLocation, discriminator: JsonObject): Unit {
         discriminators["#${schemaLocation.getFragment()}"] = discriminator
     }
 
-    public func getDiscriminatorForPath(schemaLocation: SchemaLocation): ?ObjectNode {
+    public func getDiscriminatorForPath(schemaLocation: SchemaLocation): ?JsonObject {
         discriminators.get("#${schemaLocation.getFragment()}")
     }
 
-    public func getDiscriminatorForPath(schemaLocation: String): ?ObjectNode {
+    public func getDiscriminatorForPath(schemaLocation: String): ?JsonObject {
         discriminators.get(schemaLocation)
     }
 
