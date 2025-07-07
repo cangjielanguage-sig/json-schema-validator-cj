@@ -20,7 +20,8 @@ if [ -d "$directory_to_remove" ]; then
     rm -rf "$directory_to_remove"
 fi
 
-find . -maxdepth 1 -name "cjpm.lock" -delete
-find . -maxdepth 2 -name "*.gcno" -delete
-find . -maxdepth 2 -name "*.gcda" -delete
-find . -maxdepth 2 -name "*.macrocall" -delete
+find . -maxdepth 6 -name "cjpm.lock" -delete
+find . -maxdepth 6 -name "*.cfg" -delete
+find . -maxdepth 6 -name "*.gcno" -delete
+find . -maxdepth 6 -name "*.gcda" -delete
+find . -maxdepth 6 -name "*.macrocall" -delete
