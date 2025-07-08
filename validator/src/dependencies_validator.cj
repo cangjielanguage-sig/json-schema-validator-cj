@@ -1,9 +1,19 @@
 package jsonschemavalidator
 
 import stdx.encoding.json.JsonValue
+import stdx.encoding.json.JsonKind
 import std.collection.Set
+import std.collection.HashSet
+import std.collection.Map
+import std.collection.HashMap
+import std.collection.List
+import std.collection.ArrayList
+import stdx.log.Logger
+import stdx.log.getGlobalLogger
 
 public class DependenciesValidator <: BaseJsonValidator {
+    private static let LOGGER: Logger = getGlobalLogger()
+
     public static let newInstance: ValidatorFactory = {
         typeCode => {
             schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => DependenciesValidator(
@@ -17,7 +27,11 @@ public class DependenciesValidator <: BaseJsonValidator {
         }
     }
 
+    private let propertyDeps: HashMap<String, ArrayList<String>> = HashMap<String, ArrayList<String>>()
+    private let schemaDeps: HashMap<String, JsonSchema> = HashMap<String, JsonSchema>()
+
     // cjlint-ignore -start !G.FUN.02
+    // cjlint-ignore -start !G.FUN.01
     public init(
         typeCode: ValidatorTypeCode,
         schemaLocation: SchemaLocation,
@@ -27,17 +41,108 @@ public class DependenciesValidator <: BaseJsonValidator {
         validationContext: ValidationContext
     ) {
         super(schemaLocation, evaluationPath, schemaNode, parentSchema, typeCode, validationContext)
-    }
-    // cjlint-ignore -end !G.FUN.02
 
-    // cjlint-ignore -start !G.FUN.02
+        if (schemaNode.isJsObject()) {
+            let schemaObject = schemaNode.asObject()
+            let fields = schemaObject.getFields()
+
+            for ((pname, pvalue) in fields) {
+                if (pvalue.isJsArray()) {
+                    // Property dependencies - array of required property names
+                    let pvalueArray = pvalue.asArray()
+                    var depsProps = propertyDeps.get(pname)
+                    if (depsProps.isNone()) {
+                        depsProps = ArrayList<String>()
+                        propertyDeps.add(pname, depsProps.getOrThrow())
+                    }
+
+                    for (i in 0..pvalueArray.size()) {
+                        let dependentProperty = pvalueArray[i]
+                        if (let Some(propName) <- dependentProperty.tryAsString()) {
+                            depsProps.getOrThrow().add(propName)
+                        }
+                    }
+                } else if (pvalue.isJsObject() || pvalue.isJsBool()) {
+                    // Schema dependencies - subschema to validate against
+                    let subSchema = validationContext.newSchema(
+                        schemaLocation.append(pname),
+                        evaluationPath.append(pname),
+                        pvalue,
+                        parentSchema
+                    )
+                    schemaDeps.add(pname, subSchema)
+                }
+            }
+        }
+
+        LOGGER.debug(
+            "Loaded DependenciesValidator with ${propertyDeps.size} property dependencies and ${schemaDeps.size} schema dependencies",
+            [])
+    }
+
+    // cjlint-ignore -start !G.ITF.04
     public func validate(
         executionContext: ExecutionContext,
         node: JsonValue,
         rootNode: JsonValue,
         instanceLocation: JsonNodePath
     ): Set<ValidationMessage> {
-        throw Exception("TODO: Not implemented")
+        logDebug(executionContext, node, rootNode, instanceLocation)
+
+        var errors: ?Set<ValidationMessage> = None
+
+        if (node.isJsObject()) {
+            let nodeObject = node.asObject()
+            let fields = nodeObject.getFields()
+
+            for ((pname, _) in fields) {
+                // Check property dependencies
+                let deps = propertyDeps.get(pname)
+                if (let Some(dependencies) <- deps && !dependencies.isEmpty()) {
+                    for (field in dependencies) {
+                        if (nodeObject.get(field).isNone()) {
+                            if (errors.isNone()) {
+                                errors = HashSet<ValidationMessage>()
+                            }
+                            let validationMessage = message()
+                                .setInstanceNode(node)
+                                .setProperty(pname)
+                                .setInstanceLocation(instanceLocation)
+                                .setFailFast(executionContext.isFailFast())
+                                .setArguments([propertyDeps.toString()])
+                                .build()
+                            errors.getOrThrow().add(validationMessage)
+                        }
+                    }
+                }
+
+                // Check schema dependencies
+                let schema = schemaDeps.get(pname)
+                if (let Some(schemaToValidate) <- schema) {
+                    let schemaDepsErrors = schemaToValidate.validate(executionContext, node, rootNode, instanceLocation)
+                    if (!schemaDepsErrors.isEmpty()) {
+                        if (errors.isNone()) {
+                            errors = HashSet<ValidationMessage>()
+                        }
+                        errors.getOrThrow().add(all: schemaDepsErrors)
+                    }
+                }
+            }
+        }
+
+        return errors ?? HashSet<ValidationMessage>()
     }
+
+    public override func preloadJsonSchema(): Unit {
+        for ((_, schema) in schemaDeps) {
+            schema.initializeValidators()
+        }
+    }
+
+    public override func getKeyword(): String {
+        return "dependencies"
+    }
+    // cjlint-ignore -end !G.ITF.04
+    // cjlint-ignore -end !G.FUN.01
     // cjlint-ignore -end !G.FUN.02
 }
