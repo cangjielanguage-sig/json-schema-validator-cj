@@ -1,5 +1,6 @@
 package jsonschemavalidator
 
+import stdx.encoding.json.JsonArray
 import stdx.encoding.json.JsonValue
 import stdx.encoding.json.JsonKind
 import stdx.encoding.json.JsonObject
@@ -21,6 +22,16 @@ extend JsonKind {
             case JsonKind.JsObject => "JsObject"
         }
     }
+
+    // cjlint-ignore -start !G.OPR.01
+    public operator func ==(right: JsonKind) {
+        return this.toString() == right.toString()
+    }
+
+    public operator func !=(right: JsonKind) {
+        return this.toString() != right.toString()
+    }
+    // cjlint-ignore -end !G.OPR.01
 }
 
 extend Option<JsonValue> {
@@ -235,5 +246,85 @@ extend JsonValue {
             case JsonKind.JsFloat => true
             case _ => false
         }
+    }
+
+    // cjlint-ignore -start !G.OPR.01
+    public operator func !=(right: JsonValue): Bool {
+        return !(this == right)
+    }
+    // cjlint-ignore -end !G.OPR.01
+
+    // cjlint-ignore -start !G.OPR.01
+    // cjlint-ignore -start !G.FUN.01
+    public operator func ==(right: JsonValue): Bool {
+        if (this.kind() != right.kind()) {
+            return false
+        }
+        match (this.kind()) {
+            case JsonKind.JsString =>
+                if (let Some(thisValue) <- this.tryAsString() && let Some(rightValue) <- right.tryAsString() &&
+                    thisValue == rightValue) {
+                    return true
+                } else {
+                    return false
+                }
+
+            case JsonKind.JsInt =>
+                if (let Some(thisValue) <- this.tryAsInt() && let Some(rightValue) <- right.tryAsInt() && thisValue ==
+                    rightValue) {
+                    return true
+                } else {
+                    return false
+                }
+
+            case JsonKind.JsFloat =>
+                if (let Some(thisValue) <- this.tryAsFloat() && let Some(rightValue) <- right.tryAsFloat() &&
+                    thisValue == rightValue) {
+                    return true
+                } else {
+                    return false
+                }
+
+            case JsonKind.JsBool =>
+                if (let Some(thisValue) <- this.tryAsBool() && let Some(rightValue) <- right.tryAsBool() && thisValue ==
+                    rightValue) {
+                    return true
+                } else {
+                    return false
+                }
+
+            case JsonKind.JsNull => return true
+
+            case JsonKind.JsArray => return equalsJsonArray(this.asArray(), right.asArray())
+
+            case JsonKind.JsObject => return equalsJsonObject(this.asObject(), right.asObject())
+        }
+        return true
+    }
+    // cjlint-ignore -end !G.OPR.01
+    // cjlint-ignore -end !G.FUN.01
+
+    func equalsJsonArray(leftValue: JsonArray, rightValue: JsonArray): Bool {
+        if (leftValue.size() != rightValue.size()) {
+            return false
+        }
+        for (i in 0..leftValue.size()) {
+            if (let Some(leftValueItem) <- leftValue.get(i) && let Some(rightValueItem) <- rightValue.get(i) &&
+                leftValueItem != rightValueItem) {
+                return false
+            }
+        }
+        return true
+    }
+
+    /**
+     * TODO: prove by pertests that usage of toJsonString() for equality is reasonable
+     */
+    func equalsJsonObject(leftValue: JsonObject, rightValue: JsonObject): Bool {
+        if (leftValue.size() != rightValue.size()) {
+            return false
+        }
+
+        return leftValue.toJsonString() == rightValue.toJsonString()
     }
 }

@@ -1,7 +1,12 @@
 package jsonschemavalidator
 
-import stdx.encoding.json.JsonValue
+import std.collection.ArrayList
+import std.collection.HashSet
 import std.collection.Set
+import stdx.encoding.json.JsonValue
+import stdx.encoding.json.JsonArray
+import stdx.encoding.json.JsonObject
+import stdx.encoding.json.JsonKind
 
 public class AllOfValidator <: BaseJsonValidator {
     public static let newInstance: ValidatorFactory = {
@@ -19,7 +24,13 @@ public class AllOfValidator <: BaseJsonValidator {
         newInstance
     )
 
+    private let schemas: ArrayList<JsonSchema>
+    private let jsonArray: JsonArray
+
     // cjlint-ignore -start !G.FUN.02
+    /**
+     * @throw JsonSchemaException
+     */
     public init(
         errorMessageType: ErrorMessageType,
         schemaLocation: SchemaLocation,
@@ -30,17 +41,102 @@ public class AllOfValidator <: BaseJsonValidator {
     ) {
         super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, validatorKeyword,
             validationContext)
+        if (!schemaNode.isJsArray()) {
+            let nodeType = TypeFactory.getValueNodeType(schemaNode, validationContext.getConfig())
+            throw JsonSchemaException(
+                ValidationMessageBuilder()
+                    .setInstanceNode(schemaNode)
+                    .setInstanceLocation(schemaLocation.getJsonPointer())
+                    .setMessageKey("type")
+                    .setArguments([nodeType.toString(), "array"])
+                    .build())
+        }
+        jsonArray = schemaNode.asArray()
+        let size = jsonArray.size()
+        schemas = ArrayList<JsonSchema>(size)
+        for (i in 0..size) {
+            let jsonValueOpt = jsonArray.get(i)
+            match (jsonValueOpt) {
+                case Option<JsonValue>.None => throw JsonSchemaException(
+                    "Required JsonValue for index ${i} does not exits")
+                case Option<JsonValue>.Some(jv: JsonValue) => schemas.add(
+                    validationContext.newSchema(schemaLocation.append(i), evaluationPath.append(i), jv, parentSchema))
+            }
+        }
     }
     // cjlint-ignore -end !G.FUN.02
 
-    // cjlint-ignore -start !G.FUN.02
-    public func validate(
+    public func validate(executionContext: ExecutionContext, node: JsonValue, rootNode: JsonValue,
+        instanceLocation: JsonNodePath): Set<ValidationMessage> {
+        return validate(executionContext, node, rootNode, instanceLocation, false)
+    }
+
+    /**
+     * @throw JsonSchemaException
+     */
+    // cjlint-ignore -start !G.FUN.01
+    protected func validate(
         executionContext: ExecutionContext,
         node: JsonValue,
         rootNode: JsonValue,
-        instanceLocation: JsonNodePath
+        instanceLocation: JsonNodePath,
+        walk: Bool
     ): Set<ValidationMessage> {
-        throw Exception("TODO: Not implemented")
+        let childSchemaErrors = HashSet<ValidationMessage>()
+        for (schema in schemas) {
+            if (walk) {
+                childSchemaErrors.add(all: schema.walk(executionContext, node, rootNode, instanceLocation, true))
+            } else {
+                childSchemaErrors.add(all: schema.validate(executionContext, node, rootNode, instanceLocation))
+            }
+
+            if (this.validationContext.getConfig().isDiscriminatorKeywordEnabled()) {
+                for (i in 0..jsonArray.size()) {
+                    let jsonValueOpt = jsonArray.get(i)
+                    if (let Some(jsonValue) <- jsonValueOpt && jsonValue.isJsObject()) {
+                        let jsonObjectValueOpt = jsonValue as JsonObject
+                        if (let Some(jsonObject) <- jsonObjectValueOpt) {
+                            if (let Some(currentDiscriminatorContext) <- executionContext
+                                .getCurrentDiscriminatorContext() && let Some(refNode) <- jsonObject.get("$ref")) {
+                                if (let Some(discriminatorObjectNode) <- currentDiscriminatorContext
+                                    .getDiscriminatorForPath(refNode.toJsonString()) && let Some(parentSchemaNonNull) <- this
+                                    .parentSchema) {
+                                    BaseJsonValidator.registerAndMergeDiscriminator(currentDiscriminatorContext,
+                                        discriminatorObjectNode, parentSchemaNonNull, instanceLocation)
+                                    // now we have to check whether we have hit the right target
+                                    if (let Some(discriminatorProperty) <- discriminatorObjectNode.get("propertyName") &&
+                                        let Some(jsonSchema) <- this.parentSchema) {
+                                        let discriminatorPropertyName = discriminatorProperty.toJsonString()
+                                        let discriminatorPropertyValueOpt = node.tryStringField(
+                                            discriminatorPropertyName)
+                                        BaseJsonValidator.checkDiscriminatorMatch(currentDiscriminatorContext,
+                                            discriminatorObjectNode, discriminatorPropertyValueOpt, jsonSchema)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        return childSchemaErrors
     }
-    // cjlint-ignore -end !G.FUN.02
+    // cjlint-ignore -end !G.FUN.01
+
+    public func walk(executionContext: ExecutionContext, node: JsonValue, rootNode: JsonValue,
+        instanceLocation: JsonNodePath, shouldValidateSchema: Bool): Set<ValidationMessage> {
+        if (shouldValidateSchema) {
+            return validate(executionContext, node, rootNode, instanceLocation, true)
+        }
+        for (schema in this.schemas) {
+            // Walk through the schema
+            schema.walk(executionContext, node, rootNode, instanceLocation, false);
+        }
+        return HashSet<ValidationMessage>()
+    }
+
+    public override func preloadJsonSchema(): Unit {
+        preloadJsonSchemas(this.schemas)
+    }
 }
