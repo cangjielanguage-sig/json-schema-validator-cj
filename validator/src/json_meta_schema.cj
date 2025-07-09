@@ -396,8 +396,8 @@ public class JsonMetaSchemaBuilder {
      * @param vocabularies the vocabularies to add
      * @return the builder
      */
-    public func vocabularies(avocabularies: Map<String, Bool>): JsonMetaSchemaBuilder {
-        this._vocabularies.add(all: avocabularies)
+    public func vocabularies(vocabularies: Map<String, Bool>): JsonMetaSchemaBuilder {
+        this._vocabularies.add(all: vocabularies)
         return this
     }
 

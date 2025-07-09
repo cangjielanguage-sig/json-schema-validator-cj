@@ -206,7 +206,7 @@ public class FormatValidatorTest {
         // cjlint-ignore -start !G.OTH.03
         let metaSchema = JsonMetaSchemaBuilder("https://json-schema.org/draft/2020-12/schema").build()
         // cjlint-ignore -end !G.OTH.03
-        let jsonSchemaFactory = JsonSchemaFactory()
+        let jsonSchemaFactory = JsonSchemaFactory.getInstance(VersionFlag.V202012)
         let validationContext = ValidationContext(metaSchema, jsonSchemaFactory, config)
 
         // Create a simple parent schema

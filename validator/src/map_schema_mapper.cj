@@ -1,8 +1,7 @@
-package jsonschemavalidator.resource
+package jsonschemavalidator
 
 import std.collection.HashMap
 import std.collection.Map
-import jsonschemavalidator.AbsoluteIri
 
 /**
  * MapSchemaMapper implements SchemaMapper using an internal map for URI remapping.

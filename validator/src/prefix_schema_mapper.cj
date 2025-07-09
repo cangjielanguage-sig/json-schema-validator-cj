@@ -1,6 +1,4 @@
-package jsonschemavalidator.resource
-
-import jsonschemavalidator.AbsoluteIri
+package jsonschemavalidator
 
 /**
  * PrefixSchemaMapper implements SchemaMapper by matching URIs that start with a specific prefix.

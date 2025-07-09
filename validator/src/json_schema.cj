@@ -669,7 +669,75 @@ public class JsonSchema <: BaseJsonValidator {
         "JsonSchema(id=${id})"
     }
 
+    /**
+     * Initializes the validators' JsonSchema instances.
+     * For avoiding issues with concurrency, in 1.0.49 the JsonSchema instances affiliated with
+     * validators were modified to no more preload the schema and lazy loading is used instead.
+     * <p>This comes with the issue that this way you cannot rely on validating important schema features, in particular
+     * <code>$ref</code> resolution at instantiation from JsonSchemaFactory.</p>
+     * <p>By calling <code>initializeValidators</code> you can enforce preloading of the JsonSchema
+     * instances of the validators.</p>
+     */
     public func initializeValidators(): Unit {
-        //TODO: Implement this
+        if (!this.validatorsLoaded) {
+            for (validator in getValidators()) {
+                validator.preloadJsonSchema()
+            }
+            /*
+             * This is only set to true after the preload as it may throw an exception for
+             * instance if the remote host is unavailable and we may want to be able to try
+             * again.
+             */
+            this.validatorsLoaded = true
+        }
+    }
+
+    /**
+     * Returns a new JsonSchema with the specified configuration.
+     * 
+     * @param config the new configuration
+     * @return a new JsonSchema with the specified configuration
+     */
+    public func withConfig(config: SchemaValidatorsConfig): JsonSchema {
+        var updatedConfig = config
+        if (this.getValidationContext().getMetaSchema().getKeywords().contains("discriminator")
+                && !config.isDiscriminatorKeywordEnabled()) {
+            updatedConfig = SchemaValidatorsConfig.builder(config)
+                    .nullableKeywordEnabled(true)
+                    .discriminatorKeywordEnabled(true)
+                    .build()
+        }
+        if (this.getValidationContext().getConfig() != updatedConfig) {
+            let validationContext = ValidationContext(
+                this.getValidationContext().getMetaSchema(),
+                this.getValidationContext().getJsonSchemaFactory(),
+                updatedConfig,
+                this.getValidationContext().getSchemaReferences(),
+                this.getValidationContext().getSchemaResources(),
+                this.getValidationContext().getDynamicAnchors()
+            )
+            let validatorsLoaded = false
+            let typeValidator: ?TypeValidator = None
+            let validators: ArrayList<JsonValidator> = ArrayList<JsonValidator>()
+            return JsonSchema(
+                validators,
+                validatorsLoaded,
+                this.recursiveAnchor,
+                typeValidator,
+                this.id,
+                this.suppressSubSchemaRetrieval,
+                this.schemaNode,
+                validationContext,
+                this.errorMessageType,
+                this.errorMessageKeyword,
+                this.keyword,
+                this.parentSchema,
+                this.schemaLocation,
+                this.evaluationPath,
+                this.evaluationParentSchema,
+                this.errorMessage
+            )
+        }
+        return this
     }
 }

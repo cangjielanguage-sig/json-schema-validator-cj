@@ -19,7 +19,7 @@ public class PatternValidatorTest {
     private func createValidator(pattern: String): PatternValidator {
         let schemaNode = JsonString(pattern)
         let metaSchema = JsonMetaSchemaBuilder("https://json-schema.org/draft/2020-12/schema").build()
-        let jsonSchemaFactory = JsonSchemaFactory()
+        let jsonSchemaFactory = JsonSchemaFactory.getInstance(VersionFlag.V202012)
         let config = SchemaValidatorsConfig.builder().build()
         let validationContext = ValidationContext(metaSchema, jsonSchemaFactory, config)
 
@@ -234,7 +234,7 @@ public class PatternValidatorTest {
         let invalidPattern = "[unclosed bracket"
         let schemaNode = JsonString(invalidPattern)
         let metaSchema = JsonMetaSchemaBuilder("https://json-schema.org/draft/2020-12/schema").build()
-        let jsonSchemaFactory = JsonSchemaFactory()
+        let jsonSchemaFactory = JsonSchemaFactory.getInstance(VersionFlag.V202012)
         let config = SchemaValidatorsConfig.builder().build()
         let validationContext = ValidationContext(metaSchema, jsonSchemaFactory, config)
 
@@ -254,7 +254,7 @@ public class PatternValidatorTest {
     public func testConstructorWithNonStringSchemaNode(): Unit {
         let schemaNode = JsonInt(123) // Not a string
         let metaSchema = JsonMetaSchemaBuilder("https://json-schema.org/draft/2020-12/schema").build()
-        let jsonSchemaFactory = JsonSchemaFactory()
+        let jsonSchemaFactory = JsonSchemaFactory.getInstance(VersionFlag.V202012)
         let config = SchemaValidatorsConfig.builder().build()
         let validationContext = ValidationContext(metaSchema, jsonSchemaFactory, config)
 
@@ -292,7 +292,7 @@ public class PatternValidatorTest {
     public func testFactoryMethod(): Unit {
         let schemaNode = JsonString("^test$")
         let metaSchema = JsonMetaSchemaBuilder("https://json-schema.org/draft/2020-12/schema").build()
-        let jsonSchemaFactory = JsonSchemaFactory()
+        let jsonSchemaFactory = JsonSchemaFactory.getInstance(VersionFlag.V202012)
         let config = SchemaValidatorsConfig.builder().build()
         let validationContext = ValidationContext(metaSchema, jsonSchemaFactory, config)
 

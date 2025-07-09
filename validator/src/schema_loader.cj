@@ -1,9 +1,8 @@
-package jsonschemavalidator.resource
+package jsonschemavalidator
 
 import std.collection.Map
 import std.collection.HashMap
 import std.io.InputStream
-import jsonschemavalidator.AbsoluteIri
 
 type InputStreamSource = () -> InputStream
 
