@@ -1,7 +1,10 @@
 package jsonschemavalidator
 
 import stdx.encoding.json.JsonValue
+import stdx.encoding.json.JsonKind
 import std.collection.Set
+import std.collection.HashSet
+import std.collection.ArrayList
 
 public class NotAllowedValidator <: BaseJsonValidator {
     public static let newInstance: ValidatorFactory = {
@@ -17,6 +20,8 @@ public class NotAllowedValidator <: BaseJsonValidator {
         }
     }
 
+    private let fieldNames: ArrayList<String>
+
     // cjlint-ignore -start !G.FUN.02
     public init(
         typeCode: ValidatorTypeCode,
@@ -27,17 +32,51 @@ public class NotAllowedValidator <: BaseJsonValidator {
         validationContext: ValidationContext
     ) {
         super(schemaLocation, evaluationPath, schemaNode, parentSchema, typeCode, validationContext)
-    }
-    // cjlint-ignore -end !G.FUN.02
 
-    // cjlint-ignore -start !G.FUN.02
+        fieldNames = ArrayList<String>()
+
+        if (schemaNode.isJsArray()) {
+            let schemaArray = schemaNode.asArray()
+            for (i in 0..schemaArray.size()) {
+                if (let Some(fieldName) <- schemaArray[i].tryAsString()) {
+                    fieldNames.add(fieldName)
+                }
+            }
+        }
+    }
+
+    // cjlint-ignore -start !G.ITF.04
     public func validate(
         executionContext: ExecutionContext,
         node: JsonValue,
         rootNode: JsonValue,
         instanceLocation: JsonNodePath
     ): Set<ValidationMessage> {
-        throw Exception("TODO: Not implemented")
+        logDebug(executionContext, node, rootNode, instanceLocation)
+
+        var errors: ?Set<ValidationMessage> = None
+
+        for (fieldName in fieldNames) {
+            if (node.isJsObject()) {
+                let nodeObject = node.asObject()
+                if (let Some(_) <- nodeObject.get(fieldName)) {
+                    if (errors.isNone()) {
+                        errors = HashSet<ValidationMessage>()
+                    }
+                    errors?.add(
+                        message()
+                            .setProperty(fieldName)
+                            .setInstanceNode(node)
+                            .setInstanceLocation(instanceLocation.append(fieldName))
+                            .setFailFast(executionContext.isFailFast())
+                            .setArguments(fieldName)
+                            .build())
+                }
+            }
+        }
+
+        return errors ?? HashSet<ValidationMessage>()
     }
+    // cjlint-ignore -end !G.ITF.04
     // cjlint-ignore -end !G.FUN.02
 }
