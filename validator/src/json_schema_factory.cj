@@ -1,54 +1,470 @@
 package jsonschemavalidator
 
 import std.collection.HashMap
+import std.collection.concurrent.ConcurrentHashMap
 import stdx.encoding.json.JsonString
 import stdx.encoding.json.JsonValue
-
-public class Builder {
-}
+import stdx.encoding.json.JsonKind
+import std.io.InputStream
 
 public class JsonSchemaFactory {
-    // cjlint-ignore -start !G.FUN.02
-    public static func normalizeMetaSchemaUri(schemaTagValue: String): String {
-        // cjlint-ignore -end !G.FUN.02
-        return "STUB normalizeMetaSchemaUri"
+    private let jsonNodeReader: JsonNodeReader
+    private let defaultMetaSchemaIri: String
+    private let schemaLoader: SchemaLoader
+    private let metaSchemas: ConcurrentHashMap<String, JsonMetaSchema>
+    private let schemaCache = ConcurrentHashMap<SchemaLocation, JsonSchema>()
+    private let schemaLoadersBuilder: SchemaLoadersBuilder
+    private let schemaMappersBuilder: SchemaMappersBuilder
+    private let enableSchemaCache: Bool
+    private let metaSchemaFactory: JsonMetaSchemaFactory
+
+    /**
+     * Constructor for JsonSchemaFactory with all configuration options.
+     */
+    public init(
+        jsonNodeReader: JsonNodeReader,
+        defaultMetaSchemaIri: String,
+        schemaLoadersBuilder: SchemaLoadersBuilder,
+        schemaMappersBuilder: SchemaMappersBuilder,
+        metaSchemas: ConcurrentHashMap<String, JsonMetaSchema>,
+        enableSchemaCache: Bool,
+        metaSchemaFactory: JsonMetaSchemaFactory
+    ) {
+        this.jsonNodeReader = jsonNodeReader
+        this.defaultMetaSchemaIri = defaultMetaSchemaIri
+        this.metaSchemas = metaSchemas
+        this.schemaLoadersBuilder = schemaLoadersBuilder
+        this.schemaMappersBuilder = schemaMappersBuilder
+        this.enableSchemaCache = enableSchemaCache
+        this.metaSchemaFactory = metaSchemaFactory
+        this.schemaLoader = DefaultSchemaLoader(schemaLoadersBuilder.build().getLoaders(), schemaMappersBuilder.build().getMappers())
+        if (metaSchemas.isEmpty()) {
+            throw IllegalArgumentException("Json Meta Schemas must not be null or empty")
+        } else if (metaSchemas.get(normalizeMetaSchemaUri(defaultMetaSchemaIri)).isNone()) {
+            throw IllegalArgumentException("Meta Schema for default Meta Schema URI must be provided")
+        }
     }
 
-    // cjlint-ignore -start !G.FUN.02
-    public func getSchema(schemaLocation: SchemaLocation, config: SchemaValidatorsConfig): JsonSchema {
-        // cjlint-ignore -end !G.FUN.02
-        let validationContext = ValidationContext(
-            JsonMetaSchemaBuilder("IRI").build(),
-            this,
-            config
-        )
-        return JsonSchema(
-            validationContext,
-            schemaLocation,
-            JsonNodePath.root(PathType.JSON_POINTER),
-            JsonString(String.empty),
-            JsonSchema(
-                validationContext,
-                SchemaLocation.of(String.empty, String.empty),
-                JsonNodePath.root(PathType.JSON_POINTER),
-                JsonString(String.empty),
-                Option.None,
-                false
-            ),
-            false
-        )
+    /**
+     * Normalizes the standard JSON schema dialects.
+     * <p>
+     * This should not normalize any other unrecognized dialects.
+     * 
+     * @param id the $schema identifier
+     * @return the normalized uri
+     */
+    public static func normalizeMetaSchemaUri(id: String): String {
+        var found = false
+        var resultId = id
+        for (flag in FLAGS_ALL_VERSIONS) {
+            if (flag.getId() == id) {
+                found = true
+                break
+            }
+        }
+        if (!found) {
+            if (id.contains("://json-schema.org/draft")) {
+                // unnormalized $schema
+                if (id.contains("/draft-07/")) {
+                    resultId = SchemaId.V7
+                } else if (id.contains("/draft/2019-09/")) {
+                    resultId = SchemaId.V201909
+                } else if (id.contains("/draft/2020-12/")) {
+                    resultId = SchemaId.V202012
+                } else if (id.contains("/draft-04/")) {
+                    resultId = SchemaId.V4
+                } else if (id.contains("/draft-06/")) {
+                    resultId = SchemaId.V6
+                } 
+            }
+        }
+        return resultId
+    }
+
+    /**
+     * Creates a json schema from initial input.
+     * 
+     * @param schemaUri the schema location
+     * @param schemaNode the schema data node
+     * @param config the config to use
+     * @return the schema
+     */
+    protected func newJsonSchema(schemaUri: SchemaLocation, schemaNode: JsonValue, config: SchemaValidatorsConfig): JsonSchema {
+        let validationContext = createValidationContext(schemaNode, config)
+        let jsonSchema = doCreate(validationContext, getSchemaLocation(schemaUri),
+                JsonNodePath.root(validationContext.getConfig().getPathType()), schemaNode, Option.None, false)
+        preload(jsonSchema, config)
+        return jsonSchema
+    }
+
+    /**
+     * Preloads the json schema if the configuration option is set.
+     * 
+     * @param jsonSchema the schema to preload
+     * @param config containing the configuration option
+     */
+    private func preload(jsonSchema: JsonSchema, config: SchemaValidatorsConfig): Unit {
+        if (config.isPreloadJsonSchemas()) {
+            try {
+                /*
+                 * Attempt to preload and resolve $refs for performance.
+                 */
+                jsonSchema.initializeValidators()
+            } catch (e: Exception) {
+                /*
+                 * Do nothing here to allow the schema to be cached even if the remote $ref
+                 * cannot be resolved at this time. If the developer wants to ensure that all
+                 * remote $refs are currently resolvable they need to call initializeValidators
+                 * themselves.
+                 */
+            }
+        }
     }
 
     public func create(validationContext: ValidationContext, schemaLocation: SchemaLocation,
         evaluationPath: JsonNodePath, schemaNode: JsonValue, parentSchema: ?JsonSchema): JsonSchema {
+        return doCreate(validationContext, schemaLocation, evaluationPath, schemaNode, parentSchema, false)
+    }
+
+    private func doCreate(validationContext: ValidationContext, schemaLocation: SchemaLocation,
+        evaluationPath: JsonNodePath, schemaNode: JsonValue, parentSchema: ?JsonSchema, suppressSubSchemaRetrieval: Bool): JsonSchema {
         return JsonSchema(
-            validationContext,
+            withMetaSchema(validationContext, schemaNode),
             schemaLocation,
             evaluationPath,
             schemaNode,
             parentSchema,
-            false
+            suppressSubSchemaRetrieval
         )
+    }
+
+    /**
+     * Gets the base IRI from the schema retrieval IRI if present otherwise return
+     * one with a null base IRI.
+     * <p>
+     * Note that the resolving of the $id or id in the schema node will take place
+     * in the JsonSchema constructor.
+     *
+     * @param schemaLocation the schema retrieval uri
+     * @return the schema location
+     */
+    protected func getSchemaLocation(schemaLocation: ?SchemaLocation): SchemaLocation {
+        return schemaLocation ?? SchemaLocation.DOCUMENT
+    }
+
+    protected func createValidationContext(schemaNode: JsonValue, config: SchemaValidatorsConfig): ValidationContext {
+        let jsonMetaSchema = getMetaSchemaOrDefault(schemaNode, config)
+        var configResult = config
+        if (jsonMetaSchema.getKeywords().contains("discriminator") && !config.isDiscriminatorKeywordEnabled()) {
+            configResult = SchemaValidatorsConfig.builder(config)
+                .nullableKeywordEnabled(true)
+                .discriminatorKeywordEnabled(true)
+                .build()
+        }
+        return ValidationContext(jsonMetaSchema, this, configResult)
+    }
+
+    private func getMetaSchema(schemaNode: JsonValue, config: SchemaValidatorsConfig): ?JsonMetaSchema {
+        let iriNode = schemaNode.tryStringField("$schema")
+        if (let Some(iri) <- iriNode) {
+            metaSchemas.addIfAbsent(iri, loadMetaSchema(iri, config))
+            return metaSchemas.get(iri)
+        }
+        return Option.None
+    }
+
+    private func getMetaSchemaOrDefault(schemaNode: JsonValue, config: SchemaValidatorsConfig): JsonMetaSchema {
+        let iriNode = schemaNode.tryObjectField("$schema")
+        if (let Some(iri) <- iriNode && !iri.isJsNull() && !iri.isJsString()) {
+            throw JsonSchemaException("Unknown MetaSchema: " + iri.toString())
+        }
+        let iri = if (iriNode.isNone() || iriNode.getOrThrow().isJsNull()) {
+            defaultMetaSchemaIri
+        } else {
+            iriNode.getOrThrow().tryAsString().getOrThrow()
+        }
+        return getMetaSchema(iri, config)
+    }
+
+    /**
+     * Gets the meta-schema that is available to the factory.
+     * 
+     * @param iri    the IRI of the meta-schema
+     * @param config the schema validators config
+     * @return the meta-schema
+     */
+    public func getMetaSchema(iri: String, config: SchemaValidatorsConfig): JsonMetaSchema {
+        let key = normalizeMetaSchemaUri(iri)
+        metaSchemas.addIfAbsent(key, loadMetaSchema(key, config))
+        return metaSchemas.get(key).getOrThrow()
+    }
+
+    /**
+     * Loads the meta-schema from the configured meta-schema factory.
+     * 
+     * @param iri    the IRI of the meta-schema
+     * @param config the schema validators config
+     * @return the meta-schema
+     */
+    protected func loadMetaSchema(iri: String, config: SchemaValidatorsConfig): JsonMetaSchema {
+        return this.metaSchemaFactory.getMetaSchema(iri, this, config)
+    }
+
+    func readTree(content: String, inputFormat!: InputFormat = InputFormat.JSON): JsonValue {
+        return this.jsonNodeReader.readTree(content, inputFormat)
+    }
+
+    func readTree(content: InputStream, inputFormat!: InputFormat = InputFormat.JSON): JsonValue {
+        return this.jsonNodeReader.readTree(content, inputFormat)
+    }
+
+    /**
+     * Gets the schema.
+     * <p>
+     * Using this is not recommended as there is potentially no base IRI for
+     * resolving references to the absolute IRI.
+     * 
+     * @param schema the schema data as a string
+     * @param config the config
+     * @return the schema
+     */
+    public func getSchema(schema: String, config: SchemaValidatorsConfig): JsonSchema {
+        return getSchema(schema, InputFormat.JSON, config)
+    }
+
+    /**
+     * Gets the schema.
+     * <p>
+     * Using this is not recommended as there is potentially no base IRI for
+     * resolving references to the absolute IRI.
+     * 
+     * @param schema the schema data as a string
+     * @param inputFormat input format
+     * @param config the config
+     * @return the schema
+     */
+    public func getSchema(schema: String, inputFormat: InputFormat, config: SchemaValidatorsConfig): JsonSchema {
+        let schemaNode = readTree(schema, inputFormat: inputFormat)
+        return newJsonSchema(SchemaLocation.DOCUMENT, schemaNode, config)
+    }
+
+    /**
+     * Gets the schema.
+     * <p>
+     * Using this is not recommended as there is potentially no base IRI for
+     * resolving references to the absolute IRI.
+     * 
+     * @param schema the schema data as a string
+     * @return the schema
+     */
+    public func getSchema(schema: String): JsonSchema {
+        return getSchema(schema, createSchemaValidatorsConfig())
+    }
+
+    /**
+     * Gets the schema.
+     * <p>
+     * Using this is not recommended as there is potentially no base IRI for
+     * resolving references to the absolute IRI.
+     * 
+     * @param schema the schema data as a string
+     * @param inputFormat input format
+     * @return the schema
+     */
+    public func getSchema(schema: String, inputFormat: InputFormat): JsonSchema {
+        return getSchema(schema, inputFormat, createSchemaValidatorsConfig())
+    }
+
+    /**
+     * Gets the schema.
+     * <p>
+     * Using this is not recommended as there is potentially no base IRI for
+     * resolving references to the absolute IRI.
+     * 
+     * @param schemaStream the input stream with the schema data
+     * @param config the config
+     * @return the schema
+     */
+    public func getSchema(schemaStream: InputStream, config: SchemaValidatorsConfig): JsonSchema {
+        return getSchema(schemaStream, InputFormat.JSON, config)
+    }
+
+    /**
+     * Gets the schema.
+     * <p>
+     * Using this is not recommended as there is potentially no base IRI for
+     * resolving references to the absolute IRI.
+     * 
+     * @param schemaStream the input stream with the schema data
+     * @param inputFormat input format
+     * @param config the config
+     * @return the schema
+     */
+    public func getSchema(schemaStream: InputStream, inputFormat: InputFormat, config: SchemaValidatorsConfig): JsonSchema {
+        let schemaNode = readTree(schemaStream, inputFormat: inputFormat)
+        return newJsonSchema(SchemaLocation.DOCUMENT, schemaNode, config)
+    }
+
+    /**
+     * Gets the schema.
+     * <p>
+     * Using this is not recommended as there is potentially no base IRI for
+     * resolving references to the absolute IRI.
+     * 
+     * @param schemaStream the input stream with the schema data
+     * @return the schema
+     */
+    public func getSchema(schemaStream: InputStream): JsonSchema {
+        return getSchema(schemaStream, createSchemaValidatorsConfig())
+    }
+    
+    /**
+     * Gets the schema.
+     * 
+     * @param schemaUri the absolute IRI of the schema which can map to the retrieval IRI.
+     * @param config the config
+     * @return the schema
+     */
+    public func getSchema(schemaUri: SchemaLocation, config: SchemaValidatorsConfig): JsonSchema {
+        let schema = loadSchema(schemaUri, config)
+        preload(schema, config)
+        return schema
+    }
+
+    /**
+     * Loads the schema.
+     * 
+     * @param schemaUri the absolute IRI of the schema which can map to the retrieval IRI.
+     * @param config the config
+     * @return the schema
+     */
+    protected func loadSchema(schemaUri: SchemaLocation, config: SchemaValidatorsConfig): JsonSchema {
+        if (enableSchemaCache) {
+            // ConcurrentHashMap addIfAbsent does not allow calls that result in a
+            // recursive update to the map.
+            // The getMapperSchema potentially recurses to call back to getSchema again
+            let cachedUriSchema = schemaCache.get(schemaUri)
+            return if (cachedUriSchema.isNone()) {
+                let mappedSchema = getMappedSchema(schemaUri, config)
+                    schemaCache.add(schemaUri, mappedSchema)
+                mappedSchema.withConfig(config)
+            } else {
+                cachedUriSchema.getOrThrow().withConfig(config)
+            }
+        }
+        return getMappedSchema(schemaUri, config)
+    }
+
+    /**
+     * Creates a schema validators config.
+     * 
+     * @return the schema validators config
+     */
+    protected func createSchemaValidatorsConfig(): SchemaValidatorsConfig {
+        // Remain as constructor until constructor is removed
+        return SchemaValidatorsConfig.builder().build()
+    }
+
+    protected func getMappedSchema(schemaUri: SchemaLocation, config: SchemaValidatorsConfig): JsonSchema {
+        try {
+            let inputStreamSource = this.schemaLoader.loadSchema(schemaUri.getAbsoluteIri())
+            if (inputStreamSource.isNone()) {
+                throw Exception("Cannot load schema at ${schemaUri.toString()}")
+            }
+            let inputStream = inputStreamSource.getOrThrow()()
+            let schemaNode = readTree(inputStream)
+
+            let jsonMetaSchema = getMetaSchemaOrDefault(schemaNode, config)
+            let evaluationPath = JsonNodePath.root(config.getPathType())
+            if (schemaUri.getJsonPointer().isRoot()) {
+                // Schema without fragment
+                let validationContext = ValidationContext(jsonMetaSchema, this, config)
+                return doCreate(validationContext, schemaUri, evaluationPath, schemaNode, Option.None, true /* retrieved via id, resolving will not change anything */)
+            } else {
+                // Schema with fragment pointing to sub schema
+                let validationContext = createValidationContext(schemaNode, config)
+                let documentLocation = SchemaLocation.of(schemaUri.getAbsoluteIri().toString())
+                let document = doCreate(validationContext, documentLocation, evaluationPath, schemaNode, Option.None, false)
+                return document.getRefSchema(schemaUri.getJsonPointer())
+            }
+        } catch (e: Exception) {
+            throw JsonSchemaException("Failed to load json schema from ${schemaUri.getAbsoluteIri().toString()}")
+        }
+    }
+
+    /**
+     * Gets the schema.
+     * 
+     * @param schemaUri the absolute IRI of the schema which can map to the retrieval IRI.
+     * @return the schema
+     */
+    public func getSchema(schemaUri: SchemaLocation): JsonSchema {
+        return getSchema(schemaUri, createSchemaValidatorsConfig())
+    }
+
+    /**
+     * Gets the schema.
+     * 
+     * @param schemaUri the absolute IRI of the schema which can map to the retrieval IRI.
+     * @param jsonNode the node
+     * @param config the config
+     * @return the schema
+     */
+    public func getSchema(schemaUri: SchemaLocation, jsonNode: JsonValue, config: SchemaValidatorsConfig): JsonSchema {
+        return newJsonSchema(schemaUri, jsonNode, config)
+    }
+
+    /**
+     * Gets the schema.
+     * 
+     * @param schemaUri the absolute IRI of the schema which can map to the retrieval IRI.
+     * @param jsonNode the node
+     * @return the schema
+     */
+    public func getSchema(schemaUri: SchemaLocation, jsonNode: JsonValue): JsonSchema {
+        return newJsonSchema(schemaUri, jsonNode, createSchemaValidatorsConfig())
+    }
+
+    /**
+     * Gets the schema.
+     * <p>
+     * Using this is not recommended as there is potentially no base IRI for
+     * resolving references to the absolute IRI.
+     * <p>
+     * Prefer {@link #getSchema(SchemaLocation, JsonNode, SchemaValidatorsConfig)}
+     * instead to ensure the base IRI if no id is present.
+     * 
+     * @param jsonNode the node
+     * @param config   the config
+     * @return the schema
+     */
+    public func getSchema(jsonNode: JsonValue, config: SchemaValidatorsConfig): JsonSchema {
+        return newJsonSchema(SchemaLocation.DOCUMENT, jsonNode, config)
+    }
+
+    /**
+     * Gets the schema.
+     * <p>
+     * Using this is not recommended as there is potentially no base IRI for
+     * resolving references to the absolute IRI.
+     * <p>
+     * Prefer {@link #getSchema(SchemaLocation, JsonNode)} instead to ensure the
+     * base IRI if no id is present.
+     * 
+     * @param jsonNode the node
+     * @return the schema
+     */
+    public func getSchema(jsonNode: JsonValue): JsonSchema {
+        return newJsonSchema(SchemaLocation.DOCUMENT, jsonNode, createSchemaValidatorsConfig())
+    }
+
+    /**
+     * Gets the schema loader associated with this factory.
+     *
+     * @return the schema loader
+     */
+    public func getSchemaLoader(): SchemaLoader {
+        return schemaLoader
     }
 
     /**
@@ -59,18 +475,237 @@ public class JsonSchemaFactory {
      * @return the factory
      */
     public static func getInstance(versionFlag: VersionFlag): JsonSchemaFactory {
-        return getInstance(versionFlag, Option<Consumer<Builder>>.None)
+        if (let Some(jsonSchemaVersion) <- checkVersion(versionFlag)) {
+            let metaSchema = jsonSchemaVersion.getInstance()
+            let builder = builder().defaultMetaSchemaIri(metaSchema.getIri()).metaSchema(metaSchema)
+            return builder.build()
+        } else {
+            throw IllegalArgumentException("Unsupported version flag: ${versionFlag.toString()}")
+        }
     }
 
     /**
-     * Creates a factory with a default schema dialect. The schema dialect will only
-     * be used if the input does not specify a $schema.
+     * Gets the json schema version to get the meta schema.
+     * <p>
+     * This throws an {@link IllegalArgumentException} for an unsupported value.
      * 
-     * @param versionFlag the default dialect
-     * @param customizer to customize the factory
-     * @return the factory
+     * @param versionFlag the schema dialect
+     * @return the version
      */
-    public static func getInstance(versionFlag: VersionFlag /* cjlint-ignore !G.FUN.02 */, customizer: ?Consumer<Builder> /* cjlint-ignore !G.FUN.02 */): JsonSchemaFactory {
-        throw Exception("TODO: getInstance is not implemented yet") // cjlint-ignore !G.ERR.01
+    public static func checkVersion(versionFlag: ?VersionFlag): ?JsonSchemaVersion {
+        if (versionFlag.isNone()) {
+            return Option.None
+        }
+        return match (versionFlag.getOrThrow()) {
+            case VersionFlag.V202012 => Version202012()
+            case VersionFlag.V201909 => Version201909()
+            case VersionFlag.V7 => Version7()
+            case VersionFlag.V6 => Version6()
+            case VersionFlag.V4 => Version4()
+            case _ => throw IllegalArgumentException("Unsupported value ${versionFlag.getOrThrow().toString()}")
+        }
+    }
+
+    /**
+     * Builder from an existing {@link JsonSchemaFactory}.
+     * <p>
+     * <code>
+     * JsonSchemaFactory.builder(JsonSchemaFactory.getInstance(SpecVersion.VersionFlag.V201909));
+     * </code>
+     * 
+     * @param blueprint the existing factory
+     * @return the builder
+     */
+    public static func builder(blueprint: JsonSchemaFactory): JsonSchemaFactoryBuilder {
+        let builder = builder()
+            .metaSchemas(HashMap(blueprint.metaSchemas).values())
+            .defaultMetaSchemaIri(blueprint.defaultMetaSchemaIri)
+            .jsonNodeReader(blueprint.jsonNodeReader)
+            .schemaLoaders(SchemaLoaders.builder().withBuilder(blueprint.schemaLoadersBuilder))
+            .schemaMappers(SchemaMappers.builder().withBuilder(blueprint.schemaMappersBuilder))
+        return builder
+    }
+
+    public static func builder(): JsonSchemaFactoryBuilder {
+        return JsonSchemaFactoryBuilder()
+    }
+
+    /**
+     * Determines the validation context to use for the schema given the parent
+     * validation context.
+     * <p>
+     * This is typically the same validation context unless the schema has a
+     * different $schema from the parent.
+     * <p>
+     * If the schema does not define a $schema, the parent should be used.
+     *
+     * @param validationContext the parent validation context
+     * @param schemaNode        the schema node
+     * @return the validation context to use
+     */
+    private func withMetaSchema(validationContext: ValidationContext, schemaNode: JsonValue): ValidationContext {
+        let maybeMetaSchems = getMetaSchema(schemaNode, validationContext.getConfig())
+        if (let Some(metaSchema) <- maybeMetaSchems) {
+        if (metaSchema.getIri() != validationContext.getMetaSchema().getIri()) {
+            var config = validationContext.getConfig()
+            if (metaSchema.getKeywords().contains("discriminator") && !config.isDiscriminatorKeywordEnabled()) {
+                config = SchemaValidatorsConfig.builder(config)
+                    .nullableKeywordEnabled(true)
+                    .discriminatorKeywordEnabled(true)
+                    .build()
+            }
+            return ValidationContext(
+                metaSchema,
+                validationContext.getJsonSchemaFactory(),
+                config,
+                validationContext.getSchemaReferences(),
+                validationContext.getSchemaResources(),
+                validationContext.getDynamicAnchors()
+            )
+            }
+        }
+        return validationContext
+    }
+}
+
+/**
+ * Builder class for creating JsonSchemaFactory instances.
+ */
+public class JsonSchemaFactoryBuilder {
+    private var _jsonNodeReader: JsonNodeReader = DefaultJsonNodeReader.INSTANCE
+    private var _defaultMetaSchemaIri: String = String.empty
+    private let _metaSchemas: ConcurrentHashMap<String, JsonMetaSchema> = ConcurrentHashMap<String, JsonMetaSchema>()
+    private var _schemaLoadersBuilder: SchemaLoadersBuilder = SchemaLoaders.builder()
+    private var _schemaMappersBuilder: SchemaMappersBuilder = SchemaMappers.builder()
+    private var _enableSchemaCache: Bool = true
+    private var _metaSchemaFactory: JsonMetaSchemaFactory = DefaultJsonMetaSchemaFactory()
+
+    public init() {
+        // Default constructor
+    }
+
+    /**
+     * Sets the json node reader to read the data.
+     * <p>
+     * If set this takes precedence over the configured json mapper and yaml mapper.
+     * <p>
+     * A location aware object reader can be created using JsonNodeReader.builder().locationAware().build().
+     *
+     * @param jsonNodeReader the object reader
+     * @return the builder
+     */
+    public func jsonNodeReader(jsonNodeReader: JsonNodeReader): JsonSchemaFactoryBuilder {
+        this._jsonNodeReader = jsonNodeReader
+        return this
+    }
+
+    /**
+     * Sets the default meta schema IRI.
+     *
+     * @param defaultMetaSchemaIri the default meta schema IRI
+     * @return the builder
+     */
+    public func defaultMetaSchemaIri(defaultMetaSchemaIri: String): JsonSchemaFactoryBuilder {
+        this._defaultMetaSchemaIri = defaultMetaSchemaIri
+        return this
+    }
+
+    /**
+     * Sets the meta schema factory.
+     *
+     * @param jsonMetaSchemaFactory the meta schema factory
+     * @return the builder
+     */
+    public func metaSchemaFactory(jsonMetaSchemaFactory: JsonMetaSchemaFactory): JsonSchemaFactoryBuilder {
+        this._metaSchemaFactory = jsonMetaSchemaFactory
+        return this
+    }
+
+    /**
+     * Adds a meta schema.
+     *
+     * @param jsonMetaSchema the meta schema
+     * @return the builder
+     */
+    public func metaSchema(jsonMetaSchema: JsonMetaSchema): JsonSchemaFactoryBuilder {
+        this._metaSchemas.add(JsonSchemaFactory.normalizeMetaSchemaUri(jsonMetaSchema.getIri()), jsonMetaSchema)
+        return this
+    }
+
+    /**
+     * Adds multiple meta schemas.
+     *
+     * @param jsonMetaSchemas the meta schemas
+     * @return the builder
+     */
+    public func metaSchemas(jsonMetaSchemas: Collection<JsonMetaSchema>): JsonSchemaFactoryBuilder {
+        for (jsonMetaSchema in jsonMetaSchemas) {
+            metaSchema(jsonMetaSchema)
+        }
+        return this
+    }
+
+    /**
+     * Enables or disables schema caching.
+     *
+     * @param enableSchemaCache whether to enable schema caching
+     * @return the builder
+     */
+    public func enableSchemaCache(enableSchemaCache: Bool): JsonSchemaFactoryBuilder {
+        this._enableSchemaCache = enableSchemaCache
+        return this
+    }
+
+    /**
+     * Sets the schema loaders builder.
+     *
+     * @param builder the schema loaders builder
+     * @return the builder
+     */
+    public func schemaLoaders(builder: SchemaLoadersBuilder): JsonSchemaFactoryBuilder {
+        this._schemaLoadersBuilder = builder
+        return this
+    }
+
+    /**
+     * Sets the schema mappers builder.
+     *
+     * @param builder the schema mappers builder
+     * @return the builder
+     */
+    public func schemaMappers(builder: SchemaMappersBuilder): JsonSchemaFactoryBuilder {
+        this._schemaMappersBuilder = builder
+        return this
+    }
+
+    /**
+     * @deprecated Use metaSchema instead
+     */
+    public func addMetaSchema(jsonMetaSchema: JsonMetaSchema): JsonSchemaFactoryBuilder {
+        return metaSchema(jsonMetaSchema)
+    }
+
+    /**
+     * @deprecated Use metaSchemas instead
+     */
+    public func addMetaSchemas(jsonMetaSchemas: Collection<JsonMetaSchema>): JsonSchemaFactoryBuilder {
+        return metaSchemas(jsonMetaSchemas)
+    }
+
+    /**
+     * Builds a JsonSchemaFactory.
+     *
+     * @return the JsonSchemaFactory
+     */
+    public func build(): JsonSchemaFactory {
+        return JsonSchemaFactory(
+            _jsonNodeReader,
+            _defaultMetaSchemaIri,
+            _schemaLoadersBuilder,
+            _schemaMappersBuilder,
+            _metaSchemas,
+            _enableSchemaCache,
+            _metaSchemaFactory
+        )
     }
 }

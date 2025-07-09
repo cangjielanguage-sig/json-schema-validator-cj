@@ -1,8 +1,7 @@
-package jsonschemavalidator.resource
+package jsonschemavalidator
 
 import std.collection.List
 import std.collection.ArrayList
-import jsonschemavalidator.AbsoluteIri
 
 /**
  * DefaultSchemaLoader implements SchemaLoader with support for multiple schema loaders and mappers.

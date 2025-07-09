@@ -20,7 +20,7 @@ public class PatternPropertiesValidatorTest {
 
     private func createValidator(schemaNode: JsonValue): PatternPropertiesValidator {
         let metaSchema = JsonMetaSchemaBuilder("https://json-schema.org/draft/2020-12/schema").build()
-        let jsonSchemaFactory = JsonSchemaFactory()
+        let jsonSchemaFactory = JsonSchemaFactory.getInstance(VersionFlag.V202012)
         let config = SchemaValidatorsConfig.builder().build()
         let validationContext = ValidationContext(metaSchema, jsonSchemaFactory, config)
 
@@ -366,7 +366,7 @@ public class PatternPropertiesValidatorTest {
         let schemaNode = createSchemaNode([("^test$", JsonObject())])
 
         let metaSchema = JsonMetaSchemaBuilder("https://json-schema.org/draft/2020-12/schema").build()
-        let jsonSchemaFactory = JsonSchemaFactory()
+        let jsonSchemaFactory = JsonSchemaFactory.getInstance(VersionFlag.V202012)
         let config = SchemaValidatorsConfig.builder().build()
         let validationContext = ValidationContext(metaSchema, jsonSchemaFactory, config)
 

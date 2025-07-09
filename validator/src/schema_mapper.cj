@@ -1,6 +1,4 @@
-package jsonschemavalidator.resource
-
-import jsonschemavalidator.AbsoluteIri
+package jsonschemavalidator
 
 /**
  * Interface for mapping a schema URI to another URI.

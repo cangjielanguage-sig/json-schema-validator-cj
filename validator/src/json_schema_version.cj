@@ -4,7 +4,7 @@ package jsonschemavalidator
 /**
  * Json schema version.
  */
-interface JsonSchemaVersion {
+public interface JsonSchemaVersion {
     
     /**
      * Gets the meta-schema.

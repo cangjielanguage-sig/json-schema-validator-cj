@@ -1,8 +1,6 @@
-package jsonschemavalidator.resource
+package jsonschemavalidator
 
 import std.io.InputStream
-import jsonschemavalidator.AbsoluteIri
-import jsonschemavalidator.AbsoluteIris
 import stdx.net.http.ClientBuilder
 import stdx.net.http.Client
 import stdx.net.tls.TlsClientConfig

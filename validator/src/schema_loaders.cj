@@ -1,4 +1,4 @@
-package jsonschemavalidator.resource
+package jsonschemavalidator
 
 import std.collection.ArrayList
 import std.collection.List

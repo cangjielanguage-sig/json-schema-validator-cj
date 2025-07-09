@@ -3,8 +3,9 @@ package jsonschemavalidator
 import std.deriving.Derive
 import std.core.Hashable
 import std.core.Comparable
+import std.core.ToString
 
-@Derive[Hashable, Comparable]
+@Derive[Hashable, Comparable, ToString]
 public enum VersionFlag {
         | V4
         | V6

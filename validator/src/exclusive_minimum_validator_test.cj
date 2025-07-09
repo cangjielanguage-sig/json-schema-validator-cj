@@ -212,8 +212,11 @@ public class ExclusiveMinimumValidatorTest {
 
         // cjlint-ignore -start !G.OTH.03
         let metaSchema = JsonMetaSchemaBuilder("https://json-schema.org/draft/2020-12/schema").build()
+        let jsonSchemaFactory = JsonSchemaFactory.builder()
+            .defaultMetaSchemaIri("https://json-schema.org/draft/2020-12/schema")
+            .metaSchema(metaSchema)
+            .build()
         // cjlint-ignore -end !G.OTH.03
-        let jsonSchemaFactory = JsonSchemaFactory()
         let config = SchemaValidatorsConfig.builder().build()
         let validationContext = ValidationContext(metaSchema, jsonSchemaFactory, config)
         @AssertThrows[JsonSchemaException]({
@@ -233,8 +236,11 @@ public class ExclusiveMinimumValidatorTest {
         let schemaNode = JsonInt(50)
         // cjlint-ignore -start !G.OTH.03
         let metaSchema = JsonMetaSchemaBuilder("https://json-schema.org/draft/2020-12/schema").build()
+        let jsonSchemaFactory = JsonSchemaFactory.builder()
+            .defaultMetaSchemaIri("https://json-schema.org/draft/2020-12/schema")
+            .metaSchema(metaSchema)
+            .build()
         // cjlint-ignore -end !G.OTH.03
-        let jsonSchemaFactory = JsonSchemaFactory()
         let config = SchemaValidatorsConfig.builder().build()
         let validationContext = ValidationContext(metaSchema, jsonSchemaFactory, config)
 
@@ -352,8 +358,11 @@ public class ExclusiveMinimumValidatorTest {
     private func createValidator(schemaNode: JsonValue): ExclusiveMinimumValidator {
         // cjlint-ignore -start !G.OTH.03
         let metaSchema = JsonMetaSchemaBuilder("https://json-schema.org/draft/2020-12/schema").build()
+        let jsonSchemaFactory = JsonSchemaFactory.builder()
+            .defaultMetaSchemaIri("https://json-schema.org/draft/2020-12/schema")
+            .metaSchema(metaSchema)
+            .build()
         // cjlint-ignore -end !G.OTH.03
-        let jsonSchemaFactory = JsonSchemaFactory()
         let config = SchemaValidatorsConfig.builder().typeLoose(true).build()
         let validationContext = ValidationContext(metaSchema, jsonSchemaFactory, config)
         return ExclusiveMinimumValidator(

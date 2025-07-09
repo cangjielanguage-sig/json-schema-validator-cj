@@ -12,6 +12,12 @@ public class SchemaLocation <: Hashable & Equatable<SchemaLocation> & ToString {
     private static let EMPTY_DOCUMENT_LOCATION: SchemaLocation = SchemaLocation(AbsoluteIri.of(""),
         JsonNodePath.root(PathType.JSON_POINTER))
 
+    /**
+     * Document schema location constant.
+     */
+    public static let DOCUMENT: SchemaLocation = SchemaLocation(AbsoluteIri.of(String.empty),
+        JsonNodePath.root(PathType.JSON_POINTER))
+
     public init(absoluteIri: AbsoluteIri, jsonPointer: JsonNodePath) {
         this.absoluteIri = absoluteIri
         this.jsonPointer = jsonPointer

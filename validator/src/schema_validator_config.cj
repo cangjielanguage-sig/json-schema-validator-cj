@@ -195,8 +195,82 @@ public class SchemaValidatorsConfig {
         schemaIdValidator
     }
 
+    /**
+     * Gets the strictness settings map.
+     * 
+     * @return the map of keyword to strictness boolean values
+     */
+    public func getStrictness(): HashMap<String, Bool> {
+        return strictness
+    }
+
+    public operator func ==(other: SchemaValidatorsConfig): Bool {
+        this.errorMessageKeyword == other.errorMessageKeyword &&
+        this.strictness == other.strictness &&
+        this.pathType == other.pathType &&
+        this.failFast == other.failFast &&
+        this.formatAssertionsEnabled == other.formatAssertionsEnabled &&
+        this.nullableKeywordEnabled == other.nullableKeywordEnabled &&
+        this.losslessNarrowing == other.losslessNarrowing &&
+        this.typeLoose == other.typeLoose &&
+        this.openApi3DiscriminatorFailFast == other.openApi3DiscriminatorFailFast &&
+        this.openApi3DiscriminatorLookupFailFast == other.openApi3DiscriminatorLookupFailFast &&
+        this.openApi3DiscriminatorLookupFailFastStrict == other.openApi3DiscriminatorLookupFailFastStrict &&
+        this.openApi3DiscriminatorLookupFailFastStrictStrict == other.openApi3DiscriminatorLookupFailFastStrictStrict &&
+        this.openApi3DiscriminatorLookupFailFastStrictStrictStrict == other.openApi3DiscriminatorLookupFailFastStrictStrictStrict &&
+        this.preloadJsonSchemas == other.preloadJsonSchemas &&
+        this.preloadJsonSchemaRefMaxNestingDepth == other.preloadJsonSchemaRefMaxNestingDepth &&
+        this.readOnly == other.readOnly &&
+        this.writeOnly == other.writeOnly &&
+        this.crossDraftValidation == other.crossDraftValidation &&
+        this.discriminatorKeywordEnabled == other.discriminatorKeywordEnabled
+    }
+
+    public operator func !=(other: SchemaValidatorsConfig): Bool {
+        !(this == other)
+    }
+
     public static func builder(): SchemaValidatorsConfigBuilder {
         SchemaValidatorsConfigBuilder()
+    }
+
+    /**
+     * Creates a new builder with all values from an existing configuration.
+     * 
+     * @param config the existing configuration to copy values from
+     * @return a new builder with all values from the existing configuration
+     */
+    public static func builder(config: SchemaValidatorsConfig): SchemaValidatorsConfigBuilder {
+        let builder = SchemaValidatorsConfigBuilder()
+        builder.errorMessageKeyword(config.getErrorMessageKeyword())
+        builder.messageSource(config.getMessageSource())
+        builder.pathType(config.getPathType())
+        builder.failFast(config.isFailFast())
+        builder.formatAssertionsEnabled(config.isFormatAssertionsEnabled())
+        builder.nullableKeywordEnabled(config.isNullableKeywordEnabled())
+        builder.losslessNarrowing(config.isLosslessNarrowing())
+        builder.typeLoose(config.isTypeLoose())
+        builder.preloadJsonSchemas(config.isPreloadJsonSchemas())
+        builder.preloadJsonSchemaRefMaxNestingDepth(config.getPreloadJsonSchemaRefMaxNestingDepth())
+        builder.readOnly(config.isReadOnly())
+        builder.writeOnly(config.isWriteOnly())
+        builder.crossDraftValidation(config.isCrossDraftValidation())
+        builder.discriminatorKeywordEnabled(config.isDiscriminatorKeywordEnabled())
+        builder.executionConfig(config.getExecutionConfig())
+        builder.schemaIdValidator(config.getSchemaIdValidator())
+        // Copy strictness settings
+        for ((keyword, strict) in config.getStrictness()) {
+            builder.strict(keyword, strict)
+        }
+        
+        // Copy walk listeners
+        for ((keyword, listeners) in config.getWalkListeners()) {
+            for (listener in listeners) {
+                builder.walkListener(keyword, listener)
+            }
+        }
+        
+        return builder
     }
 }
 
@@ -346,8 +420,8 @@ public class SchemaValidatorsConfigBuilder {
         return this
     }
 
-    public func schemaIdValidator(validator: JsonSchemaIdValidator): SchemaValidatorsConfigBuilder {
-        this.schemaIdValidatorField = Option.Some(validator)
+    public func schemaIdValidator(validator: ?JsonSchemaIdValidator): SchemaValidatorsConfigBuilder {
+        this.schemaIdValidatorField = validator
         return this
     }
 

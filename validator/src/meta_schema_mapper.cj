@@ -1,6 +1,4 @@
-package jsonschemavalidator.resource
-
-import jsonschemavalidator.AbsoluteIri
+package jsonschemavalidator
 
 /**
  * MetaSchemaMapper implements SchemaMapper for meta-schema URI mapping.

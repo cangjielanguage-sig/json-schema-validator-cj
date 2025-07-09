@@ -1,10 +1,9 @@
-package jsonschemavalidator.resource
+package jsonschemavalidator
 
 import std.collection.Map
 import std.collection.HashMap
 import std.io.InputStream
 import std.io.ByteBuffer
-import jsonschemavalidator.AbsoluteIri
 
 /**
  * MapSchemaLoader implements SchemaLoader using a map to store schema data by IRI.

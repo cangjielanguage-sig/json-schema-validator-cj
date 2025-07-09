@@ -19,7 +19,7 @@ public class ReadOnlyValidatorTest {
         // Create config with readOnly = true
         let config = SchemaValidatorsConfig.builder().readOnly(true).build()
         let metaSchema = JsonMetaSchemaBuilder(SchemaId.V7).build()
-        let jsonSchemaFactory = JsonSchemaFactory()
+        let jsonSchemaFactory = JsonSchemaFactory.getInstance(VersionFlag.V202012)
         let validationContext = ValidationContext(metaSchema, jsonSchemaFactory, config)
         
         // Create validator manually
@@ -54,7 +54,7 @@ public class ReadOnlyValidatorTest {
         // Create config with readOnly = false
         let config = SchemaValidatorsConfig.builder().readOnly(false).build()
         let metaSchema = JsonMetaSchemaBuilder(SchemaId.V7).build()
-        let jsonSchemaFactory = JsonSchemaFactory()
+        let jsonSchemaFactory = JsonSchemaFactory.getInstance(VersionFlag.V202012)
         let validationContext = ValidationContext(metaSchema, jsonSchemaFactory, config)
         
         // Create validator manually
