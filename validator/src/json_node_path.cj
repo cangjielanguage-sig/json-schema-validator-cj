@@ -522,4 +522,8 @@ public class JsonNodePath <: Comparable<JsonNodePath> & Hashable & ToString {
         }
         return fromString(withoutAnchor, pathType)
     }
+
+    public func getName(index: Int): String {
+        getElement(index)
+    }
 }
