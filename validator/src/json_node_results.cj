@@ -96,4 +96,16 @@ public class JsonNodeResults {
     public func merge(other: JsonNodeResults): Unit {
         addAll(other)
     }
+
+    public func isValid(instanceLocation: JsonNodePath, evaluationPath: JsonNodePath): Bool {
+        let instance = get(instanceLocation)
+        for (result in instance) {
+            if (evaluationPath.startsWith(result.getEvaluationPath())) {
+                if (!result.isValid()) {
+                    return false
+                }
+            }
+        }
+        return true
+    }
 }

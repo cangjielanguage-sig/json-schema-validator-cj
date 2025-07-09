@@ -19,6 +19,10 @@ public class JsonNodeAnnotations {
         annotations = HashMap<JsonNodePath, List<JsonNodeAnnotation>>()
     }
 
+    public func asMap(): Map<JsonNodePath, List<JsonNodeAnnotation>> {
+        return annotations
+    }
+
     /**
      * Adds an annotation to the collection.
      *
