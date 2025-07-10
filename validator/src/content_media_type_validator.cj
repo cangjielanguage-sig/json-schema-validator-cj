@@ -55,25 +55,16 @@ public class ContentMediaTypeValidator <: BaseJsonValidator {
     private func matches(value: String): Bool {
         if (contentMediaType == "application/json") {
             // Validate content
-            let node = if (let Some(parent) <- parentSchema) {
-                parent.getSchemaNode().tryObjectField("contentEncoding")
+            let encoding = if (let Some(parentSchemaNode) <- parentSchema?.getSchemaNode()) {
+                parentSchemaNode.tryStringField("contentEncoding")
             } else {
-                Option<JsonObject>.None
-            }
-
-            var encoding: ?String = None
-            if (let Some(encodingNode) <- node && encodingNode.isJsString()) {
-                encoding = encodingNode.tryAsString()
+                Option<String>.None
             }
 
             var data: ?String = value
             if (encoding == "base64") {
-                try {
-                    if (let Some(decoded) <- fromBase64String(value)) {
-                        data = StringBuilder().appendFromUtf8(decoded).toString()
-                    }
-                } catch (e: IllegalArgumentException) {
-                    return true // The contentEncoding keyword will report the failure
+                if (let Some(decoded) <- fromBase64String(value)) {
+                    data = String.fromUtf8(decoded)
                 }
             }
 
@@ -88,8 +79,6 @@ public class ContentMediaTypeValidator <: BaseJsonValidator {
             return true
         } else if (!PATTERN.matches(contentMediaType)) {
             return false
-        } else {
-            // validate data
         }
         return true
     }

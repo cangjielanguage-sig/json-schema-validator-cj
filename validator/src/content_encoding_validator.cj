@@ -49,12 +49,7 @@ public class ContentEncodingValidator <: BaseJsonValidator {
 
     private func matches(value: String): Bool {
         if (contentEncoding == "base64") {
-            try {
-                fromBase64String(value)
-                return true
-            } catch (e: IllegalArgumentException) {
-                return false
-            }
+            return fromBase64String(value).isSome()
         } else {
             return true
         }

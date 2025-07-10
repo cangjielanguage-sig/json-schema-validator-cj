@@ -83,6 +83,7 @@ extend JsonValue {
             case _ => return Option<String>.None
         }
     }
+
     public func tryAsObject(): Option<JsonObject> {
         Option<JsonValue>.Some(this).tryAsObject()
     }
