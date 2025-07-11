@@ -43,10 +43,10 @@ public enum JsonType {
     }
 
     public operator func ==(right: JsonType): Bool {
-        this == right
+        this.toString() == right.toString()
     }
 
     public operator func !=(right: JsonType): Bool {
-        this != right
+        this.toString() != right.toString()
     }
 }

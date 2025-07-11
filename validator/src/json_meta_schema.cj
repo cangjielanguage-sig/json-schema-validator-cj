@@ -13,7 +13,7 @@ import stdx.log.getGlobalLogger
 // cjlint-ignore -start !G.FUN.02
 // cjlint-ignore -start !G.FUN.01
 // cjlint-ignore -start !G.ERR.01
-public class JsonMetaSchema {
+public class JsonMetaSchema <: ToString {
     private static let LOGGER: Logger = getGlobalLogger()
 
     private let iri: String

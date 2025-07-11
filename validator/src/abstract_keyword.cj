@@ -20,6 +20,6 @@ public abstract class AbstractKeyword <: Keyword {
     }
 
     public func toString(): String {
-        "Keyword(value: $getValue())"
+        "Keyword(value: ${getValue()})"
     }
 }

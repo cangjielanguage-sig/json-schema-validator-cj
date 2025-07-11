@@ -502,7 +502,6 @@ public class JsonSchemaFactory {
             case VersionFlag.V7 => Version7()
             case VersionFlag.V6 => Version6()
             case VersionFlag.V4 => Version4()
-            case _ => throw IllegalArgumentException("Unsupported value ${versionFlag.getOrThrow().toString()}")
         }
     }
 
