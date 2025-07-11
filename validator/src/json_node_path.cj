@@ -114,7 +114,7 @@ public class JsonNodePath <: Comparable<JsonNodePath> & Hashable & ToString {
      * @Assert(root.last(), "")
      */
     public func last(): String {
-        return this.segments.last.getOrDefault() {""}
+        return this.segments.last.getOrDefault() {String.empty}
     }
 
     /**
