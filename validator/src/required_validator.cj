@@ -8,30 +8,32 @@ import std.collection.ArrayList
 
 public class RequiredValidator <: BaseJsonValidator {
     public static let newInstance: ValidatorFactory = {
-        typeCode => {
-            schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => RequiredValidator(
-                typeCode,
-                schemaLocation,
-                evaluationPath,
-                schemaNode,
-                parentSchema,
-                validationContext
-            )
-        }
+        schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => RequiredValidator(
+            ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.REQUIRED),
+            schemaLocation,
+            evaluationPath,
+            schemaNode,
+            parentSchema,
+            validationContext
+        )
     }
-
+    public static let validatorKeyword = ValidatorKeyword(
+        ValidatorTypeCodeValues.REQUIRED,
+        newInstance
+    )
     private let fieldNames: ArrayList<String>
 
     // cjlint-ignore -start !G.FUN.02
     public init(
-        typeCode: ValidatorTypeCode,
+        errorMessageType: ErrorMessageType,
         schemaLocation: SchemaLocation,
         evaluationPath: JsonNodePath,
         schemaNode: JsonValue,
         parentSchema: ?JsonSchema,
         validationContext: ValidationContext
     ) {
-        super(schemaLocation, evaluationPath, schemaNode, parentSchema, typeCode, validationContext)
+        super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, validatorKeyword,
+            validationContext)
 
         fieldNames = ArrayList<String>()
 

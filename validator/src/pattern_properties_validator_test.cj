@@ -25,7 +25,7 @@ public class PatternPropertiesValidatorTest {
         let validationContext = ValidationContext(metaSchema, jsonSchemaFactory, config)
 
         return PatternPropertiesValidator(
-            ValidatorTypeCode.PATTERN_PROPERTIES,
+            ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.PATTERN_PROPERTIES) ,
             TEST_SCHEMA_LOCATION,
             TEST_EVALUATION_PATH,
             schemaNode,
@@ -370,7 +370,7 @@ public class PatternPropertiesValidatorTest {
         let config = SchemaValidatorsConfig.builder().build()
         let validationContext = ValidationContext(metaSchema, jsonSchemaFactory, config)
 
-        let validator = PatternPropertiesValidator.newInstance(ValidatorTypeCode.PATTERN_PROPERTIES)(
+        let validator = PatternPropertiesValidator.newInstance(
             TEST_SCHEMA_LOCATION,
             TEST_EVALUATION_PATH,
             schemaNode,

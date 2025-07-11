@@ -10,30 +10,33 @@ public class WriteOnlyValidator <: BaseJsonValidator {
     private static let LOGGER: Logger = getGlobalLogger()
 
     public static let newInstance: ValidatorFactory = {
-        typeCode => {
-            schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => WriteOnlyValidator(
-                typeCode,
-                schemaLocation,
-                evaluationPath,
-                schemaNode,
-                parentSchema,
-                validationContext
-            )
-        }
+        schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => WriteOnlyValidator(
+            ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.WRITE_ONLY),
+            schemaLocation,
+            evaluationPath,
+            schemaNode,
+            parentSchema,
+            validationContext
+        )
     }
+    public static let validatorKeyword = ValidatorKeyword(
+        ValidatorTypeCodeValues.WRITE_ONLY,
+        newInstance
+    )
 
     private let writeOnly: Bool
 
     // cjlint-ignore -start !G.FUN.02
     public init(
-        typeCode: ValidatorTypeCode,
+        errorMessageType: ErrorMessageType,
         schemaLocation: SchemaLocation,
         evaluationPath: JsonNodePath,
         schemaNode: JsonValue,
         parentSchema: ?JsonSchema,
         validationContext: ValidationContext
     ) {
-        super(schemaLocation, evaluationPath, schemaNode, parentSchema, typeCode, validationContext)
+        super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, validatorKeyword,
+            validationContext)
 
         writeOnly = validationContext.getConfig().isWriteOnly()
         LOGGER.debug("Loaded WriteOnlyValidator for property ${parentSchema?.toString() ?? ""} as write mode", [])
@@ -49,10 +52,7 @@ public class WriteOnlyValidator <: BaseJsonValidator {
         logDebug(executionContext, node, rootNode, instanceLocation)
 
         if (writeOnly) {
-            let validationMessage = message()
-                .setInstanceNode(node)
-                .setInstanceLocation(instanceLocation)
-                .build()
+            let validationMessage = message().setInstanceNode(node).setInstanceLocation(instanceLocation).build()
 
             return HashSet<ValidationMessage>(validationMessage)
         }

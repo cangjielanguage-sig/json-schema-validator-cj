@@ -5,28 +5,31 @@ import std.collection.Set
 
 public class AllOfValidator <: BaseJsonValidator {
     public static let newInstance: ValidatorFactory = {
-        typeCode => {
-            schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => AllOfValidator(
-                typeCode,
-                schemaLocation,
-                evaluationPath,
-                schemaNode,
-                parentSchema,
-                validationContext
-            )
-        }
+        schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => AllOfValidator(
+            ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.ALL_OF),
+            schemaLocation,
+            evaluationPath,
+            schemaNode,
+            parentSchema,
+            validationContext
+        )
     }
+    public static let validatorKeyword = ValidatorKeyword(
+        ValidatorTypeCodeValues.ALL_OF,
+        newInstance
+    )
 
     // cjlint-ignore -start !G.FUN.02
     public init(
-        typeCode: ValidatorTypeCode,
+        errorMessageType: ErrorMessageType,
         schemaLocation: SchemaLocation,
         evaluationPath: JsonNodePath,
         schemaNode: JsonValue,
         parentSchema: ?JsonSchema,
         validationContext: ValidationContext
     ) {
-        super(schemaLocation, evaluationPath, schemaNode, parentSchema, typeCode, validationContext)
+        super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, validatorKeyword,
+            validationContext)
     }
     // cjlint-ignore -end !G.FUN.02
 

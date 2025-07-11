@@ -26,11 +26,12 @@ abstract class BaseJsonValidator <: ValidationMessageHandler & JsonValidator {
         evaluationPath: JsonNodePath,
         schemaNode: JsonValue,
         parentSchema: ?JsonSchema,
-        validatorTypeCode: ValidatorTypeCode,
+        errorMessageType: ErrorMessageType,
+        keyword: Keyword,
         validationContext: ValidationContext
     ) {
-        this(schemaLocation, evaluationPath, schemaNode, parentSchema, validatorTypeCode, validatorTypeCode,
-            validationContext, false)
+        this(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, keyword, validationContext,
+            false)
     }
 
     public init(

@@ -13,7 +13,6 @@ import stdx.encoding.json.JsonObject
 //TODO: this test checks the readOnly validator itself directly without creation through the schema factory
 @Test
 public class ReadOnlyValidatorTest {
-    
     @TestCase
     public func testReadOnlyValidatorWhenConfigReadOnlyTrue(): Unit {
         // Create config with readOnly = true
@@ -21,34 +20,34 @@ public class ReadOnlyValidatorTest {
         let metaSchema = JsonMetaSchemaBuilder(SchemaId.V7).build()
         let jsonSchemaFactory = JsonSchemaFactory.getInstance(VersionFlag.V202012)
         let validationContext = ValidationContext(metaSchema, jsonSchemaFactory, config)
-        
+
         // Create validator manually
         let schemaLocation = SchemaLocation.of("test.json", "#/properties/firstName")
         let evaluationPath = JsonNodePath.fromString("/properties/firstName", PathType.JSON_POINTER)
         let schemaNode = JsonValue.fromStr("{\"readOnly\": true}")
-        
+
         let validator = ReadOnlyValidator(
-            ValidatorTypeCode.READ_ONLY,
+            ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.READ_ONLY),
             schemaLocation,
             evaluationPath,
             schemaNode,
             Option<JsonSchema>.None,
             validationContext
         )
-        
+
         // Test validation
         let executionContext = ExecutionContext()
         let instanceNode = JsonValue.fromStr("\"John\"")
         let rootNode = JsonValue.fromStr("{\"firstName\": \"John\"}")
         let instanceLocation = JsonNodePath.fromString("/firstName", PathType.JSON_POINTER)
-        
+
         let errors = validator.validate(executionContext, instanceNode, rootNode, instanceLocation)
-        
+
         // Should have errors because readOnly config = true
         @Assert(errors.isEmpty(), false)
         @Assert(errors.size, 1)
     }
-    
+
     @TestCase
     public func testReadOnlyValidatorWhenConfigReadOnlyFalse(): Unit {
         // Create config with readOnly = false
@@ -56,30 +55,30 @@ public class ReadOnlyValidatorTest {
         let metaSchema = JsonMetaSchemaBuilder(SchemaId.V7).build()
         let jsonSchemaFactory = JsonSchemaFactory.getInstance(VersionFlag.V202012)
         let validationContext = ValidationContext(metaSchema, jsonSchemaFactory, config)
-        
+
         // Create validator manually
         let schemaLocation = SchemaLocation.of("test.json", "#/properties/firstName")
         let evaluationPath = JsonNodePath.fromString("/properties/firstName", PathType.JSON_POINTER)
         let schemaNode = JsonValue.fromStr("{\"readOnly\": true}")
-        
+
         let validator = ReadOnlyValidator(
-            ValidatorTypeCode.READ_ONLY,
+            ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.READ_ONLY),
             schemaLocation,
             evaluationPath,
             schemaNode,
             Option<JsonSchema>.None,
             validationContext
         )
-        
+
         // Test validation
         let executionContext = ExecutionContext()
         let instanceNode = JsonValue.fromStr("\"John\"")
         let rootNode = JsonValue.fromStr("{\"firstName\": \"John\"}")
         let instanceLocation = JsonNodePath.fromString("/firstName", PathType.JSON_POINTER)
-        
+
         let errors = validator.validate(executionContext, instanceNode, rootNode, instanceLocation)
-        
+
         // Should NOT have errors because readOnly config = false
         @Assert(errors.isEmpty(), true)
     }
-} 
+}

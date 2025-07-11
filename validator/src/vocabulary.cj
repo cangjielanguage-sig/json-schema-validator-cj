@@ -10,8 +10,8 @@ public class Vocabulary <: Hashable & Equatable<Vocabulary> {
         NonValidationKeyword("$id"),
         NonValidationKeyword("$schema"),
         NonValidationKeyword("$anchor"),
-        ValidatorTypeCode.REF, 
-        ValidatorTypeCode.RECURSIVE_REF,
+        RefValidator.validatorKeyword, 
+        RecursiveRefValidator.validatorKeyword,
         NonValidationKeyword("$recursiveAnchor"),
         NonValidationKeyword("$vocabulary"),
         NonValidationKeyword("$comment"),
@@ -21,46 +21,46 @@ public class Vocabulary <: Hashable & Equatable<Vocabulary> {
     public static let V201909_APPLICATOR: Vocabulary = Vocabulary(
         "https://json-schema.org/draft/2019-09/vocab/applicator", [
         NonValidationKeyword("additionalItems"),
-        ValidatorTypeCode.UNEVALUATED_ITEMS,
-        ValidatorTypeCode.ITEMS,
-        ValidatorTypeCode.CONTAINS,
-        ValidatorTypeCode.ADDITIONAL_PROPERTIES,
-        ValidatorTypeCode.UNEVALUATED_PROPERTIES,
-        ValidatorTypeCode.PROPERTIES,
-        ValidatorTypeCode.PATTERN_PROPERTIES,
-        ValidatorTypeCode.DEPENDENT_SCHEMAS,
-        ValidatorTypeCode.PROPERTYNAMES,
-        ValidatorTypeCode.IF_THEN_ELSE,
+        UnevaluatedItemsValidator.validatorKeyword,
+        ItemsValidator.validatorKeyword,
+        ContainsValidator.validatorKeyword,
+        AdditionalPropertiesValidator.validatorKeyword,
+        UnevaluatedPropertiesValidator.validatorKeyword,
+        PropertiesValidator.validatorKeyword,
+        PatternPropertiesValidator.validatorKeyword,
+        DependentSchemas.validatorKeyword,
+        PropertyNamesValidator.validatorKeyword,
+        IfValidator.validatorKeyword,
         NonValidationKeyword("then"),
         NonValidationKeyword("else"),
-        ValidatorTypeCode.ALL_OF,
-        ValidatorTypeCode.ANY_OF,
-        ValidatorTypeCode.ONE_OF,
-        ValidatorTypeCode.NOT
+        AllOfValidator.validatorKeyword,
+        AnyOfValidator.validatorKeyword,
+        OneOfValidator.validatorKeyword,
+        NotValidator.validatorKeyword
     ])
 
     public static let V201909_VALIDATION: Vocabulary = Vocabulary(
         "https://json-schema.org/draft/2019-09/vocab/validation", [
-        ValidatorTypeCode.MULTIPLE_OF,
-        ValidatorTypeCode.MAXIMUM,
-        ValidatorTypeCode.EXCLUSIVE_MAXIMUM,
-        ValidatorTypeCode.MINIMUM,
-        ValidatorTypeCode.EXCLUSIVE_MINIMUM,
-        ValidatorTypeCode.MAX_LENGTH,
-        ValidatorTypeCode.MIN_LENGTH,
-        ValidatorTypeCode.PATTERN,
-        ValidatorTypeCode.MAX_ITEMS,
-        ValidatorTypeCode.MIN_ITEMS,
-        ValidatorTypeCode.UNIQUE_ITEMS,
-        ValidatorTypeCode.MAX_CONTAINS,
-        ValidatorTypeCode.MIN_CONTAINS,
-        ValidatorTypeCode.MAX_PROPERTIES,
-        ValidatorTypeCode.MIN_PROPERTIES,
-        ValidatorTypeCode.REQUIRED,
-        ValidatorTypeCode.DEPENDENT_REQUIRED,
-        ValidatorTypeCode.CONST,
-        ValidatorTypeCode.ENUM,
-        ValidatorTypeCode.TYPE
+        MultipleOfValidator.validatorKeyword,
+        MaximumValidator.validatorKeyword,
+        ExclusiveMaximumValidator.validatorKeyword,
+        MinimumValidator.validatorKeyword,
+        ExclusiveMinimumValidator.validatorKeyword,
+        MaxLengthValidator.validatorKeyword,
+        MinLengthValidator.validatorKeyword,
+        PatternValidator.validatorKeyword,
+        MaxItemsValidator.validatorKeyword,
+        MinItemsValidator.validatorKeyword,
+        UniqueItemsValidator.validatorKeyword,
+        MinMaxContainsValidator.validatorKeyword,
+        MinContainsValidator.validatorKeyword,
+        MaxPropertiesValidator.validatorKeyword,
+        MinPropertiesValidator.validatorKeyword,
+        RequiredValidator.validatorKeyword,
+        DependentRequired.validatorKeyword,
+        ConstValidator.validatorKeyword,
+        EnumValidator.validatorKeyword,
+        TypeValidator.validatorKeyword
     ])
 
     public static let V201909_META_DATA: Vocabulary = Vocabulary(
@@ -69,13 +69,13 @@ public class Vocabulary <: Hashable & Equatable<Vocabulary> {
         AnnotationKeyword("description"),
         AnnotationKeyword("default"),
         AnnotationKeyword("deprecated"),
-        ValidatorTypeCode.READ_ONLY,
-        ValidatorTypeCode.WRITE_ONLY,
+        ReadOnlyValidator.validatorKeyword,
+        WriteOnlyValidator.validatorKeyword,
         AnnotationKeyword("examples")
     ])
 
     public static let V201909_FORMAT: Vocabulary = Vocabulary("https://json-schema.org/draft/2019-09/vocab/format", [
-        ValidatorTypeCode.FORMAT
+        FormatValidator.validatorKeyword
     ])
 
     public static let V201909_CONTENT: Vocabulary = Vocabulary(
@@ -88,9 +88,9 @@ public class Vocabulary <: Hashable & Equatable<Vocabulary> {
     public static let V202012_CORE: Vocabulary = Vocabulary("https://json-schema.org/draft/2020-12/vocab/core", [
         NonValidationKeyword("$id"),
         NonValidationKeyword("$schema"),
-        ValidatorTypeCode.REF,
+        RefValidator.validatorKeyword,
         NonValidationKeyword("$anchor"),
-        ValidatorTypeCode.DYNAMIC_REF,
+        DynamicRefValidator.validatorKeyword,
         NonValidationKeyword("$dynamicAnchor"),
         NonValidationKeyword("$vocabulary"),
         NonValidationKeyword("$comment"),
@@ -99,51 +99,51 @@ public class Vocabulary <: Hashable & Equatable<Vocabulary> {
 
     public static let V202012_APPLICATOR: Vocabulary = Vocabulary(
         "https://json-schema.org/draft/2020-12/vocab/applicator", [
-        ValidatorTypeCode.PREFIX_ITEMS,
-        ValidatorTypeCode.ITEMS_202012,
-        ValidatorTypeCode.CONTAINS,
-        ValidatorTypeCode.ADDITIONAL_PROPERTIES,
-        ValidatorTypeCode.PROPERTIES,
-        ValidatorTypeCode.PATTERN_PROPERTIES,
-        ValidatorTypeCode.DEPENDENT_SCHEMAS,
-        ValidatorTypeCode.PROPERTYNAMES,
-        ValidatorTypeCode.IF_THEN_ELSE,
+        PrefixItemsValidator.validatorKeyword,
+        Items202012Validator.validatorKeyword,
+        ContainsValidator.validatorKeyword,
+        AdditionalPropertiesValidator.validatorKeyword,
+        PropertiesValidator.validatorKeyword,
+        PatternPropertiesValidator.validatorKeyword,
+        DependentSchemas.validatorKeyword,
+        PropertyNamesValidator.validatorKeyword,
+        IfValidator.validatorKeyword,
         NonValidationKeyword("then"),
         NonValidationKeyword("else"),
-        ValidatorTypeCode.ALL_OF,
-        ValidatorTypeCode.ANY_OF,
-        ValidatorTypeCode.ONE_OF,
-        ValidatorTypeCode.NOT
+        AllOfValidator.validatorKeyword,
+        AnyOfValidator.validatorKeyword,
+        OneOfValidator.validatorKeyword,
+        NotValidator.validatorKeyword
     ])
 
     public static let V202012_UNEVALUATED: Vocabulary = Vocabulary(
         "https://json-schema.org/draft/2020-12/vocab/unevaluated", [
-        ValidatorTypeCode.UNEVALUATED_ITEMS,
-        ValidatorTypeCode.UNEVALUATED_PROPERTIES
+        UnevaluatedItemsValidator.validatorKeyword,
+        UnevaluatedPropertiesValidator.validatorKeyword
     ])
 
     public static let V202012_VALIDATION: Vocabulary = Vocabulary(
         "https://json-schema.org/draft/2020-12/vocab/validation", [
-        ValidatorTypeCode.TYPE,
-        ValidatorTypeCode.CONST,
-        ValidatorTypeCode.ENUM,
-        ValidatorTypeCode.MULTIPLE_OF,
-        ValidatorTypeCode.MAXIMUM,
-        ValidatorTypeCode.EXCLUSIVE_MAXIMUM,
-        ValidatorTypeCode.MINIMUM,
-        ValidatorTypeCode.EXCLUSIVE_MINIMUM,
-        ValidatorTypeCode.MAX_LENGTH,
-        ValidatorTypeCode.MIN_LENGTH,
-        ValidatorTypeCode.PATTERN,
-        ValidatorTypeCode.MAX_ITEMS,
-        ValidatorTypeCode.MIN_ITEMS,
-        ValidatorTypeCode.UNIQUE_ITEMS,
-        ValidatorTypeCode.MAX_CONTAINS,
-        ValidatorTypeCode.MIN_CONTAINS,
-        ValidatorTypeCode.MAX_PROPERTIES,
-        ValidatorTypeCode.MIN_PROPERTIES,
-        ValidatorTypeCode.REQUIRED,
-        ValidatorTypeCode.DEPENDENT_REQUIRED
+        TypeValidator.validatorKeyword,
+        ConstValidator.validatorKeyword,
+        EnumValidator.validatorKeyword,
+        MultipleOfValidator.validatorKeyword,
+        MaximumValidator.validatorKeyword,
+        ExclusiveMaximumValidator.validatorKeyword,
+        MinimumValidator.validatorKeyword,
+        ExclusiveMinimumValidator.validatorKeyword,
+        MaxLengthValidator.validatorKeyword,
+        MinLengthValidator.validatorKeyword,
+        PatternValidator.validatorKeyword,
+        MaxItemsValidator.validatorKeyword,
+        MinItemsValidator.validatorKeyword,
+        UniqueItemsValidator.validatorKeyword,
+        MinMaxContainsValidator.validatorKeyword,
+        MinContainsValidator.validatorKeyword,
+        MaxPropertiesValidator.validatorKeyword,
+        MinPropertiesValidator.validatorKeyword,
+        RequiredValidator.validatorKeyword,
+        DependentRequired.validatorKeyword
     ])
 
     public static let V202012_META_DATA: Vocabulary = Vocabulary(
@@ -152,19 +152,19 @@ public class Vocabulary <: Hashable & Equatable<Vocabulary> {
         AnnotationKeyword("description"),
         AnnotationKeyword("default"),
         AnnotationKeyword("deprecated"),
-        ValidatorTypeCode.READ_ONLY,
-        ValidatorTypeCode.WRITE_ONLY,
+        ReadOnlyValidator.validatorKeyword,
+        WriteOnlyValidator.validatorKeyword,
         AnnotationKeyword("examples")
     ])
 
     public static let V202012_FORMAT_ANNOTATION: Vocabulary = Vocabulary(
         "https://json-schema.org/draft/2020-12/vocab/format-annotation", [
-        ValidatorTypeCode.FORMAT
+        FormatValidator.validatorKeyword
     ])
 
     public static let V202012_FORMAT_ASSERTION: Vocabulary = Vocabulary(
         "https://json-schema.org/draft/2020-12/vocab/format-assertion", [
-        ValidatorTypeCode.FORMAT
+        FormatValidator.validatorKeyword
     ])
 
     public static let V202012_CONTENT: Vocabulary = Vocabulary(
@@ -176,7 +176,7 @@ public class Vocabulary <: Hashable & Equatable<Vocabulary> {
 
     public static let OPENAPI_3_1_BASE: Vocabulary = Vocabulary("https://spec.openapis.org/oas/3.1/vocab/base", [
         AnnotationKeyword("example"),
-        ValidatorTypeCode.DISCRIMINATOR,
+        DiscriminatorValidator.validatorKeyword,
         AnnotationKeyword("externalDocs"),
         AnnotationKeyword("xml")
     ])

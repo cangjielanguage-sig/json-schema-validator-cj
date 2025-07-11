@@ -13,7 +13,7 @@ public abstract class BaseFormatJsonValidator <: BaseJsonValidator {
         parentSchema: JsonSchema,
         // cjlint-ignore -start !G.ITF.04
         errorMessageType: ErrorMessageType,
-        keyword: Keyword,
+        keyword: ?Keyword,
         // cjlint-ignore -end !G.ITF.04
         validationContext: ValidationContext
     ) {

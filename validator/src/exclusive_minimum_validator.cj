@@ -8,18 +8,19 @@ import std.core.Ordering
 
 public class ExclusiveMinimumValidator <: BaseNumericCompareValidator {
     public static let newInstance: ValidatorFactory = {
-        typeCode => {
-            schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => ExclusiveMinimumValidator(
-                typeCode,
-                schemaLocation,
-                evaluationPath,
-                schemaNode,
-                parentSchema,
-                validationContext
-            )
-        }
+        schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => ExclusiveMinimumValidator(
+            ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.EXCLUSIVE_MINIMUM),
+            schemaLocation,
+            evaluationPath,
+            schemaNode,
+            parentSchema,
+            validationContext
+        )
     }
-
+    public static let validatorKeyword = ValidatorKeyword(
+        ValidatorTypeCodeValues.EXCLUSIVE_MINIMUM,
+        newInstance
+    )
     // cjlint-ignore -start !G.FUN.01
     /**
      * Creates a new ExclusiveMinimumValidator.
@@ -33,14 +34,15 @@ public class ExclusiveMinimumValidator <: BaseNumericCompareValidator {
      * @throws JsonSchemaException if the schema node is not a number
      */
     public init(
-        typeCode: ValidatorTypeCode,
+        errorMessageType: ErrorMessageType,
         schemaLocation: SchemaLocation,
         evaluationPath: JsonNodePath,
         schemaNode: JsonValue,
         parentSchema: ?JsonSchema,
         validationContext: ValidationContext
     ) {
-        super(typeCode, schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext)
+        super(errorMessageType, validatorKeyword, schemaLocation, evaluationPath, schemaNode, parentSchema,
+            validationContext)
         if (!schemaNode.isJsNumber()) {
             throw JsonSchemaException("exclusiveMinimum value is not a number")
         }

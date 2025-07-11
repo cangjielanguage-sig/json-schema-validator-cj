@@ -16,18 +16,19 @@ public class PatternValidator <: BaseJsonValidator {
     private let compiledPattern: ?Regex
 
     public static let newInstance: ValidatorFactory = {
-        typeCode => {
-            schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => PatternValidator(
-                typeCode,
-                schemaLocation,
-                evaluationPath,
-                schemaNode,
-                parentSchema,
-                validationContext
-            )
-        }
+        schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => PatternValidator(
+            ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.PATTERN),
+            schemaLocation,
+            evaluationPath,
+            schemaNode,
+            parentSchema,
+            validationContext
+        )
     }
-
+    public static let validatorKeyword = ValidatorKeyword(
+        ValidatorTypeCodeValues.PATTERN,
+        newInstance
+    )
     /**
      * Creates a new PatternValidator.
      *
@@ -40,14 +41,15 @@ public class PatternValidator <: BaseJsonValidator {
      * @throws JsonSchemaException if the pattern is invalid or cannot be compiled
      */
     public init(
-        typeCode: ValidatorTypeCode,
+        errorMessageType: ErrorMessageType,
         schemaLocation: SchemaLocation,
         evaluationPath: JsonNodePath,
         schemaNode: JsonValue,
         parentSchema: ?JsonSchema,
         validationContext: ValidationContext
     ) {
-        super(schemaLocation, evaluationPath, schemaNode, parentSchema, typeCode, validationContext)
+        super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, validatorKeyword,
+            validationContext)
 
         this.pattern = schemaNode.tryAsString()
         if (let Some(patternValue) <- this.pattern) {

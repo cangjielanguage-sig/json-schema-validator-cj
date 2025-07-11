@@ -1,5 +1,7 @@
 package jsonschemavalidator
 
+import std.collection.HashMap
+
 public class ValidatorTypeCodeValues {
     public static let ADDITIONAL_PROPERTIES: String = "additionalProperties"
     public static let ALL_OF: String = "allOf"
@@ -53,4 +55,63 @@ public class ValidatorTypeCodeValues {
     public static let UNION_TYPE: String = "unionType"
     public static let UNIQUE_ITEMS: String = "uniqueItems"
     public static let WRITE_ONLY: String = "writeOnly"
+
+    public static let NAME_TO_ERROR_CODE_MAP = HashMap<String, ErrorMessageType>(
+        [
+            (ADDITIONAL_PROPERTIES, DefaultErrorMessageType.of("1001", ADDITIONAL_PROPERTIES)),
+            (ALL_OF, DefaultErrorMessageType.of("1002", ALL_OF)),
+            (ANY_OF, DefaultErrorMessageType.of("1003", ANY_OF)),
+            (CONST, DefaultErrorMessageType.of("1042", CONST)),
+            (CONTAINS, DefaultErrorMessageType.of("1043", CONTAINS)),
+            (CONTENT_ENCODING, DefaultErrorMessageType.of("1052", CONTENT_ENCODING)),
+            (CONTENT_MEDIA_TYPE, DefaultErrorMessageType.of("1053", CONTENT_MEDIA_TYPE)),
+            (DEPENDENCIES, DefaultErrorMessageType.of("1007", DEPENDENCIES)),
+            (DEPENDENT_REQUIRED, DefaultErrorMessageType.of("1045", DEPENDENT_REQUIRED)),
+            (DEPENDENT_SCHEMAS, DefaultErrorMessageType.of("1046", DEPENDENT_SCHEMAS)),
+            (DISCRIMINATOR, DefaultErrorMessageType.of("2001", DISCRIMINATOR)),
+            (DYNAMIC_REF, DefaultErrorMessageType.of("1051", DYNAMIC_REF)),
+            (ENUM, DefaultErrorMessageType.of("1008", ENUM)),
+            (EXCLUSIVE_MAXIMUM, DefaultErrorMessageType.of("1038", EXCLUSIVE_MAXIMUM)),
+            (EXCLUSIVE_MINIMUM, DefaultErrorMessageType.of("1039", EXCLUSIVE_MINIMUM)),
+            (FALSE, DefaultErrorMessageType.of("1041", FALSE)),
+            (FORMAT, DefaultErrorMessageType.of("1009", FORMAT)),
+            (ID, DefaultErrorMessageType.of("1036", ID)),
+            (IF, DefaultErrorMessageType.of("1037", IF)),
+            (ITEMS, DefaultErrorMessageType.of("1010", ITEMS)),
+            (MAX_CONTAINS, DefaultErrorMessageType.of("1006", MAX_CONTAINS)),
+            (MAX_ITEMS, DefaultErrorMessageType.of("1012", MAX_ITEMS)),
+            (MAX_LENGTH, DefaultErrorMessageType.of("1013", MAX_LENGTH)),
+            (MAX_PROPERTIES, DefaultErrorMessageType.of("1014", MAX_PROPERTIES)),
+            (MAXIMUM, DefaultErrorMessageType.of("1011", MAXIMUM)),
+            (MIN_CONTAINS, DefaultErrorMessageType.of("1049", MIN_CONTAINS)),
+            (MIN_ITEMS, DefaultErrorMessageType.of("1016", MIN_ITEMS)),
+            (MIN_LENGTH, DefaultErrorMessageType.of("1017", MIN_LENGTH)),
+            (MIN_PROPERTIES, DefaultErrorMessageType.of("1018", MIN_PROPERTIES)),
+            (MINIMUM, DefaultErrorMessageType.of("1015", MINIMUM)),
+            (MULTIPLE_OF, DefaultErrorMessageType.of("1019", MULTIPLE_OF)),
+            (NOT_ALLOWED, DefaultErrorMessageType.of("1033", NOT_ALLOWED)),
+            (NOT, DefaultErrorMessageType.of("1020", NOT)),
+            (ONE_OF, DefaultErrorMessageType.of("1022", ONE_OF)),
+            (PATTERN_PROPERTIES, DefaultErrorMessageType.of("1024", PATTERN_PROPERTIES)),
+            (PATTERN, DefaultErrorMessageType.of("1023", PATTERN)),
+            (PREFIX_ITEMS, DefaultErrorMessageType.of("1048", PREFIX_ITEMS)),
+            (PROPERTIES, DefaultErrorMessageType.of("1025", PROPERTIES)),
+            (PROPERTY_NAMES, DefaultErrorMessageType.of("1044", PROPERTY_NAMES)),
+            (READ_ONLY, DefaultErrorMessageType.of("1032", READ_ONLY)),
+            (RECURSIVE_REF, DefaultErrorMessageType.of("1050", RECURSIVE_REF)),
+            (REF, DefaultErrorMessageType.of("1026", REF)),
+            (REQUIRED, DefaultErrorMessageType.of("1028", REQUIRED)),
+            (TRUE, DefaultErrorMessageType.of("1040", TRUE)),
+            (TYPE, DefaultErrorMessageType.of("1029", TYPE)),
+            (UNEVALUATED_ITEMS, DefaultErrorMessageType.of("1021", UNEVALUATED_ITEMS)),
+            (UNEVALUATED_PROPERTIES, DefaultErrorMessageType.of("1047", UNEVALUATED_PROPERTIES)),
+            (UNION_TYPE, DefaultErrorMessageType.of("1030", UNION_TYPE)),
+            (UNIQUE_ITEMS, DefaultErrorMessageType.of("1031", UNIQUE_ITEMS)),
+            (WRITE_ONLY, DefaultErrorMessageType.of("1027", WRITE_ONLY))
+        ]
+    )
+
+    public static func getErrorMessageType(name: String): ErrorMessageType {
+        return NAME_TO_ERROR_CODE_MAP[name]
+    }
 }

@@ -9,17 +9,19 @@ import std.collection.HashMap
 
 public class DiscriminatorValidator <: BaseJsonValidator {
     public static let newInstance: ValidatorFactory = {
-        typeCode => {
-            schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => DiscriminatorValidator(
-                typeCode,
-                schemaLocation,
-                evaluationPath,
-                schemaNode,
-                parentSchema,
-                validationContext
-            )
-        }
+        schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => DiscriminatorValidator(
+            ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.DISCRIMINATOR),
+            schemaLocation,
+            evaluationPath,
+            schemaNode,
+            parentSchema,
+            validationContext
+        )
     }
+    public static let validatorKeyword = ValidatorKeyword(
+        ValidatorTypeCodeValues.DISCRIMINATOR,
+        newInstance
+    )
 
     private let propertyName: String
     private let mapping: Map<String, String>
@@ -27,14 +29,15 @@ public class DiscriminatorValidator <: BaseJsonValidator {
     // cjlint-ignore -start !G.FUN.02
     // cjlint-ignore -start !G.FUN.01
     public init(
-        typeCode: ValidatorTypeCode,
+        errorMessageType: ErrorMessageType,
         schemaLocation: SchemaLocation,
         evaluationPath: JsonNodePath,
         schemaNode: JsonValue,
         parentSchema: ?JsonSchema,
         validationContext: ValidationContext
     ) {
-        super(schemaLocation, evaluationPath, schemaNode, parentSchema, typeCode, validationContext)
+        super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, validatorKeyword,
+            validationContext)
 
         var foundPropertyName = ""
         let foundMapping = HashMap<String, String>()

@@ -10,30 +10,32 @@ public class ReadOnlyValidator <: BaseJsonValidator {
     private static let LOGGER: Logger = getGlobalLogger()
 
     public static let newInstance: ValidatorFactory = {
-        typeCode => {
-            schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => ReadOnlyValidator(
-                typeCode,
-                schemaLocation,
-                evaluationPath,
-                schemaNode,
-                parentSchema,
-                validationContext
-            )
-        }
+        schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => ReadOnlyValidator(
+            ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.READ_ONLY),
+            schemaLocation,
+            evaluationPath,
+            schemaNode,
+            parentSchema,
+            validationContext
+        )
     }
-
+    public static let validatorKeyword = ValidatorKeyword(
+        ValidatorTypeCodeValues.READ_ONLY,
+        newInstance
+    )
     private let readOnly: Bool
 
     // cjlint-ignore -start !G.FUN.02
     public init(
-        typeCode: ValidatorTypeCode,
+        errorMessageType: ErrorMessageType,
         schemaLocation: SchemaLocation,
         evaluationPath: JsonNodePath,
         schemaNode: JsonValue,
         parentSchema: ?JsonSchema,
         validationContext: ValidationContext
     ) {
-        super(schemaLocation, evaluationPath, schemaNode, parentSchema, typeCode, validationContext)
+        super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, validatorKeyword,
+            validationContext)
 
         readOnly = validationContext.getConfig().isReadOnly()
         LOGGER.debug("Loaded ReadOnlyValidator for property ${parentSchema?.toString() ?? ""} as read mode", [])
@@ -50,11 +52,12 @@ public class ReadOnlyValidator <: BaseJsonValidator {
         let result = HashSet<ValidationMessage>()
 
         if (readOnly) {
-            result.add(message()
-                .setInstanceNode(node)
-                .setInstanceLocation(instanceLocation)
-                .setFailFast(executionContext.isFailFast())
-                .build())
+            result.add(
+                message()
+                    .setInstanceNode(node)
+                    .setInstanceLocation(instanceLocation)
+                    .setFailFast(executionContext.isFailFast())
+                    .build())
         }
 
         return result

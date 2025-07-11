@@ -144,7 +144,7 @@ public class MinPropertiesValidatorTest {
 
         // Should not throw, but should default to 0
         let validator = MinPropertiesValidator(
-            ValidatorTypeCode.MIN_PROPERTIES,
+            ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.MIN_PROPERTIES),
             TEST_SCHEMA_LOCATION,
             TEST_EVALUATION_PATH,
             nonIntegerSchema,
@@ -167,7 +167,7 @@ public class MinPropertiesValidatorTest {
         let config = SchemaValidatorsConfig.builder().build()
         let validationContext = ValidationContext(metaSchema, jsonSchemaFactory, config)
 
-        let validator = MinPropertiesValidator.newInstance(ValidatorTypeCode.MIN_PROPERTIES)(
+        let validator = MinPropertiesValidator.newInstance(
             TEST_SCHEMA_LOCATION,
             TEST_EVALUATION_PATH,
             schemaNode,
@@ -365,7 +365,7 @@ public class MinPropertiesValidatorTest {
         let config = SchemaValidatorsConfig.builder().build()
         let validationContext = ValidationContext(metaSchema, jsonSchemaFactory, config)
         return MinPropertiesValidator(
-            ValidatorTypeCode.MIN_PROPERTIES,
+            ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.MIN_PROPERTIES),
             TEST_SCHEMA_LOCATION,
             TEST_EVALUATION_PATH,
             schemaNode,

@@ -10,18 +10,19 @@ public class MaximumValidator <: BaseNumericCompareValidator {
     private let excludeEqual: Bool
 
     public static let newInstance: ValidatorFactory = {
-        typeCode => {
-            schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => MaximumValidator(
-                typeCode,
-                schemaLocation,
-                evaluationPath,
-                schemaNode,
-                parentSchema,
-                validationContext
-            )
-        }
+        schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => MaximumValidator(
+            ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.MAXIMUM),
+            schemaLocation,
+            evaluationPath,
+            schemaNode,
+            parentSchema,
+            validationContext
+        )
     }
-
+    public static let validatorKeyword = ValidatorKeyword(
+        ValidatorTypeCodeValues.MAXIMUM,
+        newInstance
+    )
     // cjlint-ignore -start !G.FUN.01
     /**
      * Creates a new MaximumValidator.
@@ -35,14 +36,15 @@ public class MaximumValidator <: BaseNumericCompareValidator {
      * @throws JsonSchemaException if the schema node is not a number
      */
     public init(
-        typeCode: ValidatorTypeCode,
+        errorMessageType: ErrorMessageType,
         schemaLocation: SchemaLocation,
         evaluationPath: JsonNodePath,
         schemaNode: JsonValue,
         parentSchema: ?JsonSchema,
         validationContext: ValidationContext
     ) {
-        super(typeCode, schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext)
+        super(errorMessageType, validatorKeyword, schemaLocation, evaluationPath, schemaNode, parentSchema,
+            validationContext)
         if (!schemaNode.isJsNumber()) {
             throw JsonSchemaException("maximum value is not a number")
         }

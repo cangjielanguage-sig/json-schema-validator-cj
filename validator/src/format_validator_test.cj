@@ -227,7 +227,8 @@ public class FormatValidatorTest {
             parentSchema,
             validationContext,
             Option.None, // No actual format implementation
-            ValidatorTypeCode.FORMAT
+            ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.FORMAT),
+            FormatValidator.validatorKeyword
         )
     }
 }

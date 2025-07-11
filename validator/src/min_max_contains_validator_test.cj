@@ -325,7 +325,7 @@ public class MinMaxContainsValidatorTest {
         let config = SchemaValidatorsConfig.builder().build()
         let validationContext = ValidationContext(metaSchema, jsonSchemaFactory, config)
 
-        let validator = MinMaxContainsValidator.newInstance(ValidatorTypeCode.CONTAINS)(
+        let validator = MinMaxContainsValidator.newInstance(
             TEST_SCHEMA_LOCATION,
             TEST_EVALUATION_PATH,
             schemaNode,
@@ -382,7 +382,7 @@ public class MinMaxContainsValidatorTest {
         let config = SchemaValidatorsConfig.builder().build()
         let validationContext = ValidationContext(metaSchema, jsonSchemaFactory, config)
         return MinMaxContainsValidator(
-            ValidatorTypeCode.CONTAINS,
+            ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.MAX_CONTAINS),
             TEST_SCHEMA_LOCATION,
             TEST_EVALUATION_PATH,
             JsonString("contains schema"),
@@ -410,7 +410,7 @@ public class MinMaxContainsValidatorTest {
         )
 
         return MinMaxContainsValidator(
-            ValidatorTypeCode.CONTAINS,
+            ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.MAX_CONTAINS),
             TEST_SCHEMA_LOCATION,
             TEST_EVALUATION_PATH,
             JsonString("contains schema"),
