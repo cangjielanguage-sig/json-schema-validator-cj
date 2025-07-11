@@ -9,35 +9,36 @@ import stdx.log.Logger
 import stdx.log.getGlobalLogger
 
 public class UnionTypeValidator <: BaseJsonValidator {
-
     private static let LOGGER: Logger = getGlobalLogger()
 
     public static let newInstance: ValidatorFactory = {
-        typeCode => {
-            schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => UnionTypeValidator(
-                typeCode,
-                schemaLocation,
-                evaluationPath,
-                schemaNode,
-                parentSchema,
-                validationContext
-            )
-        }
+        schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => UnionTypeValidator(
+            ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.UNION_TYPE),
+            schemaLocation,
+            evaluationPath,
+            schemaNode,
+            parentSchema,
+            validationContext
+        )
     }
-
+    public static let validatorKeyword = ValidatorKeyword(
+        ValidatorTypeCodeValues.UNION_TYPE,
+        newInstance
+    )
     private let schemas: Array<JsonValidator>
     private let error: String
 
     // cjlint-ignore -start !G.FUN.02
     public init(
-        typeCode: ValidatorTypeCode,
+        errorMessageType: ErrorMessageType,
         schemaLocation: SchemaLocation,
         evaluationPath: JsonNodePath,
         schemaNode: JsonValue,
         parentSchema: ?JsonSchema,
         validationContext: ValidationContext
     ) {
-        super(schemaLocation, evaluationPath, schemaNode, parentSchema, typeCode, validationContext)
+        super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, validatorKeyword,
+            validationContext)
 
         let errorBuilder = StringBuilder()
         errorBuilder.append('[')

@@ -46,8 +46,7 @@ public class MaxPropertiesValidatorTest {
             createObject([("prop1", "value1"), ("prop2", "value2"), ("prop3", "value3")]), // 3 properties
             createObject([("prop1", "value1"), ("prop2", "value2"), ("prop3", "value3"), ("prop4", "value4")]), // 4 properties
             createObject(
-                [("prop1", "value1"), ("prop2", "value2"), ("prop3", "value3"), ("prop4", "value4"), ("prop5", "value5")]
-            ) // 5 properties
+                [("prop1", "value1"), ("prop2", "value2"), ("prop3", "value3"), ("prop4", "value4"), ("prop5", "value5")]) // 5 properties
         ]
 
         for (obj in invalidObjects) {
@@ -144,7 +143,7 @@ public class MaxPropertiesValidatorTest {
 
         // Should not throw, but should default to Int.Max
         let validator = MaxPropertiesValidator(
-            ValidatorTypeCode.MAX_PROPERTIES,
+            ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.MAX_PROPERTIES),
             TEST_SCHEMA_LOCATION,
             TEST_EVALUATION_PATH,
             nonIntegerSchema,
@@ -167,7 +166,7 @@ public class MaxPropertiesValidatorTest {
         let config = SchemaValidatorsConfig.builder().build()
         let validationContext = ValidationContext(metaSchema, jsonSchemaFactory, config)
 
-        let validator = MaxPropertiesValidator.newInstance(ValidatorTypeCode.MAX_PROPERTIES)(
+        let validator = MaxPropertiesValidator.newInstance(
             TEST_SCHEMA_LOCATION,
             TEST_EVALUATION_PATH,
             schemaNode,
@@ -331,7 +330,7 @@ public class MaxPropertiesValidatorTest {
         let config = SchemaValidatorsConfig.builder().build()
         let validationContext = ValidationContext(metaSchema, jsonSchemaFactory, config)
         return MaxPropertiesValidator(
-            ValidatorTypeCode.MAX_PROPERTIES,
+            ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.MAX_PROPERTIES),
             TEST_SCHEMA_LOCATION,
             TEST_EVALUATION_PATH,
             schemaNode,

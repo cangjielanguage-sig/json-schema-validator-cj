@@ -218,7 +218,7 @@ public class MinimumValidatorTest {
         let validationContext = ValidationContext(metaSchema, jsonSchemaFactory, config)
         @AssertThrows[JsonSchemaException]({
             let validator = MinimumValidator(
-                ValidatorTypeCode.MINIMUM,
+                ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.MINIMUM),
                 TEST_SCHEMA_LOCATION,
                 TEST_EVALUATION_PATH,
                 nonNumericSchema,
@@ -238,7 +238,7 @@ public class MinimumValidatorTest {
         let config = SchemaValidatorsConfig.builder().build()
         let validationContext = ValidationContext(metaSchema, jsonSchemaFactory, config)
 
-        let validator = MinimumValidator.newInstance(ValidatorTypeCode.MINIMUM)(
+        let validator = MinimumValidator.newInstance(
             TEST_SCHEMA_LOCATION,
             TEST_EVALUATION_PATH,
             schemaNode,
@@ -425,7 +425,7 @@ public class MinimumValidatorTest {
         let config = SchemaValidatorsConfig.builder().typeLoose(true).build()
         let validationContext = ValidationContext(metaSchema, jsonSchemaFactory, config)
         return MinimumValidator(
-            ValidatorTypeCode.MINIMUM,
+            ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.MINIMUM),
             TEST_SCHEMA_LOCATION,
             TEST_EVALUATION_PATH,
             schemaNode,
@@ -453,7 +453,7 @@ public class MinimumValidatorTest {
         )
 
         return MinimumValidator(
-            ValidatorTypeCode.MINIMUM,
+            ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.MINIMUM),
             TEST_SCHEMA_LOCATION,
             TEST_EVALUATION_PATH,
             schemaNode,

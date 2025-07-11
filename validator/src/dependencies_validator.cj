@@ -15,32 +15,34 @@ public class DependenciesValidator <: BaseJsonValidator {
     private static let LOGGER: Logger = getGlobalLogger()
 
     public static let newInstance: ValidatorFactory = {
-        typeCode => {
-            schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => DependenciesValidator(
-                typeCode,
-                schemaLocation,
-                evaluationPath,
-                schemaNode,
-                parentSchema,
-                validationContext
-            )
-        }
+        schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => DependenciesValidator(
+            ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.DEPENDENCIES),
+            schemaLocation,
+            evaluationPath,
+            schemaNode,
+            parentSchema,
+            validationContext
+        )
     }
-
+    public static let validatorKeyword = ValidatorKeyword(
+        ValidatorTypeCodeValues.DEPENDENCIES,
+        newInstance
+    )
     private let propertyDeps: HashMap<String, ArrayList<String>> = HashMap<String, ArrayList<String>>()
     private let schemaDeps: HashMap<String, JsonSchema> = HashMap<String, JsonSchema>()
 
     // cjlint-ignore -start !G.FUN.02
     // cjlint-ignore -start !G.FUN.01
     public init(
-        typeCode: ValidatorTypeCode,
+        errorMessageType: ErrorMessageType,
         schemaLocation: SchemaLocation,
         evaluationPath: JsonNodePath,
         schemaNode: JsonValue,
         parentSchema: ?JsonSchema,
         validationContext: ValidationContext
     ) {
-        super(schemaLocation, evaluationPath, schemaNode, parentSchema, typeCode, validationContext)
+        super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, validatorKeyword,
+            validationContext)
 
         if (schemaNode.isJsObject()) {
             let schemaObject = schemaNode.asObject()

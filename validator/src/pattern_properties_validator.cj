@@ -22,27 +22,29 @@ public class PatternPropertiesValidator <: BaseJsonValidator {
     private var hasUnevaluatedPropertiesValidatorFlag: ?Bool = None
 
     public static let newInstance: ValidatorFactory = {
-        typeCode => {
-            schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => PatternPropertiesValidator(
-                typeCode,
-                schemaLocation,
-                evaluationPath,
-                schemaNode,
-                parentSchema,
-                validationContext
-            )
-        }
+        schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => PatternPropertiesValidator(
+            ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.PATTERN_PROPERTIES),
+            schemaLocation,
+            evaluationPath,
+            schemaNode,
+            parentSchema,
+            validationContext
+        )
     }
-
+    public static let validatorKeyword = ValidatorKeyword(
+        ValidatorTypeCodeValues.PATTERN_PROPERTIES,
+        newInstance
+    )
     public init(
-        typeCode: ValidatorTypeCode,
+        errorMessageType: ErrorMessageType,
         schemaLocation: SchemaLocation,
         evaluationPath: JsonNodePath,
         schemaNode: JsonValue,
         parentSchema: ?JsonSchema,
         validationContext: ValidationContext
     ) {
-        super(schemaLocation, evaluationPath, schemaNode, parentSchema, typeCode, validationContext)
+        super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, validatorKeyword,
+            validationContext)
 
         if (!schemaNode.isJsObject()) {
             throw JsonSchemaException("patternProperties must be an object node")

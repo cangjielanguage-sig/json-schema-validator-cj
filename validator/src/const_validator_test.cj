@@ -140,7 +140,7 @@ public class ConstValidatorTest {
         let config = SchemaValidatorsConfig.builder().build()
         let validationContext = ValidationContext(metaSchema, jsonSchemaFactory, config)
 
-        let validator = ConstValidator.newInstance(ValidatorTypeCode.CONST)(
+        let validator = ConstValidator.newInstance(
             TEST_SCHEMA_LOCATION,
             TEST_EVALUATION_PATH,
             schemaNode,
@@ -190,7 +190,7 @@ public class ConstValidatorTest {
         let config = SchemaValidatorsConfig.builder().build()
         let validationContext = ValidationContext(metaSchema, jsonSchemaFactory, config)
         return ConstValidator(
-            ValidatorTypeCode.CONST,
+            ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.CONST),
             TEST_SCHEMA_LOCATION,
             TEST_EVALUATION_PATH,
             schemaNode,

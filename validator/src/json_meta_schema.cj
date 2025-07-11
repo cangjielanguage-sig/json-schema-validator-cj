@@ -180,12 +180,16 @@ public class JsonMetaSchema {
             if (validationContext.getConfig().isNullableKeywordEnabled() && keywordStr == "nullable") {
                 return Option<JsonValidator>.None
             }
-            // TODO this code cause circular dependency union_type_validator.cj and validator_type_code.cj might have file circular dependency
-            // if (ValidatorTypeCodeValues.DISCRIMINATOR == keywordStr && 
-            //     validationContext.getConfig().isDiscriminatorKeywordEnabled()) {
-            //     return ValidatorTypeCode.DISCRIMINATOR.newValidator(schemaLocation, evaluationPath, schemaNode,
-            //         parentSchema, validationContext)
-            // }
+            if (ValidatorTypeCodeValues.DISCRIMINATOR == keywordStr &&
+                validationContext.getConfig().isDiscriminatorKeywordEnabled()) {
+                return DiscriminatorValidator.newInstance(
+                    schemaLocation,
+                    evaluationPath,
+                    schemaNode,
+                    parentSchema,
+                    validationContext
+                )
+            }
 
             keyword = if (let Some(factory) <- this._builder._unknownKeywordFactory) {
                 factory.getKeyword(keywordStr, validationContext)
@@ -239,7 +243,7 @@ public class JsonMetaSchemaBuilder {
 
         for ((keywordName, keyword) in keywords) {
             if (ValidatorTypeCodeValues.FORMAT == keywordName) {
-                if (!(keyword is FormatKeyword) && !(ValidatorTypeCode.FORMAT == keyword)) {
+                if (!(keyword is FormatKeyword) && !(FormatValidator.validatorKeyword == keyword)) {
                     throw IllegalArgumentException(
                         "Overriding the keyword 'format' is not supported. Use the formatKeywordFactory and extend the FormatKeyword.")
                 }

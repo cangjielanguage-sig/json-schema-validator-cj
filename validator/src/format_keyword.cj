@@ -12,11 +12,11 @@ public class FormatKeyword <: Keyword {
     private let formats: Map<String, Format>
 
     public init(formats: Map<String, Format>) {
-        this(ValidatorTypeCode.FORMAT, formats)
+        this(ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.FORMAT), formats)
     }
 
-    public init(validatorTypeCode: ValidatorTypeCode, formats: Map<String, Format>) {
-        this(validatorTypeCode.getValue(), validatorTypeCode, formats)
+    public init(errorMessageType: ErrorMessageType, formats: Map<String, Format>) {
+        this(errorMessageType.getErrorCodeValue(), errorMessageType, formats)
     }
 
     public init(value: String, errorMessageType: ErrorMessageType, formats: Map<String, Format>) {

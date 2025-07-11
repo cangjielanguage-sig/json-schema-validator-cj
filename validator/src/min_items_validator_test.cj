@@ -214,7 +214,7 @@ public class MinItemsValidatorTest {
 
         // Should not throw, but should default to 0
         let validator = MinItemsValidator(
-            ValidatorTypeCode.MIN_ITEMS,
+            ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.MIN_ITEMS),
             TEST_SCHEMA_LOCATION,
             TEST_EVALUATION_PATH,
             nonIntegerSchema,
@@ -237,7 +237,7 @@ public class MinItemsValidatorTest {
         let config = SchemaValidatorsConfig.builder().build()
         let validationContext = ValidationContext(metaSchema, jsonSchemaFactory, config)
 
-        let validator = MinItemsValidator.newInstance(ValidatorTypeCode.MIN_ITEMS)(
+        let validator = MinItemsValidator.newInstance(
             TEST_SCHEMA_LOCATION,
             TEST_EVALUATION_PATH,
             schemaNode,
@@ -372,7 +372,7 @@ public class MinItemsValidatorTest {
         let config = SchemaValidatorsConfig.builder().build()
         let validationContext = ValidationContext(metaSchema, jsonSchemaFactory, config)
         return MinItemsValidator(
-            ValidatorTypeCode.MIN_ITEMS,
+            ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.MIN_ITEMS),
             TEST_SCHEMA_LOCATION,
             TEST_EVALUATION_PATH,
             schemaNode,
@@ -389,7 +389,7 @@ public class MinItemsValidatorTest {
         let config = SchemaValidatorsConfig.builder().typeLoose(true).build()
         let validationContext = ValidationContext(metaSchema, jsonSchemaFactory, config)
         return MinItemsValidator(
-            ValidatorTypeCode.MIN_ITEMS,
+            ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.MIN_ITEMS),
             TEST_SCHEMA_LOCATION,
             TEST_EVALUATION_PATH,
             schemaNode,

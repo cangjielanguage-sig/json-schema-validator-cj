@@ -5,28 +5,30 @@ import std.collection.Set
 
 public class ContentMediaTypeValidator <: BaseJsonValidator {
     public static let newInstance: ValidatorFactory = {
-        typeCode => {
-            schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => ContentMediaTypeValidator(
-                typeCode,
-                schemaLocation,
-                evaluationPath,
-                schemaNode,
-                parentSchema,
-                validationContext
-            )
-        }
+        schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => ContentMediaTypeValidator(
+            ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.CONTENT_MEDIA_TYPE),
+            schemaLocation,
+            evaluationPath,
+            schemaNode,
+            parentSchema,
+            validationContext
+        )
     }
-
+    public static let validatorKeyword = ValidatorKeyword(
+        ValidatorTypeCodeValues.CONTENT_MEDIA_TYPE,
+        newInstance
+    )
     // cjlint-ignore -start !G.FUN.02
     public init(
-        typeCode: ValidatorTypeCode,
+        errorMessageType: ErrorMessageType,
         schemaLocation: SchemaLocation,
         evaluationPath: JsonNodePath,
         schemaNode: JsonValue,
         parentSchema: ?JsonSchema,
         validationContext: ValidationContext
     ) {
-        super(schemaLocation, evaluationPath, schemaNode, parentSchema, typeCode, validationContext)
+        super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, validatorKeyword,
+            validationContext)
     }
     // cjlint-ignore -end !G.FUN.02
 
@@ -40,4 +42,4 @@ public class ContentMediaTypeValidator <: BaseJsonValidator {
         throw Exception("TODO: Not implemented")
     }
     // cjlint-ignore -end !G.FUN.02
-} 
+}

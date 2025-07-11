@@ -11,12 +11,13 @@ public class FormatValidator <: BaseFormatJsonValidator & JsonValidator {
     private static let LOGGER: Logger = getGlobalLogger()
 
     public static let newInstance: ValidatorFactory = {
-        typeCode => {
-            schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => throw UnsupportedException(
-                "Use FormatKeyword instead")
-        }
+        schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => throw UnsupportedException(
+            "Use FormatKeyword instead")
     }
-
+    public static let validatorKeyword = ValidatorKeyword(
+        ValidatorTypeCodeValues.FORMAT,
+        newInstance
+    )
     private let format: ?Format
 
     public init(
@@ -26,11 +27,10 @@ public class FormatValidator <: BaseFormatJsonValidator & JsonValidator {
         parentSchema: JsonSchema,
         validationContext: ValidationContext,
         format: ?Format,
-        errorMessageType: ErrorMessageType,
-        keyword: Keyword
+        errorMessageType: ErrorMessageType
     ) {
-        super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, keyword, validationContext)
-        this.format = format
+        this(schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext, format, errorMessageType,
+            validatorKeyword)
     }
 
     public init(
@@ -40,9 +40,11 @@ public class FormatValidator <: BaseFormatJsonValidator & JsonValidator {
         parentSchema: JsonSchema,
         validationContext: ValidationContext,
         format: ?Format,
-        typeCode: ValidatorTypeCode
+        errorMessageType: ErrorMessageType,
+        keyword: ?Keyword
     ) {
-        this(schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext, format, typeCode, typeCode)
+        super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, keyword, validationContext)
+        this.format = format
     }
 
     /**

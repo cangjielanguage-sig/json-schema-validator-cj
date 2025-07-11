@@ -212,7 +212,8 @@ public class ExclusiveMinimumValidatorTest {
 
         // cjlint-ignore -start !G.OTH.03
         let metaSchema = JsonMetaSchemaBuilder("https://json-schema.org/draft/2020-12/schema").build()
-        let jsonSchemaFactory = JsonSchemaFactory.builder()
+        let jsonSchemaFactory = JsonSchemaFactory
+            .builder()
             .defaultMetaSchemaIri("https://json-schema.org/draft/2020-12/schema")
             .metaSchema(metaSchema)
             .build()
@@ -221,7 +222,7 @@ public class ExclusiveMinimumValidatorTest {
         let validationContext = ValidationContext(metaSchema, jsonSchemaFactory, config)
         @AssertThrows[JsonSchemaException]({
             let validator = ExclusiveMinimumValidator(
-                ValidatorTypeCode.EXCLUSIVE_MINIMUM,
+                ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.EXCLUSIVE_MINIMUM),
                 TEST_SCHEMA_LOCATION,
                 TEST_EVALUATION_PATH,
                 nonNumericSchema,
@@ -236,7 +237,8 @@ public class ExclusiveMinimumValidatorTest {
         let schemaNode = JsonInt(50)
         // cjlint-ignore -start !G.OTH.03
         let metaSchema = JsonMetaSchemaBuilder("https://json-schema.org/draft/2020-12/schema").build()
-        let jsonSchemaFactory = JsonSchemaFactory.builder()
+        let jsonSchemaFactory = JsonSchemaFactory
+            .builder()
             .defaultMetaSchemaIri("https://json-schema.org/draft/2020-12/schema")
             .metaSchema(metaSchema)
             .build()
@@ -244,7 +246,7 @@ public class ExclusiveMinimumValidatorTest {
         let config = SchemaValidatorsConfig.builder().build()
         let validationContext = ValidationContext(metaSchema, jsonSchemaFactory, config)
 
-        let validator = ExclusiveMinimumValidator.newInstance(ValidatorTypeCode.EXCLUSIVE_MINIMUM)(
+        let validator = ExclusiveMinimumValidator.newInstance(
             TEST_SCHEMA_LOCATION,
             TEST_EVALUATION_PATH,
             schemaNode,
@@ -358,7 +360,8 @@ public class ExclusiveMinimumValidatorTest {
     private func createValidator(schemaNode: JsonValue): ExclusiveMinimumValidator {
         // cjlint-ignore -start !G.OTH.03
         let metaSchema = JsonMetaSchemaBuilder("https://json-schema.org/draft/2020-12/schema").build()
-        let jsonSchemaFactory = JsonSchemaFactory.builder()
+        let jsonSchemaFactory = JsonSchemaFactory
+            .builder()
             .defaultMetaSchemaIri("https://json-schema.org/draft/2020-12/schema")
             .metaSchema(metaSchema)
             .build()
@@ -366,7 +369,7 @@ public class ExclusiveMinimumValidatorTest {
         let config = SchemaValidatorsConfig.builder().typeLoose(true).build()
         let validationContext = ValidationContext(metaSchema, jsonSchemaFactory, config)
         return ExclusiveMinimumValidator(
-            ValidatorTypeCode.EXCLUSIVE_MINIMUM,
+            ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.EXCLUSIVE_MINIMUM),
             TEST_SCHEMA_LOCATION,
             TEST_EVALUATION_PATH,
             schemaNode,

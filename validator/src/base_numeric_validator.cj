@@ -21,10 +21,11 @@ public abstract class BaseNumericValidator <: BaseJsonValidator {
         evaluationPath: JsonNodePath,
         schemaNode: JsonValue,
         parentSchema: ?JsonSchema,
-        typeCode: ValidatorTypeCode,
+        errorMessageType: ErrorMessageType,
+        keyword: Keyword,
         validationContext: ValidationContext
     ) {
-        super(schemaLocation, evaluationPath, schemaNode, parentSchema, typeCode, validationContext)
+        super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, keyword, validationContext)
         // Extract threshold values from schema node
         if (!schemaNode.isJsNumber()) {
             this.schemaThresholdInt = 0

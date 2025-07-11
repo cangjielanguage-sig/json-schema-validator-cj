@@ -7,7 +7,6 @@ import std.regex.Regex
  * TODO: Implement STUB
  */
 public open class EmailValidator {
-
     public init(allowLocal: Bool, allowTld: Bool) {
     }
 

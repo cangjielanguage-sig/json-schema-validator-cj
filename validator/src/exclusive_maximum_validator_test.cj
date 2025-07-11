@@ -217,7 +217,7 @@ public class ExclusiveMaximumValidatorTest {
         let validationContext = ValidationContext(metaSchema, jsonSchemaFactory, config)
         @AssertThrows[JsonSchemaException]({
             let validator = ExclusiveMaximumValidator(
-                ValidatorTypeCode.EXCLUSIVE_MAXIMUM,
+                ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.EXCLUSIVE_MAXIMUM),
                 TEST_SCHEMA_LOCATION,
                 TEST_EVALUATION_PATH,
                 nonNumericSchema,
@@ -237,7 +237,7 @@ public class ExclusiveMaximumValidatorTest {
         let config = SchemaValidatorsConfig.builder().build()
         let validationContext = ValidationContext(metaSchema, jsonSchemaFactory, config)
 
-        let validator = ExclusiveMaximumValidator.newInstance(ValidatorTypeCode.EXCLUSIVE_MAXIMUM)(
+        let validator = ExclusiveMaximumValidator.newInstance(
             TEST_SCHEMA_LOCATION,
             TEST_EVALUATION_PATH,
             schemaNode,
@@ -270,7 +270,7 @@ public class ExclusiveMaximumValidatorTest {
         let config = SchemaValidatorsConfig.builder().typeLoose(true).build()
         let validationContext = ValidationContext(metaSchema, jsonSchemaFactory, config)
         return ExclusiveMaximumValidator(
-            ValidatorTypeCode.EXCLUSIVE_MAXIMUM,
+            ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.EXCLUSIVE_MAXIMUM),
             TEST_SCHEMA_LOCATION,
             TEST_EVALUATION_PATH,
             schemaNode,

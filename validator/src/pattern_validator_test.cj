@@ -24,7 +24,7 @@ public class PatternValidatorTest {
         let validationContext = ValidationContext(metaSchema, jsonSchemaFactory, config)
 
         return PatternValidator(
-            ValidatorTypeCode.PATTERN,
+            ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.PATTERN),
             TEST_SCHEMA_LOCATION,
             TEST_EVALUATION_PATH,
             schemaNode,
@@ -240,7 +240,7 @@ public class PatternValidatorTest {
 
         @AssertThrows[JsonSchemaException]({
             let validator = PatternValidator(
-                ValidatorTypeCode.PATTERN,
+                ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.PATTERN),
                 TEST_SCHEMA_LOCATION,
                 TEST_EVALUATION_PATH,
                 schemaNode,
@@ -260,7 +260,7 @@ public class PatternValidatorTest {
 
         // Should not throw, but pattern should be None
         let validator = PatternValidator(
-            ValidatorTypeCode.PATTERN,
+            ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.PATTERN),
             TEST_SCHEMA_LOCATION,
             TEST_EVALUATION_PATH,
             schemaNode,
@@ -284,7 +284,7 @@ public class PatternValidatorTest {
             @Assert(message.getInstanceLocation(), TEST_INSTANCE_LOCATION)
             @Assert(message.getSchemaLocation(), TEST_SCHEMA_LOCATION)
             @Assert(message.getEvaluationPath(), TEST_EVALUATION_PATH)
-            @Assert(message.getType(), ValidatorTypeCode.PATTERN.getValue())
+            @Assert(message.getType(), ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.PATTERN).getErrorCodeValue())
         }
     }
 
@@ -296,7 +296,7 @@ public class PatternValidatorTest {
         let config = SchemaValidatorsConfig.builder().build()
         let validationContext = ValidationContext(metaSchema, jsonSchemaFactory, config)
 
-        let validator = PatternValidator.newInstance(ValidatorTypeCode.PATTERN)(
+        let validator = PatternValidator.newInstance(
             TEST_SCHEMA_LOCATION,
             TEST_EVALUATION_PATH,
             schemaNode,

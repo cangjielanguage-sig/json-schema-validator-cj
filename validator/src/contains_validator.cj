@@ -21,28 +21,30 @@ public class ContainsValidator <: BaseJsonValidator {
     private var hasUnevaluatedItemsValidatorCached: ?Bool = None
 
     public static let newInstance: ValidatorFactory = {
-        typeCode => {
-            schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => ContainsValidator(
-                typeCode,
-                schemaLocation,
-                evaluationPath,
-                schemaNode,
-                parentSchema,
-                validationContext
-            )
-        }
+        schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => ContainsValidator(
+            ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.CONTAINS),
+            schemaLocation,
+            evaluationPath,
+            schemaNode,
+            parentSchema,
+            validationContext
+        )
     }
-
+    public static let validatorKeyword = ValidatorKeyword(
+        ValidatorTypeCodeValues.CONTAINS,
+        newInstance
+    )
     // cjlint-ignore -start !G.FUN.02
     public init(
-        typeCode: ValidatorTypeCode,
+        errorMessageType: ErrorMessageType,
         schemaLocation: SchemaLocation,
         evaluationPath: JsonNodePath,
         schemaNode: JsonValue,
         parentSchema: ?JsonSchema,
         validationContext: ValidationContext
     ) {
-        super(schemaLocation, evaluationPath, schemaNode, parentSchema, typeCode, validationContext)
+        super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, validatorKeyword,
+            validationContext)
 
         // Draft 6 added the contains keyword but maxContains and minContains first
         // appeared in Draft 2019-09 so the semantics of the validation changes slightly.
@@ -132,22 +134,16 @@ public class ContainsValidator <: BaseJsonValidator {
             if (let Some(minValue) <- min) {
                 m = minValue
             }
-
+            let validatorType = if (isMinV201909) {
+                ValidatorTypeCodeValues.MIN_CONTAINS
+            } else {
+                ValidatorTypeCodeValues.CONTAINS
+            }
             if (actual < m) {
-                let validatorType = if (isMinV201909) {
-                    ValidatorTypeCode.MIN_CONTAINS
-                } else {
-                    ValidatorTypeCode.CONTAINS
-                }
                 results = boundsViolated(validatorType, executionContext.isFailFast(), node, instanceLocation, m)
             }
 
             if (let Some(maxValue) <- max && actual > maxValue) {
-                let validatorType = if (isMinV201909) {
-                    ValidatorTypeCode.MAX_CONTAINS
-                } else {
-                    ValidatorTypeCode.CONTAINS
-                }
                 results = boundsViolated(validatorType, executionContext.isFailFast(), node, instanceLocation, maxValue)
             }
         }
@@ -223,18 +219,14 @@ public class ContainsValidator <: BaseJsonValidator {
     }
 
     private func boundsViolated(
-        validatorTypeCode: ValidatorTypeCode,
+        validatorType: String,
         failFast: Bool,
         instanceNode: JsonValue,
         instanceLocation: JsonNodePath,
         bounds: Int64
     ): Set<ValidationMessage> {
-        var messageKey = "contains"
-        if (ValidatorTypeCode.MIN_CONTAINS == validatorTypeCode) {
-            messageKey = CONTAINS_MIN
-        } else if (ValidatorTypeCode.MAX_CONTAINS == validatorTypeCode) {
-            messageKey = CONTAINS_MAX
-        }
+        let errorMessageType = ValidatorTypeCodeValues.getErrorMessageType(validatorType)
+        let messageKey = errorMessageType.getErrorCodeValue()
 
         return HashSet<ValidationMessage>(
             message()
@@ -243,8 +235,8 @@ public class ContainsValidator <: BaseJsonValidator {
                 .setMessageKey(messageKey)
                 .setFailFast(failFast)
                 .setArguments([bounds.toString(), schema?.getSchemaNode().toString()])
-                .setCode(validatorTypeCode.getErrorCode())
-                .setType(validatorTypeCode.getValue())
+                .setCode(errorMessageType.getErrorCode())
+                .setType(messageKey)
                 .build())
     }
 

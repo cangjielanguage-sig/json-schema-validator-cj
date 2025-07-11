@@ -83,7 +83,7 @@ public class IfValidatorTest {
         let ifSchemaNode = JsonValue.fromStr("{\"const\":\"false\"}")
 
         return IfValidator(
-            ValidatorTypeCode.IF_THEN_ELSE,
+            ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.IF),
             TEST_SCHEMA_LOCATION.append("if"),
             TEST_EVALUATION_PATH.append("if"),
             ifSchemaNode,

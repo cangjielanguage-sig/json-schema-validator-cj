@@ -8,18 +8,19 @@ import std.core.Ordering
 
 public class ExclusiveMaximumValidator <: BaseNumericCompareValidator {
     public static let newInstance: ValidatorFactory = {
-        typeCode => {
-            schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => ExclusiveMaximumValidator(
-                typeCode,
-                schemaLocation,
-                evaluationPath,
-                schemaNode,
-                parentSchema,
-                validationContext
-            )
-        }
+        schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => ExclusiveMaximumValidator(
+            ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.EXCLUSIVE_MAXIMUM),
+            schemaLocation,
+            evaluationPath,
+            schemaNode,
+            parentSchema,
+            validationContext
+        )
     }
-
+    public static let validatorKeyword = ValidatorKeyword(
+        ValidatorTypeCodeValues.EXCLUSIVE_MAXIMUM,
+        newInstance
+    )
     // cjlint-ignore -start !G.FUN.01
     /**
      * Creates a new ExclusiveMaximumValidator.
@@ -33,14 +34,15 @@ public class ExclusiveMaximumValidator <: BaseNumericCompareValidator {
      * @throws JsonSchemaException if the schema node is not a number
      */
     public init(
-        typeCode: ValidatorTypeCode,
+        errorMessageType: ErrorMessageType,
         schemaLocation: SchemaLocation,
         evaluationPath: JsonNodePath,
         schemaNode: JsonValue,
         parentSchema: ?JsonSchema,
         validationContext: ValidationContext
     ) {
-        super(typeCode, schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext)
+        super(errorMessageType, validatorKeyword, schemaLocation, evaluationPath, schemaNode, parentSchema,
+            validationContext)
         if (!schemaNode.isJsNumber()) {
             throw JsonSchemaException("exclusiveMaximum value is not a number")
         }

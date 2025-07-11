@@ -8,34 +8,49 @@ import std.collection.collectHashSet
 
 type Analysis = (String, JsonValue)
 
-public class MinMaxContainsValidator <: BaseJsonValidator {
+public open class MinMaxContainsValidator <: BaseJsonValidator {
     private var minContains: Int = 1
     private var maxContains: Int = Int.Max
     private let analysis = ArrayList<Analysis>(3)
 
     public static let newInstance: ValidatorFactory = {
-        typeCode => {
-            schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => MinMaxContainsValidator(
-                typeCode,
-                schemaLocation,
-                evaluationPath,
-                schemaNode,
-                parentSchema,
-                validationContext
-            )
-        }
+        schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => MinMaxContainsValidator(
+            ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.MAX_CONTAINS),
+            schemaLocation,
+            evaluationPath,
+            schemaNode,
+            parentSchema,
+            validationContext
+        )
     }
+    public static let validatorKeyword = ValidatorKeyword(
+        ValidatorTypeCodeValues.MAX_CONTAINS,
+        newInstance
+    )
 
     // cjlint-ignore -start !G.FUN.02
     public init(
-        typeCode: ValidatorTypeCode,
+        errorMessageType: ErrorMessageType,
         schemaLocation: SchemaLocation,
         evaluationPath: JsonNodePath,
         schemaNode: JsonValue,
         parentSchema: ?JsonSchema,
         validationContext: ValidationContext
     ) {
-        super(schemaLocation, evaluationPath, schemaNode, parentSchema, typeCode, validationContext)
+        this(errorMessageType, validatorKeyword, schemaLocation, evaluationPath, schemaNode, parentSchema,
+            validationContext)
+    }
+
+    public init(
+        errorMessageType: ErrorMessageType,
+        keyword: Keyword,
+        schemaLocation: SchemaLocation,
+        evaluationPath: JsonNodePath,
+        schemaNode: JsonValue,
+        parentSchema: ?JsonSchema,
+        validationContext: ValidationContext
+    ) {
+        super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, keyword, validationContext)
 
         if (let Some(parentSchema) <- parentSchema) {
             if (parentSchema.getSchemaNode().isJsObject()) {

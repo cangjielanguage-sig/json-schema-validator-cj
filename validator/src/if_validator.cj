@@ -11,18 +11,19 @@ public class IfValidator <: BaseJsonValidator {
     private static let KEYWORDS: Array<String> = ["if", "then", "else"]
 
     public static let newInstance: ValidatorFactory = {
-        typeCode => {
-            schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => IfValidator(
-                typeCode,
-                schemaLocation,
-                evaluationPath,
-                schemaNode,
-                parentSchema,
-                validationContext
-            )
-        }
+        schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => IfValidator(
+            ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.IF),
+            schemaLocation,
+            evaluationPath,
+            schemaNode,
+            parentSchema,
+            validationContext
+        )
     }
-
+    public static let validatorKeyword = ValidatorKeyword(
+        ValidatorTypeCodeValues.IF,
+        newInstance
+    )
     private let ifSchema: JsonSchema
     private let thenSchema: ?JsonSchema
     private let elseSchema: ?JsonSchema
@@ -30,14 +31,15 @@ public class IfValidator <: BaseJsonValidator {
     // cjlint-ignore -start !G.FUN.01
     // cjlint-ignore -start !G.FUN.02
     public init(
-        typeCode: ValidatorTypeCode,
+        errorMessageType: ErrorMessageType,
         schemaLocation: SchemaLocation,
         evaluationPath: JsonNodePath,
         schemaNode: JsonValue,
         parentSchema: ?JsonSchema,
         validationContext: ValidationContext
     ) {
-        super(schemaLocation, evaluationPath, schemaNode, parentSchema, typeCode, validationContext)
+        super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, validatorKeyword,
+            validationContext)
 
         var foundIfSchema: ?JsonSchema = Option.None
         var foundThenSchema: ?JsonSchema = Option.None
