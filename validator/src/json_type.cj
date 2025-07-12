@@ -13,7 +13,7 @@ public enum JsonType {
     | UNION
 
     public func toString(): String {
-        return match (this) {
+        match (this) {
             case OBJECT => "object"
             case ARRAY => "array"
             case STRING => "string"
@@ -28,7 +28,7 @@ public enum JsonType {
     }
 
     public static func fromString(jsonTypeAsString: String): JsonType {
-        return match (jsonTypeAsString) {
+        match (jsonTypeAsString) {
             case "object" => OBJECT
             case "array" => ARRAY
             case "string" => STRING
@@ -43,10 +43,22 @@ public enum JsonType {
     }
 
     public operator func ==(right: JsonType): Bool {
-        this.toString() == right.toString()
+        match ((this, right)) {
+            case (OBJECT, OBJECT) => true
+            case (ARRAY, ARRAY) => true
+            case (STRING, STRING) => true
+            case (NUMBER, NUMBER) => true
+            case (INTEGER, INTEGER) => true
+            case (BOOLEAN, BOOLEAN) => true
+            case (NULL, NULL) => true
+            case (ANY, ANY) => true
+            case (UNKNOWN, UNKNOWN) => true
+            case (UNION, UNION) => true
+            case _ => false
+        }
     }
 
     public operator func !=(right: JsonType): Bool {
-        this.toString() != right.toString()
+        !(this == right)
     }
 }

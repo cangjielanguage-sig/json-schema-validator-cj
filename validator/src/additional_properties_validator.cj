@@ -1,7 +1,13 @@
 package jsonschemavalidator
 
 import stdx.encoding.json.JsonValue
+import stdx.encoding.json.JsonObject
+import stdx.encoding.json.JsonKind
 import std.collection.Set
+import std.collection.HashSet
+import std.collection.ArrayList
+import std.collection.List
+import std.regex.Regex
 
 public class AdditionalPropertiesValidator <: BaseJsonValidator {
     public static let newInstance: ValidatorFactory = {
@@ -14,12 +20,19 @@ public class AdditionalPropertiesValidator <: BaseJsonValidator {
             validationContext
         )
     }
+
     public static let validatorKeyword = ValidatorKeyword(
         ValidatorTypeCodeValues.ADDITIONAL_PROPERTIES,
         newInstance
     )
 
-    // cjlint-ignore -start !G.FUN.02
+    private let allowAdditionalProperties: Bool
+    private let additionalPropertiesSchema: ?JsonSchema
+    private let allowedProperties: Set<String>
+    private let patternProperties: List<Regex>
+    private var hasUnevaluatedPropertiesValidator: ?Bool = None
+
+    // cjlint-ignore -start !G.FUN.01
     public init(
         errorMessageType: ErrorMessageType,
         schemaLocation: SchemaLocation,
@@ -30,17 +43,215 @@ public class AdditionalPropertiesValidator <: BaseJsonValidator {
     ) {
         super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, validatorKeyword,
             validationContext)
-    }
-    // cjlint-ignore -end !G.FUN.02
 
-    // cjlint-ignore -start !G.FUN.02
+        if (schemaNode.isJsBool()) {
+            allowAdditionalProperties = schemaNode.tryAsBool().getOrDefault {=> false}
+            additionalPropertiesSchema = None
+        } else if (schemaNode.isJsObject()) {
+            allowAdditionalProperties = true
+            additionalPropertiesSchema = validationContext.newSchema(
+                schemaLocation,
+                evaluationPath,
+                schemaNode,
+                parentSchema
+            )
+        } else {
+            allowAdditionalProperties = false
+            additionalPropertiesSchema = None
+        }
+
+        let propertiesNode = if (let Some(parent) <- parentSchema) {
+            parent.getSchemaNode().tryObjectField("properties")
+        } else {
+            Option<JsonObject>.None
+        }
+
+        if (let Some(properties) <- propertiesNode) {
+            allowedProperties = HashSet<String>()
+            for ((key, _) in properties.asObject().getFields()) {
+                allowedProperties.add(key)
+            }
+        } else {
+            allowedProperties = HashSet<String>()
+        }
+
+        let patternPropertiesNode = if (let Some(parent) <- parentSchema) {
+            parent.getSchemaNode().tryObjectField("patternProperties")
+        } else {
+            Option<JsonObject>.None
+        }
+
+        if (let Some(patternProps) <- patternPropertiesNode) {
+            patternProperties = ArrayList<Regex>()
+            patternProps.tryObjectFields {
+                key: String, _: JsonValue =>
+                patternProperties.add(Regex(key))
+                ()
+            }
+        } else {
+            patternProperties = ArrayList<Regex>()
+        }
+    }
+
+    // cjlint-ignore -start !G.ITF.04
     public func validate(
         executionContext: ExecutionContext,
         node: JsonValue,
         rootNode: JsonValue,
         instanceLocation: JsonNodePath
     ): Set<ValidationMessage> {
-        throw Exception("TODO: Not implemented")
+        return validate(executionContext, node, rootNode, instanceLocation, false)
     }
-    // cjlint-ignore -end !G.FUN.02
+
+    protected func validate(
+        executionContext: ExecutionContext,
+        node: JsonValue,
+        rootNode: JsonValue,
+        instanceLocation: JsonNodePath,
+        walk: Bool
+    ): Set<ValidationMessage> {
+        logDebug(executionContext, node, rootNode, instanceLocation)
+
+        if (!node.isJsObject()) {
+            // ignore no object
+            return HashSet<ValidationMessage>()
+        }
+
+        let matchedInstancePropertyNames: Box<?Set<String>> = Box(Option<Set<String>>.None)
+
+        let collectAnnotations = collectAnnotations() || collectAnnotations(executionContext)
+        // if allowAdditionalProperties is true, add all the properties as evaluated.
+        if (allowAdditionalProperties && collectAnnotations) {
+            node.tryObjectFields {
+                key: String, value: JsonValue =>
+                if (let Some(propertyNames) <- matchedInstancePropertyNames.value) {
+                    propertyNames.add(key)
+                } else {
+                    matchedInstancePropertyNames.value = HashSet<String>()
+                }
+                ()
+            }
+        }
+
+        var errors: ?Set<ValidationMessage> = None
+
+        for ((pname, entry) in node.asObject().getFields()) {
+            // skip the context items
+            if (pname.startsWith("#")) {
+                continue
+            }
+            if (!allowedProperties.contains(pname) && !handledByPatternProperties(pname)) {
+                if (!allowAdditionalProperties) {
+                    if (let Some(errs) <- errors) {
+                        errs.add(
+                            message()
+                                .setInstanceNode(node)
+                                .setProperty(pname)
+                                .setInstanceLocation(instanceLocation)
+                                .setFailFast(executionContext.isFailFast())
+                                .setArguments([pname])
+                                .build())
+                    } else {
+                        errors = HashSet<ValidationMessage>()
+                    }
+                } else {
+                    if (let Some(additionalSchema) <- additionalPropertiesSchema) {
+                        let results = if (!walk) {
+                            additionalSchema.validate(executionContext, entry, rootNode, instanceLocation.append(pname))
+                        } else {
+                            additionalSchema.walk(executionContext, entry, rootNode, instanceLocation.append(pname),
+                                true)
+                        }
+                        if (!results.isEmpty()) {
+                            if (let Some(errors) <- errors) {
+                                errors.add(all: results)
+                            } else {
+                                errors = HashSet<ValidationMessage>()
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        if (collectAnnotations) {
+            putAnnotation(executionContext) {
+                annotationBuilder => annotationBuilder
+                    .setInstanceLocation(instanceLocation)
+                    .setValue(JsonNodeAnnotationValue.SetValue(matchedInstancePropertyNames.value ?? HashSet<String>()))
+            }
+        }
+
+        return errors ?? HashSet<ValidationMessage>()
+    }
+
+    public func walk(
+        executionContext: ExecutionContext,
+        node: JsonValue,
+        rootNode: JsonValue,
+        instanceLocation: JsonNodePath,
+        shouldValidateSchema: Bool
+    ): Set<ValidationMessage> {
+        if (shouldValidateSchema && !node.isJsNull()) {
+            return validate(executionContext, node, rootNode, instanceLocation, true)
+        }
+
+        if (node.isJsNull() || !node.isJsObject()) {
+            // ignore no object
+            return HashSet<ValidationMessage>()
+        }
+
+        // Else continue walking.
+        for ((pname, _) in node.asObject().getFields()) {
+            // skip the context items
+            if (pname.startsWith("#")) {
+                continue
+            }
+            if (!allowedProperties.contains(pname) && !handledByPatternProperties(pname)) {
+                if (allowAdditionalProperties) {
+                    if (let Some(additionalSchema) <- additionalPropertiesSchema) {
+                        if (let Some(entry) <- node.tryObjectField(pname)) {
+                            additionalSchema.walk(
+                                executionContext,
+                                entry,
+                                rootNode,
+                                instanceLocation.append(pname),
+                                shouldValidateSchema
+                            )
+                        }
+                    }
+                }
+            }
+        }
+        return HashSet<ValidationMessage>()
+    }
+
+    private func handledByPatternProperties(pname: String): Bool {
+        for (pattern in patternProperties) {
+            if (pattern.matches(pname)) {
+                return true
+            }
+        }
+        return false
+    }
+
+    private func collectAnnotations(): Bool {
+        return getHasUnevaluatedPropertiesValidator()
+    }
+
+    private func getHasUnevaluatedPropertiesValidator(): Bool {
+        if (hasUnevaluatedPropertiesValidator.isNone()) {
+            hasUnevaluatedPropertiesValidator = hasAdjacentKeywordInEvaluationPath("unevaluatedProperties")
+        }
+        return hasUnevaluatedPropertiesValidator ?? false
+    }
+
+    public override func preloadJsonSchema(): Unit {
+        if (let Some(additionalSchema) <- additionalPropertiesSchema) {
+            additionalSchema.initializeValidators()
+        }
+        collectAnnotations() // cache the flag
+    }
+    // cjlint-ignore -end !G.ITF.04
+    // cjlint-ignore -end !G.FUN.01
 }
