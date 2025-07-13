@@ -22,7 +22,7 @@ public class MinContainsValidator <: MinMaxContainsValidator {
         )
     }
 
-    public static let validatorKeywordMinContains = ValidatorKeyword(
+    public static let validatorKeywordMinContains: ValidatorKeyword = ValidatorKeyword(
         ValidatorTypeCodeValues.MIN_CONTAINS,
         newInstanceMinContains
     )

@@ -22,7 +22,7 @@ public class ContentMediaTypeValidator <: BaseJsonValidator {
         )
     }
 
-    public static let validatorKeyword = ValidatorKeyword(
+    public static let validatorKeyword: ValidatorKeyword = ValidatorKeyword(
         ValidatorTypeCodeValues.CONTENT_MEDIA_TYPE,
         newInstance
     )

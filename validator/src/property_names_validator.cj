@@ -14,7 +14,7 @@ public class PropertyNamesValidator <: BaseJsonValidator {
             validationContext
         )
     }
-    public static let validatorKeyword = ValidatorKeyword(
+    public static let validatorKeyword: ValidatorKeyword = ValidatorKeyword(
         ValidatorTypeCodeValues.PROPERTY_NAMES,
         newInstance
     )

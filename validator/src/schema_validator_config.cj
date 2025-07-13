@@ -7,14 +7,14 @@ import std.collection.ArrayList
  * Configuration class for JSON Schema validators.
  */
 public class SchemaValidatorsConfig {
-    public static const ALL_KEYWORD = "jsonschemavalidator.AllKeywordWalkListener"
+    public static const ALL_KEYWORD: String = "jsonschemavalidator.AllKeywordWalkListener"
     public static const DEFAULT_PRELOAD_JSON_SCHEMA_REF_MAX_NESTING_DEPTH: Int64 = 40
 
-    public static const DEFAULT_OPENAPI3_DISCRIMINATOR_FAIL_FAST = true
-    public static const DEFAULT_OPENAPI3_DISCRIMINATOR_LOOKUP_FAIL_FAST = true
-    public static const DEFAULT_OPENAPI3_DISCRIMINATOR_LOOKUP_FAIL_FAST_STRICT = false
-    public static const DEFAULT_OPENAPI3_DISCRIMINATOR_LOOKUP_FAIL_FAST_STRICT_STRICT = false
-    public static const DEFAULT_OPENAPI3_DISCRIMINATOR_LOOKUP_FAIL_FAST_STRICT_STRICT_STRICT = false
+    public static const DEFAULT_OPENAPI3_DISCRIMINATOR_FAIL_FAST: Bool = true
+    public static const DEFAULT_OPENAPI3_DISCRIMINATOR_LOOKUP_FAIL_FAST: Bool = true
+    public static const DEFAULT_OPENAPI3_DISCRIMINATOR_LOOKUP_FAIL_FAST_STRICT: Bool = false
+    public static const DEFAULT_OPENAPI3_DISCRIMINATOR_LOOKUP_FAIL_FAST_STRICT_STRICT: Bool = false
+    public static const DEFAULT_OPENAPI3_DISCRIMINATOR_LOOKUP_FAIL_FAST_STRICT_STRICT_STRICT: Bool = false
 
     // Configuration fields
     private let errorMessageKeyword: String

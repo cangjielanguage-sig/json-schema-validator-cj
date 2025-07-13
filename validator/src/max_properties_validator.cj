@@ -18,7 +18,7 @@ public class MaxPropertiesValidator <: BaseJsonValidator {
             validationContext
         )
     }
-    public static let validatorKeyword = ValidatorKeyword(
+    public static let validatorKeyword: ValidatorKeyword = ValidatorKeyword(
         ValidatorTypeCodeValues.MAX_PROPERTIES,
         newInstance
     )

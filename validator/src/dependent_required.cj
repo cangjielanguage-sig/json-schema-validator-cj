@@ -17,7 +17,7 @@ public class DependentRequired <: BaseJsonValidator & JsonValidator {
             validationContext
         )
     }
-    public static let validatorKeyword = ValidatorKeyword(
+    public static let validatorKeyword: ValidatorKeyword = ValidatorKeyword(
         ValidatorTypeCodeValues.DEPENDENT_REQUIRED,
         newInstance
     )

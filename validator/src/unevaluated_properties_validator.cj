@@ -19,7 +19,7 @@ public class UnevaluatedPropertiesValidator <: BaseJsonValidator {
         )
     }
 
-    public static let validatorKeyword = ValidatorKeyword(
+    public static let validatorKeyword: ValidatorKeyword = ValidatorKeyword(
         ValidatorTypeCodeValues.UNEVALUATED_PROPERTIES,
         newInstance
     )

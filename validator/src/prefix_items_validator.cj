@@ -14,7 +14,7 @@ public class PrefixItemsValidator <: BaseJsonValidator {
             validationContext
         )
     }
-    public static let validatorKeyword = ValidatorKeyword(
+    public static let validatorKeyword: ValidatorKeyword = ValidatorKeyword(
         ValidatorTypeCodeValues.PREFIX_ITEMS,
         newInstance
     )

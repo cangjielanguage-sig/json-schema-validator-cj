@@ -15,7 +15,7 @@ public class MaxLengthValidator <: BaseJsonValidator & JsonValidator {
             validationContext
         )
     }
-    public static let validatorKeyword = ValidatorKeyword(
+    public static let validatorKeyword: ValidatorKeyword = ValidatorKeyword(
         ValidatorTypeCodeValues.MAX_LENGTH,
         newInstance
     )

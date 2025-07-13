@@ -14,7 +14,7 @@ public class MultipleOfValidator <: BaseJsonValidator {
             validationContext
         )
     }
-    public static let validatorKeyword = ValidatorKeyword(
+    public static let validatorKeyword: ValidatorKeyword = ValidatorKeyword(
         ValidatorTypeCodeValues.MULTIPLE_OF,
         newInstance
     )

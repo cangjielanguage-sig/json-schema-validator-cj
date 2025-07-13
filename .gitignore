@@ -16,5 +16,7 @@ cjlintignore.cfg
 *.gcno
 **/*.macrocall
 
+*.log
+
 # Project directories and files
 reports
