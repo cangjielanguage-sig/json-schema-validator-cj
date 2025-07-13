@@ -15,7 +15,7 @@ public class TrueValidator <: BaseJsonValidator {
             validationContext
         )
     }
-    public static let validatorKeyword = ValidatorKeyword(
+    public static let validatorKeyword: ValidatorKeyword = ValidatorKeyword(
         ValidatorTypeCodeValues.TRUE,
         newInstance
     )

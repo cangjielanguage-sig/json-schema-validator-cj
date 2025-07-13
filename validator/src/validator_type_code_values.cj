@@ -56,7 +56,7 @@ public class ValidatorTypeCodeValues {
     public static let UNIQUE_ITEMS: String = "uniqueItems"
     public static let WRITE_ONLY: String = "writeOnly"
 
-    public static let NAME_TO_ERROR_CODE_MAP = HashMap<String, ErrorMessageType>(
+    public static let NAME_TO_ERROR_CODE_MAP: HashMap<String, ErrorMessageType> = HashMap<String, ErrorMessageType>(
         [
             (ADDITIONAL_PROPERTIES, DefaultErrorMessageType.of("1001", ADDITIONAL_PROPERTIES)),
             (ALL_OF, DefaultErrorMessageType.of("1002", ALL_OF)),

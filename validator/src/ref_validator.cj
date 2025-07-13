@@ -14,7 +14,7 @@ public class RefValidator <: BaseJsonValidator {
             validationContext
         )
     }
-    public static let validatorKeyword = ValidatorKeyword(
+    public static let validatorKeyword: ValidatorKeyword = ValidatorKeyword(
         ValidatorTypeCodeValues.REF,
         newInstance
     )

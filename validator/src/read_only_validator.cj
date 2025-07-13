@@ -19,7 +19,7 @@ public class ReadOnlyValidator <: BaseJsonValidator {
             validationContext
         )
     }
-    public static let validatorKeyword = ValidatorKeyword(
+    public static let validatorKeyword: ValidatorKeyword = ValidatorKeyword(
         ValidatorTypeCodeValues.READ_ONLY,
         newInstance
     )

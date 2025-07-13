@@ -17,7 +17,7 @@ public class ContentEncodingValidator <: BaseJsonValidator {
         )
     }
 
-    public static let validatorKeyword = ValidatorKeyword(
+    public static let validatorKeyword: ValidatorKeyword = ValidatorKeyword(
         ValidatorTypeCodeValues.CONTENT_ENCODING,
         newInstance
     )

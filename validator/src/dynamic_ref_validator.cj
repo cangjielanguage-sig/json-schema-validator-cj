@@ -14,7 +14,7 @@ public class DynamicRefValidator <: BaseJsonValidator {
             validationContext
         )
     }
-    public static let validatorKeyword = ValidatorKeyword(
+    public static let validatorKeyword: ValidatorKeyword = ValidatorKeyword(
         ValidatorTypeCodeValues.DYNAMIC_REF,
         newInstance
     )

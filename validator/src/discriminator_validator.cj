@@ -18,7 +18,7 @@ public class DiscriminatorValidator <: BaseJsonValidator {
             validationContext
         )
     }
-    public static let validatorKeyword = ValidatorKeyword(
+    public static let validatorKeyword: ValidatorKeyword = ValidatorKeyword(
         ValidatorTypeCodeValues.DISCRIMINATOR,
         newInstance
     )

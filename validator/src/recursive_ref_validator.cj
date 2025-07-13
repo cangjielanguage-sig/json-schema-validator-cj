@@ -14,7 +14,7 @@ public class RecursiveRefValidator <: BaseJsonValidator {
             validationContext
         )
     }
-    public static let validatorKeyword = ValidatorKeyword(
+    public static let validatorKeyword: ValidatorKeyword = ValidatorKeyword(
         ValidatorTypeCodeValues.RECURSIVE_REF,
         newInstance
     )

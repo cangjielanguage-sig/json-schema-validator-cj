@@ -14,7 +14,7 @@ public class FormatValidator <: BaseFormatJsonValidator & JsonValidator {
         schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => throw UnsupportedException(
             "Use FormatKeyword instead")
     }
-    public static let validatorKeyword = ValidatorKeyword(
+    public static let validatorKeyword: ValidatorKeyword = ValidatorKeyword(
         ValidatorTypeCodeValues.FORMAT,
         newInstance
     )

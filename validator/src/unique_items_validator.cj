@@ -14,7 +14,7 @@ public class UniqueItemsValidator <: BaseJsonValidator {
             validationContext
         )
     }
-    public static let validatorKeyword = ValidatorKeyword(
+    public static let validatorKeyword: ValidatorKeyword = ValidatorKeyword(
         ValidatorTypeCodeValues.UNIQUE_ITEMS,
         newInstance
     )
