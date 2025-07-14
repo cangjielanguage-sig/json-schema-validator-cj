@@ -108,7 +108,7 @@ public abstract class AbstractWalkListenerRunner <: WalkListenerRunner {
     protected func constructWalkEvent(
         executionContext: ExecutionContext,
         keyword: String,
-        instanceNode: JsonValue,
+        instanceNode: ?JsonValue,
         rootNode: JsonValue,
         instanceLocation: JsonNodePath,
         schema: JsonSchema,

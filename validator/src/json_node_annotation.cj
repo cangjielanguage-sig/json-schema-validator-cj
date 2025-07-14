@@ -18,13 +18,17 @@ import stdx.encoding.json.JsonValue
  */
 public enum JsonNodeAnnotationValue {
     | Value(JsonValue)
+    | BoolValue(Bool)
     | StringValue(String)
+    | IntValue(Int64)
     | SetValue(Set<String>)
     | Null
 
     public func toString(): String {
         match (this) {
             case Value(value) => value.toString()
+            case BoolValue(value) => value.toString()
+            case IntValue(value) => value.toString()
             case StringValue(value) => value
             case SetValue(value) => value |> map { x => x.toString() } |> collectString(delimiter: ", ")
             case Null => "Null"
@@ -35,7 +39,9 @@ public enum JsonNodeAnnotationValue {
     public operator func ==(right: JsonNodeAnnotationValue): Bool {
         match ((this, right)) {
             case (Value(v1), Value(v2)) => v1.toJsonString() == v2.toJsonString()
+            case (BoolValue(v1), BoolValue(v2)) => v1 == v2
             case (StringValue(v1), StringValue(v2)) => v1 == v2
+            case (IntValue(v1), IntValue(v2)) => v1 == v2
             case (SetValue(v1), SetValue(v2)) => (v1 as HashSet<String>) == (v2 as HashSet<String>) //TODO
             case (Null, Null) => true
             case (_, _) => false

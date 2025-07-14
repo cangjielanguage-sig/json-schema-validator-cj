@@ -1,9 +1,13 @@
 package jsonschemavalidator
 
 import stdx.encoding.json.JsonValue
+import stdx.encoding.json.JsonKind
 import std.collection.Set
+import std.collection.HashSet
 
-public class UniqueItemsValidator <: BaseJsonValidator {
+public class UniqueItemsValidator <: BaseJsonValidator & JsonValidator {
+    private let unique: Bool
+
     public static let newInstance: ValidatorFactory = {
         schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => UniqueItemsValidator(
             ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.UNIQUE_ITEMS),
@@ -18,7 +22,8 @@ public class UniqueItemsValidator <: BaseJsonValidator {
         ValidatorTypeCodeValues.UNIQUE_ITEMS,
         newInstance
     )
-    // cjlint-ignore -start !G.FUN.02
+
+    // cjlint-ignore -start !G.ITF.04
     public init(
         errorMessageType: ErrorMessageType,
         schemaLocation: SchemaLocation,
@@ -29,17 +34,41 @@ public class UniqueItemsValidator <: BaseJsonValidator {
     ) {
         super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, validatorKeyword,
             validationContext)
-    }
-    // cjlint-ignore -end !G.FUN.02
 
-    // cjlint-ignore -start !G.FUN.02
-    public func validate(
+        unique = schemaNode.tryAsBool() ?? false
+    }
+
+    public override func validate(
         executionContext: ExecutionContext,
         node: JsonValue,
         rootNode: JsonValue,
         instanceLocation: JsonNodePath
     ): Set<ValidationMessage> {
-        throw Exception("TODO: Not implemented")
+        logDebug(executionContext, node, rootNode, instanceLocation)
+
+        if (unique && node.isJsArray()) {
+            let nodeArray = node.asArray()
+            // cjlint-ignore -start !G.VAR.02
+            let seenElements = HashSet<String>() //TODO: Using string (instead of JsonValue) representation for comparison
+
+            // cjlint-ignore -end !G.VAR.02
+            for (i in 0..nodeArray.size()) {
+                if (let Some(element) <- nodeArray.get(i)) {
+                    let elementStr = element.toString()
+                    if (!seenElements.add(elementStr)) {
+                        // Element already exists, return validation error
+                        return HashSet<ValidationMessage>(
+                            [message()
+                                .setInstanceNode(node)
+                                .setInstanceLocation(instanceLocation)
+                                .setFailFast(executionContext.isFailFast())
+                                .build()])
+                    }
+                }
+            }
+        }
+
+        return HashSet<ValidationMessage>()
     }
-    // cjlint-ignore -end !G.FUN.02
+    // cjlint-ignore -end !G.ITF.04
 }

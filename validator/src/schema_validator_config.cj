@@ -2,6 +2,7 @@ package jsonschemavalidator
 
 import std.collection.HashMap
 import std.collection.ArrayList
+import std.collection.List
 
 /**
  * Configuration class for JSON Schema validators.
@@ -43,7 +44,10 @@ public class SchemaValidatorsConfig {
     private let schemaIdValidator: ?JsonSchemaIdValidator
     private let applyDefaultsStrategy: ApplyDefaultsStrategy
     private let propertyWalkListenerRunner: WalkListenerRunner
+    private let itemWalkListenerRunner: WalkListenerRunner
+    private let itemWalkListeners: ArrayList<JsonSchemaWalkListener>
 
+    //cjlint-ignore -start !G.FUN.01 - The function 'init' is recommended to have no more than 50 lines of code.
     public init(
         errorMessageKeyword: String,
         messageSource: MessageSource,
@@ -98,6 +102,17 @@ public class SchemaValidatorsConfig {
         this.schemaIdValidator = schemaIdValidator
         this.applyDefaultsStrategy = applyDefaultsStrategy
         this.propertyWalkListenerRunner = propertyWalkListenerRunner
+        this.itemWalkListeners = ArrayList<JsonSchemaWalkListener>()	
+        this.itemWalkListenerRunner = DefaultItemWalkListenerRunner(itemWalkListeners)
+    }
+    //cjlint-ignore -end !G.FUN.01
+
+    public func getArrayItemWalkListeners(): List<JsonSchemaWalkListener> {
+        itemWalkListeners
+    }
+
+    public func getItemWalkListenerRunner(): WalkListenerRunner {
+        itemWalkListenerRunner
     }
 
     public func isNullableKeywordEnabled(): Bool {

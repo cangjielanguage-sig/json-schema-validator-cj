@@ -328,3 +328,11 @@ extend JsonValue {
         return leftValue.toJsonString() == rightValue.toJsonString()
     }
 }
+
+extend JsonArray {
+    public func set(index: Int64, value: JsonValue): JsonArray {
+        let array = this.asArray()
+        array.set(index, value)
+        JsonArray(array)
+    }
+}

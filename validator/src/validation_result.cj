@@ -1,15 +1,16 @@
 package jsonschemavalidator
 
 import std.collection.HashSet
+import std.collection.Set
 
 /**
  * The result of JSON schema validation containing validation messages and collector context
  */
 public class ValidationResult {
-    private let validationMessages: HashSet<ValidationMessage>
+    private let validationMessages: Set<ValidationMessage>
     private let executionContext: ExecutionContext
 
-    public init(validationMessages: HashSet<ValidationMessage>, executionContext: ExecutionContext) {
+    public init(validationMessages: Set<ValidationMessage>, executionContext: ExecutionContext) {
         this.validationMessages = validationMessages
         this.executionContext = executionContext
     }
@@ -19,7 +20,7 @@ public class ValidationResult {
         this.executionContext = ExecutionContext()
     }
 
-    public func getValidationMessages(): HashSet<ValidationMessage> {
+    public func getValidationMessages(): Set<ValidationMessage> {
         return this.validationMessages
     }
 
