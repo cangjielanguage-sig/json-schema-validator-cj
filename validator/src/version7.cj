@@ -21,11 +21,17 @@ public class Version7 <: JsonSchemaVersion {
                     .keywords(ValidatorTypeCode.getKeywords(SpecVersion.V7))
                     // keywords that may validly exist, but have no validation aspect to them
                     .keywords(ArrayList<Keyword>([
-                        
-                        /*  !!! STUB
-                         *  TODO: Implement Keywords
-                         */
-                            
+                        NonValidationKeyword("$schema"),
+                        NonValidationKeyword("$id"),
+                        AnnotationKeyword("title"),
+                        AnnotationKeyword("description"),
+                        AnnotationKeyword("default"),
+                        NonValidationKeyword("definitions"),
+                        NonValidationKeyword("$comment"),
+                        AnnotationKeyword("examples"),
+                        NonValidationKeyword("then"),
+                        NonValidationKeyword("else"),
+                        NonValidationKeyword("additionalItems")
                     ])).build()
     }
 
