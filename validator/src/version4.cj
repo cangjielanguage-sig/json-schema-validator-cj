@@ -21,11 +21,16 @@ public class Version4 <: JsonSchemaVersion {
                     .keywords(ValidatorTypeCode.getKeywords(SpecVersion.V4))
                     // keywords that may validly exist, but have no validation aspect to them
                     .keywords(ArrayList<Keyword>([
-                        
-                        /*  !!! STUB
-                         *  TODO: Implement keywords
-                         */
-                            
+                        NonValidationKeyword("$schema"),
+                        NonValidationKeyword("id"),
+                        AnnotationKeyword("title"),
+                        AnnotationKeyword("description"),
+                        AnnotationKeyword("default"),
+                        NonValidationKeyword("definitions"),
+                        NonValidationKeyword("additionalItems"),
+                        AnnotationKeyword("exampleSetFlag"),
+                        NonValidationKeyword("exclusiveMinimum"), // exclusiveMinimum boolean handled by minimum validator
+                        NonValidationKeyword("exclusiveMaximum")  // exclusiveMaximum boolean handled by maximum validator    
                     ])).build()
     }
 
