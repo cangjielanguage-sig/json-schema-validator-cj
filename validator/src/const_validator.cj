@@ -49,7 +49,7 @@ public class ConstValidator <: BaseJsonValidator {
                     .setInstanceNode(node)
                     .setInstanceLocation(instanceLocation)
                     .setFailFast(executionContext.isFailFast())
-                    .setArguments(schemaNode.tryAsString(), node.tryAsString())
+                    .setArguments(schemaNode.tryAsInt(), node.tryAsInt())
                     .build())
         } else if (schemaNode.toString() != node.toString()) {
             result.add(

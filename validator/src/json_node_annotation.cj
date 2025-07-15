@@ -1,13 +1,22 @@
 package jsonschemavalidator
 
+import stdx.encoding.json.ToJson
+import stdx.encoding.json.ToJson
 import std.collection.collectString
 import std.collection.map
 import std.collection.ArrayList
 import std.collection.HashSet
 import std.collection.List
 import std.collection.Set
-
 import stdx.encoding.json.JsonValue
+import stdx.serialization.serialization.Serializable
+import stdx.serialization.serialization.DataModel
+import stdx.serialization.serialization.DataModelBool
+import stdx.serialization.serialization.DataModelString
+import stdx.serialization.serialization.DataModelInt
+import stdx.serialization.serialization.DataModelNull
+import stdx.serialization.serialization.DataModelStruct
+import stdx.serialization.serialization.Field
 
 /**
  * Represents the value of a JSON node annotation.
@@ -16,7 +25,7 @@ import stdx.encoding.json.JsonValue
  * @param StringValue the value of the annotation as a string
  * @param SetValue the value of the annotation as a set of strings
  */
-public enum JsonNodeAnnotationValue {
+public enum JsonNodeAnnotationValue <: Hashable & Equatable<JsonNodeAnnotationValue> & Serializable<JsonNodeAnnotationValue> & ToString {
     | Value(JsonValue)
     | BoolValue(Bool)
     | StringValue(String)
@@ -29,9 +38,9 @@ public enum JsonNodeAnnotationValue {
         match (this) {
             case Value(value) => value.toString()
             case BoolValue(value) => value.toString()
-            case IntValue(value) => value.toString()
             case StringValue(value) => value
-            case ArrayListOfIntValue(value) => value |> map { v => v.toString() } |> collectString(delimiter: ", ")
+            case IntValue(value) => value.toString()
+            case ArrayListOfIntValue(value) => value |> map {v => v.toString()} |> collectString(delimiter: ", ")
             case SetValue(value) => value |> collectString(delimiter: ", ")
             case Null => "Null"
         }
@@ -44,12 +53,55 @@ public enum JsonNodeAnnotationValue {
             case (BoolValue(v1), BoolValue(v2)) => v1 == v2
             case (StringValue(v1), StringValue(v2)) => v1 == v2
             case (IntValue(v1), IntValue(v2)) => v1 == v2
-            case (SetValue(v1), SetValue(v2)) => (v1 as HashSet<String>) == (v2 as HashSet<String>) //TODO
             case (ArrayListOfIntValue(v1), ArrayListOfIntValue(v2)) => (v1 as ArrayList<Int64>) == (v2 as ArrayList<Int64>) //TODO
+            case (SetValue(v1), SetValue(v2)) => (v1 as HashSet<String>) == (v2 as HashSet<String>) //TODO
             case (Null, Null) => true
             case (_, _) => false
         }
     }
+
+    public func hashCode(): Int64 {
+        match (this) {
+            case Value(value) => value.toJsonString().hashCode()
+            case BoolValue(value) => value.hashCode()
+            case StringValue(value) => value.hashCode()
+            case IntValue(value) => value.hashCode()
+            case ArrayListOfIntValue(value) => value.hashCode()
+            case SetValue(value) => (value as HashSet<String>)?.hashCode() ?? throw Exception("SetValue is not a HashSet<String>")
+            case Null => 0
+        }
+    }
+
+    public func serialize(): DataModel {
+        match (this) {
+            case Value(value) => DataModel.fromJson(value)
+            case BoolValue(value) => DataModelBool(value)
+            case StringValue(value) => DataModelString(value)
+            case IntValue(value) => DataModelInt(value)
+            case ArrayListOfIntValue(value) => value.serialize()
+            case SetValue(value) => (value as HashSet<String>)?.serialize() ?? DataModelNull()
+            case Null => DataModelNull()
+        }
+    }
+
+    public static func deserialize(dataModel: DataModel): JsonNodeAnnotationValue {
+        match (dataModel) {
+            case boolModel: DataModelBool => BoolValue(Bool.deserialize(boolModel))
+            case stringModel: DataModelString => StringValue(String.deserialize(stringModel))
+            case intModel: DataModelInt => IntValue(Int64.deserialize(intModel))
+            case nullModel: DataModelNull => Null
+            case _ => try {
+                Value(dataModel.toJson())
+            } catch (e: Exception) {
+                try {
+                    ArrayListOfIntValue(ArrayList<Int64>.deserialize(dataModel))
+                } catch (e: Exception) {
+                    SetValue(HashSet<String>.deserialize(dataModel))
+                }
+            }
+        }
+    }
+
     // cjlint-ignore -end !G.OPR.01
 }
 

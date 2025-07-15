@@ -97,8 +97,10 @@ public enum PathType <: ToString {
      */
     public func getRoot(): String {
         match (this) {
-            case JSON_POINTER | URI_REFERENCE => return "/"
-            case JSON_PATH | LEGACY => return "$"
+            case JSON_POINTER => return ""
+            case JSON_PATH => return "$" 
+            case LEGACY => return "$"
+            case URI_REFERENCE => return ""
         }
     }
 

@@ -2,10 +2,12 @@ package jsonschemavalidator
 
 import stdx.encoding.json.ToJson
 import std.unicode.UnicodeStringExtension
+import std.collection.ArrayList
 import std.collection.HashMap
 import std.collection.concat
 import std.collection.collectArray
 import stdx.encoding.json.JsonValue
+import stdx.serialization.serialization.Field
 import stdx.serialization.serialization.field
 import stdx.serialization.serialization.DataModel
 import stdx.serialization.serialization.DataModelStruct
@@ -33,7 +35,7 @@ public class ValidationMessage <: ToString & Hashable & Equatable<ValidationMess
 
     private let messageSupplier: ?() -> String
 
-    private let details: ?HashMap<String, Any>
+    // private let details: ?HashMap<String, Any>
 
     private let instanceNode: ?JsonValue
 
@@ -49,7 +51,7 @@ public class ValidationMessage <: ToString & Hashable & Equatable<ValidationMess
         arguments: ?Array<ToString>,
         messageKey: ?String,
         messageSupplier: ?() -> String,
-        details: ?HashMap<String, Any>,
+        // details: ?HashMap<String, Any>,
         instanceNode: ?JsonValue,
         schemaNode: ?JsonValue
     ) {
@@ -62,7 +64,7 @@ public class ValidationMessage <: ToString & Hashable & Equatable<ValidationMess
         this.arguments = arguments
         this.messageKey = messageKey
         this.messageSupplier = messageSupplier
-        this.details = details
+        // this.details = details
         this.instanceNode = instanceNode
         this.schemaNode = schemaNode
     }
@@ -103,9 +105,9 @@ public class ValidationMessage <: ToString & Hashable & Equatable<ValidationMess
         this.messageSupplier?() ?? String.empty
     }
 
-    public func getDetails(): ?HashMap<String, Any> {
-        this.details
-    }
+    // public func getDetails(): ?HashMap<String, Any> {
+    //     this.details
+    // }
 
     public func getInstanceNode(): ?JsonValue {
         this.instanceNode
@@ -147,7 +149,7 @@ public class ValidationMessage <: ToString & Hashable & Equatable<ValidationMess
         hasher.write(evaluationPath?.hashCode() ?? 0)
         hasher.write(instanceLocation?.hashCode() ?? 0)
         hasher.write(arguments?.hashCode() ?? 0)
-        hasher.write(details?.hashCode() ?? 0)
+        // hasher.write(details?.hashCode() ?? 0)
         hasher.write(messageKey?.hashCode() ?? 0)
         return hasher.finish()
     }
@@ -169,15 +171,15 @@ public class ValidationMessage <: ToString & Hashable & Equatable<ValidationMess
         if (instanceLocation != other.instanceLocation) {
             return false
         }
-        if (let Some(thisDetails) <- details && let Some(otherDetails) <- other.details) {
-            if (thisDetails.hashCode() != otherDetails.hashCode()) {
-                return false
-            }
-        } else if (details.isNone() && other.details.isSome()) {
-            return false
-        } else if (details.isSome() && other.details.isNone()) {
-            return false
-        }
+        // if (let Some(thisDetails) <- details && let Some(otherDetails) <- other.details) {
+        //     if (thisDetails.hashCode() != otherDetails.hashCode()) {
+        //         return false
+        //     }
+        // } else if (details.isNone() && other.details.isSome()) {
+        //     return false
+        // } else if (details.isSome() && other.details.isNone()) {
+        //     return false
+        // }
         if (let Some(thisArguments) <- arguments && let Some(otherArguments) <- other.arguments) {
             if (thisArguments.hashCode() != otherArguments.hashCode()) {
                 return false
@@ -202,29 +204,33 @@ public class ValidationMessage <: ToString & Hashable & Equatable<ValidationMess
 
     public func serialize(): DataModel {
         let dataModel = DataModelStruct()
-        if (let Some(jsonType) <- this.mType) {
-            dataModel.add(field<String>("type", jsonType))
+        if (let Some(mType) <- mType) {
+            dataModel.add(field<String>("type", mType))
         }
-        if (let Some(jsonCode) <- this.code) {
-            dataModel.add(field<String>("code", jsonCode))
+        if (let Some(code) <- code) {
+            dataModel.add(field<String>("code", code))
         }
-        dataModel.add(field<String>("message", this.getMessage()))
-        if (let Some(jsonInstanceLocation) <- this.instanceLocation) {
-            dataModel.add(field<String>("instanceLocation", jsonInstanceLocation.toString()))
+        dataModel.add(field<String>("message", getMessage()))
+        if (let Some(instanceLocation) <- instanceLocation) {
+            dataModel.add(field<String>("instanceLocation", instanceLocation.toString()))
         }
-        if (let Some(jsonProperty) <- this.property) {
-            dataModel.add(field<String>("property", jsonProperty))
+        if (let Some(property) <- property) {
+            dataModel.add(field<String>("property", property))
         }
-        if (let Some(jsonEvaluationPath) <- this.evaluationPath) {
-            dataModel.add(field<String>("evaluationPath", jsonEvaluationPath.toString()))
+        if (let Some(evaluationPath) <- evaluationPath) {
+            dataModel.add(field<String>("evaluationPath", evaluationPath.toString()))
         }
-        if (let Some(jsonSchemaLocation) <- this.schemaLocation) {
-            dataModel.add(field<String>("schemaLocation", jsonSchemaLocation.toString()))
+        if (let Some(schemaLocation) <- schemaLocation) {
+            dataModel.add(field<String>("schemaLocation", schemaLocation.toString()))
         }
-        if (let Some(jsonMessageKey) <- this.messageKey) {
-            dataModel.add(field<String>("messageKey", jsonMessageKey))
+        if (let Some(messageKey) <- messageKey) {
+            dataModel.add(field<String>("messageKey", messageKey))
         }
-        // .add(field<Option<Array<Any>>>("arguments", this.arguments))
+        if (let Some(arguments) <- arguments) {
+            if (let Some(args) <- (arguments as Array<String>)) {
+                dataModel.add(Field("arguments", args.serialize()))
+            }
+        }
         // .add(field<Option<Map<String, Any>>>("details", this.details))
         dataModel
     }
@@ -317,10 +323,10 @@ public abstract class ValidationMessageBuilderSupport<T> {
         self()
     }
 
-    public func setDetails(details: HashMap<String, Any>): T {
-        this.details = details
-        self()
-    }
+    // public func setDetails(details: HashMap<String, Any>): T {
+    //     this.details = details
+    //     self()
+    // }
 
     public func setMessage(message: String): T {
         this.message = message
@@ -381,7 +387,7 @@ public abstract class ValidationMessageBuilderSupport<T> {
             this.arguments,
             this.messageKey,
             msgSupplier,
-            this.details,
+            // this.details,
             this.instanceNode,
             this.schemaNode
         )

@@ -255,6 +255,49 @@ public class JsonSchema <: BaseJsonValidator & ToString {
     // cjlint-ignore -end !G.FUN.02
     // cjlint-ignore -end !G.ITF.04
 
+    public func validate(executionContext: ExecutionContext, jsonNode: JsonValue): Set<ValidationMessage> {
+        validate(executionContext, jsonNode, jsonNode, atRoot())
+    }
+
+    public func validate<T>(
+        input: String,
+        inputFormat: InputFormat,
+        outputFormat: OutputFormat<T>,
+        executionCustomizer: (ExecutionContext) -> Unit
+    ): T {
+        validate(createExecutionContext(), deserialize(input, inputFormat), outputFormat,
+            {
+                executionContext: ExecutionContext, validatioinContext: ValidationContext => executionCustomizer(
+                    executionContext)
+            })
+    }
+
+    public func validate<T>(
+        executionContext: ExecutionContext,
+        jsonNode: JsonValue,
+        outputFormat: OutputFormat<T>,
+        executionContextCustomizer: ?((ExecutionContext, ValidationContext) -> Unit)
+    ): T {
+        outputFormat.customize(executionContext, validationContext)
+        if (let Some(executionContextCustomizer) <- executionContextCustomizer) {
+            executionContextCustomizer(executionContext, validationContext)
+        }
+        var validationMessages = try {
+            validate(executionContext, jsonNode)
+        } catch (e: FailFastAssertionException) {
+            e.getValidationMessages()
+        }
+
+        return outputFormat.format(this, validationMessages, executionContext, validationContext)
+    }
+
+    private func deserialize(input: String, inputFormat: InputFormat): JsonValue {
+        match (inputFormat) {
+            case InputFormat.JSON => JsonValue.fromStr(input)
+            case InputFormat.YAML => throw Exception("YAML is not supported")
+        }
+    }
+
     /**
      * Resolves the schema location based on the schema node's ID.
      * This method handles ID resolution, validation, and error handling.
@@ -407,10 +450,6 @@ public class JsonSchema <: BaseJsonValidator & ToString {
 
     public func getSchemaLocation(): SchemaLocation {
         return this.schemaLocation
-    }
-
-    public func getEvaluationPath(): JsonNodePath {
-        return JsonNodePath.root(PathType.JSON_POINTER)
     }
 
     public func getKeyword(): String {
