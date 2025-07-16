@@ -10,28 +10,7 @@ import stdx.log.getGlobalLogger
 public class FormatValidator <: BaseFormatJsonValidator & JsonValidator {
     private static let LOGGER: Logger = getGlobalLogger()
 
-    public static let newInstance: ValidatorFactory = {
-        schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => throw UnsupportedException(
-            "Use FormatKeyword instead")
-    }
-    public static let validatorKeyword: ValidatorKeyword = ValidatorKeyword(
-        ValidatorTypeCodeValues.FORMAT,
-        newInstance
-    )
     private let format: ?Format
-
-    public init(
-        schemaLocation: SchemaLocation,
-        evaluationPath: JsonNodePath,
-        schemaNode: JsonValue,
-        parentSchema: JsonSchema,
-        validationContext: ValidationContext,
-        format: ?Format,
-        errorMessageType: ErrorMessageType
-    ) {
-        this(schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext, format, errorMessageType,
-            validatorKeyword)
-    }
 
     public init(
         schemaLocation: SchemaLocation,

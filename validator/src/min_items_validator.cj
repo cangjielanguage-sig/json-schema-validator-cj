@@ -53,7 +53,7 @@ public class MinItemsValidator <: BaseJsonValidator {
                         .setInstanceLocation(instanceLocation)
                         .setInstanceNode(node)
                         .setSchemaNode(getSchemaNode())
-                        .setArguments([array.size(), this.minItems])
+                        .setArguments([this.minItems, array.size()])
                         .build()])
             }
         } else if (this.validationContext.getConfig().isTypeLoose() && minItems > 1) {
@@ -62,7 +62,7 @@ public class MinItemsValidator <: BaseJsonValidator {
                     .setInstanceLocation(instanceLocation)
                     .setInstanceNode(node)
                     .setSchemaNode(getSchemaNode())
-                    .setArguments([1, this.minItems])
+                    .setArguments([this.minItems, 1])
                     .build()])
         }
         return HashSet<ValidationMessage>()

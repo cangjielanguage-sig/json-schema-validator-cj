@@ -304,7 +304,6 @@ public class RecursiveRefValidatorTest {
     }
 
     @TestCase
-    @Skip[true]
     public func testComplexRecursiveSchema(): Unit {
         // Test with a more complex recursive schema
         let refValue = JsonString("#")
@@ -368,7 +367,6 @@ public class RecursiveRefValidatorTest {
     }
 
     @TestCase
-    @Skip[true]
     public func testRecursiveRefWithDifferentTypes(): Unit {
         // Test recursive reference with different data types
         let refValue = JsonString("#")

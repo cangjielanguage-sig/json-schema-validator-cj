@@ -102,13 +102,12 @@ public class PatternPropertiesValidator <: BaseJsonValidator {
         }
 
         if (collectAnnotations) {
-            // TODO pass as JsonNodeAnnotation value set of   matchedInstancePropertyNames
             let annotation = JsonNodeAnnotation(
                 instanceLocation,
                 getSchemaLocation(),
                 getEvaluationPath(),
                 getKeyword(),
-                JsonNodeAnnotationValue.Null
+                JsonNodeAnnotationValue.SetValue(matchedInstancePropertyNames)
             )
             executionContext.getAnnotations().add(annotation)
         }

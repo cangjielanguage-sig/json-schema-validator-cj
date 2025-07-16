@@ -43,7 +43,7 @@ abstract class BaseNumericCompareValidator <: BaseNumericValidator {
                             .setInstanceLocation(instanceLocation)
                             .setInstanceNode(node)
                             .setSchemaNode(getSchemaNode())
-                            .setArguments([nodeIntValue.toString(), schemaThresholdInt.toString()])
+                            .setArguments([schemaThresholdInt.toString()])
                             .build()])
                 }
             }
@@ -55,7 +55,7 @@ abstract class BaseNumericCompareValidator <: BaseNumericValidator {
                             .setInstanceLocation(instanceLocation)
                             .setInstanceNode(node)
                             .setSchemaNode(getSchemaNode())
-                            .setArguments([nodeFloatValue.toString(), schemaThresholdFloat.toString()])
+                            .setArguments([schemaThresholdFloat.toString()])
                             .build()])
                 }
             }

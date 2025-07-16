@@ -74,7 +74,7 @@ public abstract class MessageSourceValidationMessageBuilderSupport<T> <: Validat
                 this.messageFormatter = {
                     _ => messageSource.getMessage(
                         this.messageKey,
-                        this.arguments
+                        getMessageArguments()
                     )
                 }
             }
@@ -93,7 +93,7 @@ public abstract class MessageSourceValidationMessageBuilderSupport<T> <: Validat
             this.property,
             this.arguments,
             this.messageKey,
-            {=> messageSource.getMessage(this.messageKey, this.arguments)},
+            {=> messageSource.getMessage(this.messageKey, getMessageArguments())},
             HashMap<String, Any>(),
             this.instanceNode,
             this.schemaNode

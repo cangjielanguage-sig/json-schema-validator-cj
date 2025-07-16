@@ -23,9 +23,9 @@ public class PropertyNamesValidatorTest {
     private static let TEST_INSTANCE_LOCATION = JsonNodePath.fromString("/test", PathType.JSON_POINTER)
 
     private func createValidator(schemaNode: JsonValue): PropertyNamesValidator {
-        let jsonSchemaFactory = JsonSchemaFactory.getInstance(VersionFlag.V7)
+        let jsonSchemaFactory = JsonSchemaFactory.getInstance(VersionFlag.V202012)
         let config = SchemaValidatorsConfig.builder().build()
-        let metaSchema = jsonSchemaFactory.getMetaSchema("http://json-schema.org/draft-07/schema#", config)
+        let metaSchema = jsonSchemaFactory.getMetaSchema(SchemaId.V202012, config)
         let validationContext = ValidationContext(metaSchema, jsonSchemaFactory, config)
 
         return PropertyNamesValidator(

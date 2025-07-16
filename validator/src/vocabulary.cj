@@ -75,7 +75,7 @@ public class Vocabulary <: Hashable & Equatable<Vocabulary> {
     ])
 
     public static let V201909_FORMAT: Vocabulary = Vocabulary("https://json-schema.org/draft/2019-09/vocab/format", [
-        FormatValidator.validatorKeyword
+        NonValidationFormatKeyword.INSTANCE
     ])
 
     public static let V201909_CONTENT: Vocabulary = Vocabulary(
@@ -159,12 +159,12 @@ public class Vocabulary <: Hashable & Equatable<Vocabulary> {
 
     public static let V202012_FORMAT_ANNOTATION: Vocabulary = Vocabulary(
         "https://json-schema.org/draft/2020-12/vocab/format-annotation", [
-        FormatValidator.validatorKeyword
+        NonValidationFormatKeyword.INSTANCE
     ])
 
     public static let V202012_FORMAT_ASSERTION: Vocabulary = Vocabulary(
         "https://json-schema.org/draft/2020-12/vocab/format-assertion", [
-        FormatValidator.validatorKeyword
+        NonValidationFormatKeyword.INSTANCE
     ])
 
     public static let V202012_CONTENT: Vocabulary = Vocabulary(

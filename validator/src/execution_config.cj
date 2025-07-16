@@ -77,7 +77,7 @@ public class ExecutionConfig {
      * particular keyword. This only has an effect if annotation collection is
      * enabled.
      */
-    public func getAnnotationCollectionFilter(): (String) -> Bool { // TODO: Return Predicate when ported
+    public func getAnnotationCollectionFilter(): (String) -> Bool {
         return annotationCollectionFilter
     }
 
