@@ -265,4 +265,25 @@ public class PathUtils {
     public static func isAnchorFragment(fragment: String): Bool {
         return fragment.startsWith("#") && fragment != "#" && fragment != "#/" && !fragment.isEmpty()
     }
+
+    /**
+     * Returns the string from start until '#' or the original string if '#' is not found.
+     * This method extracts the path portion of a URI, removing any fragment identifier.
+     *
+     * @param uri the URI string to process
+     * @return the part before '#' or the original string if no '#' is found
+     *
+     * @example
+     * PathUtils.extractPath("http://example.com/schema#/foo/bar") // returns "http://example.com/schema"
+     * PathUtils.extractPath("http://example.com/schema") // returns "http://example.com/schema"
+     * PathUtils.extractPath("#fragment") // returns ""
+     * PathUtils.extractPath("") // returns ""
+     */
+    public static func extractPath(uri: String): String {
+        let idx = uri.indexOf('#')
+        match (idx) {
+            case Option<Int64>.Some(i) => return uri[0..i]
+            case Option<Int64>.None => return uri
+        }
+    }
 }

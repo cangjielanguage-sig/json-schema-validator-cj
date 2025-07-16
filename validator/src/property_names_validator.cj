@@ -1,11 +1,18 @@
 package jsonschemavalidator
 
-import stdx.encoding.json.JsonValue
 import std.collection.Set
+import std.collection.HashSet
+import std.regex.Regex
+import std.regex.RegexFlag
+import stdx.encoding.json.JsonValue
+import stdx.encoding.json.JsonString
 
 public class PropertyNamesValidator <: BaseJsonValidator {
+    private let innerSchema: JsonSchema
+
     public static let newInstance: ValidatorFactory = {
-        schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => PropertyNamesValidator(
+        schemaLocation: SchemaLocation, evaluationPath: JsonNodePath, schemaNode: JsonValue, parentSchema: ?JsonSchema, 
+        validationContext: ValidationContext => PropertyNamesValidator(
             ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.PROPERTY_NAMES),
             schemaLocation,
             evaluationPath,
@@ -14,11 +21,12 @@ public class PropertyNamesValidator <: BaseJsonValidator {
             validationContext
         )
     }
+
     public static let validatorKeyword: ValidatorKeyword = ValidatorKeyword(
         ValidatorTypeCodeValues.PROPERTY_NAMES,
         newInstance
     )
-    // cjlint-ignore -start !G.FUN.02
+
     public init(
         errorMessageType: ErrorMessageType,
         schemaLocation: SchemaLocation,
@@ -29,17 +37,50 @@ public class PropertyNamesValidator <: BaseJsonValidator {
     ) {
         super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, validatorKeyword,
             validationContext)
-    }
-    // cjlint-ignore -end !G.FUN.02
 
-    // cjlint-ignore -start !G.FUN.02
+        innerSchema = validationContext.newSchema(schemaLocation, evaluationPath, schemaNode, parentSchema)
+    }
+
     public func validate(
         executionContext: ExecutionContext,
         node: JsonValue,
         rootNode: JsonValue,
         instanceLocation: JsonNodePath
     ): Set<ValidationMessage> {
-        throw Exception("TODO: Not implemented")
+        logDebug(executionContext, node, rootNode, instanceLocation)
+
+        let errors: Set<ValidationMessage> = HashSet<ValidationMessage>()
+
+        node.tryObjectFields {
+            pname: String, _ =>
+            let pnameText = JsonString(pname)
+            let schemaErrors = innerSchema.validate(executionContext, pnameText, node, instanceLocation.append(pname))
+
+            for (schemaError in schemaErrors) {
+                let path = schemaError.getInstanceLocation().toString()
+                var msg = schemaError.getMessage()
+
+                if (msg.startsWith(path)) {
+                    msg = msg[path.size..]
+                    let pattern = Regex("^\\s*", [RegexFlag.Unicode, RegexFlag.MultiLine])
+                    msg = pattern.replace(msg, "")
+                }
+
+                errors.add(
+                    message()
+                        .setProperty(pname)
+                        .setInstanceNode(node)
+                        .setInstanceLocation(instanceLocation)
+                        .setFailFast(executionContext.isFailFast())
+                        .setArguments([pname, msg])
+                        .build())
+            }
+        }
+
+        return errors
     }
-    // cjlint-ignore -end !G.FUN.02
+
+    public override func preloadJsonSchema(): Unit {
+        innerSchema.initializeValidators()
+    }
 }

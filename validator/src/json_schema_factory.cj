@@ -37,7 +37,8 @@ public class JsonSchemaFactory {
         this.schemaMappersBuilder = schemaMappersBuilder
         this.enableSchemaCache = enableSchemaCache
         this.metaSchemaFactory = metaSchemaFactory
-        this.schemaLoader = DefaultSchemaLoader(schemaLoadersBuilder.build().getLoaders(), schemaMappersBuilder.build().getMappers())
+        this.schemaLoader = DefaultSchemaLoader(schemaLoadersBuilder.build().getLoaders(),
+            schemaMappersBuilder.build().getMappers())
         if (metaSchemas.isEmpty()) {
             throw IllegalArgumentException("Json Meta Schemas must not be null or empty")
         } else if (metaSchemas.get(normalizeMetaSchemaUri(defaultMetaSchemaIri)).isNone()) {
@@ -49,7 +50,7 @@ public class JsonSchemaFactory {
      * Normalizes the standard JSON schema dialects.
      * <p>
      * This should not normalize any other unrecognized dialects.
-     * 
+     *
      * @param id the $schema identifier
      * @return the normalized uri
      */
@@ -75,7 +76,7 @@ public class JsonSchemaFactory {
                     resultId = SchemaId.V4
                 } else if (id.contains("/draft-06/")) {
                     resultId = SchemaId.V6
-                } 
+                }
             }
         }
         return resultId
@@ -83,7 +84,7 @@ public class JsonSchemaFactory {
 
     /**
      * Creates a json schema from initial input.
-     * 
+     *
      * @param schemaUri the schema location
      * @param schemaNode the schema data node
      * @param config the config to use
@@ -92,14 +93,14 @@ public class JsonSchemaFactory {
     protected func newJsonSchema(schemaUri: SchemaLocation, schemaNode: JsonValue, config: SchemaValidatorsConfig): JsonSchema {
         let validationContext = createValidationContext(schemaNode, config)
         let jsonSchema = doCreate(validationContext, getSchemaLocation(schemaUri),
-                JsonNodePath.root(validationContext.getConfig().getPathType()), schemaNode, Option.None, false)
+            JsonNodePath.root(validationContext.getConfig().getPathType()), schemaNode, Option.None, false)
         preload(jsonSchema, config)
         return jsonSchema
     }
 
     /**
      * Preloads the json schema if the configuration option is set.
-     * 
+     *
      * @param jsonSchema the schema to preload
      * @param config containing the configuration option
      */
@@ -156,7 +157,8 @@ public class JsonSchemaFactory {
         let jsonMetaSchema = getMetaSchemaOrDefault(schemaNode, config)
         var configResult = config
         if (jsonMetaSchema.getKeywords().contains("discriminator") && !config.isDiscriminatorKeywordEnabled()) {
-            configResult = SchemaValidatorsConfig.builder(config)
+            configResult = SchemaValidatorsConfig
+                .builder(config)
                 .nullableKeywordEnabled(true)
                 .discriminatorKeywordEnabled(true)
                 .build()
@@ -188,7 +190,7 @@ public class JsonSchemaFactory {
 
     /**
      * Gets the meta-schema that is available to the factory.
-     * 
+     *
      * @param iri    the IRI of the meta-schema
      * @param config the schema validators config
      * @return the meta-schema
@@ -201,7 +203,7 @@ public class JsonSchemaFactory {
 
     /**
      * Loads the meta-schema from the configured meta-schema factory.
-     * 
+     *
      * @param iri    the IRI of the meta-schema
      * @param config the schema validators config
      * @return the meta-schema
@@ -223,7 +225,7 @@ public class JsonSchemaFactory {
      * <p>
      * Using this is not recommended as there is potentially no base IRI for
      * resolving references to the absolute IRI.
-     * 
+     *
      * @param schema the schema data as a string
      * @param config the config
      * @return the schema
@@ -237,7 +239,7 @@ public class JsonSchemaFactory {
      * <p>
      * Using this is not recommended as there is potentially no base IRI for
      * resolving references to the absolute IRI.
-     * 
+     *
      * @param schema the schema data as a string
      * @param inputFormat input format
      * @param config the config
@@ -253,7 +255,7 @@ public class JsonSchemaFactory {
      * <p>
      * Using this is not recommended as there is potentially no base IRI for
      * resolving references to the absolute IRI.
-     * 
+     *
      * @param schema the schema data as a string
      * @return the schema
      */
@@ -266,7 +268,7 @@ public class JsonSchemaFactory {
      * <p>
      * Using this is not recommended as there is potentially no base IRI for
      * resolving references to the absolute IRI.
-     * 
+     *
      * @param schema the schema data as a string
      * @param inputFormat input format
      * @return the schema
@@ -280,7 +282,7 @@ public class JsonSchemaFactory {
      * <p>
      * Using this is not recommended as there is potentially no base IRI for
      * resolving references to the absolute IRI.
-     * 
+     *
      * @param schemaStream the input stream with the schema data
      * @param config the config
      * @return the schema
@@ -294,7 +296,7 @@ public class JsonSchemaFactory {
      * <p>
      * Using this is not recommended as there is potentially no base IRI for
      * resolving references to the absolute IRI.
-     * 
+     *
      * @param schemaStream the input stream with the schema data
      * @param inputFormat input format
      * @param config the config
@@ -310,17 +312,17 @@ public class JsonSchemaFactory {
      * <p>
      * Using this is not recommended as there is potentially no base IRI for
      * resolving references to the absolute IRI.
-     * 
+     *
      * @param schemaStream the input stream with the schema data
      * @return the schema
      */
     public func getSchema(schemaStream: InputStream): JsonSchema {
         return getSchema(schemaStream, createSchemaValidatorsConfig())
     }
-    
+
     /**
      * Gets the schema.
-     * 
+     *
      * @param schemaUri the absolute IRI of the schema which can map to the retrieval IRI.
      * @param config the config
      * @return the schema
@@ -333,7 +335,7 @@ public class JsonSchemaFactory {
 
     /**
      * Loads the schema.
-     * 
+     *
      * @param schemaUri the absolute IRI of the schema which can map to the retrieval IRI.
      * @param config the config
      * @return the schema
@@ -346,7 +348,7 @@ public class JsonSchemaFactory {
             let cachedUriSchema = schemaCache.get(schemaUri)
             return if (cachedUriSchema.isNone()) {
                 let mappedSchema = getMappedSchema(schemaUri, config)
-                    schemaCache.add(schemaUri, mappedSchema)
+                schemaCache.add(schemaUri, mappedSchema)
                 mappedSchema.withConfig(config)
             } else {
                 cachedUriSchema.getOrThrow().withConfig(config)
@@ -357,7 +359,7 @@ public class JsonSchemaFactory {
 
     /**
      * Creates a schema validators config.
-     * 
+     *
      * @return the schema validators config
      */
     protected func createSchemaValidatorsConfig(): SchemaValidatorsConfig {
@@ -379,22 +381,24 @@ public class JsonSchemaFactory {
             if (schemaUri.getJsonPointer().isRoot()) {
                 // Schema without fragment
                 let validationContext = ValidationContext(jsonMetaSchema, this, config)
-                return doCreate(validationContext, schemaUri, evaluationPath, schemaNode, Option.None, true /* retrieved via id, resolving will not change anything */)
+                return doCreate(validationContext, schemaUri, evaluationPath, schemaNode, Option.None, true /* retrieved via id, resolving will not change anything */ )
             } else {
                 // Schema with fragment pointing to sub schema
                 let validationContext = createValidationContext(schemaNode, config)
                 let documentLocation = SchemaLocation.of(schemaUri.getAbsoluteIri().toString())
-                let document = doCreate(validationContext, documentLocation, evaluationPath, schemaNode, Option.None, false)
+                let document = doCreate(validationContext, documentLocation, evaluationPath, schemaNode, Option.None,
+                    false)
                 return document.getRefSchema(schemaUri.getJsonPointer())
             }
         } catch (e: Exception) {
-            throw JsonSchemaException("Failed to load json schema from ${schemaUri.getAbsoluteIri().toString()}")
+            throw JsonSchemaException(
+                "Failed to load json schema from ${schemaUri.getAbsoluteIri().toString()} ${e.message}")
         }
     }
 
     /**
      * Gets the schema.
-     * 
+     *
      * @param schemaUri the absolute IRI of the schema which can map to the retrieval IRI.
      * @return the schema
      */
@@ -404,7 +408,7 @@ public class JsonSchemaFactory {
 
     /**
      * Gets the schema.
-     * 
+     *
      * @param schemaUri the absolute IRI of the schema which can map to the retrieval IRI.
      * @param jsonNode the node
      * @param config the config
@@ -416,7 +420,7 @@ public class JsonSchemaFactory {
 
     /**
      * Gets the schema.
-     * 
+     *
      * @param schemaUri the absolute IRI of the schema which can map to the retrieval IRI.
      * @param jsonNode the node
      * @return the schema
@@ -433,7 +437,7 @@ public class JsonSchemaFactory {
      * <p>
      * Prefer {@link #getSchema(SchemaLocation, JsonNode, SchemaValidatorsConfig)}
      * instead to ensure the base IRI if no id is present.
-     * 
+     *
      * @param jsonNode the node
      * @param config   the config
      * @return the schema
@@ -450,7 +454,7 @@ public class JsonSchemaFactory {
      * <p>
      * Prefer {@link #getSchema(SchemaLocation, JsonNode)} instead to ensure the
      * base IRI if no id is present.
-     * 
+     *
      * @param jsonNode the node
      * @return the schema
      */
@@ -470,7 +474,7 @@ public class JsonSchemaFactory {
     /**
      * Creates a factory with a default schema dialect. The schema dialect will only
      * be used if the input does not specify a $schema.
-     * 
+     *
      * @param versionFlag the default dialect
      * @return the factory
      */
@@ -488,7 +492,7 @@ public class JsonSchemaFactory {
      * Gets the json schema version to get the meta schema.
      * <p>
      * This throws an {@link IllegalArgumentException} for an unsupported value.
-     * 
+     *
      * @param versionFlag the schema dialect
      * @return the version
      */
@@ -511,7 +515,7 @@ public class JsonSchemaFactory {
      * <code>
      * JsonSchemaFactory.builder(JsonSchemaFactory.getInstance(SpecVersion.VersionFlag.V201909));
      * </code>
-     * 
+     *
      * @param blueprint the existing factory
      * @return the builder
      */
@@ -545,22 +549,23 @@ public class JsonSchemaFactory {
     private func withMetaSchema(validationContext: ValidationContext, schemaNode: JsonValue): ValidationContext {
         let maybeMetaSchems = getMetaSchema(schemaNode, validationContext.getConfig())
         if (let Some(metaSchema) <- maybeMetaSchems) {
-        if (metaSchema.getIri() != validationContext.getMetaSchema().getIri()) {
-            var config = validationContext.getConfig()
-            if (metaSchema.getKeywords().contains("discriminator") && !config.isDiscriminatorKeywordEnabled()) {
-                config = SchemaValidatorsConfig.builder(config)
-                    .nullableKeywordEnabled(true)
-                    .discriminatorKeywordEnabled(true)
-                    .build()
-            }
-            return ValidationContext(
-                metaSchema,
-                validationContext.getJsonSchemaFactory(),
-                config,
-                validationContext.getSchemaReferences(),
-                validationContext.getSchemaResources(),
-                validationContext.getDynamicAnchors()
-            )
+            if (metaSchema.getIri() != validationContext.getMetaSchema().getIri()) {
+                var config = validationContext.getConfig()
+                if (metaSchema.getKeywords().contains("discriminator") && !config.isDiscriminatorKeywordEnabled()) {
+                    config = SchemaValidatorsConfig
+                        .builder(config)
+                        .nullableKeywordEnabled(true)
+                        .discriminatorKeywordEnabled(true)
+                        .build()
+                }
+                return ValidationContext(
+                    metaSchema,
+                    validationContext.getJsonSchemaFactory(),
+                    config,
+                    validationContext.getSchemaReferences(),
+                    validationContext.getSchemaResources(),
+                    validationContext.getDynamicAnchors()
+                )
             }
         }
         return validationContext

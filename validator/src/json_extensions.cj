@@ -3,6 +3,7 @@ package jsonschemavalidator
 import stdx.encoding.json.JsonValue
 import stdx.encoding.json.JsonKind
 import stdx.encoding.json.JsonObject
+import stdx.encoding.json.JsonNull
 import std.collection.map
 import std.collection.HashMap
 import std.collection.forEach
@@ -62,6 +63,16 @@ extend Option<JsonValue> {
         }
         return Option<Bool>.None
     }
+
+    public func tryAsNull(): Option<JsonNull> {
+        if (let Some(object) <- this) {
+            match (object.kind()) {
+                case JsonKind.JsNull => return object.asNull()
+                case _ => return Option<JsonNull>.None
+            }
+        }
+        return Option<JsonNull>.None
+    }
 }
 
 extend JsonValue {
@@ -95,6 +106,13 @@ extend JsonValue {
         }
     }
 
+    public func tryNullField(field: String): Option<JsonNull> {
+        match (kind()) {
+            case JsonKind.JsNull => asObject().get(field).tryAsNull()
+            case _ => return Option<JsonNull>.None
+        }
+    }
+
     public func tryAsInt(): Option<Int64> {
         Option<JsonValue>.Some(this).tryAsInt()
     }
@@ -121,6 +139,13 @@ extend JsonValue {
         match (kind()) {
             case JsonKind.JsObject => asObject().get(field).tryAsBool()
             case _ => return Option<Bool>.None
+        }
+    }
+
+    public func tryNestedField(field: String): ?JsonValue {
+        match (kind()) {
+            case JsonKind.JsObject => asObject().get(field)
+            case _ => return Option<JsonValue>.None
         }
     }
 

@@ -2,8 +2,19 @@ package jsonschemavalidator
 
 import stdx.encoding.json.JsonValue
 import std.collection.Set
+import std.collection.HashSet
+import std.collection.Map
+import std.collection.HashMap
+import stdx.log.Logger
+import stdx.log.getGlobalLogger
+import std.core.StringBuilder
 
-public class RecursiveRefValidator <: BaseJsonValidator {
+public class RecursiveRefValidator <: BaseJsonValidator & ReferenceValidator {
+    private static let LOGGER: Logger = getGlobalLogger()
+    private static let RECURSIVE_REF_VALUE: String = "#"
+
+    private let schema: JsonSchemaRef
+
     public static let newInstance: ValidatorFactory = {
         schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => RecursiveRefValidator(
             ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.RECURSIVE_REF),
@@ -18,7 +29,7 @@ public class RecursiveRefValidator <: BaseJsonValidator {
         ValidatorTypeCodeValues.RECURSIVE_REF,
         newInstance
     )
-    // cjlint-ignore -start !G.FUN.02
+
     public init(
         errorMessageType: ErrorMessageType,
         schemaLocation: SchemaLocation,
@@ -29,17 +40,164 @@ public class RecursiveRefValidator <: BaseJsonValidator {
     ) {
         super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, validatorKeyword,
             validationContext)
-    }
-    // cjlint-ignore -end !G.FUN.02
 
-    // cjlint-ignore -start !G.FUN.02
-    public func validate(
-        executionContext: ExecutionContext,
-        node: JsonValue,
-        rootNode: JsonValue,
-        instanceLocation: JsonNodePath
-    ): Set<ValidationMessage> {
-        throw Exception("TODO: Not implemented")
+        let refValue = schemaNode.tryAsString() ?? String.empty
+        this.schema = getRefSchema(parentSchema.getOrThrow(), validationContext, refValue, evaluationPath)
+        if (refValue != RECURSIVE_REF_VALUE) {
+            let validationMessage = message()
+                .setType(
+                    ValidatorTypeCodeValues
+                        .getErrorMessageType(ValidatorTypeCodeValues.RECURSIVE_REF)
+                        .getErrorCodeValue())
+                .setCode("internal.invalidRecursiveRef")
+                .setMessage("{0}: The value of a $recursiveRef must be '#' but is '{1}'")
+                .setInstanceLocation(schemaLocation.getJsonPointer())
+                .setInstanceNode(schemaNode)
+                .setEvaluationPath(evaluationPath)
+                .setArguments([refValue])
+                .build()
+            throw JsonSchemaException(validationMessage)
+        }
     }
-    // cjlint-ignore -end !G.FUN.02
+
+    static func getRefSchema(parentSchema: JsonSchema, validationContext: ValidationContext, refValue: String,
+        evaluationPath: JsonNodePath): JsonSchemaRef {
+        let refSchema = getRefSchemaInternal(parentSchema, validationContext, refValue, evaluationPath)
+        return if (validationContext.getConfig().isCacheRefs()) {
+            CachedJsonSchemaRef(refSchema)
+        } else {
+            refSchema
+        }
+    }
+
+    private static func getRefSchemaInternal(parentSchema: JsonSchema, validationContext: ValidationContext,
+        refValue: String, evaluationPath: JsonNodePath): JsonSchemaRef {
+        return JsonSchemaRef({
+            => getSchema(parentSchema, validationContext, refValue, evaluationPath)
+        })
+    }
+
+    static func getSchema(parentSchema: JsonSchema, validationContext: ValidationContext, refValue: String,
+        evaluationPath: JsonNodePath): ?JsonSchema {
+        let refSchema = parentSchema.findSchemaResourceRoot() // Get the document
+
+        var current = refSchema
+        var base = current.getSchemaLocation().getAbsoluteIri().toString()
+        var baseCheck: String = ""
+
+        if (current.isRecursiveAnchor()) {
+            // Check dynamic scope
+            while (current.getEvaluationParentSchema().isSome()) {
+                current = current.getEvaluationParentSchema().getOrThrow()
+                baseCheck = current.getSchemaLocation().getAbsoluteIri().toString()
+                if (base != baseCheck) {
+                    base = baseCheck
+                    // Check if it has a dynamic anchor
+                    let check = current.findSchemaResourceRoot()
+                    if (check.isRecursiveAnchor()) {
+                        return check.fromRef(parentSchema, evaluationPath)
+                    }
+                }
+            }
+        }
+
+        refSchema.fromRef(parentSchema, evaluationPath)
+    }
+
+    public override func validate(executionContext: ExecutionContext, node: JsonValue, rootNode: JsonValue,
+        instanceLocation: JsonNodePath): Set<ValidationMessage> {
+        logDebug(executionContext, node, rootNode, instanceLocation)
+        let refSchema = this.schema.getSchema()
+        return if (let Some(schemaObj) <- refSchema) {
+            schemaObj.validate(executionContext, node, rootNode, instanceLocation)
+        } else {
+            let validationMessage = message()
+                .setType(
+                    ValidatorTypeCodeValues
+                        .getErrorMessageType(ValidatorTypeCodeValues.RECURSIVE_REF)
+                        .getErrorCodeValue())
+                .setCode("internal.unresolvedRef")
+                .setMessage("{0}: Reference {1} cannot be resolved")
+                .setInstanceLocation(instanceLocation)
+                .setEvaluationPath(getEvaluationPath())
+                .setArguments([schemaNode.tryAsString() ?? ""])
+                .build()
+            throw InvalidSchemaRefException(validationMessage)
+        }
+    }
+
+    public override func walk(executionContext: ExecutionContext, node: JsonValue, rootNode: ?JsonValue,
+        instanceLocation: JsonNodePath, shouldValidateSchema: Bool): Set<ValidationMessage> {
+        logDebug(executionContext, node, rootNode, instanceLocation)
+        // This is important because if we use same JsonSchemaFactory for creating multiple JSONSchema instances,
+        // these schemas will be cached along with config. We have to replace the config for cached $ref references
+        // with the latest config. Reset the config.
+        let refSchema = this.schema.getSchema()
+        if (refSchema.isNone()) {
+            let validationMessage = message()
+                .setType(
+                    ValidatorTypeCodeValues
+                        .getErrorMessageType(ValidatorTypeCodeValues.RECURSIVE_REF)
+                        .getErrorCodeValue())
+                .setCode("internal.unresolvedRef")
+                .setMessage("{0}: Reference {1} cannot be resolved")
+                .setInstanceLocation(instanceLocation)
+                .setEvaluationPath(getEvaluationPath())
+                .setArguments([schemaNode.tryAsString() ?? ""])
+                .build()
+            throw InvalidSchemaRefException(validationMessage)
+        }
+        // TODO node is always non none. Probably we will use a constant null node
+        // if (node.isNone()) {
+        //     // Check for circular dependency
+        //     let schemaLocation = refSchema.getOrThrow().getSchemaLocation()
+        //     var check = refSchema.getOrThrow()
+        //     var circularDependency = false
+        //     while (check.getEvaluationParentSchema().isSome()) {
+        //         check = check.getEvaluationParentSchema().getOrThrow()
+        //         if (check.getSchemaLocation() == schemaLocation) {
+        //             circularDependency = true
+        //             break
+        //         }
+        //     }
+        //     if (circularDependency) {
+        //         return HashSet<ValidationMessage>()
+        //     }
+        // }
+        return refSchema.getOrThrow().walk(executionContext, node, rootNode, instanceLocation, shouldValidateSchema)
+    }
+
+    public func getSchemaRef(): JsonSchemaRef {
+        return this.schema
+    }
+
+    public override func preloadJsonSchema(): Unit {
+        let jsonSchema = try {
+            this.schema.getSchema()
+        } catch (e: JsonSchemaException) {
+            throw e
+        } catch (e: Exception) {
+            throw JsonSchemaException(e.message)
+        }
+        // Check for circular dependency
+        // Only one cycle is pre-loaded
+        // The rest of the cycles will load at execution time depending on the input
+        // data
+        let schemaLocation = jsonSchema.getOrThrow().getSchemaLocation()
+        var check = jsonSchema.getOrThrow()
+        var circularDependency = false
+        var depth = 0
+        while (check.getEvaluationParentSchema().isSome()) {
+            depth++
+            check = check.getEvaluationParentSchema().getOrThrow()
+            if (check.getSchemaLocation() == schemaLocation) {
+                circularDependency = true
+                break
+            }
+        }
+        if (this.validationContext.getConfig().isCacheRefs() && !circularDependency
+            && depth < this.validationContext.getConfig().getPreloadJsonSchemaRefMaxNestingDepth()) {
+            jsonSchema.getOrThrow().initializeValidators()
+        }
+    }
 }

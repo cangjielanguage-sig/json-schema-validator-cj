@@ -37,9 +37,12 @@ public class SchemaValidatorsConfig {
     private let writeOnly: Bool
     private let crossDraftValidation: Bool
     private let discriminatorKeywordEnabled: Bool
+    private let cacheRefs: Bool
     private let executionConfig: ExecutionConfig
     private let walkListeners: HashMap<String, ArrayList<JsonSchemaWalkListener>>
     private let schemaIdValidator: ?JsonSchemaIdValidator
+    private let applyDefaultsStrategy: ApplyDefaultsStrategy
+    private let propertyWalkListenerRunner: WalkListenerRunner
 
     public init(
         errorMessageKeyword: String,
@@ -62,9 +65,12 @@ public class SchemaValidatorsConfig {
         writeOnly: Bool,
         crossDraftValidation: Bool,
         discriminatorKeywordEnabled: Bool,
+        cacheRefs: Bool,
         executionConfig: ExecutionConfig,
         walkListeners: HashMap<String, ArrayList<JsonSchemaWalkListener>>,
-        schemaIdValidator: ?JsonSchemaIdValidator
+        schemaIdValidator: ?JsonSchemaIdValidator,
+        applyDefaultsStrategy: ApplyDefaultsStrategy,
+        propertyWalkListenerRunner: WalkListenerRunner
     ) {
         this.errorMessageKeyword = errorMessageKeyword
         this.messageSource = messageSource
@@ -86,9 +92,12 @@ public class SchemaValidatorsConfig {
         this.writeOnly = writeOnly
         this.crossDraftValidation = crossDraftValidation
         this.discriminatorKeywordEnabled = discriminatorKeywordEnabled
+        this.cacheRefs = cacheRefs
         this.executionConfig = executionConfig
         this.walkListeners = walkListeners
         this.schemaIdValidator = schemaIdValidator
+        this.applyDefaultsStrategy = applyDefaultsStrategy
+        this.propertyWalkListenerRunner = propertyWalkListenerRunner
     }
 
     public func isNullableKeywordEnabled(): Bool {
@@ -179,6 +188,10 @@ public class SchemaValidatorsConfig {
         discriminatorKeywordEnabled
     }
 
+    public func isCacheRefs(): Bool {
+        cacheRefs
+    }
+
     public func getExecutionConfig(): ExecutionConfig {
         executionConfig
     }
@@ -195,9 +208,17 @@ public class SchemaValidatorsConfig {
         schemaIdValidator
     }
 
+    public func getApplyDefaultsStrategy(): ApplyDefaultsStrategy {
+        applyDefaultsStrategy
+    }
+
+    public func getPropertyWalkListenerRunner(): WalkListenerRunner {
+        propertyWalkListenerRunner
+    }
+
     /**
      * Gets the strictness settings map.
-     * 
+     *
      * @return the map of keyword to strictness boolean values
      */
     public func getStrictness(): HashMap<String, Bool> {
@@ -205,25 +226,21 @@ public class SchemaValidatorsConfig {
     }
 
     public operator func ==(other: SchemaValidatorsConfig): Bool {
-        this.errorMessageKeyword == other.errorMessageKeyword &&
-        this.strictness == other.strictness &&
-        this.pathType == other.pathType &&
-        this.failFast == other.failFast &&
-        this.formatAssertionsEnabled == other.formatAssertionsEnabled &&
-        this.nullableKeywordEnabled == other.nullableKeywordEnabled &&
-        this.losslessNarrowing == other.losslessNarrowing &&
-        this.typeLoose == other.typeLoose &&
-        this.openApi3DiscriminatorFailFast == other.openApi3DiscriminatorFailFast &&
-        this.openApi3DiscriminatorLookupFailFast == other.openApi3DiscriminatorLookupFailFast &&
-        this.openApi3DiscriminatorLookupFailFastStrict == other.openApi3DiscriminatorLookupFailFastStrict &&
-        this.openApi3DiscriminatorLookupFailFastStrictStrict == other.openApi3DiscriminatorLookupFailFastStrictStrict &&
-        this.openApi3DiscriminatorLookupFailFastStrictStrictStrict == other.openApi3DiscriminatorLookupFailFastStrictStrictStrict &&
-        this.preloadJsonSchemas == other.preloadJsonSchemas &&
-        this.preloadJsonSchemaRefMaxNestingDepth == other.preloadJsonSchemaRefMaxNestingDepth &&
-        this.readOnly == other.readOnly &&
-        this.writeOnly == other.writeOnly &&
-        this.crossDraftValidation == other.crossDraftValidation &&
-        this.discriminatorKeywordEnabled == other.discriminatorKeywordEnabled
+        this.errorMessageKeyword == other.errorMessageKeyword && this.strictness == other.strictness && this.pathType == other
+            .pathType && this.failFast == other.failFast && this.formatAssertionsEnabled == other
+            .formatAssertionsEnabled && this.nullableKeywordEnabled == other.nullableKeywordEnabled &&
+            this.losslessNarrowing == other.losslessNarrowing && this.typeLoose == other.typeLoose &&
+            this.openApi3DiscriminatorFailFast == other.openApi3DiscriminatorFailFast &&
+            this.openApi3DiscriminatorLookupFailFast == other.openApi3DiscriminatorLookupFailFast &&
+            this.openApi3DiscriminatorLookupFailFastStrict == other.openApi3DiscriminatorLookupFailFastStrict &&
+            this.openApi3DiscriminatorLookupFailFastStrictStrict == other
+            .openApi3DiscriminatorLookupFailFastStrictStrict &&
+            this.openApi3DiscriminatorLookupFailFastStrictStrictStrict == other
+            .openApi3DiscriminatorLookupFailFastStrictStrictStrict && this.preloadJsonSchemas == other
+            .preloadJsonSchemas && this.preloadJsonSchemaRefMaxNestingDepth == other
+            .preloadJsonSchemaRefMaxNestingDepth && this.readOnly == other.readOnly && this.writeOnly == other
+            .writeOnly && this.crossDraftValidation == other.crossDraftValidation && this.discriminatorKeywordEnabled == other
+            .discriminatorKeywordEnabled && this.cacheRefs == other.cacheRefs
     }
 
     public operator func !=(other: SchemaValidatorsConfig): Bool {
@@ -236,7 +253,7 @@ public class SchemaValidatorsConfig {
 
     /**
      * Creates a new builder with all values from an existing configuration.
-     * 
+     *
      * @param config the existing configuration to copy values from
      * @return a new builder with all values from the existing configuration
      */
@@ -256,20 +273,23 @@ public class SchemaValidatorsConfig {
         builder.writeOnly(config.isWriteOnly())
         builder.crossDraftValidation(config.isCrossDraftValidation())
         builder.discriminatorKeywordEnabled(config.isDiscriminatorKeywordEnabled())
+        builder.cacheRefs(config.isCacheRefs())
         builder.executionConfig(config.getExecutionConfig())
         builder.schemaIdValidator(config.getSchemaIdValidator())
+        builder.applyDefaultsStrategy(config.getApplyDefaultsStrategy())
+        builder.propertyWalkListenerRunner(config.getPropertyWalkListenerRunner())
         // Copy strictness settings
         for ((keyword, strict) in config.getStrictness()) {
             builder.strict(keyword, strict)
         }
-        
+
         // Copy walk listeners
         for ((keyword, listeners) in config.getWalkListeners()) {
             for (listener in listeners) {
                 builder.walkListener(keyword, listener)
             }
         }
-        
+
         return builder
     }
 }
@@ -304,9 +324,13 @@ public class SchemaValidatorsConfigBuilder {
     private var writeOnlyField: Bool = false
     private var crossDraftValidationField: Bool = false
     private var discriminatorKeywordEnabledField: Bool = false
+    private var cacheRefsField: Bool = true
     private var executionConfigField: ExecutionConfig = ExecutionConfig()
     private var walkListenersField: HashMap<String, ArrayList<JsonSchemaWalkListener>> = HashMap<String, ArrayList<JsonSchemaWalkListener>>()
     private var schemaIdValidatorField: ?JsonSchemaIdValidator = Option.None
+    private var applyDefaultsStrategyField: ApplyDefaultsStrategy = ApplyDefaultsStrategy.EMPTY_APPLY_DEFAULTS_STRATEGY
+    private var propertyWalkListenerRunnerField: WalkListenerRunner = DefaultPropertyWalkListenerRunner(
+        ArrayList<JsonSchemaWalkListener>())
 
     public func errorMessageKeyword(keyword: String): SchemaValidatorsConfigBuilder {
         this.errorMessageKeywordField = keyword
@@ -408,6 +432,11 @@ public class SchemaValidatorsConfigBuilder {
         return this
     }
 
+    public func cacheRefs(cacheRefs: Bool): SchemaValidatorsConfigBuilder {
+        this.cacheRefsField = cacheRefs
+        return this
+    }
+
     public func executionConfig(config: ExecutionConfig): SchemaValidatorsConfigBuilder {
         this.executionConfigField = config
         return this
@@ -422,6 +451,16 @@ public class SchemaValidatorsConfigBuilder {
 
     public func schemaIdValidator(validator: ?JsonSchemaIdValidator): SchemaValidatorsConfigBuilder {
         this.schemaIdValidatorField = validator
+        return this
+    }
+
+    public func applyDefaultsStrategy(strategy: ApplyDefaultsStrategy): SchemaValidatorsConfigBuilder {
+        this.applyDefaultsStrategyField = strategy
+        return this
+    }
+
+    public func propertyWalkListenerRunner(runner: WalkListenerRunner): SchemaValidatorsConfigBuilder {
+        this.propertyWalkListenerRunnerField = runner
         return this
     }
 
@@ -447,9 +486,12 @@ public class SchemaValidatorsConfigBuilder {
             writeOnlyField,
             crossDraftValidationField,
             discriminatorKeywordEnabledField,
+            cacheRefsField,
             executionConfigField,
             walkListenersField,
-            schemaIdValidatorField
+            schemaIdValidatorField,
+            applyDefaultsStrategyField,
+            propertyWalkListenerRunnerField
         )
     }
 }
