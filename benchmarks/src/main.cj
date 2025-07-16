@@ -1,4 +1,4 @@
-package jsonschemavalidatorperftest
+package jsonschemavalidatorbenchmarks
 
 // Benchmarks can be obtained by two different ways.
 //
@@ -20,5 +20,5 @@ main(): Unit {
     // TODO: Remove this when all JsonSchema methods are implemented.
     // This code fragment is just a PoC of the benchmark test.
     // For now just benchmark native Cangjie JSON parser.
-    benchmarkNativeJsonParser(10000)
+    benchmarkNativeJsonParser(5000)
 }

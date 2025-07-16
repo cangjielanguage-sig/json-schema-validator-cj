@@ -1,36 +1,25 @@
 #!/usr/bin/env bash
 
-set -eux
+set -eu
+
+# ANSI color codes for output
+R='\033[0;31m' # Red
+G='\033[0;32m' # Green
+N='\033[0m'    # No color
 
 script_home_directory=$(cd -P -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
-
-# Parse command line arguments
-use_lint=false
-while [[ $# -gt 0 ]]; do
-    case $1 in
-        --lint)
-            use_lint=true
-            shift
-            ;;
-        *)
-            echo "Unknown option: $1"
-            echo "Usage: $0 [--lint]"
-            exit 1
-            ;;
-    esac
-done
-
-# Clean up temporary files before building and testing
-echo "Cleaning up temporary files..."
-"$script_home_directory/clean.sh"
-
 cd "$script_home_directory"
 
+project_name=hello-json-schema
+
+echo "Building $project_name..."
 cjpm build # --verbose
+echo -e "${G}[OK]${N} $project_name build succeeded"
+
+echo "Testing $project_name..."
 cjpm test # --verbose
+echo -e "${G}[OK]${N} $project_name test succeeded"
 
-if [ "$use_lint" = true ]; then
-    cjpm build --lint # --verbose
-fi
-
-echo "PerfTests built successfully"
+echo ""
+echo -e "${G}[STATUS]${N} $project_name build and tests succeeded"
+echo ""

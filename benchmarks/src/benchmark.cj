@@ -1,4 +1,4 @@
-package jsonschemavalidatorperftest
+package jsonschemavalidatorbenchmarks
 
 import std.time.{MonoTime}
 

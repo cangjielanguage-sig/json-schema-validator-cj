@@ -1,4 +1,4 @@
-package jsonschemavalidatorperftest
+package jsonschemavalidatorbenchmarks
 
 func benchmarkNativeJsonParser(numberOfIterations: Int64): Unit {
     let jsonAsText = readAllTextFromFile("./resources/perftest.json")

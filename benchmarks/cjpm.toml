@@ -1,6 +1,6 @@
 [package]
   cjc-version = "1.0.0"
-  name = "jsonschemavalidatorperftest"
+  name = "jsonschemavalidatorbenchmarks"
   description = "JSON Schema Validator Performance Test"
   version = "0.1.0"
   src-dir = "src"
