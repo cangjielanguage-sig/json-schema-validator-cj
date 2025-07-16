@@ -10,16 +10,16 @@ import std.convert.Parsable
 import std.core.StringBuilder
 import stdx.encoding.json.JsonObject
 
-type JsonSchemaRefSupplier = () -> JsonSchema
+type JsonSchemaRefSupplier = () -> ?JsonSchema
 
-open class JsonSchemaRef {
+public open class JsonSchemaRef {
     protected let supplier: JsonSchemaRefSupplier
 
     public init(supplier: JsonSchemaRefSupplier) {
         this.supplier = supplier
     }
 
-    public open func getSchema(): JsonSchema {
+    public open func getSchema(): ?JsonSchema {
         return this.supplier()
     }
 }
@@ -31,13 +31,17 @@ class CachedJsonSchemaRef <: JsonSchemaRef {
         super(supplier)
     }
 
-    public func getSchema(): JsonSchema {
+    public init(schemaRef: JsonSchemaRef) {
+        this(schemaRef.supplier)
+    }
+
+    public func getSchema(): ?JsonSchema {
         if (let Some(schema) <- this.schema) {
             return schema
         }
 
         let sch = super.getSchema()
-        this.schema = Some(sch)
+        this.schema = sch
         return sch
     }
 }
@@ -265,7 +269,8 @@ public class JsonSchema <: BaseJsonValidator & ToString {
     // cjlint-ignore -start !G.ITF.04
     // cjlint-ignore -start !G.FUN.02
     public func validate(jsonString: String): Set<ValidationMessage> {
-        return HashSet<ValidationMessage>()
+        let node = JsonValue.fromStr(jsonString)
+        return this.validate(createExecutionContext(), node, node, JsonNodePath.root(PathType.JSON_POINTER))
     }
     // cjlint-ignore -end !G.FUN.02
     // cjlint-ignore -end !G.ITF.04
@@ -421,7 +426,7 @@ public class JsonSchema <: BaseJsonValidator & ToString {
     }
 
     public func getSchemaLocation(): SchemaLocation {
-        return SchemaLocation.of(String.empty, String.empty)
+        return this.schemaLocation
     }
 
     public func getEvaluationPath(): JsonNodePath {
@@ -526,7 +531,6 @@ public class JsonSchema <: BaseJsonValidator & ToString {
                     .setEvaluationPath(evaluationPath)
                     .setArguments([fragment])
                     .build()
-
                 throw InvalidSchemaRefException(validationMessage)
             }
         }
@@ -634,6 +638,10 @@ public class JsonSchema <: BaseJsonValidator & ToString {
         return this.validators
     }
 
+    public func isRecursiveAnchor(): Bool {
+        return this.recursiveAnchor
+    }
+
     protected func getNode(node: JsonValue, propertyOrIndex: String): JsonValue {
         return node.tryNestedValueByPropertyOrIndex(propertyOrIndex).getOrThrow()
     }
@@ -694,7 +702,7 @@ public class JsonSchema <: BaseJsonValidator & ToString {
 
     /**
      * Returns a new JsonSchema with the specified configuration.
-     * 
+     *
      * @param config the new configuration
      * @return a new JsonSchema with the specified configuration
      */
@@ -742,9 +750,26 @@ public class JsonSchema <: BaseJsonValidator & ToString {
         return this
     }
 
-    public func walk(executionContext: ExecutionContext, node: JsonValue, rootNode: JsonValue,
+    public func walk(executionContext: ExecutionContext, node: JsonValue, rootNode: ?JsonValue,
         instanceLocation: JsonNodePath, shouldValidateSchema: Bool): Set<ValidationMessage> {
         //TODO: Implement this
         return HashSet<ValidationMessage>()
+    }
+
+    /**
+     * Creates an ExecutionContext with configuration copied from the validation context.
+     * This method copies execution config defaults from the validation config.
+     *
+     * @return the created ExecutionContext
+     */
+    public func createExecutionContext(): ExecutionContext {
+        let config = this.validationContext.getConfig()
+        // Copy execution config defaults from validation config
+        let executionConfig = ExecutionConfig()
+        executionConfig.setFormatAssertionsEnabled(config.getFormatAssertionsEnabled())
+        executionConfig.setFailFast(config.isFailFast())
+
+        let executionContext = ExecutionContext(executionConfig)
+        return executionContext
     }
 }

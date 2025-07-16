@@ -79,7 +79,10 @@ public class SchemaLocation <: Hashable & Equatable<SchemaLocation> & ToString {
     }
 
     public func hashCode(): Int64 {
-        return 31 * 17 + this.absoluteIri.hashCode() + this.jsonPointer.hashCode()
+        var hasher = DefaultHasher()
+        hasher.write(this.absoluteIri.toString())
+        hasher.write(this.jsonPointer.toString())
+        return hasher.finish()
     }
 
     /**
@@ -116,8 +119,7 @@ public class SchemaLocation <: Hashable & Equatable<SchemaLocation> & ToString {
     public func resolve(ref: String): SchemaLocation {
         let hashIdxOpt = ref.indexOf('#')
         let (refIri, refFragment) = match (hashIdxOpt) {
-            case Option<Int64>.Some(idx) => (String(ref.toRuneArray().slice(0, idx)), String(
-                    ref.toRuneArray().slice(idx + 1, ref.size - idx - 1)))
+            case Option<Int64>.Some(idx) => (ref[0..idx], ref[idx + 1..ref.size])
             case Option<Int64>.None => (ref, "")
         }
         let resolvedIri = if (refIri.isEmpty()) {
@@ -138,5 +140,31 @@ public class SchemaLocation <: Hashable & Equatable<SchemaLocation> & ToString {
             "/" + fragment
         }
         return SchemaLocation(resolvedIri, JsonNodePath.fromString(pointer, PathType.JSON_POINTER))
+    }
+
+    /**
+     * Resolves against a absolute IRI reference or fragment.
+     *
+     * @param schemaLocation                 the parent
+     * @param absoluteIriReferenceOrFragment to resolve
+     * @return the resolved schema location
+     */
+    public static func resolveStatic(schemaLocation: SchemaLocation, absoluteIriReferenceOrFragment: String): String {
+        if ("#" == absoluteIriReferenceOrFragment) {
+            return schemaLocation.getAbsoluteIri().toString() + "#"
+        }
+        let index = absoluteIriReferenceOrFragment.indexOf('#')
+        let (refIri, refFragment) = match (index) {
+            case Option<Int64>.Some(idx) => (absoluteIriReferenceOrFragment[0..idx], absoluteIriReferenceOrFragment[idx +
+                        1..absoluteIriReferenceOrFragment.size])
+            case Option<Int64>.None => (absoluteIriReferenceOrFragment, "")
+        }
+        let absoluteIri = schemaLocation.getAbsoluteIri()
+        let resolved = if (!refIri.isEmpty()) {
+            absoluteIri.resolve(refIri).toString()
+        } else {
+            absoluteIri.toString()
+        }
+        return "${resolved}#${refFragment}"
     }
 }

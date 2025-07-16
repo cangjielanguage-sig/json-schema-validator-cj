@@ -6,7 +6,8 @@ import stdx.encoding.json.JsonValue
 
 public interface JsonValidator <: JsonSchemaWalker {
     // cjlint-ignore -start !G.ITF.04
-    func validate(executionContext: ExecutionContext, node: JsonValue, rootNode: JsonValue, instanceLocation: JsonNodePath): Set<ValidationMessage>
+    func validate(executionContext: ExecutionContext, node: JsonValue, rootNode: JsonValue,
+        instanceLocation: JsonNodePath): Set<ValidationMessage>
     // cjlint-ignore -end !G.ITF.04
 
     func preloadJsonSchema() {
@@ -15,8 +16,13 @@ public interface JsonValidator <: JsonSchemaWalker {
 
     // cjlint-ignore -start !G.ITF.04
     // cjlint-ignore -start !G.FUN.02
-    func walk(_: ExecutionContext, _: JsonValue, _: JsonValue, instanceLocation: JsonNodePath, shouldValidateSchema: Bool): Set<ValidationMessage> {
-        return HashSet<ValidationMessage>()
+    override func walk(executionContext: ExecutionContext, node: JsonValue, rootNode: ?JsonValue,
+        instanceLocation: JsonNodePath, shouldValidateSchema: Bool): Set<ValidationMessage> {
+        return if (shouldValidateSchema) {
+            validate(executionContext, node, rootNode.getOrThrow(), instanceLocation)
+        } else {
+            HashSet<ValidationMessage>()
+        }
     }
     // cjlint-ignore -end !G.FUN.02
     // cjlint-ignore -end !G.ITF.04

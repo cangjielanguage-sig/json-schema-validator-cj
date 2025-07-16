@@ -60,19 +60,15 @@ public class RequiredValidator <: BaseJsonValidator {
             return HashSet<ValidationMessage>()
         }
 
-        var errors: ?Set<ValidationMessage> = None
-
+        let errors = HashSet<ValidationMessage>()
         for (fieldName in fieldNames) {
-            if (node.tryObjectField(fieldName).isNone()) {
-                if (errors.isNone()) {
-                    errors = HashSet<ValidationMessage>()
-                }
+            if (node.isJsObject() && node.asObject().get(fieldName).isNone()) {
                 /*
                  * Note that for the required validation the instanceLocation does not contain the missing property
                  *
                  * @see <a href="https://json-schema.org/draft/2020-12/draft-bhutton-json-schema-01#name-basic">Basic</a>
                  */
-                errors?.add(
+                errors.add(
                     message()
                         .setInstanceNode(node)
                         .setProperty(fieldName)
@@ -83,7 +79,7 @@ public class RequiredValidator <: BaseJsonValidator {
             }
         }
 
-        return errors ?? HashSet<ValidationMessage>()
+        return errors
     }
     // cjlint-ignore -end !G.ITF.04
     // cjlint-ignore -end !G.FUN.02

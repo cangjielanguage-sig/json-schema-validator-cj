@@ -32,7 +32,7 @@ public class FalseValidator <: BaseJsonValidator {
     ) {
         super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, validatorKeyword,
             validationContext)
-        reason = evaluationPath.parent().getName(-1)
+        reason = evaluationPath.parent().last()
     }
     // cjlint-ignore -end !G.FUN.02
 
