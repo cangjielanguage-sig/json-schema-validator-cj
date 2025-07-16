@@ -2,10 +2,12 @@ package jsonschemavalidator
 
 import std.collection.Set
 import std.collection.HashSet
+import std.collection.HashMap
 import std.collection.Map
 import stdx.encoding.json.JsonValue
 import stdx.encoding.json.JsonKind
 import stdx.encoding.json.JsonString
+import stdx.encoding.json.JsonObject
 import stdx.log.Logger
 import stdx.log.getGlobalLogger
 
@@ -133,7 +135,7 @@ abstract class BaseJsonValidator <: ValidationMessageHandler & JsonValidator {
      */
     public open func preloadJsonSchemas(schemas: Collection<JsonSchema>): Unit {
         for (schema in schemas) {
-            // TODO call initialize on each schema
+            schema.initializeValidators()
         }
     }
 
@@ -267,6 +269,132 @@ abstract class BaseJsonValidator <: ValidationMessageHandler & JsonValidator {
 
     public open func getSchemaLocation(): SchemaLocation {
         return schemaLocation
+    }
+
+    /**
+     * Rolls up all nested and compatible discriminators to the root discriminator of the type. Detects attempts to redefine
+     * the <code>propertyName</code> or mappings.
+     *
+     * @param currentDiscriminatorContext the currently active {@link DiscriminatorContext}
+     * @param discriminator               the discriminator to use for the check
+     * @param schema                      the value of the <code>discriminator/propertyName</code> field
+     * @param instanceLocation                          the logging prefix
+     * @throw JsonSchemaException
+     */
+    public static func registerAndMergeDiscriminator(currentDiscriminatorContext: DiscriminatorContext,
+        discriminator: JsonObject, schema: JsonSchema, instanceLocation: JsonNodePath): Unit {
+        if (let Some(discriminatorOnSchema) <- schema.schemaNode.tryObjectField("discriminator") &&
+            currentDiscriminatorContext.getDiscriminatorForPath(schema.schemaLocation).isSome()) {
+            if (discriminatorOnSchema.get("propertyName").isSome()) {
+                throw JsonSchemaException(
+                    "${instanceLocation} schema ${schema} attempts redefining the discriminator property")
+            }
+
+            let mappingOnContextDiscriminatorOpt = discriminator.tryObjectField("mapping")
+            let mappingOnCurrentSchemaDiscriminatorOpt = discriminatorOnSchema.tryObjectField("mapping")
+
+            if (mappingOnContextDiscriminatorOpt.isNone() && mappingOnCurrentSchemaDiscriminatorOpt.isSome()) {
+                // here we have a mapping on a nested discriminator and none on the root discriminator,
+                // so we can simply make it the root's
+                discriminator.put("mapping", discriminatorOnSchema)
+            } else if (let Some(mappingOnContextDiscriminator) <- mappingOnContextDiscriminatorOpt && let Some(mappingOnCurrentSchemaDiscriminator) <- mappingOnCurrentSchemaDiscriminatorOpt) {
+                // here we have to merge. The spec doesn't specify anything on this,
+                // but here we don't accept redefinition of mappings that already exist
+                mappingOnCurrentSchemaDiscriminator.tryObjectFields(
+                    {
+                        mappingKeyToAdd, mappingValueToAdd =>
+                        let currentMappingValueOpt = mappingOnContextDiscriminator.get(mappingKeyToAdd)
+                        if (let Some(currentMappingValue) <- currentMappingValueOpt && currentMappingValue ==
+                            mappingValueToAdd) {
+                            throw JsonSchemaException(
+                                "${instanceLocation} discriminator mapping redefinition from ${mappingKeyToAdd}/${currentMappingValue} to ${mappingValueToAdd}")
+                        } else if (currentMappingValueOpt.isNone()) {
+                            mappingOnContextDiscriminator.put(mappingKeyToAdd, mappingValueToAdd)
+                        }
+                    }
+                )
+            }
+        }
+        currentDiscriminatorContext.registerDiscriminator(schema.schemaLocation, discriminator)
+    }
+
+    /**
+     * Checks based on the current {@link DiscriminatorContext} whether the provided {@link JsonSchema} a match against
+     * the current discriminator.
+     *
+     * @param currentDiscriminatorContext the currently active {@link DiscriminatorContext}
+     * @param discriminator               the discriminator to use for the check
+     * @param discriminatorPropertyValue  the value of the <code>discriminator/propertyName</code> field
+     * @param jsonSchema                  the {@link JsonSchema} to check
+     */
+    // cjlint-ignore -start !G.SEC.01
+    protected static func checkDiscriminatorMatch(currentDiscriminatorContext: DiscriminatorContext,
+        discriminator: JsonObject, discriminatorPropertyValueOpt: Option<String>, jsonSchema: JsonSchema): Unit {
+        if (discriminatorPropertyValueOpt.isNone()) {
+            currentDiscriminatorContext.markIgnore()
+            return
+        }
+
+        let discriminatorMappingOpt = discriminator.get("mapping")
+        if (discriminatorMappingOpt.isNone()) {
+            checkForImplicitDiscriminatorMappingMatch(currentDiscriminatorContext, discriminatorPropertyValueOpt,
+                jsonSchema)
+        } else if (let Some(discriminatorMapping) <- discriminatorMappingOpt) {
+            checkForExplicitDiscriminatorMappingMatch(currentDiscriminatorContext, discriminatorPropertyValueOpt,
+                discriminatorMapping, jsonSchema)
+
+            if (!currentDiscriminatorContext.isDiscriminatorMatchFound() && noExplicitDiscriminatorKeyOverride(
+                discriminatorMapping, jsonSchema)) {
+                checkForImplicitDiscriminatorMappingMatch(currentDiscriminatorContext, discriminatorPropertyValueOpt,
+                    jsonSchema)
+            }
+        }
+    }
+    // cjlint-ignore -end !G.SEC.01
+
+    // cjlint-ignore -start !G.SEC.01
+    private static func checkForImplicitDiscriminatorMappingMatch(currentDiscriminatorContext: DiscriminatorContext,
+        discriminatorPropertyValueOpt: Option<String>, schema: JsonSchema): Unit {
+        if (let Some(discriminatorPropertyValue) <- discriminatorPropertyValueOpt &&
+            // TODO: is it equivalent of "schemaLocation.getFragment().getName(-1)" ?
+            discriminatorPropertyValue ==
+            schema.schemaLocation.getJsonPointer().last()) {
+            currentDiscriminatorContext.markMatch()
+        }
+    }
+    // cjlint-ignore -end !G.SEC.01
+
+    // cjlint-ignore -start !G.SEC.01
+    private static func checkForExplicitDiscriminatorMappingMatch(currentDiscriminatorContext: DiscriminatorContext,
+        discriminatorPropertyValueOpt: Option<String>, discriminatorMapping: JsonValue, schema: JsonSchema): Unit {
+        let discriminatorPropertyValue = discriminatorPropertyValueOpt.getOrDefault {=> ""}
+        let fragmentWithHash = "#" + schema.schemaLocation.getFragment().toString()
+        discriminatorMapping.tryObjectFields {
+            fieldName: String, fieldValue: JsonValue => if (fieldName == discriminatorPropertyValue &&
+                fragmentWithHash == fieldValue.asString().getValue()) {
+                currentDiscriminatorContext.markMatch()
+                return
+            }
+        }
+    }
+    // cjlint-ignore -end !G.SEC.01
+
+    private static func noExplicitDiscriminatorKeyOverride(discriminatorMapping: JsonValue, parentSchema: JsonSchema): Bool {
+        match (discriminatorMapping.kind()) {
+            case JsonKind.JsObject =>
+                let fieldsIterator = discriminatorMapping.asObject().getFields().iterator()
+                while (true) {
+                    match (fieldsIterator.next()) {
+                        case Some(entry: (String, JsonValue)) =>
+                            if (entry[1].asString().getValue() == parentSchema.schemaLocation.getFragment().toString()) {
+                                return false
+                            }
+                        case None => break
+                    }
+                }
+                return true
+            case _ => return false
+        }
     }
 
     public func logDebug(executionContext: ExecutionContext, node: JsonValue, rootNode: ?JsonValue,

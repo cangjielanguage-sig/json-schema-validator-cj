@@ -246,26 +246,6 @@ public class JsonSchema <: BaseJsonValidator & ToString {
         return errors
     }
 
-    /**
-     * Checks if the discriminator property value matches the expected value.
-     * This method validates discriminator-based schema selection.
-     *
-     * @param discriminatorContext the discriminator context
-     * @param discriminator the discriminator object
-     * @param discriminatorPropertyValue the actual property value
-     * @param schema the current schema
-     */
-    private func checkDiscriminatorMatch(
-        discriminatorContext: DiscriminatorContext,
-        discriminator: JsonObject,
-        discriminatorPropertyValue: ?String,
-        schema: JsonSchema
-    ): Unit {
-        // TODO: Implement discriminator matching logic
-        // This method should validate that the discriminator property value
-        // matches the expected value for the current schema
-    }
-
     // cjlint-ignore -start !G.ITF.04
     // cjlint-ignore -start !G.FUN.02
     public func validate(jsonString: String): Set<ValidationMessage> {
@@ -771,5 +751,11 @@ public class JsonSchema <: BaseJsonValidator & ToString {
 
         let executionContext = ExecutionContext(executionConfig)
         return executionContext
+    }
+
+    public func getTypeValidator(): Option<TypeValidator> {
+        // As the validators are lazy loaded the typeValidator is only known if the validators are not null
+        getValidators()
+        return typeValidator
     }
 }
