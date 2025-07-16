@@ -25,7 +25,6 @@ public class DefaultItemWalkListenerRunnerTest {
         let rootNode = JsonObject()
         let instanceLocation = JsonNodePath.root(PathType.JSON_POINTER)
         let schema = mock<JsonSchema>()
-        let validator = mock<JsonValidator>()
 
         let shouldContinue = emptyRunner.runPreWalkListeners(
             executionContext,
@@ -33,8 +32,7 @@ public class DefaultItemWalkListenerRunnerTest {
             instanceNode,
             rootNode,
             instanceLocation,
-            schema,
-            validator
+            schema
         )
 
         @Assert(shouldContinue, true)
@@ -56,7 +54,6 @@ public class DefaultItemWalkListenerRunnerTest {
         let rootNode = JsonObject()
         let instanceLocation = JsonNodePath.root(PathType.JSON_POINTER)
         let schema = mock<JsonSchema>()
-        let validator = mock<JsonValidator>()
 
         let shouldContinue = runnerWithListeners.runPreWalkListeners(
             executionContext,
@@ -64,8 +61,7 @@ public class DefaultItemWalkListenerRunnerTest {
             instanceNode,
             rootNode,
             instanceLocation,
-            schema,
-            validator
+            schema
         )
 
         @Assert(shouldContinue, true)
@@ -90,7 +86,6 @@ public class DefaultItemWalkListenerRunnerTest {
         let rootNode = JsonObject()
         let instanceLocation = JsonNodePath.root(PathType.JSON_POINTER)
         let schema = mock<JsonSchema>()
-        let validator = mock<JsonValidator>()
 
         let shouldContinue = runnerWithListeners.runPreWalkListeners(
             executionContext,
@@ -98,8 +93,7 @@ public class DefaultItemWalkListenerRunnerTest {
             instanceNode,
             rootNode,
             instanceLocation,
-            schema,
-            validator
+            schema
         )
 
         @Assert(shouldContinue, false)
@@ -124,7 +118,6 @@ public class DefaultItemWalkListenerRunnerTest {
         let rootNode = JsonObject()
         let instanceLocation = JsonNodePath.root(PathType.JSON_POINTER)
         let schema = mock<JsonSchema>()
-        let validator = mock<JsonValidator>()
 
         let shouldContinue = runnerWithListeners.runPreWalkListeners(
             executionContext,
@@ -132,8 +125,7 @@ public class DefaultItemWalkListenerRunnerTest {
             instanceNode,
             rootNode,
             instanceLocation,
-            schema,
-            validator
+            schema
         )
 
         @Assert(shouldContinue, false) // SKIP should return false
@@ -151,7 +143,6 @@ public class DefaultItemWalkListenerRunnerTest {
         let rootNode = JsonObject()
         let instanceLocation = JsonNodePath.root(PathType.JSON_POINTER)
         let schema = mock<JsonSchema>()
-        let validator = mock<JsonValidator>()
         let validationMessages = HashSet<ValidationMessage>()
 
         // Should not throw any exception
@@ -162,7 +153,6 @@ public class DefaultItemWalkListenerRunnerTest {
             rootNode,
             instanceLocation,
             schema,
-            validator,
             validationMessages
         )
 
@@ -186,7 +176,6 @@ public class DefaultItemWalkListenerRunnerTest {
         let rootNode = JsonObject()
         let instanceLocation = JsonNodePath.root(PathType.JSON_POINTER)
         let schema = mock<JsonSchema>()
-        let validator = mock<JsonValidator>()
         let validationMessages = HashSet<ValidationMessage>()
 
         runnerWithListeners.runPostWalkListeners(
@@ -196,7 +185,6 @@ public class DefaultItemWalkListenerRunnerTest {
             rootNode,
             instanceLocation,
             schema,
-            validator,
             validationMessages
         )
 
@@ -218,7 +206,6 @@ public class DefaultItemWalkListenerRunnerTest {
         let rootNode = JsonObject()
         let instanceLocation = JsonNodePath.root(PathType.JSON_POINTER)
         let schema = mock<JsonSchema>()
-        let validator = mock<JsonValidator>()
 
         runnerWithListeners.runPreWalkListeners(
             executionContext,
@@ -226,8 +213,7 @@ public class DefaultItemWalkListenerRunnerTest {
             instanceNode,
             rootNode,
             instanceLocation,
-            schema,
-            validator
+            schema
         )
 
         // Verify that the walk event was constructed correctly
@@ -263,7 +249,6 @@ public class DefaultItemWalkListenerRunnerTest {
         let rootNode = JsonObject()
         let instanceLocation = JsonNodePath.root(PathType.JSON_POINTER)
         let schema = mock<JsonSchema>()
-        let validator = mock<JsonValidator>()
 
         let shouldContinue = runnerWithListeners.runPreWalkListeners(
             executionContext,
@@ -271,8 +256,7 @@ public class DefaultItemWalkListenerRunnerTest {
             instanceNode,
             rootNode,
             instanceLocation,
-            schema,
-            validator
+            schema
         )
 
         @Assert(shouldContinue, true)
@@ -295,7 +279,6 @@ public class DefaultItemWalkListenerRunnerTest {
         let rootNode = JsonObject()
         let instanceLocation = JsonNodePath.root(PathType.JSON_POINTER)
         let schema = mock<JsonSchema>()
-        let validator = mock<JsonValidator>()
         let validationMessages = HashSet<ValidationMessage>()
 
         runnerWithListeners.runPostWalkListeners(
@@ -305,7 +288,6 @@ public class DefaultItemWalkListenerRunnerTest {
             rootNode,
             instanceLocation,
             schema,
-            validator,
             validationMessages
         )
 
@@ -328,7 +310,6 @@ public class DefaultItemWalkListenerRunnerTest {
         let rootNode = JsonObject()
         let instanceLocation = JsonNodePath.root(PathType.JSON_POINTER)
         let schema = mock<JsonSchema>()
-        let validator = mock<JsonValidator>()
 
         // Test with different keywords
         let keyword1 = "items"
@@ -340,8 +321,7 @@ public class DefaultItemWalkListenerRunnerTest {
             instanceNode,
             rootNode,
             instanceLocation,
-            schema,
-            validator
+            schema
         )
 
         @Assert(testListener1.lastWalkEvent.isSome(), true)
@@ -361,8 +341,7 @@ public class DefaultItemWalkListenerRunnerTest {
             instanceNode,
             rootNode,
             instanceLocation,
-            schema,
-            validator
+            schema
         )
 
         @Assert(testListener1.lastWalkEvent.isSome(), true)
@@ -387,7 +366,6 @@ public class DefaultItemWalkListenerRunnerTest {
         let rootNode = JsonObject()
         let instanceLocation = JsonNodePath.root(PathType.JSON_POINTER)
         let schema = mock<JsonSchema>()
-        let validator = mock<JsonValidator>()
 
         // Test CONTINUE flow
         testListener1.flowToReturn = WalkFlow.CONTINUE
@@ -399,8 +377,7 @@ public class DefaultItemWalkListenerRunnerTest {
             instanceNode,
             rootNode,
             instanceLocation,
-            schema,
-            validator
+            schema
         )
 
         @Assert(shouldContinue, true)

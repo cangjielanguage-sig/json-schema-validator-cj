@@ -25,6 +25,7 @@ public class ValidatorTypeCodeValues {
     public static let THEN: String = "then"
     public static let ELSE: String = "else"
     public static let ITEMS: String = "items"
+    public static let ITEMS_202012: String = "items"
     public static let MAX_CONTAINS: String = "maxContains"
     public static let MAX_ITEMS: String = "maxItems"
     public static let MAX_LENGTH: String = "maxLength"

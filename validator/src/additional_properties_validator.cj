@@ -178,11 +178,13 @@ public class AdditionalPropertiesValidator <: BaseJsonValidator {
             putAnnotation(executionContext) {
                 annotationBuilder => annotationBuilder
                     .setInstanceLocation(instanceLocation)
-                    .setValue(JsonNodeAnnotationValue.SetValue(matchedInstancePropertyNames.value ?? HashSet<String>()))
+                    .setValue(
+                        JsonNodeAnnotationValue.SetValue(
+                            matchedInstancePropertyNames.value.getOrDefault({=> HashSet<String>()})))
             }
         }
 
-        return errors ?? HashSet<ValidationMessage>()
+        errors.getOrDefault { => HashSet<ValidationMessage>() }
     }
 
     public func walk(

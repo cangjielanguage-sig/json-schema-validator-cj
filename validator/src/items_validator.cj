@@ -10,7 +10,6 @@ import std.collection.collectArrayList
 import std.collection.HashSet
 import std.collection.List
 import std.collection.ArrayList
-import std.core.max
 
 public class ItemsValidator <: BaseJsonValidator {
     private static const PROPERTY_ADDITIONAL_ITEMS = "additionalItems"
@@ -509,8 +508,7 @@ public class ItemsValidator <: BaseJsonValidator {
                 node,
                 rootNode,
                 instanceLocation,
-                walkSchema,
-                this
+                walkSchema
             )
         if (executeWalk) {
             validationMessages.add(
@@ -533,7 +531,6 @@ public class ItemsValidator <: BaseJsonValidator {
                 rootNode,
                 instanceLocation,
                 walkSchema,
-                this,
                 validationMessages
             )
     }

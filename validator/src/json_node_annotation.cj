@@ -21,6 +21,7 @@ public enum JsonNodeAnnotationValue {
     | BoolValue(Bool)
     | StringValue(String)
     | IntValue(Int64)
+    | ArrayListOfIntValue(ArrayList<Int64>)
     | SetValue(Set<String>)
     | Null
 
@@ -30,7 +31,8 @@ public enum JsonNodeAnnotationValue {
             case BoolValue(value) => value.toString()
             case IntValue(value) => value.toString()
             case StringValue(value) => value
-            case SetValue(value) => value |> map { x => x.toString() } |> collectString(delimiter: ", ")
+            case ArrayListOfIntValue(value) => value |> map { v => v.toString() } |> collectString(delimiter: ", ")
+            case SetValue(value) => value |> map { v => v.toString() } |> collectString(delimiter: ", ")
             case Null => "Null"
         }
     }
@@ -43,6 +45,7 @@ public enum JsonNodeAnnotationValue {
             case (StringValue(v1), StringValue(v2)) => v1 == v2
             case (IntValue(v1), IntValue(v2)) => v1 == v2
             case (SetValue(v1), SetValue(v2)) => (v1 as HashSet<String>) == (v2 as HashSet<String>) //TODO
+            case (ArrayListOfIntValue(v1), ArrayListOfIntValue(v2)) => (v1 as ArrayList<Int64>) == (v2 as ArrayList<Int64>) //TODO
             case (Null, Null) => true
             case (_, _) => false
         }

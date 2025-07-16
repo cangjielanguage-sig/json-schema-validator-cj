@@ -14,7 +14,6 @@ public class WalkEventTest {
     private var rootNode: JsonValue = JsonObject()
     private var instanceLocation: JsonNodePath = JsonNodePath.root(PathType.JSON_POINTER)
     private var schema: JsonSchema = mock<JsonSchema>()
-    private var validator: JsonValidator = mock<JsonValidator>()
 
     @TestCase
     public func testConstructor(): Unit {
@@ -26,8 +25,7 @@ public class WalkEventTest {
             instanceNode,
             rootNode,
             instanceLocation,
-            schema,
-            validator
+            schema
         )
 
         @Assert(walkEvent.getKeyword(), keyword)
@@ -51,8 +49,7 @@ public class WalkEventTest {
             instanceNode,
             rootNode,
             instanceLocation,
-            schema,
-            validator
+            schema
         )
 
         let walkEvent2 = WalkEvent(
@@ -61,8 +58,7 @@ public class WalkEventTest {
             instanceNode,
             rootNode,
             instanceLocation,
-            schema,
-            validator
+            schema
         )
 
         @Assert(walkEvent1.getKeyword(), keyword1)

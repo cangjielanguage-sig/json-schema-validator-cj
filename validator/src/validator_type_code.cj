@@ -42,7 +42,7 @@ public class ValidatorTypeCode {
         (VersionCode.MinV6, FalseValidator.validatorKeyword),
         (VersionCode.MaxV7, FormatValidator.validatorKeyword),
         (VersionCode.V7, IfValidator.validatorKeyword),
-        (VersionCode.None, Items202012Validator.validatorKeyword),
+        (VersionCode.None, ItemsValidator202012.validatorKeyword),
         (VersionCode.MaxV7, ItemsValidator.validatorKeyword),
         (VersionCode.None, MinMaxContainsValidator.validatorKeyword),
         (VersionCode.MaxV7, MaxItemsValidator.validatorKeyword),
