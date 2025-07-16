@@ -78,14 +78,16 @@ public class ContentEncodingValidator <: BaseJsonValidator {
             }
         }
 
-        if (let Some(value) <- node.tryAsString() && !matches(value)) {
-            return HashSet<ValidationMessage>(
-                message()
-                    .setInstanceNode(node)
-                    .setInstanceLocation(instanceLocation)
-                    .setFailFast(executionContext.isFailFast())
-                    .setArguments([contentEncoding])
-                    .build())
+        if (let Some(value) <- node.tryAsString()) {
+            if (!matches(value)) {
+                return HashSet<ValidationMessage>(
+                    message()
+                        .setInstanceNode(node)
+                        .setInstanceLocation(instanceLocation)
+                        .setFailFast(executionContext.isFailFast())
+                        .setArguments([contentEncoding])
+                        .build())
+            }
         }
         return HashSet<ValidationMessage>()
     }

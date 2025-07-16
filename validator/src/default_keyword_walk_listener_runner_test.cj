@@ -2,6 +2,7 @@ package jsonschemavalidator
 
 import std.unittest.testmacro.Test
 import std.unittest.testmacro.Assert
+import std.unittest.testmacro.Fail
 import std.unittest.mock.mock
 import std.collection.HashSet
 import std.collection.Set
@@ -376,7 +377,11 @@ public class DefaultKeywordWalkListenerRunnerTest {
         @Assert(testListener1.lastWalkEvent.isSome(), true)
         if (let Some(walkEvent) <- testListener1.lastWalkEvent) {
             @Assert(walkEvent.getKeyword(), keyword)
-            @Assert(walkEvent.getInstanceNode().toJsonString(), instanceNode.toJsonString())
+            if (let Some(we) <- walkEvent.getInstanceNode()) {
+                @Assert(we.toJsonString(), instanceNode.toJsonString())
+            } else {
+                @Fail("Instance node is None")
+            }
             @Assert(walkEvent.getRootNode().toJsonString(), rootNode.toJsonString())
             @Assert(walkEvent.getInstanceLocation(), instanceLocation)
         }

@@ -730,7 +730,7 @@ public class JsonSchema <: BaseJsonValidator & ToString {
         return this
     }
 
-    public func walk(executionContext: ExecutionContext, node: JsonValue, rootNode: ?JsonValue,
+    public func walk(executionContext: ExecutionContext, node: ?JsonValue, rootNode: ?JsonValue,
         instanceLocation: JsonNodePath, shouldValidateSchema: Bool): Set<ValidationMessage> {
         //TODO: Implement this
         return HashSet<ValidationMessage>()
