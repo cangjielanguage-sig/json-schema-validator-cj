@@ -251,7 +251,6 @@ public class PatternPropertiesValidatorTest {
     }
 
     @TestCase
-    @Skip[true]
     public func testNestedObjectValidation(): Unit {
         let nestedSchema = JsonObject()
         nestedSchema.put("type", JsonString("object"))

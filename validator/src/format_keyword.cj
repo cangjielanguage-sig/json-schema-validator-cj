@@ -1,6 +1,7 @@
 package jsonschemavalidator
 
 import std.collection.Map
+import std.core.UnsupportedException
 import stdx.encoding.json.JsonValue
 import stdx.encoding.json.JsonKind
 
@@ -49,5 +50,19 @@ public class FormatKeyword <: Keyword {
             errorMessageType,
             this
         )
+    }
+}
+
+public class NonValidationFormatKeyword <: Keyword {
+
+    public static let INSTANCE: Keyword = NonValidationFormatKeyword()
+
+    public func getValue(): String {
+        return ValidatorTypeCodeValues.FORMAT
+    }
+
+    public func newValidator(schemaLocation: SchemaLocation, evaluationPath: JsonNodePath, schemaNode: JsonValue,
+        parentSchema: ?JsonSchema, validationContext: ValidationContext): JsonValidator {
+        throw UnsupportedException("Use FormatKeyword instead")
     }
 }

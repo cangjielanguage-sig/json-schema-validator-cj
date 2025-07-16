@@ -32,7 +32,7 @@ public enum JsonNodeAnnotationValue {
             case IntValue(value) => value.toString()
             case StringValue(value) => value
             case ArrayListOfIntValue(value) => value |> map { v => v.toString() } |> collectString(delimiter: ", ")
-            case SetValue(value) => value |> map { v => v.toString() } |> collectString(delimiter: ", ")
+            case SetValue(value) => value |> collectString(delimiter: ", ")
             case Null => "Null"
         }
     }

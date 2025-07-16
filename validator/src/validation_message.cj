@@ -387,13 +387,13 @@ public abstract class ValidationMessageBuilderSupport<T> {
         )
     }
 
-    protected func getMessageArguments(): ?Array<ToString> {
+    protected func getMessageArguments(): Array<ToString> {
         let args = this.arguments ?? []
         return if (let Some(instanceLocation) <- this.instanceLocation) {
             let args = this.arguments ?? []
             [instanceLocation] |> concat(args) |> collectArray
         } else {
-            this.arguments
+            args
         }
     }
 }

@@ -22,7 +22,6 @@ public class ValidatorTypeCode {
     //         UNIQUE_ITEMS, WRITE_ONLY]
     // }
 
-// TODO add keywords for items that do not have validators
     private static let ALL_VALUES: Array<(VersionCode, Keyword)> = [
         (VersionCode.MaxV7, AdditionalPropertiesValidator.validatorKeyword),
         (VersionCode.MaxV7, AllOfValidator.validatorKeyword),
@@ -40,7 +39,7 @@ public class ValidatorTypeCode {
         (VersionCode.MinV6MaxV7, ExclusiveMaximumValidator.validatorKeyword),
         (VersionCode.MinV6MaxV7, ExclusiveMinimumValidator.validatorKeyword),
         (VersionCode.MinV6, FalseValidator.validatorKeyword),
-        (VersionCode.MaxV7, FormatValidator.validatorKeyword),
+        (VersionCode.MaxV7, NonValidationFormatKeyword.INSTANCE),
         (VersionCode.V7, IfValidator.validatorKeyword),
         (VersionCode.None, ItemsValidator202012.validatorKeyword),
         (VersionCode.MaxV7, ItemsValidator.validatorKeyword),
@@ -73,7 +72,8 @@ public class ValidatorTypeCode {
         (VersionCode.None, UnevaluatedPropertiesValidator.validatorKeyword),
         (VersionCode.None, UnionTypeValidator.validatorKeyword),
         (VersionCode.MaxV7, UniqueItemsValidator.validatorKeyword),
-        (VersionCode.V7, WriteOnlyValidator.validatorKeyword)    
+        (VersionCode.V7, WriteOnlyValidator.validatorKeyword),    
+        (VersionCode.AllVersions, NonValidationKeyword(ValidatorTypeCodeValues.ID))    
     ]
 
     public static func getKeywords(versionFlag: VersionFlag): List<Keyword> {

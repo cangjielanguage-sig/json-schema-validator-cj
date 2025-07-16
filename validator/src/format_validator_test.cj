@@ -228,7 +228,7 @@ public class FormatValidatorTest {
             validationContext,
             Option.None, // No actual format implementation
             ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.FORMAT),
-            FormatValidator.validatorKeyword
+            NonValidationFormatKeyword.INSTANCE
         )
     }
 }

@@ -162,14 +162,13 @@ public class ContainsValidator <: BaseJsonValidator {
                     putAnnotation(executionContext) {
                         annotationBuilder => annotationBuilder
                             .setInstanceLocation(instanceLocation)
-                            .setValue(JsonNodeAnnotationValue.StringValue("true")) // TODO: Should be BoolValue when available
+                            .setValue(JsonNodeAnnotationValue.BoolValue(true))
                     }
                 } else {
-                    // TODO: Convert ArrayList<Int64> to proper annotation value
                     putAnnotation(executionContext) {
                         annotationBuilder => annotationBuilder
                             .setInstanceLocation(instanceLocation)
-                            .setValue(JsonNodeAnnotationValue.StringValue(indexes.toString())) // TODO: Should be array value
+                            .setValue(JsonNodeAnnotationValue.ArrayListOfIntValue(indexes))
                     }
                 }
             }

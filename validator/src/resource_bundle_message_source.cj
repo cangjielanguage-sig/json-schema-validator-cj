@@ -5,7 +5,6 @@ import std.collection.forEach
 
 public class ResourceBundleMessageSource <: MessageSource {
     private let resourceBundleMap = ConcurrentHashMap<String, String>(
-        //TODO: {1} is not substituted
         [
             ("additionalItems",
                 "{0}: index '{1}' is not defined in the schema and the schema does not allow additional items"),
@@ -84,7 +83,7 @@ public class ResourceBundleMessageSource <: MessageSource {
             (ValidatorTypeCodeValues.UNIQUE_ITEMS, "{0}: must have only unique items in the array"),
             (ValidatorTypeCodeValues.WRITE_ONLY, "{0}: is a write-only field, it cannot appear in the data"),
             (ValidatorTypeCodeValues.CONTENT_ENCODING, "{0}: does not match content encoding {1}"),
-            (ValidatorTypeCodeValues.CONTENT_MEDIA_TYPE, "{0}: is not a content media type")
+            (ValidatorTypeCodeValues.CONTENT_MEDIA_TYPE, "{0}: is not a content media type {1}")
         ]
     )
 

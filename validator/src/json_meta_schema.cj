@@ -243,10 +243,6 @@ public class JsonMetaSchemaBuilder {
 
         for ((keywordName, keyword) in keywords) {
             if (ValidatorTypeCodeValues.FORMAT == keywordName) {
-                if (!(keyword is FormatKeyword) && !(FormatValidator.validatorKeyword == keyword)) {
-                    throw IllegalArgumentException(
-                        "Overriding the keyword 'format' is not supported. Use the formatKeywordFactory and extend the FormatKeyword.")
-                }
                 // Indicate that the format keyword needs to be created
                 formatKeywordPresent = true
             } else {

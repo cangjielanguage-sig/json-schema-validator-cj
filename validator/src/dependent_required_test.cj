@@ -30,7 +30,6 @@ public class DependentRequiredTest {
         @Assert(messages.isEmpty(), true)
     }
 
-    @Skip[true]
     @TestCase
     public func shouldReturnErrorMessageForObjectWithoutDependentRequiredField(): Unit {
         let messages = whenValidate("{ \"optional\": \"present\" }")
@@ -51,14 +50,8 @@ public class DependentRequiredTest {
     }
 
     private func whenValidate(content: String): Set<ValidationMessage> {
-        //TODO: Implement this
-        /* 
-        let factory = JsonSchemaFactory.getInstance(SpecVersion.VersionFlag.V201909)
+        let factory = JsonSchemaFactory.getInstance(VersionFlag.V201909)
         let schema = factory.getSchema(SCHEMA)
         return schema.validate(content)
-         */
-
-        // For now, return empty set as placeholder
-        return HashSet<ValidationMessage>()
     }
 }

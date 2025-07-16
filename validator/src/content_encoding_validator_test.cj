@@ -53,7 +53,7 @@ public class ContentEncodingValidatorTest {
         let messages = validator.validate(executionContext, testNode, testNode, JsonNodePath.root(PathType.JSON_POINTER))
 
         @Assert(messages.size > 0) // Should be invalid
-        @Assert(messages.iterator().next().getOrThrow().getMessage(), "base64: does not match content encoding {1}")
+        @Assert(messages.iterator().next().getOrThrow().getMessage(), "/: does not match content encoding base64")
     }
 
     @TestCase

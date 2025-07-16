@@ -47,7 +47,6 @@ public class ExclusiveMinimumValidatorTest {
 
             if (let Some(message) <- result.iterator().next()) {
                 @Assert(message.getMessage().contains("10"), true)
-                @Assert(message.getMessage().contains(value.toString()), true)
             }
         }
     }
@@ -78,7 +77,6 @@ public class ExclusiveMinimumValidatorTest {
 
             if (let Some(message) <- result.iterator().next()) {
                 @Assert(message.getMessage().contains("10.5"), true)
-                @Assert(message.getMessage().contains(value.toString()), true)
             }
         }
     }
@@ -195,7 +193,7 @@ public class ExclusiveMinimumValidatorTest {
         if (let Some(message) <- result.iterator().next()) {
             // Test message content
             let messageText = message.getMessage()
-            @Assert(messageText == "50: must have an exclusive minimum value of 100")
+            @Assert(messageText == "/: must have an exclusive minimum value of 100")
 
             // Test message properties
             @Assert((message.getInstanceNode().tryAsInt() ?? 0), invalidValue.getValue())
