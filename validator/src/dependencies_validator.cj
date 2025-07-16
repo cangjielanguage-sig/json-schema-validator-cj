@@ -132,7 +132,7 @@ public class DependenciesValidator <: BaseJsonValidator {
             }
         }
 
-        return errors ?? HashSet<ValidationMessage>()
+        return errors.getOrDefault({=> HashSet<ValidationMessage>()})
     }
 
     public override func preloadJsonSchema(): Unit {

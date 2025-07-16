@@ -28,8 +28,7 @@ public interface WalkListenerRunner {
         instanceNode: ?JsonValue,
         rootNode: JsonValue,
         instanceLocation: JsonNodePath,
-        schema: JsonSchema,
-        validator: JsonValidator
+        schema: JsonSchema
     ): Bool
 
     /**
@@ -51,7 +50,6 @@ public interface WalkListenerRunner {
         rootNode: JsonValue,
         instanceLocation: JsonNodePath,
         schema: JsonSchema,
-        validator: JsonValidator,
         validationMessages: Set<ValidationMessage>
     ): Unit
     // cjlint-ignore -end !G.FUN.01

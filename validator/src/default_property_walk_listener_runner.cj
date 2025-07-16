@@ -33,7 +33,6 @@ public class DefaultPropertyWalkListenerRunner <: AbstractWalkListenerRunner {
      * @param rootNode the root node of the instance
      * @param instanceLocation the location of the instance node
      * @param schema the schema being walked
-     * @param validator the validator being used
      * @return true if walking should continue, false if it should stop
      */
     // cjlint-ignore -start !G.FUN.01
@@ -43,8 +42,7 @@ public class DefaultPropertyWalkListenerRunner <: AbstractWalkListenerRunner {
         instanceNode: ?JsonValue,
         rootNode: JsonValue,
         instanceLocation: JsonNodePath,
-        schema: JsonSchema,
-        validator: JsonValidator
+        schema: JsonSchema
     ): Bool {
         let walkEvent = constructWalkEvent(
             executionContext,
@@ -52,8 +50,7 @@ public class DefaultPropertyWalkListenerRunner <: AbstractWalkListenerRunner {
             instanceNode,
             rootNode,
             instanceLocation,
-            schema,
-            validator
+            schema
         )
         return runPreWalkListeners(walkListeners, walkEvent)
     }
@@ -69,7 +66,6 @@ public class DefaultPropertyWalkListenerRunner <: AbstractWalkListenerRunner {
      * @param rootNode the root node of the instance
      * @param instanceLocation the location of the instance node
      * @param schema the schema being walked
-     * @param validator the validator being used
      * @param validationMessages the validation messages from the walk
      */
     public override func runPostWalkListeners(
@@ -79,7 +75,6 @@ public class DefaultPropertyWalkListenerRunner <: AbstractWalkListenerRunner {
         rootNode: JsonValue,
         instanceLocation: JsonNodePath,
         schema: JsonSchema,
-        validator: JsonValidator,
         validationMessages: Set<ValidationMessage>
     ): Unit {
         let walkEvent = constructWalkEvent(
@@ -88,8 +83,7 @@ public class DefaultPropertyWalkListenerRunner <: AbstractWalkListenerRunner {
             instanceNode,
             rootNode,
             instanceLocation,
-            schema,
-            validator
+            schema
         )
 
         runPostWalkListeners(walkListeners, walkEvent, validationMessages)

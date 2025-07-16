@@ -100,7 +100,7 @@ public class Vocabulary <: Hashable & Equatable<Vocabulary> {
     public static let V202012_APPLICATOR: Vocabulary = Vocabulary(
         "https://json-schema.org/draft/2020-12/vocab/applicator", [
         PrefixItemsValidator.validatorKeyword,
-        Items202012Validator.validatorKeyword,
+        ItemsValidator202012.validatorKeyword,
         ContainsValidator.validatorKeyword,
         AdditionalPropertiesValidator.validatorKeyword,
         PropertiesValidator.validatorKeyword,

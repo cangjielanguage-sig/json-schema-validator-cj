@@ -77,7 +77,7 @@ public class NotAllowedValidator <: BaseJsonValidator {
             }
         }
 
-        return errors ?? HashSet<ValidationMessage>()
+        return errors.getOrDefault({=> HashSet<ValidationMessage>()})
     }
     // cjlint-ignore -end !G.ITF.04
     // cjlint-ignore -end !G.FUN.02

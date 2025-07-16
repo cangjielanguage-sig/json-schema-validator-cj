@@ -48,7 +48,7 @@ public class ContainsValidator <: BaseJsonValidator {
 
         // Draft 6 added the contains keyword but maxContains and minContains first
         // appeared in Draft 2019-09 so the semantics of the validation changes slightly.
-        this.isMinV201909 = if (let Some(spec) <- this.validationContext.getMetaSchema().getSpecification()) {
+        isMinV201909 = if (let Some(spec) <- validationContext.getMetaSchema().getSpecification()) {
             VersionCode.MinV201909.getVersions().contains(spec)
         } else {
             false
@@ -207,7 +207,7 @@ public class ContainsValidator <: BaseJsonValidator {
             }
         }
 
-        return results ?? HashSet<ValidationMessage>()
+        return results.getOrDefault({=> HashSet<ValidationMessage>()})
     }
 
     public override func preloadJsonSchema(): Unit {

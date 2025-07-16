@@ -102,7 +102,6 @@ public abstract class AbstractWalkListenerRunner <: WalkListenerRunner {
      * @param rootNode the root node of the instance
      * @param instanceLocation the location of the instance node
      * @param schema the schema being walked
-     * @param validator the validator being used
      * @return a new WalkEvent instance
      */
     protected func constructWalkEvent(
@@ -111,8 +110,7 @@ public abstract class AbstractWalkListenerRunner <: WalkListenerRunner {
         instanceNode: ?JsonValue,
         rootNode: JsonValue,
         instanceLocation: JsonNodePath,
-        schema: JsonSchema,
-        validator: JsonValidator
+        schema: JsonSchema
     ): WalkEvent {
         return WalkEvent(
             executionContext,
@@ -120,8 +118,7 @@ public abstract class AbstractWalkListenerRunner <: WalkListenerRunner {
             instanceNode,
             rootNode,
             instanceLocation,
-            schema,
-            validator
+            schema
         )
     }
     // cjlint-ignore -end !G.FUN.01

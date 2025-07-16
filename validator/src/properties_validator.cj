@@ -188,6 +188,7 @@ public class PropertiesValidator <: BaseJsonValidator {
         return result
     }
 
+    //cjlint-ignore -start !G.FUN.01 - The function 'walkSchema' is recommended to have no more than 5 parameters.
     private func walkSchema(
         executionContext: ExecutionContext,
         propertyName: String,
@@ -208,8 +209,7 @@ public class PropertiesValidator <: BaseJsonValidator {
             propertyNode ?? JsonNull(),
             rootNode,
             path,
-            propertySchema,
-            this
+            propertySchema
         )
 
         let updatedPropertyNode = if (propertyNode.isNone() && node.isJsObject()) {
@@ -232,13 +232,13 @@ public class PropertiesValidator <: BaseJsonValidator {
             rootNode,
             path,
             propertySchema,
-            this,
             validationMessages
         )
     }
+    //cjlint-ignore -end !G.FUN.01
 
     public func getSchemas(): Map<String, JsonSchema> {
-        return schemas
+        schemas
     }
 
     public override func preloadJsonSchema(): Unit {
