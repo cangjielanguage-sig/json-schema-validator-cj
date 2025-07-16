@@ -1,4 +1,4 @@
-package jsonschemavalidatorperftest
+package jsonschemavalidatorbenchmarks
 
 import jsonschemavalidator.{JsonSchemaFactory, SchemaLocation, SchemaValidatorsConfig, VersionFlag}
 

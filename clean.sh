@@ -2,67 +2,51 @@
 
 set -eu
 
-script_home_directory=$(cd -P -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
-cd "$script_home_directory"
-
 # ANSI color codes for output
 R='\033[0;31m' # Red
 G='\033[0;32m' # Green
 N='\033[0m'    # No color
 
-directory_to_remove=$script_home_directory/reports/coverage
-if [ -d "$directory_to_remove" ]; then
-    echo "Removing coverage report directory..."
-    rm -rf "$directory_to_remove"
-    echo -e "${G}[OK]${N} Coverage report directory removed"
-fi
+script_home_directory=$(cd -P -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
+cd "$script_home_directory"
 
-directory_to_remove=$script_home_directory/reports
-if [ -d "$directory_to_remove" ]; then
-    echo "Removing reports directory..."
-    rm -rf "$directory_to_remove"
-    echo -e "${G}[OK]${N} Reports directory removed"
-fi
+remove_directory() {
+    local directory="$1"
+    local description="$2"
+    if [ -d "$directory" ]; then
+        echo "Removing $description..."
+        rm -rf "$directory"
+        echo -e "${G}[OK]${N} $description removed"
+    fi
+}
 
-directory_to_remove=$script_home_directory/validator/.cache
-if [ -d "$directory_to_remove" ]; then
-    echo "Removing cache directory..."
-    rm -rf "$directory_to_remove"
-    echo -e "${G}[OK]${N} Cache directory removed"
-fi
-
-directory_to_remove=$script_home_directory/validator/target
-if [ -d "$directory_to_remove" ]; then
-    echo "Removing target directory..."
-    rm -rf "$directory_to_remove"
-    echo -e "${G}[OK]${N} Target directory removed"
-    # mkdir "$script_home_directory/validator/target"
-    # ln -s "$script_home_directory/validator/target/mock/debug" "$script_home_directory/validator/target/debug"
-fi
-
-directory_to_remove=$script_home_directory/validator/cov_output
-if [ -d "$directory_to_remove" ]; then
-    echo "Removing coverage output directory..."
-    rm -rf "$directory_to_remove"
-    echo -e "${G}[OK]${N} Coverage output directory removed"
-fi
+remove_files_by_pattern() {
+    local pattern="$1"
+    local description="$2"
+    echo "Removing $description..."
+    find . -maxdepth 6 -name "$pattern" -delete
+    echo -e "${G}[OK]${N} $description removed"
+}
 
 cd "$script_home_directory"
 
-echo "Removing *.lock files..."
-find . -maxdepth 6 -name "*.lock" -delete
-echo -e "${G}[OK]${N} lock files removed"
+remove_directory "validator/.cache"     "validator cache directory"
+remove_directory "validator/target"     "validator target directory"
+remove_directory "validator/cov_output" "validator coverage output directory"
+remove_directory "validator/reports"    "reports directory"
 
-echo "Removing *.gcno files..."
-find . -maxdepth 6 -name "*.gcno" -delete
-echo -e "${G}[OK]${N} gcno files removed"
+remove_directory "benchmarks/.cache" "benchmark cache directory"
+remove_directory "benchmarks/target" "benchmark target directory"
 
-echo "Removing *.gcda files..."
-find . -maxdepth 6 -name "*.gcda" -delete
-echo -e "${G}[OK]${N} gcda files removed"
+remove_directory "examples/hello-json-schema/.cache" "hello-json-schema cache directory"
+remove_directory "examples/hello-json-schema/target" "hello-json-schema target directory"
 
-echo "Removing *.macrocall files..."
-find . -maxdepth 6 -name "*.macrocall" -delete
-echo -e "${G}[OK]${N} macrocall files removed"
+remove_files_by_pattern "*.lock"      "lock files"
+remove_files_by_pattern "*.gcno"      "gcno files"
+remove_files_by_pattern "*.gcda"      "gcda files"
+remove_files_by_pattern "*.macrocall" "macrocall files"
+remove_files_by_pattern "*.log"       "log files"
 
+echo ""
 echo -e "${G}[STATUS]${N} Cleanup succeeded"
+echo ""

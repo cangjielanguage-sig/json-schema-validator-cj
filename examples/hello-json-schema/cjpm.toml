@@ -1,6 +1,6 @@
 [package]
-  cjc-version = "0.60.5"
-  compile-option = ""
+  cjc-version = "1.0.0"
+  compile-option = "-Woff all"
   description = "Hello World for JSON Schema Validator"
   link-option = ""
   name = "hellojsonschema"
@@ -13,12 +13,10 @@
 [dependencies]
   jsonschemavalidator = { path = "../../validator" }
 
-[target.x86_64-unknown-linux-gnu]
-  [target.x86_64-unknown-linux-gnu.bin-dependencies]
-    path-option = ["${CANGJIE_STDX_PATH}"]
-
-# CANGJIE_HOME=/mnt/data/cangjie/0.60.5/toolchain/linux/cangjie
-# CANGJIE_STDX_PATH=/usr/local/lib/cangjie/stdx/linux_x86_64_llvm/dynamic/stdx
-# JAVA_HOME=/usr/lib/jvm/jdk-24.0.1-oracle-x64
-# LD_LIBRARY_PATH=/mnt/data/cangjie/0.60.5/toolchain/linux/cangjie/runtime/lib/linux_x86_64_llvm:/mnt/data/cangjie/0.60.5/toolchain/linux/cangjie/tools/lib:
-# PATH=/mnt/data/cangjie/0.60.5/toolchain/linux/cangjie/bin:/mnt/data/cangjie/0.60.5/toolchain/linux/cangjie/tools/bin:/usr/lib/jvm/jdk-24.0.1-oracle-x64/bin:/usr/lib/jvm/jdk-24.0.1-oracle-x64/bin:/usr/local/bin:/usr/bin:/bin:/usr/local/games:/usr/games:/home/z/.cjpm/bin
+[target]
+  [target.x86_64-unknown-linux-gnu]
+    [target.x86_64-unknown-linux-gnu.bin-dependencies]
+      path-option = [ "${CANGJIE_STDX_PATH}/linux_x86_64_llvm/dynamic/stdx" ]
+  [target.aarch64-apple-darwin]
+    [target.aarch64-apple-darwin.bin-dependencies]
+      path-option = [ "${CANGJIE_STDX_PATH}/darwin_aarch64_llvm/dynamic/stdx" ]

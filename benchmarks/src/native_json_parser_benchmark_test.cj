@@ -1,4 +1,4 @@
-package jsonschemavalidatorperftest
+package jsonschemavalidatorbenchmarks
 
 import stdx.encoding.json.{JsonObject, JsonValue}
 
