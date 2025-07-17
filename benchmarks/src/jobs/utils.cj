@@ -1,4 +1,4 @@
-package jsonschemavalidatorbenchmarks
+package jsonschemavalidatorbenchmarks.jobs
 
 import std.io.{StringReader}
 import std.fs.{File, OpenMode}
