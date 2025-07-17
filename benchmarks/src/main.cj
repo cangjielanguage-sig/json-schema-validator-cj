@@ -1,5 +1,11 @@
 package jsonschemavalidatorbenchmarks
 
+import jsonschemavalidatorbenchmarks.jobs.{
+    ParseJsonFromStringJob,
+    ParseJsonFromFileJob,
+    InetAddressValidatorJob
+}
+
 // Benchmarks can be obtained by two different ways.
 //
 // 1. cjpm run
@@ -13,12 +19,13 @@ package jsonschemavalidatorbenchmarks
 //     - mean latency
 //
 main(): Unit {
-    // TODO: Uncomment "measureValidateDocuments" when all JsonSchema methods are implemented.
+    let runner = BenchmarkRunner()
 
-    // benchmarkValidator(500)
-
-    // TODO: Remove this when all JsonSchema methods are implemented.
-    // This code fragment is just a PoC of the benchmark test.
-    // For now just benchmark native Cangjie JSON parser.
-    benchmarkNativeJsonParser(5000)
+    println("====================")
+    runner.printResult("Parse JSON from file", runner.run(ParseJsonFromFileJob(), 10000))
+    println("====================")
+    runner.printResult("Parse JSON from string", runner.run(ParseJsonFromStringJob(), 10000))
+    println("====================")
+    runner.printResult("Inet Address Validator", runner.run(InetAddressValidatorJob(), 10000))
+    println("====================")
 }
