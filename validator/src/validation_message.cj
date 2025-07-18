@@ -3,7 +3,6 @@ package jsonschemavalidator
 import stdx.encoding.json.ToJson
 import std.unicode.UnicodeStringExtension
 import std.collection.ArrayList
-import std.collection.HashMap
 import std.collection.concat
 import std.collection.collectArray
 import stdx.encoding.json.JsonValue
@@ -35,8 +34,6 @@ public class ValidationMessage <: ToString & Hashable & Equatable<ValidationMess
 
     private let messageSupplier: ?() -> String
 
-    // private let details: ?HashMap<String, Any>
-
     private let instanceNode: ?JsonValue
 
     private let schemaNode: ?JsonValue
@@ -51,7 +48,6 @@ public class ValidationMessage <: ToString & Hashable & Equatable<ValidationMess
         arguments: ?Array<ToString>,
         messageKey: ?String,
         messageSupplier: ?() -> String,
-        // details: ?HashMap<String, Any>,
         instanceNode: ?JsonValue,
         schemaNode: ?JsonValue
     ) {
@@ -64,7 +60,6 @@ public class ValidationMessage <: ToString & Hashable & Equatable<ValidationMess
         this.arguments = arguments
         this.messageKey = messageKey
         this.messageSupplier = messageSupplier
-        // this.details = details
         this.instanceNode = instanceNode
         this.schemaNode = schemaNode
     }
@@ -104,10 +99,6 @@ public class ValidationMessage <: ToString & Hashable & Equatable<ValidationMess
     public func getMessage(): String {
         this.messageSupplier?() ?? String.empty
     }
-
-    // public func getDetails(): ?HashMap<String, Any> {
-    //     this.details
-    // }
 
     public func getInstanceNode(): ?JsonValue {
         this.instanceNode
@@ -149,7 +140,6 @@ public class ValidationMessage <: ToString & Hashable & Equatable<ValidationMess
         hasher.write(evaluationPath?.hashCode() ?? 0)
         hasher.write(instanceLocation?.hashCode() ?? 0)
         hasher.write(arguments?.hashCode() ?? 0)
-        // hasher.write(details?.hashCode() ?? 0)
         hasher.write(messageKey?.hashCode() ?? 0)
         return hasher.finish()
     }
@@ -171,15 +161,6 @@ public class ValidationMessage <: ToString & Hashable & Equatable<ValidationMess
         if (instanceLocation != other.instanceLocation) {
             return false
         }
-        // if (let Some(thisDetails) <- details && let Some(otherDetails) <- other.details) {
-        //     if (thisDetails.hashCode() != otherDetails.hashCode()) {
-        //         return false
-        //     }
-        // } else if (details.isNone() && other.details.isSome()) {
-        //     return false
-        // } else if (details.isSome() && other.details.isNone()) {
-        //     return false
-        // }
         if (let Some(thisArguments) <- arguments && let Some(otherArguments) <- other.arguments) {
             if (thisArguments.hashCode() != otherArguments.hashCode()) {
                 return false
@@ -231,7 +212,6 @@ public class ValidationMessage <: ToString & Hashable & Equatable<ValidationMess
                 dataModel.add(Field("arguments", args.serialize()))
             }
         }
-        // .add(field<Option<Map<String, Any>>>("details", this.details))
         dataModel
     }
 
@@ -251,7 +231,6 @@ public class ValidationMessage <: ToString & Hashable & Equatable<ValidationMess
 }
 
 public class ValidationMessageBuilder <: ValidationMessageBuilderSupport<ValidationMessageBuilder> {
-
     public func self(): ValidationMessageBuilder {
         this
     }
@@ -271,8 +250,6 @@ public abstract class ValidationMessageBuilderSupport<T> {
     protected var property: ?String = Option.None
 
     protected var arguments: ?Array<ToString> = Option.None
-
-    protected var details: ?HashMap<String, Any> = Option.None
 
     protected var message: ?String = Option.None
 
@@ -322,11 +299,6 @@ public abstract class ValidationMessageBuilderSupport<T> {
         this.arguments = arguments
         self()
     }
-
-    // public func setDetails(details: HashMap<String, Any>): T {
-    //     this.details = details
-    //     self()
-    // }
 
     public func setMessage(message: String): T {
         this.message = message
@@ -387,7 +359,6 @@ public abstract class ValidationMessageBuilderSupport<T> {
             this.arguments,
             this.messageKey,
             msgSupplier,
-            // this.details,
             this.instanceNode,
             this.schemaNode
         )

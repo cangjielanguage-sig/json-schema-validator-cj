@@ -1,7 +1,6 @@
 package jsonschemavalidator
 
 import stdx.encoding.json.ToJson
-import stdx.encoding.json.ToJson
 import std.collection.collectString
 import std.collection.map
 import std.collection.ArrayList
@@ -25,7 +24,8 @@ import stdx.serialization.serialization.Field
  * @param StringValue the value of the annotation as a string
  * @param SetValue the value of the annotation as a set of strings
  */
-public enum JsonNodeAnnotationValue <: Hashable & Equatable<JsonNodeAnnotationValue> & Serializable<JsonNodeAnnotationValue> & ToString {
+public enum JsonNodeAnnotationValue <: Hashable & Equatable<JsonNodeAnnotationValue> & Serializable<JsonNodeAnnotationValue>
+    & ToString {
     | Value(JsonValue)
     | BoolValue(Bool)
     | StringValue(String)
@@ -53,8 +53,8 @@ public enum JsonNodeAnnotationValue <: Hashable & Equatable<JsonNodeAnnotationVa
             case (BoolValue(v1), BoolValue(v2)) => v1 == v2
             case (StringValue(v1), StringValue(v2)) => v1 == v2
             case (IntValue(v1), IntValue(v2)) => v1 == v2
-            case (ArrayListOfIntValue(v1), ArrayListOfIntValue(v2)) => (v1 as ArrayList<Int64>) == (v2 as ArrayList<Int64>) //TODO
-            case (SetValue(v1), SetValue(v2)) => (v1 as HashSet<String>) == (v2 as HashSet<String>) //TODO
+            case (ArrayListOfIntValue(v1), ArrayListOfIntValue(v2)) => (v1 as ArrayList<Int64>) == (v2 as ArrayList<Int64>)
+            case (SetValue(v1), SetValue(v2)) => (v1 as HashSet<String>) == (v2 as HashSet<String>)
             case (Null, Null) => true
             case (_, _) => false
         }
@@ -67,7 +67,8 @@ public enum JsonNodeAnnotationValue <: Hashable & Equatable<JsonNodeAnnotationVa
             case StringValue(value) => value.hashCode()
             case IntValue(value) => value.hashCode()
             case ArrayListOfIntValue(value) => value.hashCode()
-            case SetValue(value) => (value as HashSet<String>)?.hashCode() ?? throw Exception("SetValue is not a HashSet<String>")
+            case SetValue(value) => (value as HashSet<String>)?.hashCode() ?? throw Exception(
+                "SetValue is not a HashSet<String>")
             case Null => 0
         }
     }
@@ -111,7 +112,8 @@ public enum JsonNodeAnnotationValue <: Hashable & Equatable<JsonNodeAnnotationVa
  */
 public class JsonNodeAnnotation <: Hashable & Equatable<JsonNodeAnnotation> {
     private var instanceLocation: JsonNodePath = JsonNodePath(ArrayList<String>(), PathType.JSON_PATH)
-    private var schemaLocation: SchemaLocation = SchemaLocation(AbsoluteIri.of(""), JsonNodePath(ArrayList<String>(), PathType.JSON_PATH))
+    private var schemaLocation: SchemaLocation = SchemaLocation(AbsoluteIri.of(""),
+        JsonNodePath(ArrayList<String>(), PathType.JSON_PATH))
     private var evaluationPath: JsonNodePath = JsonNodePath(ArrayList<String>(), PathType.JSON_PATH)
     private var keyword: String = ""
     private var value: JsonNodeAnnotationValue = JsonNodeAnnotationValue.Null
@@ -125,7 +127,8 @@ public class JsonNodeAnnotation <: Hashable & Equatable<JsonNodeAnnotation> {
      * @param keyword the keyword that produced this annotation
      * @param value the value of the annotation
      */
-    public init(instanceLocation: JsonNodePath, schemaLocation: SchemaLocation, evaluationPath: JsonNodePath, keyword: String, value: JsonNodeAnnotationValue) {
+    public init(instanceLocation: JsonNodePath, schemaLocation: SchemaLocation, evaluationPath: JsonNodePath,
+        keyword: String, value: JsonNodeAnnotationValue) {
         this.instanceLocation = instanceLocation
         this.schemaLocation = schemaLocation
         this.evaluationPath = evaluationPath
@@ -186,11 +189,8 @@ public class JsonNodeAnnotation <: Hashable & Equatable<JsonNodeAnnotation> {
      * Equality check.
      */
     public operator func ==(other: JsonNodeAnnotation): Bool {
-        return this.instanceLocation == other.instanceLocation &&
-               this.schemaLocation == other.schemaLocation &&
-               this.evaluationPath == other.evaluationPath &&
-               this.keyword == other.keyword &&
-               this.value == other.value
+        return this.instanceLocation == other.instanceLocation && this.schemaLocation == other.schemaLocation &&
+            this.evaluationPath == other.evaluationPath && this.keyword == other.keyword && this.value == other.value
     }
 
     /**
@@ -213,9 +213,12 @@ public class JsonNodeAnnotation <: Hashable & Equatable<JsonNodeAnnotation> {
         return """
         JsonNodeAnnotation {
             instanceLocation: ${this.instanceLocation.toString()},
-            schemaLocation: ${this.schemaLocation.toString()},
+            schemaLocation: ${this
+            .schemaLocation
+            .toString()},
             evaluationPath: ${this.evaluationPath.toString()},
-            keyword: ${this.keyword},
+            keyword: ${this
+            .keyword},
             value: ${this.value.toString()}
         }
         """
@@ -224,7 +227,8 @@ public class JsonNodeAnnotation <: Hashable & Equatable<JsonNodeAnnotation> {
 
 public class JsonNodeAnnotationBuilder {
     private var instanceLocation: JsonNodePath = JsonNodePath(ArrayList<String>(), PathType.JSON_PATH)
-    private var schemaLocation: SchemaLocation = SchemaLocation(AbsoluteIri.of(""), JsonNodePath(ArrayList<String>(), PathType.JSON_PATH))
+    private var schemaLocation: SchemaLocation = SchemaLocation(AbsoluteIri.of(""),
+        JsonNodePath(ArrayList<String>(), PathType.JSON_PATH))
     private var evaluationPath: JsonNodePath = JsonNodePath(ArrayList<String>(), PathType.JSON_PATH)
     private var keyword: String = ""
     private var value: JsonNodeAnnotationValue = JsonNodeAnnotationValue.Null
