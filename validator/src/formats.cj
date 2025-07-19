@@ -18,18 +18,26 @@ public class Formats {
     static public let DEFAULT: ArrayList<Format> = ArrayList<Format>()
     
     static init() {
-        // DEFAULT.add(pattern("hostname", "^([a-zA-Z0-9]|[a-zA-Z0-9][a-zA-Z0-9\\-]{0,61}[a-zA-Z0-9])(\\.([a-zA-Z0-9]|[a-zA-Z0-9][a-zA-Z0-9\\-]{0,61}[a-zA-Z0-9]))*$", "format.hostname"))
-        // DEFAULT.add(pattern("ipv4", "^(([0-9]|[1-9][0-9]|1[0-9][0-9]|2[0-4][0-9]|25[0-5])\\.){3}([0-9]|[1-9][0-9]|1[0-9][0-9]|2[0-4][0-9]|25[0-5])$", "format.ipv4"))
-        // DEFAULT.add(pattern("json-pointer", "^(/([^/#~]|[~](?=[01]))*)*$", "format.json-pointer"))
-        // DEFAULT.add(pattern("relative-json-pointer", "^(0|([1-9]\\d*))(#|(/([^/#~]|[~](?=[01]))*)*)$", "format.relative-json-pointer"))
-        // DEFAULT.add(pattern("uri-template", "^([^\\p{Cntrl}\"'%<>\\^`\\{|\\}]|%\\p{XDigit}{2}|\\{[+#./;?&=,!@|]?((\\w|%\\p{XDigit}{2})(\\.?(\\w|%\\p{XDigit}{2}))*(:[1-9]\\d{0,3}|\\*)?)(,((\\w|%\\p{XDigit}{2})(\\.?(\\w|%\\p{XDigit}{2}))*(:[1-9]\\d{0,3}|\\*)?))*\\})*$", "format.uri-template"))
-        // DEFAULT.add(pattern("uuid", "^\\p{XDigit}{8}-\\p{XDigit}{4}-\\p{XDigit}{4}-\\p{XDigit}{4}-\\p{XDigit}{12}$", "format.uuid"))
+        DEFAULT.add(pattern("hostname", "^([a-zA-Z0-9]|[a-zA-Z0-9][a-zA-Z0-9\\-]{0,61}[a-zA-Z0-9])(\\.([a-zA-Z0-9]|[a-zA-Z0-9][a-zA-Z0-9\\-]{0,61}[a-zA-Z0-9]))*$", "format.hostname"))
+        DEFAULT.add(pattern("ipv4", "^(([0-9]|[1-9][0-9]|1[0-9][0-9]|2[0-4][0-9]|25[0-5])\\.){3}([0-9]|[1-9][0-9]|1[0-9][0-9]|2[0-4][0-9]|25[0-5])$", "format.ipv4"))
+        DEFAULT.add(pattern("json-pointer", "^(/([^/#~]|[~](?=[01]))*)*$", "format.json-pointer"))
+        DEFAULT.add(pattern("relative-json-pointer", "^(0|([1-9]\\d*))(#|(/([^/#~]|[~](?=[01]))*)*)$", "format.relative-json-pointer"))
+        DEFAULT.add(pattern("uri-template", "^([^\\x00-\\x1F\\x7F\"'%<>\\^`\\{|\\}]|%[[:xdigit:]]{2}|\\{[+#./;?&=,!@|]?((\\w|%[[:xdigit:]]{2})(\\.?(\\w|%[[:xdigit:]]{2}))*(:[1-9]\\d{0,3}|\\*)?)(,((\\w|%[[:xdigit:]]{2})(\\.?(\\w|%[[:xdigit:]]{2}))*(:[1-9]\\d{0,3}|\\*)?))*\\})*$", "format.uri-template"))
+        DEFAULT.add(pattern("uuid", "^[[:xdigit:]]{8}-[[:xdigit:]]{4}-[[:xdigit:]]{4}-[[:xdigit:]]{4}-[[:xdigit:]]{12}$", "format.uuid"))
 
-        /*
-         * !!! STUB
-         * TODO: Implement additional formats
-         * 
-         */
+        // Add format instances
+        DEFAULT.add(DateFormat())
+        DEFAULT.add(DateTimeFormat())
+        DEFAULT.add(EmailFormat())
+        DEFAULT.add(IdnEmailFormat())
+        DEFAULT.add(IdnHostnameFormat())
+        DEFAULT.add(IriFormat())
+        DEFAULT.add(IriReferenceFormat())
+        DEFAULT.add(RegexFormat())
+        DEFAULT.add(TimeFormat())
+        DEFAULT.add(UriFormat())
+        DEFAULT.add(UriReferenceFormat())
+        DEFAULT.add(DurationFormat())
         
         // The following formats do not appear in any draft
         DEFAULT.add(pattern("alpha", "^[a-zA-Z]+$"))

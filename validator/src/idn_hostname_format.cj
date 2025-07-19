@@ -9,7 +9,7 @@ public class IdnHostnameFormat <: Format {
             if (v.isEmpty()) {
                 return true
             }
-            return RFC5892.isValid(v)
+            return RFC5892.isValidHostname(v)
         }
         return true
     }
