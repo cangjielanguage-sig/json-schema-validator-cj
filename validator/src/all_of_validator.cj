@@ -59,8 +59,8 @@ public class AllOfValidator <: BaseJsonValidator {
             match (jsonValueOpt) {
                 case Option<JsonValue>.None => throw JsonSchemaException(
                     "Required JsonValue for index ${i} does not exits")
-                case Option<JsonValue>.Some(jv: JsonValue) => schemas.add(
-                    validationContext.newSchema(schemaLocation.append(i), evaluationPath.append(i), jv, parentSchema))
+                case Option<JsonValue>.Some(jv: JsonValue) => 
+                    schemas.add(validationContext.newSchema(schemaLocation.append(i), evaluationPath.append(i), jv, parentSchema))
             }
         }
     }

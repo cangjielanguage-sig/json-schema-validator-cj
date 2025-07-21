@@ -399,7 +399,6 @@ abstract class BaseJsonValidator <: ValidationMessageHandler & JsonValidator {
 
     public func logDebug(executionContext: ExecutionContext, node: JsonValue, rootNode: ?JsonValue,
         instanceLocation: JsonNodePath): Unit {
-        // TODO: find out how to determine whether debug mode is enabled
         LOGGER.debug(
             "validate(${node.toString()}, rootNode=${rootNode?.toString()}, instanceLocation=${instanceLocation.toString()})")
     }

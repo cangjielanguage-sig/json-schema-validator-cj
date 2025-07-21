@@ -66,7 +66,7 @@ public class SchemaLocation <: Hashable & Equatable<SchemaLocation> & ToString {
     }
 
     public func append(index: Int64): SchemaLocation {
-        return SchemaLocation(this.absoluteIri, this.jsonPointer.append(this.jsonPointer.getElement(index)))
+        return SchemaLocation(this.absoluteIri, this.jsonPointer.append(index))
     }
 
     /**

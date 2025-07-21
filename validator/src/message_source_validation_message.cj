@@ -94,7 +94,6 @@ public abstract class MessageSourceValidationMessageBuilderSupport<T> <: Validat
             this.arguments,
             this.messageKey,
             {=> messageSource.getMessage(this.messageKey, getMessageArguments())},
-            HashMap<String, Any>(),
             this.instanceNode,
             this.schemaNode
         )

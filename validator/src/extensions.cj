@@ -1,40 +1,44 @@
 package jsonschemavalidator
 
+import std.collection.ArrayList
 import std.collection.HashMap
+import std.collection.HashSet
+import std.collection.forEach
 import stdx.encoding.json.JsonValue
 
-extend<T> HashMap<String, T> where T <: Any {
+extend<T> HashSet<T> where T <: Any & Hashable & Equatable<T> {
     public func hashCode(): Int64 {
-        var hasher = DefaultHasher(res: 0)
-        for ((key, value) in this) {
-            hasher.write(key.hashCode())
-            hasher.write((value as Hashable).hashCode())
+        let hasher = Box(DefaultHasher(res: 0))
+        this |> forEach {item => hasher.value.write(item.hashCode())}
+        hasher.value.finish()
+    }
+}
+
+extend<T> HashMap<String, T> where T <: Any & Hashable & Equatable<T> {
+    public func hashCode(): Int64 {
+        let hasher = Box(DefaultHasher(res: 0))
+        this |>
+            forEach {
+            entry: (String, T) =>
+            hasher.value.write(entry[0].hashCode())
+            hasher.value.write(entry[1].hashCode())
         }
-        return hasher.finish()
+        hasher.value.finish()
     }
 }
 
 extend<T> Array<T> where T <: Any {
     public func hashCode(): Int64 {
-        var hasher = DefaultHasher(res: 0)
-        for (item in this) {
-            hasher.write((item as Hashable).hashCode())
-        }
-        return hasher.finish()
+        let hasher = Box(DefaultHasher(res: 0))
+        this |> forEach {item: T => hasher.value.write((item as Hashable).hashCode())}
+        hasher.value.finish()
     }
 }
 
-extend<T> Option<T> where T <: Any {
-    public func equals(other: Option<T>): Bool {
-        if (let Some(value) <- this && let Some(otherValue) <- other) {
-            if (value is Hashable && otherValue is Hashable) {
-                return (otherValue as Hashable).hashCode() == (value as Hashable).hashCode()
-            }
-            if (value is JsonValue && otherValue is JsonValue) {
-                return (otherValue as JsonValue).toString() == (value as JsonValue).toString()
-            }
-            return false
-        }
-        return false
+extend<T> ArrayList<T> where T <: Any {
+    public func hashCode(): Int64 {
+        let hasher = Box(DefaultHasher(res: 0))
+        this |> forEach {item: T => hasher.value.write((item as Hashable).hashCode())}
+        hasher.value.finish()
     }
 }

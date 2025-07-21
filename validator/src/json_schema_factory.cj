@@ -479,9 +479,16 @@ public class JsonSchemaFactory {
      * @return the factory
      */
     public static func getInstance(versionFlag: VersionFlag): JsonSchemaFactory {
+        getInstance(versionFlag, Option<(JsonSchemaFactoryBuilder) -> Unit>.None)
+    }
+
+    public static func getInstance(versionFlag: VersionFlag, builderCustomizer: ?(JsonSchemaFactoryBuilder) -> Unit): JsonSchemaFactory {
         if (let Some(jsonSchemaVersion) <- checkVersion(versionFlag)) {
             let metaSchema = jsonSchemaVersion.getInstance()
             let builder = builder().defaultMetaSchemaIri(metaSchema.getIri()).metaSchema(metaSchema)
+            if (let Some(customizer) <- builderCustomizer) {
+                customizer(builder)
+            }
             return builder.build()
         } else {
             throw IllegalArgumentException("Unsupported version flag: ${versionFlag.toString()}")
