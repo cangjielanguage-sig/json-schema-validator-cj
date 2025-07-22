@@ -8,10 +8,49 @@ import stdx.encoding.json.JsonValue
 import stdx.encoding.json.JsonKind
 import stdx.encoding.json.JsonString
 import stdx.encoding.json.JsonObject
+import stdx.encoding.json.JsonNull
 import stdx.log.Logger
 import stdx.log.getGlobalLogger
 
 abstract class BaseJsonValidator <: ValidationMessageHandler & JsonValidator {
+    public static let NULL_NODE: JsonValue = JsonNull()
+
+    public static let COMPARATOR: (JsonValidator, JsonValidator) -> Ordering = {
+        current, other =>
+        let lhsName = current.getEvaluationPath().last()
+        let rhsName = other.getEvaluationPath().last()
+
+        if (lhsName == rhsName) {
+            return Ordering.EQ
+        }
+
+        if (lhsName == "properties") {
+            return Ordering.LT
+        }
+        if (rhsName == "properties") {
+            return Ordering.GT
+        }
+        if (lhsName == "patternProperties") {
+            return Ordering.LT
+        }
+        if (rhsName == "patternProperties") {
+            return Ordering.GT
+        }
+        if (lhsName == "unevaluatedItems") {
+            return Ordering.GT
+        }
+        if (rhsName == "unevaluatedItems") {
+            return Ordering.LT
+        }
+        if (lhsName == "unevaluatedProperties") {
+            return Ordering.GT
+        }
+        if (rhsName == "unevaluatedProperties") {
+            return Ordering.LT
+        }
+        return Ordering.EQ // retain original schema definition order 
+    }
+
     private static let LOGGER: Logger = getGlobalLogger()
 
     // Static variables for each root type

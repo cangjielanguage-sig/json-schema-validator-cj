@@ -363,7 +363,7 @@ public class DefaultKeywordWalkListenerRunnerTest {
             } else {
                 @Fail("Instance node is None")
             }
-            @Assert(walkEvent.getRootNode().toJsonString(), rootNode.toJsonString())
+            @Assert(walkEvent.getRootNode().getOrThrow().toJsonString(), rootNode.toJsonString())
             @Assert(walkEvent.getInstanceLocation(), instanceLocation)
         }
     }

@@ -279,7 +279,7 @@ public class PrefixItemsValidator <: BaseJsonValidator {
             validationMessages.add(
                 all: walkSchema.walk(
                     executionContext,
-                    node,
+                    node ?? NULL_NODE,
                     rootNode,
                     instanceLocation,
                     shouldValidateSchema

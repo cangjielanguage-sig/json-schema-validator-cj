@@ -33,6 +33,7 @@ public class TypeFactory {
             case JsonKind.JsObject => JsonType.OBJECT
             case JsonKind.JsArray => JsonType.ARRAY
             case JsonKind.JsString => JsonType.STRING
+            case JsonKind.JsFloat => JsonType.NUMBER
             case JsonKind.JsInt =>
                 let isIntegralNumber = node.tryAsInt()
                 if (isIntegralNumber.isSome()) {

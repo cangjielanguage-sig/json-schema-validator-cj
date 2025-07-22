@@ -7,7 +7,6 @@ import std.unittest.testmacro.Skip
 
 @Test
 public class NotValidatorTest {
-    @Skip[true]
     @TestCase
     public func walkValidationWithNullNodeShouldNotValidate(): Unit {
         let schemaContents = ##"{
@@ -24,10 +23,9 @@ public class NotValidatorTest {
 
         let jsonContents = "{}"
 
-        //TODO: Implement this
-        // let factory = JsonSchemaFactory.getInstance(SpecVersion.VersionFlag.V7)
-        // let schema = factory.getSchema(schemaContents)
-        // let result = schema.walk(jsonContents, InputFormat.JSON, true)
-        // @Assert(result.getValidationMessages().isEmpty(), true)
+        let factory = JsonSchemaFactory.getInstance(VersionFlag.V7)
+        let schema = factory.getSchema(schemaContents)
+        let result = schema.walk(jsonContents, InputFormat.JSON, true)
+        @Assert(result.getValidationMessages().isEmpty(), true)
     }
 }

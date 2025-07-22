@@ -11,7 +11,7 @@ public class WalkEvent {
     private let executionContext: ExecutionContext
     private let keyword: String
     private let instanceNode: ?JsonValue
-    private let rootNode: JsonValue
+    private let rootNode: ?JsonValue
     private let instanceLocation: JsonNodePath
     private let schema: JsonSchema
 
@@ -29,7 +29,7 @@ public class WalkEvent {
         executionContext: ExecutionContext,
         keyword: String,
         instanceNode: ?JsonValue,
-        rootNode: JsonValue,
+        rootNode: ?JsonValue,
         instanceLocation: JsonNodePath,
         schema: JsonSchema
     ) {
@@ -73,7 +73,7 @@ public class WalkEvent {
      *
      * @return the root node
      */
-    public func getRootNode(): JsonValue {
+    public func getRootNode(): ?JsonValue {
         return rootNode
     }
 

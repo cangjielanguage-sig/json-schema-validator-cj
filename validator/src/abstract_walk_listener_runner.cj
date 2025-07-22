@@ -108,7 +108,7 @@ public abstract class AbstractWalkListenerRunner <: WalkListenerRunner {
         executionContext: ExecutionContext,
         keyword: String,
         instanceNode: ?JsonValue,
-        rootNode: JsonValue,
+        rootNode: ?JsonValue,
         instanceLocation: JsonNodePath,
         schema: JsonSchema
     ): WalkEvent {
