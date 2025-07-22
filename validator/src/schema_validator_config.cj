@@ -44,6 +44,7 @@ public class SchemaValidatorsConfig {
     private let schemaIdValidator: ?JsonSchemaIdValidator
     private let applyDefaultsStrategy: ApplyDefaultsStrategy
     private let propertyWalkListenerRunner: WalkListenerRunner
+    private let keywordWalkListenerRunner: WalkListenerRunner
     private let itemWalkListenerRunner: WalkListenerRunner
     private let itemWalkListeners: ArrayList<JsonSchemaWalkListener>
 
@@ -74,7 +75,8 @@ public class SchemaValidatorsConfig {
         walkListeners: HashMap<String, ArrayList<JsonSchemaWalkListener>>,
         schemaIdValidator: ?JsonSchemaIdValidator,
         applyDefaultsStrategy: ApplyDefaultsStrategy,
-        propertyWalkListenerRunner: WalkListenerRunner
+        propertyWalkListenerRunner: WalkListenerRunner,
+        keywordWalkListenerRunner: WalkListenerRunner
     ) {
         this.errorMessageKeyword = errorMessageKeyword
         this.messageSource = messageSource
@@ -102,7 +104,8 @@ public class SchemaValidatorsConfig {
         this.schemaIdValidator = schemaIdValidator
         this.applyDefaultsStrategy = applyDefaultsStrategy
         this.propertyWalkListenerRunner = propertyWalkListenerRunner
-        this.itemWalkListeners = ArrayList<JsonSchemaWalkListener>()	
+        this.keywordWalkListenerRunner = keywordWalkListenerRunner
+        this.itemWalkListeners = ArrayList<JsonSchemaWalkListener>()
         this.itemWalkListenerRunner = DefaultItemWalkListenerRunner(itemWalkListeners)
     }
     //cjlint-ignore -end !G.FUN.01
@@ -231,6 +234,10 @@ public class SchemaValidatorsConfig {
         propertyWalkListenerRunner
     }
 
+    public func getKeywordWalkListenerRunner(): WalkListenerRunner {
+        keywordWalkListenerRunner
+    }
+
     /**
      * Gets the strictness settings map.
      *
@@ -293,6 +300,7 @@ public class SchemaValidatorsConfig {
         builder.schemaIdValidator(config.getSchemaIdValidator())
         builder.applyDefaultsStrategy(config.getApplyDefaultsStrategy())
         builder.propertyWalkListenerRunner(config.getPropertyWalkListenerRunner())
+        builder.keywordWalkListenerRunner(config.getKeywordWalkListenerRunner())
         // Copy strictness settings
         for ((keyword, strict) in config.getStrictness()) {
             builder.strict(keyword, strict)
@@ -346,6 +354,8 @@ public class SchemaValidatorsConfigBuilder {
     private var applyDefaultsStrategyField: ApplyDefaultsStrategy = ApplyDefaultsStrategy.EMPTY_APPLY_DEFAULTS_STRATEGY
     private var propertyWalkListenerRunnerField: WalkListenerRunner = DefaultPropertyWalkListenerRunner(
         ArrayList<JsonSchemaWalkListener>())
+    private var keywordWalkListenerRunnerField: WalkListenerRunner = DefaultKeywordWalkListenerRunner(
+        HashMap<String, Collection<JsonSchemaWalkListener>>())
 
     public func errorMessageKeyword(keyword: String): SchemaValidatorsConfigBuilder {
         this.errorMessageKeywordField = keyword
@@ -479,6 +489,11 @@ public class SchemaValidatorsConfigBuilder {
         return this
     }
 
+    public func keywordWalkListenerRunner(runner: WalkListenerRunner): SchemaValidatorsConfigBuilder {
+        this.keywordWalkListenerRunnerField = runner
+        return this
+    }
+
     public func build(): SchemaValidatorsConfig {
         return SchemaValidatorsConfig(
             errorMessageKeywordField,
@@ -506,7 +521,8 @@ public class SchemaValidatorsConfigBuilder {
             walkListenersField,
             schemaIdValidatorField,
             applyDefaultsStrategyField,
-            propertyWalkListenerRunnerField
+            propertyWalkListenerRunnerField,
+            keywordWalkListenerRunnerField
         )
     }
 }

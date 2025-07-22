@@ -9,6 +9,7 @@ import stdx.encoding.json.JsonValue
 import std.convert.Parsable
 import std.core.StringBuilder
 import stdx.encoding.json.JsonObject
+import std.sort.sort
 
 type JsonSchemaRefSupplier = () -> ?JsonSchema
 
@@ -47,9 +48,6 @@ class CachedJsonSchemaRef <: JsonSchemaRef {
 }
 
 /**
- * !!! STUB
- * TODO: Implement this
- *
  * Used for creating a schema with validators for validating inputs. This is
  * created using {@link JsonSchemaFactory#getInstance(VersionFlag, Consumer)}
  * and should be cached for performance.
@@ -638,7 +636,7 @@ public class JsonSchema <: BaseJsonValidator & ToString {
                 }
             }
         }
-        // TODO sort validators by evaluation path. That's not implemented yet.
+        sort(validators, by: BaseJsonValidator.COMPARATOR)
         return validators
     }
 
@@ -769,10 +767,288 @@ public class JsonSchema <: BaseJsonValidator & ToString {
         return this
     }
 
-    public func walk(executionContext: ExecutionContext, node: ?JsonValue, rootNode: ?JsonValue,
+    /**
+     * Walk the JSON node.
+     *
+     * @param executionContext the execution context
+     * @param node             the input
+     * @param validate         true to validate the input against the schema
+     * @param executionCustomizer the customizer
+     *
+     * @return the validation result
+     */
+    public func walk(executionContext: ExecutionContext, node: JsonValue, validate: Bool,
+        executionCustomizer: ?((ExecutionContext, ValidationContext) -> Unit)): ValidationResult {
+        return walkAtNodeInternal(executionContext, node, node, atRoot(), validate, OutputFormats.RESULT,
+            executionCustomizer)
+    }
+
+    /**
+     * Walk the JSON node.
+     *
+     * @param executionContext the execution context
+     * @param node             the input
+     * @param outputFormat     the output format
+     * @param validate         true to validate the input against the schema
+     * @param executionCustomizer the customizer
+     *
+     * @return the validation result
+     */
+    public func walk<T>(executionContext: ExecutionContext, node: JsonValue, outputFormat: OutputFormat<T>,
+        validate: Bool, executionCustomizer: ?((ExecutionContext, ValidationContext) -> Unit)): T {
+        return walkAtNodeInternal(executionContext, node, node, atRoot(), validate, outputFormat, executionCustomizer)
+    }
+
+    /**
+     * Walk the JSON node.
+     *
+     * @param executionContext the execution context
+     * @param node             the input
+     * @param validate         true to validate the input against the schema
+     * @param executionCustomizer the customizer
+     *
+     * @return the validation result
+     */
+    public func walk(executionContext: ExecutionContext, node: JsonValue, validate: Bool,
+        executionCustomizer: (ExecutionContext) -> Unit): ValidationResult {
+        return walkAtNodeInternal(executionContext, node, node, atRoot(), validate, OutputFormats.RESULT,
+            {
+                executionContext: ExecutionContext, validationContext: ValidationContext => executionCustomizer(
+                    executionContext)
+            })
+    }
+
+    /**
+     * Walk the JSON node.
+     *
+     * @param executionContext the execution context
+     * @param node             the input
+     * @param outputFormat     the output format
+     * @param validate         true to validate the input against the schema
+     * @param executionCustomizer the customizer
+     *
+     * @return the validation result
+     */
+    public func walk<T>(executionContext: ExecutionContext, node: JsonValue, outputFormat: OutputFormat<T>,
+        validate: Bool, executionCustomizer: (ExecutionContext) -> Unit): T {
+        return walkAtNodeInternal(executionContext, node, node, atRoot(), validate, outputFormat,
+            {
+                executionContext: ExecutionContext, validationContext: ValidationContext => executionCustomizer(
+                    executionContext)
+            })
+    }
+
+    /**
+     * Walk the JSON node.
+     *
+     * @param executionContext the execution context
+     * @param node             the input
+     * @param validate         true to validate the input against the schema
+     *
+     * @return the validation result
+     */
+    public func walk(executionContext: ExecutionContext, node: JsonValue, validate: Bool): ValidationResult {
+        return walkAtNodeInternal(executionContext, node, node, atRoot(), validate, OutputFormats.RESULT, Option.None)
+    }
+
+    /**
+     * Walk the input.
+     *
+     * @param executionContext the execution context
+     * @param input            the input
+     * @param inputFormat      the input format
+     * @param validate         true to validate the input against the schema
+     * @return the validation result
+     */
+    public func walk(executionContext: ExecutionContext, input: String, inputFormat: InputFormat, validate: Bool): ValidationResult {
+        let node = deserialize(input, inputFormat)
+        return walkAtNodeInternal(executionContext, node, node, atRoot(), validate, OutputFormats.RESULT, Option.None)
+    }
+
+    /**
+     * Walk the input.
+     *
+     * @param executionContext the execution context
+     * @param input            the input
+     * @param inputFormat      the input format
+     * @param outputFormat     the output format
+     * @param validate         true to validate the input against the schema
+     * @return the validation result
+     */
+    public func walk<T>(executionContext: ExecutionContext, input: String, inputFormat: InputFormat,
+        outputFormat: OutputFormat<T>, validate: Bool): T {
+        let node = deserialize(input, inputFormat)
+        return walkAtNodeInternal(executionContext, node, node, atRoot(), validate, outputFormat, Option.None)
+    }
+
+    /**
+     * Walk the input.
+     *
+     * @param executionContext the execution context
+     * @param input            the input
+     * @param inputFormat      the input format
+     * @param validate         true to validate the input against the schema
+     * @param executionCustomizer the customizer
+     * @return the validation result
+     */
+    public func walk(executionContext: ExecutionContext, input: String, inputFormat: InputFormat, validate: Bool,
+        executionCustomizer: ?((ExecutionContext, ValidationContext) -> Unit)): ValidationResult {
+        let node = deserialize(input, inputFormat)
+        return walkAtNodeInternal(executionContext, node, node, atRoot(), validate, OutputFormats.RESULT,
+            executionCustomizer)
+    }
+
+    /**
+     * Walk the input.
+     *
+     * @param executionContext the execution context
+     * @param input            the input
+     * @param inputFormat      the input format
+     * @param outputFormat     the output format
+     * @param validate         true to validate the input against the schema
+     * @param executionCustomizer the customizer
+     * @return the validation result
+     */
+    public func walk<T>(executionContext: ExecutionContext, input: String, inputFormat: InputFormat,
+        outputFormat: OutputFormat<T>, validate: Bool,
+        executionCustomizer: ?((ExecutionContext, ValidationContext) -> Unit)): T {
+        let node = deserialize(input, inputFormat)
+        return walkAtNodeInternal(executionContext, node, node, atRoot(), validate, outputFormat, executionCustomizer)
+    }
+
+    /**
+     * Walk the JSON node.
+     *
+     * @param node     the input
+     * @param validate true to validate the input against the schema
+     * @return the validation result
+     */
+    public func walk(node: JsonValue, validate: Bool): ValidationResult {
+        return walk(createExecutionContext(), node, validate)
+    }
+
+    /**
+     * Walk the JSON node.
+     *
+     * @param node     the input
+     * @param validate true to validate the input against the schema
+     * @param outputFormat the output format
+     * @return the validation result
+     */
+    public func walk<T>(node: JsonValue, outputFormat: OutputFormat<T>, validate: Bool): T {
+        return walk(createExecutionContext(), node, outputFormat, validate, Option.None)
+    }
+
+    /**
+     * Walk the input.
+     *
+     * @param input       the input
+     * @param inputFormat the input format
+     * @param validate    true to validate the input against the schema
+     * @return the validation result
+     */
+    public func walk(input: String, inputFormat: InputFormat, validate: Bool): ValidationResult {
+        return walk(createExecutionContext(), deserialize(input, inputFormat), validate)
+    }
+
+    /**
+     * Walk the input.
+     *
+     * @param input       the input
+     * @param inputFormat the input format
+     * @param validate    true to validate the input against the schema
+     * @param executionCustomizer the customizer
+     * @return the validation result
+     */
+    public func walk(input: String, inputFormat: InputFormat, validate: Bool,
+        executionCustomizer: ?((ExecutionContext, ValidationContext) -> Unit)): ValidationResult {
+        return walk(createExecutionContext(), deserialize(input, inputFormat), validate, executionCustomizer)
+    }
+
+    /**
+     * Walk the input.
+     *
+     * @param input       the input
+     * @param inputFormat the input format
+     * @param validate    true to validate the input against the schema
+     * @param executionCustomizer the customizer
+     * @return the validation result
+     */
+    public func walk(input: String, inputFormat: InputFormat, validate: Bool,
+        executionCustomizer: (ExecutionContext) -> Unit): ValidationResult {
+        return walk(createExecutionContext(), deserialize(input, inputFormat), validate, executionCustomizer)
+    }
+
+    /**
+     * Walk at the node.
+     *
+     * @param executionContext the execution content
+     * @param node             the current node
+     * @param rootNode         the root node
+     * @param instanceLocation the instance location
+     * @param validate         true to validate the input against the schema
+     * @return the validation result
+     */
+    public func walkAtNode(executionContext: ExecutionContext, node: JsonValue, rootNode: JsonValue,
+        instanceLocation: JsonNodePath, validate: Bool): ValidationResult {
+        return walkAtNodeInternal(executionContext, node, rootNode, instanceLocation, validate, OutputFormats.RESULT,
+            Option.None)
+    }
+
+    private func walkAtNodeInternal<T>(executionContext: ExecutionContext, node: JsonValue, rootNode: JsonValue,
+        instanceLocation: JsonNodePath, validate: Bool, format: OutputFormat<T>,
+        executionCustomizer: ?((ExecutionContext, ValidationContext) -> Unit)): T {
+        if (let Some(executionCustomizer) <- executionCustomizer) {
+            executionCustomizer(executionContext, this.validationContext)
+        }
+        // Walk through the schema.
+        let errors = walk(executionContext, node, rootNode, instanceLocation, validate)
+        // Get the collector context.
+        let collectorContext = executionContext.getCollectorContext()
+
+        // Load all the data from collectors into the context.
+        collectorContext.loadCollectors()
+        return format.format(this, errors, executionContext, this.validationContext)
+    }
+
+    public override func walk(executionContext: ExecutionContext, node: JsonValue, rootNode: ?JsonValue,
         instanceLocation: JsonNodePath, shouldValidateSchema: Bool): Set<ValidationMessage> {
-        //TODO: Implement this
-        return HashSet<ValidationMessage>()
+        let errors = HashSet<ValidationMessage>()
+        // Walk through all the JSONWalker's.
+        for (validator in getValidators()) {
+            let evaluationPathWithKeyword = validator.getEvaluationPath()
+            try {
+                // Call all the pre-walk listeners. If at least one of the pre walk listeners
+                // returns SKIP, then skip the walk.
+                if (this
+                    .validationContext
+                    .getConfig()
+                    .getKeywordWalkListenerRunner()
+                    .runPreWalkListeners(executionContext, evaluationPathWithKeyword.last(), node, rootNode,
+                        instanceLocation, this)) {
+                    var results: ?Set<ValidationMessage> = None
+                    try {
+                        if (let Some(root) <- rootNode) {
+                            results = validator.walk(executionContext, node, root, instanceLocation,
+                                shouldValidateSchema)
+                        }
+                    } finally {
+                        if (let Some(err) <- results) {
+                            errors.add(all: err)
+                        }
+                    }
+                }
+            } finally {
+                // Call all the post-walk listeners.
+                this
+                    .validationContext
+                    .getConfig()
+                    .getKeywordWalkListenerRunner()
+                    .runPostWalkListeners(executionContext, evaluationPathWithKeyword.getName(-1), node, rootNode,
+                        instanceLocation, this, errors)
+            }
+        }
+        return errors
     }
 
     /**

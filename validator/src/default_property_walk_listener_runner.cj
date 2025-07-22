@@ -40,7 +40,7 @@ public class DefaultPropertyWalkListenerRunner <: AbstractWalkListenerRunner {
         executionContext: ExecutionContext,
         keyword: String,
         instanceNode: ?JsonValue,
-        rootNode: JsonValue,
+        rootNode: ?JsonValue,
         instanceLocation: JsonNodePath,
         schema: JsonSchema
     ): Bool {
@@ -72,7 +72,7 @@ public class DefaultPropertyWalkListenerRunner <: AbstractWalkListenerRunner {
         executionContext: ExecutionContext,
         keyword: String,
         instanceNode: ?JsonValue,
-        rootNode: JsonValue,
+        rootNode: ?JsonValue,
         instanceLocation: JsonNodePath,
         schema: JsonSchema,
         validationMessages: Set<ValidationMessage>

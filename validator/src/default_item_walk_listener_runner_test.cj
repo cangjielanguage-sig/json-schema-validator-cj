@@ -225,7 +225,7 @@ public class DefaultItemWalkListenerRunnerTest {
             } else {
                 @Fail("Instance node is None")
             }
-            @Assert(walkEvent.getRootNode().toJsonString(), rootNode.toJsonString())
+            @Assert(walkEvent.getRootNode().getOrThrow().toJsonString(), rootNode.toJsonString())
             @Assert(walkEvent.getInstanceLocation(), instanceLocation)
         }
     }

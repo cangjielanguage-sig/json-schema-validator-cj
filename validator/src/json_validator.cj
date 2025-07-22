@@ -5,6 +5,7 @@ import std.collection.HashSet
 import stdx.encoding.json.JsonValue
 
 public interface JsonValidator <: JsonSchemaWalker {
+
     // cjlint-ignore -start !G.ITF.04
     func validate(executionContext: ExecutionContext, node: JsonValue, rootNode: JsonValue,
         instanceLocation: JsonNodePath): Set<ValidationMessage>

@@ -514,7 +514,7 @@ public class ItemsValidator <: BaseJsonValidator {
             validationMessages.add(
                 all: walkSchema.walk(
                     executionContext,
-                    node,
+                    node ?? NULL_NODE,
                     rootNode,
                     instanceLocation,
                     shouldValidateSchema
