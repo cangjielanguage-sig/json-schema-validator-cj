@@ -66,8 +66,8 @@ public class ItemsValidator <: BaseJsonValidator {
             tupleSchema = schemaNode.asArray().getItems() |> enumerate |>
                 map {
                 entry: (Int64, JsonValue) => validationContext.newSchema(
-                    schemaLocation.append(entry[0].toString()), //TODO
-                    evaluationPath.append(entry[0].toString()), //TODO
+                    schemaLocation.append(entry[0]),
+                    evaluationPath.append(entry[0]),
                     entry[1],
                     parentSchema
                 )
@@ -219,7 +219,7 @@ public class ItemsValidator <: BaseJsonValidator {
         instanceLocation: JsonNodePath
     ): Bool {
         var isAdditionalItem = false
-        let path = instanceLocation.append(i.toString()) //TODO
+        let path = instanceLocation.append(i)
 
         if (let Some(itemSchema) <- schema) {
             // validate with item schema (the whole array has the same item schema)
@@ -354,7 +354,7 @@ public class ItemsValidator <: BaseJsonValidator {
                             itemSchema,
                             currentNode,
                             rootNode,
-                            instanceLocation.append(i.toString()), //TODO
+                            instanceLocation.append(i),
                             shouldValidateSchema,
                             validationMessages,
                             ValidatorTypeCodeValues.ITEMS
@@ -393,7 +393,7 @@ public class ItemsValidator <: BaseJsonValidator {
                         tupleSchema[i],
                         currentNode,
                         rootNode,
-                        instanceLocation.append(i.toString()), //TODO
+                        instanceLocation.append(i), 
                         shouldValidateSchema,
                         validationMessages,
                         ValidatorTypeCodeValues.ITEMS
@@ -404,7 +404,7 @@ public class ItemsValidator <: BaseJsonValidator {
                         tupleSchema[i],
                         Option<JsonValue>.None,
                         rootNode,
-                        instanceLocation.append(i.toString()), //TODO
+                        instanceLocation.append(i), 
                         shouldValidateSchema,
                         validationMessages,
                         ValidatorTypeCodeValues.ITEMS
@@ -439,7 +439,7 @@ public class ItemsValidator <: BaseJsonValidator {
                             addSchema,
                             currentNode,
                             rootNode,
-                            instanceLocation.append(i.toString()), //TODO
+                            instanceLocation.append(i), 
                             shouldValidateSchema,
                             validationMessages,
                             PROPERTY_ADDITIONAL_ITEMS
@@ -453,7 +453,7 @@ public class ItemsValidator <: BaseJsonValidator {
                             addSchema,
                             Option<JsonValue>.None,
                             rootNode,
-                            instanceLocation.append(i.toString()), //TODO
+                            instanceLocation.append(i), 
                             shouldValidateSchema,
                             validationMessages,
                             PROPERTY_ADDITIONAL_ITEMS

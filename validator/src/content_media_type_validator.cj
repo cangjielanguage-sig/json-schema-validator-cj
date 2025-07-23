@@ -48,8 +48,7 @@ public class ContentMediaTypeValidator <: BaseJsonValidator {
     ) {
         super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, validatorKeyword,
             validationContext)
-        //TODO: Handle the case where the schemaNode is not a string
-        contentMediaType = schemaNode.tryAsString().getOrThrow()
+        contentMediaType = schemaNode.tryAsString() ?? String.empty
     }
 
     private func matches(value: String): Bool {

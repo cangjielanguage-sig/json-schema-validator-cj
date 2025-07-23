@@ -233,7 +233,7 @@ public class UnevaluatedItemsValidator <: BaseJsonValidator {
                                         executionContext,
                                         arrayItem,
                                         node,
-                                        instanceLocation.append(x.toString()) //TODO
+                                        instanceLocation.append(x)
                                     )
                                 )
                             }

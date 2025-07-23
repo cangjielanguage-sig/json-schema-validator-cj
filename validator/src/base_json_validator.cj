@@ -397,9 +397,7 @@ abstract class BaseJsonValidator <: ValidationMessageHandler & JsonValidator {
     private static func checkForImplicitDiscriminatorMappingMatch(currentDiscriminatorContext: DiscriminatorContext,
         discriminatorPropertyValueOpt: Option<String>, schema: JsonSchema): Unit {
         if (let Some(discriminatorPropertyValue) <- discriminatorPropertyValueOpt &&
-            // TODO: is it equivalent of "schemaLocation.getFragment().getName(-1)" ?
-            discriminatorPropertyValue ==
-            schema.schemaLocation.getJsonPointer().last()) {
+            discriminatorPropertyValue == schema.schemaLocation.getJsonPointer().last()) {
             currentDiscriminatorContext.markMatch()
         }
     }
