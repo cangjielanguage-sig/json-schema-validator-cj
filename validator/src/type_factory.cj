@@ -51,7 +51,6 @@ public class TypeFactory {
                 }
             case JsonKind.JsBool => JsonType.BOOLEAN
             case JsonKind.JsNull => JsonType.NULL
-            case _ => JsonType.UNKNOWN
         }
     }
 }

@@ -200,35 +200,28 @@ public class PropertiesValidator <: BaseJsonValidator {
         validationMessages: Set<ValidationMessage>,
         propertyWalkListenerRunner: WalkListenerRunner
     ): Unit {
-        let propertyNode = node.tryObjectField(propertyName)
+        let propertyNode = node.tryNestedField(propertyName)
         let path = instanceLocation.append(propertyName)
 
         let executeWalk = propertyWalkListenerRunner.runPreWalkListeners(
             executionContext,
             ValidatorTypeCodeValues.PROPERTIES,
-            propertyNode ?? JsonNull(),
+            propertyNode ?? NULL_NODE,
             rootNode,
             path,
             propertySchema
         )
 
-        let updatedPropertyNode = if (propertyNode.isNone() && node.isJsObject()) {
-            // Attempt to get the property node again in case the propertyNode was updated
-            node.tryObjectField(propertyName)
-        } else {
-            propertyNode
-        }
-
         if (executeWalk) {
             validationMessages.add(
-                all: propertySchema.walk(executionContext, updatedPropertyNode ?? JsonNull(), rootNode, path,
+                all: propertySchema.walk(executionContext, propertyNode ?? NULL_NODE, rootNode, path,
                     shouldValidateSchema))
         }
 
         propertyWalkListenerRunner.runPostWalkListeners(
             executionContext,
             ValidatorTypeCodeValues.PROPERTIES,
-            updatedPropertyNode ?? JsonNull(),
+            propertyNode ?? NULL_NODE,
             rootNode,
             path,
             propertySchema,

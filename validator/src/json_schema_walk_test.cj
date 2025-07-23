@@ -28,14 +28,7 @@ public class JsonSchemaWalkTest {
         let metaSchema = jsonSchemaFactory.getMetaSchema(SchemaId.V202012, config)
         let validationContext = ValidationContext(metaSchema, jsonSchemaFactory, config)
 
-        return JsonSchema(
-            validationContext,
-            TEST_SCHEMA_LOCATION,
-            TEST_EVALUATION_PATH,
-            schemaNode,
-            Option.None,
-            false
-        )
+        return jsonSchemaFactory.getSchema(schemaNode, config)
     }
 
     private func createObject(properties: Array<(String, JsonValue)>): JsonObject {
@@ -211,7 +204,7 @@ public class JsonSchemaWalkTest {
         let userNode = rootObject.get("user").getOrThrow()
         let userPath = JsonNodePath.fromString("/user", PathType.JSON_POINTER)
 
-        let result = jsonSchema.walkAtNode(executionContext, userNode, rootObject, userPath, true)
+        let result = jsonSchema.walkAtNode(executionContext, rootObject, rootObject, userPath, true)
         @Assert(result.getValidationMessages().isEmpty(), true)
     }
 

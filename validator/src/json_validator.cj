@@ -17,10 +17,10 @@ public interface JsonValidator <: JsonSchemaWalker {
 
     // cjlint-ignore -start !G.ITF.04
     // cjlint-ignore -start !G.FUN.02
-    override func walk(executionContext: ExecutionContext, node: JsonValue, rootNode: ?JsonValue,
+    override func walk(executionContext: ExecutionContext, node: JsonValue, rootNode: JsonValue,
         instanceLocation: JsonNodePath, shouldValidateSchema: Bool): Set<ValidationMessage> {
         return if (shouldValidateSchema) {
-            validate(executionContext, node, rootNode.getOrThrow(), instanceLocation)
+            validate(executionContext, node, rootNode, instanceLocation)
         } else {
             HashSet<ValidationMessage>()
         }

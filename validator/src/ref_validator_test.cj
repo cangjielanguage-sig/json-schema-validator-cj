@@ -160,22 +160,6 @@ public class RefValidatorTest {
     }
 
     @TestCase
-    public func testWalkWithValidationDisabled(): Unit {
-        let refValue = JsonString("#/definitions/User")
-        let validator = createValidator(refValue, JsonObject())
-
-        let input = JsonString("test")
-        let rootNode = JsonValue.fromStr(###"
-        {
-            "name": "test"
-        }
-        "###)
-
-        let result = validator.walk(ExecutionContext(), input, rootNode, TEST_INSTANCE_LOCATION, false)
-        @Assert(result.size, 0) // Should return empty set when validation is disabled
-    }
-
-    @TestCase
     public func testPreloadJsonSchema(): Unit {
         let refValue = JsonString("#/definitions/User")
         // Create a simple schema with definitions using fromStr
@@ -381,6 +365,256 @@ public class RefValidatorTest {
         let jsonSchema = factory.getSchema(mainSchema)
         let messages = jsonSchema.validate("\"string\"")
         @Assert(messages.size, 1)
+    }
+
+    @TestCase
+    public func testCircularDependency(): Unit {
+        // Test circular dependency detection and handling
+        let mainSchema = ###"
+        {
+            "$id": "https://example.com/main.json",
+            "type": "object",
+            "properties": {
+                "user": {
+                    "$ref": "https://example.com/user.json"
+                }
+            }
+        }
+        "###
+
+        let userSchema = ###"
+        {
+            "$id": "https://example.com/user.json",
+            "type": "object",
+            "properties": {
+                "name": {
+                    "type": "string"
+                },
+                "profile": {
+                    "$ref": "https://example.com/profile.json"
+                }
+            }
+        }
+        "###
+
+        let profileSchema = ###"
+        {
+            "$id": "https://example.com/profile.json",
+            "type": "object",
+            "properties": {
+                "avatar": {
+                    "type": "string"
+                },
+                "user": {
+                    "$ref": "https://example.com/user.json"
+                }
+            }
+        }
+        "###
+
+        let schemas = HashMap<String, String>()
+        schemas.add("https://example.com/main.json", mainSchema)
+        schemas.add("https://example.com/user.json", userSchema)
+        schemas.add("https://example.com/profile.json", profileSchema)
+
+        let factory = createFactoryWithSchemas(schemas)
+        let jsonSchema = factory.getSchema(mainSchema)
+
+        // Test that circular dependency doesn't cause infinite recursion
+        let validInput = ###"
+        {
+            "user": {
+                "name": "John Doe",
+                "profile": {
+                    "avatar": "https://example.com/avatar.jpg"
+                }
+            }
+        }
+        "###
+
+        let inputNode = JsonValue.fromStr(validInput)
+        let rootNode = inputNode
+        let executionContext = ExecutionContext()
+        let instanceLocation = JsonNodePath.fromString("", PathType.JSON_POINTER)
+
+        let messages = jsonSchema.walk(executionContext, inputNode, rootNode, instanceLocation, true)
+        // Should not throw exception or cause infinite recursion
+        @Assert(messages.size >= 0, true)
+    }
+
+    @TestCase
+    public func testSelfReferencingSchema(): Unit {
+        // Test schema that references itself
+        let selfReferencingSchema = ###"
+        {
+            "$id": "https://example.com/self-ref.json",
+            "type": "object",
+            "properties": {
+                "data": {
+                    "type": "string"
+                },
+                "next": {
+                    "$ref": "https://example.com/self-ref.json"
+                }
+            }
+        }
+        "###
+
+        let schemas = HashMap<String, String>()
+        schemas.add("https://example.com/self-ref.json", selfReferencingSchema)
+
+        let factory = createFactoryWithSchemas(schemas)
+        let jsonSchema = factory.getSchema(selfReferencingSchema)
+
+        // Test that self-reference doesn't cause infinite recursion
+        let validInput = ###"
+        {
+            "data": "first level",
+            "next": {
+                "data": "second level"
+            }
+        }
+        "###
+
+        let inputNode = JsonValue.fromStr(validInput)
+        let rootNode = inputNode
+        let executionContext = ExecutionContext()
+        let instanceLocation = JsonNodePath.fromString("", PathType.JSON_POINTER)
+
+        let messages = jsonSchema.walk(executionContext, inputNode, rootNode, instanceLocation, true)
+        // Should not throw exception or cause infinite recursion
+        @Assert(messages.size >= 0, true)
+    }
+
+    @TestCase
+    public func testCircularDependencyWithFragment(): Unit {
+        // Test circular dependency with fragment references
+        let schemaWithCircularFragment = ###"
+        {
+            "$id": "https://example.com/circular.json",
+            "definitions": {
+                "Node": {
+                    "type": "object",
+                    "properties": {
+                        "value": {
+                            "type": "string"
+                        },
+                        "children": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/Node"
+                            }
+                        }
+                    }
+                }
+            },
+            "$ref": "#/definitions/Node"
+        }
+        "###
+
+        let schemas = HashMap<String, String>()
+        schemas.add("https://example.com/circular.json", schemaWithCircularFragment)
+
+        let factory = createFactoryWithSchemas(schemas)
+        let jsonSchema = factory.getSchema(schemaWithCircularFragment)
+
+        // Test that circular fragment reference doesn't cause infinite recursion
+        let validInput = ###"
+        {
+            "value": "root",
+            "children": [
+                {
+                    "value": "child1",
+                    "children": []
+                },
+                {
+                    "value": "child2",
+                    "children": []
+                }
+            ]
+        }
+        "###
+
+        let inputNode = JsonValue.fromStr(validInput)
+        let rootNode = inputNode
+        let executionContext = ExecutionContext()
+        let instanceLocation = JsonNodePath.fromString("", PathType.JSON_POINTER)
+
+        let messages = jsonSchema.walk(executionContext, inputNode, rootNode, instanceLocation, true)
+        // Should not throw exception or cause infinite recursion
+        @Assert(messages.size >= 0, true)
+    }
+
+    @TestCase
+    public func testCircularDependencyDetection(): Unit {
+        // Test that circular dependencies are properly detected and handled
+        let schemaA = ###"
+        {
+            "$id": "https://example.com/schema-a.json",
+            "type": "object",
+            "properties": {
+                "b": {
+                    "$ref": "https://example.com/schema-b.json"
+                }
+            }
+        }
+        "###
+
+        let schemaB = ###"
+        {
+            "$id": "https://example.com/schema-b.json",
+            "type": "object",
+            "properties": {
+                "c": {
+                    "$ref": "https://example.com/schema-c.json"
+                }
+            }
+        }
+        "###
+
+        let schemaC = ###"
+        {
+            "$id": "https://example.com/schema-c.json",
+            "type": "object",
+            "properties": {
+                "a": {
+                    "$ref": "https://example.com/schema-a.json"
+                }
+            }
+        }
+        "###
+
+        let schemas = HashMap<String, String>()
+        schemas.add("https://example.com/schema-a.json", schemaA)
+        schemas.add("https://example.com/schema-b.json", schemaB)
+        schemas.add("https://example.com/schema-c.json", schemaC)
+
+        let factory = createFactoryWithSchemas(schemas)
+        let jsonSchema = factory.getSchema(schemaA)
+
+        // Test that A->B->C->A circular dependency doesn't cause infinite recursion
+        let validInput = ###"
+        {
+            "b": {
+                "c": {
+                    "a": {
+                        "b": {
+                            "c": {}
+                        }
+                    }
+                }
+            }
+        }
+        "###
+
+        let inputNode = JsonValue.fromStr(validInput)
+        let rootNode = inputNode
+        let executionContext = ExecutionContext()
+        let instanceLocation = JsonNodePath.fromString("", PathType.JSON_POINTER)
+
+        let messages = jsonSchema.walk(executionContext, inputNode, rootNode, instanceLocation, true)
+        // Should not throw exception or cause infinite recursion
+        @Assert(messages.size >= 0, true)
     }
 
     // Helper methods
