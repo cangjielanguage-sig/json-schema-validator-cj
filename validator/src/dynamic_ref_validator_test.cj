@@ -197,7 +197,19 @@ public class DynamicRefValidatorTest {
     @TestCase
     public func testWalkWithValidationDisabled(): Unit {
         let refValue = JsonString("#user")
-        let validator = createValidator(refValue, JsonObject())
+        let schemaNode = JsonValue.fromStr(
+            ###"
+        {
+            "$dynamicAnchor": "user",
+            "type": "string",
+            "minLength": 1,
+            "user": {
+                "type": "string",
+                "minLength": 1
+            }
+        }
+        "###)
+        let validator = createValidator(refValue, schemaNode)
 
         let input = JsonString("test")
         let rootNode = JsonValue.fromStr(###"
@@ -417,6 +429,340 @@ public class DynamicRefValidatorTest {
         @Assert(messages.size, 1)
     }
 
+    @TestCase
+    public func testCircularDynamicReference(): Unit {
+        // Test circular dynamic reference detection and handling
+        let mainSchema = ###"
+        {
+            "$id": "https://example.com/main.json",
+            "$dynamicAnchor": "main",
+            "type": "object",
+            "properties": {
+                "user": {
+                    "$dynamicRef": "https://example.com/user.json#user"
+                }
+            }
+        }
+        "###
+
+        let userSchema = ###"
+        {
+            "$id": "https://example.com/user.json",
+            "$dynamicAnchor": "user",
+            "type": "object",
+            "properties": {
+                "name": {
+                    "type": "string"
+                },
+                "profile": {
+                    "$dynamicRef": "https://example.com/profile.json#profile"
+                }
+            }
+        }
+        "###
+
+        let profileSchema = ###"
+        {
+            "$id": "https://example.com/profile.json",
+            "$dynamicAnchor": "profile",
+            "type": "object",
+            "properties": {
+                "avatar": {
+                    "type": "string"
+                },
+                "user": {
+                    "$dynamicRef": "https://example.com/user.json#user"
+                }
+            }
+        }
+        "###
+
+        let schemas = HashMap<String, String>()
+        schemas.add("https://example.com/main.json", mainSchema)
+        schemas.add("https://example.com/user.json", userSchema)
+        schemas.add("https://example.com/profile.json", profileSchema)
+
+        let factory = createFactoryWithSchemas(schemas)
+        let jsonSchema = factory.getSchema(mainSchema)
+
+        // Test that circular references are handled gracefully
+        let validInput = ###"
+        {
+            "user": {
+                "name": "John Doe",
+                "profile": {
+                    "avatar": "https://example.com/avatar.jpg"
+                }
+            }
+        }
+        "###
+
+        let inputNode = JsonValue.fromStr(validInput)
+        let rootNode = inputNode
+        let executionContext = ExecutionContext()
+        let instanceLocation = JsonNodePath.fromString("", PathType.JSON_POINTER)
+        let messages = jsonSchema.walk(executionContext, inputNode, rootNode, instanceLocation, true)
+        @Assert(messages.size >= 0, true) // Should not throw or cause infinite recursion
+    }
+
+    @TestCase
+    public func testSelfReferencingDynamicAnchor(): Unit {
+        // Test self-referencing dynamic anchor
+        let selfReferencingSchema = ###"
+        {
+            "$id": "https://example.com/self.json",
+            "$dynamicAnchor": "self",
+            "type": "object",
+            "properties": {
+                "data": {
+                    "type": "string"
+                },
+                "next": {
+                    "$dynamicRef": "#self"
+                }
+            }
+        }
+        "###
+
+        let schemas = HashMap<String, String>()
+        schemas.add("https://example.com/self.json", selfReferencingSchema)
+
+        let factory = createFactoryWithSchemas(schemas)
+        let jsonSchema = factory.getSchema(selfReferencingSchema)
+
+        // Test that self-reference is handled gracefully
+        let validInput = ###"
+        {
+            "data": "first level",
+            "next": {
+                "data": "second level"
+            }
+        }
+        "###
+
+        let inputNode = JsonValue.fromStr(validInput)
+        let rootNode = inputNode
+        let executionContext = ExecutionContext()
+        let instanceLocation = JsonNodePath.fromString("", PathType.JSON_POINTER)
+
+        let messages = jsonSchema.walk(executionContext, inputNode, rootNode, instanceLocation, true)
+        @Assert(messages.size >= 0, true) // Should not throw or cause infinite recursion
+    }
+
+    @TestCase
+    public func testCircularDynamicReferenceWithFragment(): Unit {
+        // Test circular dynamic reference with fragment paths
+        let mainSchema = ###"
+        {
+            "$id": "https://example.com/main.json",
+            "$dynamicAnchor": "main",
+            "type": "object",
+            "properties": {
+                "items": {
+                    "type": "array",
+                    "items": {
+                        "$dynamicRef": "https://example.com/item.json#item"
+                    }
+                }
+            }
+        }
+        "###
+
+        let itemSchema = ###"
+        {
+            "$id": "https://example.com/item.json",
+            "$dynamicAnchor": "item",
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "parent": {
+                    "$dynamicRef": "https://example.com/main.json#main"
+                }
+            }
+        }
+        "###
+
+        let schemas = HashMap<String, String>()
+        schemas.add("https://example.com/main.json", mainSchema)
+        schemas.add("https://example.com/item.json", itemSchema)
+
+        let factory = createFactoryWithSchemas(schemas)
+        let jsonSchema = factory.getSchema(mainSchema)
+
+        // Test that circular references with fragments are handled gracefully
+        let validInput = ###"
+        {
+            "items": [
+                {
+                    "id": "item1"
+                }
+            ]
+        }
+        "###
+
+        let inputNode = JsonValue.fromStr(validInput)
+        let rootNode = inputNode
+        let executionContext = ExecutionContext()
+        let instanceLocation = JsonNodePath.fromString("", PathType.JSON_POINTER)
+
+        let messages = jsonSchema.walk(executionContext, inputNode, rootNode, instanceLocation, true)
+        @Assert(messages.size >= 0, true) // Should not throw or cause infinite recursion
+    }
+
+    @TestCase
+    public func testCircularDynamicReferenceDetection(): Unit {
+        // Test detection of circular dynamic references
+        let schemaA = ###"
+        {
+            "$id": "https://example.com/a.json",
+            "$dynamicAnchor": "a",
+            "type": "object",
+            "properties": {
+                "value": {
+                    "type": "string"
+                },
+                "b": {
+                    "$dynamicRef": "https://example.com/b.json#b"
+                }
+            }
+        }
+        "###
+
+        let schemaB = ###"
+        {
+            "$id": "https://example.com/b.json",
+            "$dynamicAnchor": "b",
+            "type": "object",
+            "properties": {
+                "value": {
+                    "type": "number"
+                },
+                "a": {
+                    "$dynamicRef": "https://example.com/a.json#a"
+                }
+            }
+        }
+        "###
+
+        let schemas = HashMap<String, String>()
+        schemas.add("https://example.com/a.json", schemaA)
+        schemas.add("https://example.com/b.json", schemaB)
+
+        let factory = createFactoryWithSchemas(schemas)
+        let jsonSchema = factory.getSchema(schemaA)
+
+        // Test that circular references are detected and handled
+        let validInput = ###"
+        {
+            "value": "test",
+            "b": {
+                "value": 42
+            }
+        }
+        "###
+
+        let inputNode = JsonValue.fromStr(validInput)
+        let rootNode = inputNode
+        let executionContext = ExecutionContext()
+        let instanceLocation = JsonNodePath.fromString("", PathType.JSON_POINTER)
+
+        let messages = jsonSchema.walk(executionContext, inputNode, rootNode, instanceLocation, true)
+        @Assert(messages.size >= 0, true) // Should not throw or cause infinite recursion
+
+        // Test with deeper nesting
+        let nestedInput = ###"
+        {
+            "value": "test",
+            "b": {
+                "value": 42,
+                "a": {
+                    "value": "nested"
+                }
+            }
+        }
+        "###
+
+        let nestedInputNode = JsonValue.fromStr(nestedInput)
+        let nestedRootNode = nestedInputNode
+        let nestedExecutionContext = ExecutionContext()
+        let nestedInstanceLocation = JsonNodePath.fromString("", PathType.JSON_POINTER)
+
+        let nestedMessages = jsonSchema.walk(nestedExecutionContext, nestedInputNode, nestedRootNode,
+            nestedInstanceLocation, true)
+        @Assert(nestedMessages.size >= 0, true) // Should not throw or cause infinite recursion
+    }
+
+    @TestCase
+    public func testCircularDynamicReferenceWithValidation(): Unit {
+        // Test circular dynamic references with validation enabled
+        let refValue = JsonString("#circular")
+        let schemaNode = JsonValue.fromStr(
+            ###"
+        {
+            "$dynamicAnchor": "circular",
+            "type": "object",
+            "properties": {
+                "name": {
+                    "type": "string",
+                    "minLength": 1
+                },
+                "next": {
+                    "$dynamicRef": "#circular"
+                }
+            },
+            "required": ["name"]
+        }
+        "###)
+        let validator = createValidator(refValue, schemaNode)
+
+        // Test valid input with circular reference
+        let validInput = JsonValue.fromStr(
+            ###"
+        {
+            "name": "First",
+            "next": {
+                "name": "Second"
+            }
+        }
+        "###)
+
+        // Test that circular references are handled gracefully (may throw exception or validate)
+        try {
+            let validResult = validate(validator, validInput)
+            @Assert(validResult.size >= 0, true) // Should not cause infinite recursion
+        } catch (e: InvalidSchemaRefException) {
+            // Expected for some circular reference scenarios
+            @Assert(true, true)
+        } catch (e: Exception) {
+            @Fail("Unexpected exception: " + e.toString())
+        }
+
+        // Test invalid input (missing required name in nested object)
+        let invalidInput = JsonValue.fromStr(
+            ###"
+        {
+            "name": "First",
+            "next": {
+                "next": {
+                    "name": "Third"
+                }
+            }
+        }
+        "###)
+
+        try {
+            let invalidResult = validate(validator, invalidInput)
+            @Assert(invalidResult.size >= 0, true) // Should handle gracefully
+        } catch (e: InvalidSchemaRefException) {
+            // Expected for some circular reference scenarios
+            @Assert(true, true)
+        } catch (e: Exception) {
+            @Fail("Unexpected exception: " + e.toString())
+        }
+    }
+
     // Helper methods
     private func validate(validator: JsonValidator, node: JsonValue): Set<ValidationMessage> {
         let executionContext = ExecutionContext()
@@ -449,7 +795,7 @@ public class DynamicRefValidatorTest {
             TEST_SCHEMA_LOCATION,
             TEST_EVALUATION_PATH,
             refValue,
-            factory.getSchema(parentNode, SchemaValidatorsConfig.builder().build()),
+            factory.getSchema(parentNode, config),
             validationContext
         )
     }

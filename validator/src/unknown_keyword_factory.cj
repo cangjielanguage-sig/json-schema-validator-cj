@@ -17,7 +17,7 @@ public class UnknownKeywordFactory <: KeywordFactory {
                 "Unknown keyword ${value} - you should define your own Meta Schema. If the keyword is irrelevant for validation, just use a NonValidationKeyword or if it should generate annotations AnnotationKeyword")
         }
         keywords.addIfAbsent(value, AnnotationKeyword(value))
-        return keywords.get(value).getOrThrow()
+        return keywords[value]
     }
     // cjlint-ignore -end !G.ITF.04
 }

@@ -10,7 +10,9 @@ import stdx.encoding.json.JsonString
 import stdx.encoding.json.JsonObject
 import stdx.encoding.json.JsonNull
 import stdx.log.Logger
+import stdx.log.LogLevel
 import stdx.log.getGlobalLogger
+import std.reflect.ClassTypeInfo
 
 abstract class BaseJsonValidator <: ValidationMessageHandler & JsonValidator {
     public static let NULL_NODE: JsonValue = JsonNull()
@@ -275,10 +277,10 @@ abstract class BaseJsonValidator <: ValidationMessageHandler & JsonValidator {
      * Gets the evaluation parent schema associated with this validator.
      */
     public open func getEvaluationParentSchema(): ?JsonSchema {
-        return if (evaluationParentSchema.isNone()) {
-            getParentSchema()
+        return if (let Some(schema) <- evaluationParentSchema) {
+            schema
         } else {
-            evaluationParentSchema
+            getParentSchema()
         }
     }
 
@@ -438,8 +440,11 @@ abstract class BaseJsonValidator <: ValidationMessageHandler & JsonValidator {
 
     public func logDebug(executionContext: ExecutionContext, node: JsonValue, rootNode: ?JsonValue,
         instanceLocation: JsonNodePath): Unit {
-        LOGGER.debug(
-            "validate(${node.toString()}, rootNode=${rootNode?.toString()}, instanceLocation=${instanceLocation.toString()})")
+        if (LOGGER.enabled(LogLevel.DEBUG)) {
+            let typeInfo = ClassTypeInfo.of(this)
+            LOGGER.debug(
+                "validate<${typeInfo.name}>(${node.toString()}, rootNode=${rootNode?.toString()}, instanceLocation=${instanceLocation.toString()})")
+        }
     }
 
     /**
@@ -510,5 +515,33 @@ abstract class BaseJsonValidator <: ValidationMessageHandler & JsonValidator {
         builder.setKeyword(getKeyword())
         creator(builder)
         executionContext.getAnnotations().add(builder.build())
+    }
+
+    /**
+     * Checks for circular dependencies in reference validators by traversing up the evaluation parent schema chain.
+     * 
+     * This method detects circular references by walking up the evaluation parent schema hierarchy and checking
+     * if any parent schema has the same schema location as the reference schema. If a circular dependency is
+     * detected, it can be used to prevent infinite recursion during validation or to provide appropriate error
+     * messages.
+     * 
+     * The method is particularly useful for handling $ref and $dynamicRef validators where circular references
+     * could cause stack overflow or infinite loops during validation.
+     * 
+     * @param refSchema the reference schema to check for circular dependencies
+     * @return true if a circular dependency is detected, false otherwise
+     */
+    protected func checkRefValidatorCircularDependency(refSchema: JsonSchema): Bool {
+        var check = refSchema
+        var circularDependency = false
+        let schemaLocation = refSchema.getSchemaLocation()
+        while (check.getEvaluationParentSchema().isSome()) {
+            check = check.getEvaluationParentSchema().getOrThrow()
+            if (check.getSchemaLocation() == schemaLocation) {
+                circularDependency = true
+                break
+            }
+        }
+        return circularDependency
     }
 }

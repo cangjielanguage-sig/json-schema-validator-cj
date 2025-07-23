@@ -253,14 +253,22 @@ public class RefValidator <: BaseJsonValidator & ReferenceValidator {
         }
     }
 
-    public override func walk(executionContext: ExecutionContext, node: JsonValue, rootNode: ?JsonValue,
+    public override func walk(executionContext: ExecutionContext, node: JsonValue, rootNode: JsonValue,
         instanceLocation: JsonNodePath, shouldValidateSchema: Bool): Set<ValidationMessage> {
         logDebug(executionContext, node, rootNode, instanceLocation)
         // This is important because if we use same JsonSchemaFactory for creating multiple JSONSchema instances,
         // these schemas will be cached along with config. We have to replace the config for cached $ref references
         // with the latest config. Reset the config.
-        let refSchema = this.schema.getSchema()
-        if (refSchema.isNone()) {
+        if (let Some(refSchema) <- this.schema.getSchema()) {
+            if (node == NULL_NODE) {
+                // Check for circular dependency
+                let circularDependency = checkRefValidatorCircularDependency(refSchema)
+                if (circularDependency) {
+                    return HashSet<ValidationMessage>()
+                }
+            }
+            return refSchema.walk(executionContext, node, rootNode, instanceLocation, shouldValidateSchema)
+        } else {
             let validationMessage = message()
                 .setType(ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.REF).getErrorCodeValue())
                 .setCode("internal.unresolvedRef")
@@ -271,24 +279,6 @@ public class RefValidator <: BaseJsonValidator & ReferenceValidator {
                 .build()
             throw InvalidSchemaRefException(validationMessage)
         }
-        // TODO node is always non none. Probably we will use a constant null node
-        // if (node.isNone()) {
-        //     // Check for circular dependency
-        //     let schemaLocation = refSchema.getOrThrow().getSchemaLocation()
-        //     var check = refSchema.getOrThrow()
-        //     var circularDependency = false
-        //     while (check.getEvaluationParentSchema().isSome()) {
-        //         check = check.getEvaluationParentSchema().getOrThrow()
-        //         if (check.getSchemaLocation() == schemaLocation) {
-        //             circularDependency = true
-        //             break
-        //         }
-        //     }
-        //     if (circularDependency) {
-        //         return HashSet<ValidationMessage>()
-        //     }
-        // }
-        return refSchema.getOrThrow().walk(executionContext, node, rootNode, instanceLocation, shouldValidateSchema)
     }
 
     public func getSchemaRef(): JsonSchemaRef {
@@ -296,32 +286,34 @@ public class RefValidator <: BaseJsonValidator & ReferenceValidator {
     }
 
     public override func preloadJsonSchema(): Unit {
-        let jsonSchema = try {
-            this.schema.getSchema()
+        try {
+            let jsonSchema = this.schema.getSchema()
+            if (let Some(jsonSchema) <- jsonSchema) {
+                // Check for circular dependency
+                // Only one cycle is pre-loaded
+                // The rest of the cycles will load at execution time depending on the input
+                // data
+                let schemaLocation = jsonSchema.getSchemaLocation()
+                var check = jsonSchema
+                var circularDependency = false
+                var depth = 0
+                while (check.getEvaluationParentSchema().isSome()) {
+                    depth++
+                    check = check.getEvaluationParentSchema().getOrThrow()
+                    if (check.getSchemaLocation() == schemaLocation) {
+                        circularDependency = true
+                        break
+                    }
+                }
+                if (this.validationContext.getConfig().isCacheRefs() && !circularDependency
+                    && depth < this.validationContext.getConfig().getPreloadJsonSchemaRefMaxNestingDepth()) {
+                    jsonSchema.initializeValidators()
+                }
+            }
         } catch (e: JsonSchemaException) {
             throw e
         } catch (e: Exception) {
             throw JsonSchemaException(e.message)
-        }
-        // Check for circular dependency
-        // Only one cycle is pre-loaded
-        // The rest of the cycles will load at execution time depending on the input
-        // data
-        let schemaLocation = jsonSchema.getOrThrow().getSchemaLocation()
-        var check = jsonSchema.getOrThrow()
-        var circularDependency = false
-        var depth = 0
-        while (check.getEvaluationParentSchema().isSome()) {
-            depth++
-            check = check.getEvaluationParentSchema().getOrThrow()
-            if (check.getSchemaLocation() == schemaLocation) {
-                circularDependency = true
-                break
-            }
-        }
-        if (this.validationContext.getConfig().isCacheRefs() && !circularDependency
-            && depth < this.validationContext.getConfig().getPreloadJsonSchemaRefMaxNestingDepth()) {
-            jsonSchema.getOrThrow().initializeValidators()
         }
     }
 }

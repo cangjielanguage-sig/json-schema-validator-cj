@@ -315,12 +315,11 @@ public class JsonSchema <: BaseJsonValidator & ToString {
             // Check if there is a non-empty fragment
             if (let Some(fragment) <- idValue.indexOf('#') && (fragment + 1 < idValue.size)) {
                 // strip the fragment when resolving
-                let resolveValue = String(idValue.toRuneArray().slice(0, fragment))
+                let resolveValue = idValue[0..fragment]
                 if (!resolveValue.isEmpty()) {
                     resolve = resolveValue
                 }
             }
-
             let result = if (!resolve.isEmpty()) {
                 schemaLocation.resolve(resolve)
             } else {
@@ -338,15 +337,10 @@ public class JsonSchema <: BaseJsonValidator & ToString {
                         .setArguments([idValue, validationContext.getMetaSchema().getIdKeyword(), idSchemaLocation])
                         .setSchemaLocation(idSchemaLocation)
                         .setSchemaNode(schemaNode)
-                        .setMessageFormatter(
-                            {
-                                args => DefaultMessageSource.getInstance().getMessage(ValidatorTypeCodeValues.ID, args)
-                            })
                         .build()
                     throw InvalidSchemaException(validationMessage)
                 }
             }
-
             return result
         } else {
             return schemaLocation
@@ -402,16 +396,12 @@ public class JsonSchema <: BaseJsonValidator & ToString {
         let evaluationParentSchema = refEvaluationParentSchema
 
         // Validator state is reset due to the changes in evaluation path
-        // Note: In the current stub implementation, these fields are not yet implemented
-        // let validatorsLoaded = false
-        // let typeValidator = null
-        // let validators = null
 
         return JsonSchema(
-            this.validators,
-            this.validatorsLoaded,
+            ArrayList<JsonValidator>(),
+            false,
             this.recursiveAnchor,
-            this.typeValidator,
+            Option.None,
             this.id,
             this.suppressSubSchemaRetrieval,
             this.schemaNode,
@@ -1011,7 +1001,7 @@ public class JsonSchema <: BaseJsonValidator & ToString {
         return format.format(this, errors, executionContext, this.validationContext)
     }
 
-    public override func walk(executionContext: ExecutionContext, node: JsonValue, rootNode: ?JsonValue,
+    public override func walk(executionContext: ExecutionContext, node: JsonValue, rootNode: JsonValue,
         instanceLocation: JsonNodePath, shouldValidateSchema: Bool): Set<ValidationMessage> {
         let errors = HashSet<ValidationMessage>()
         // Walk through all the JSONWalker's.
@@ -1026,17 +1016,9 @@ public class JsonSchema <: BaseJsonValidator & ToString {
                     .getKeywordWalkListenerRunner()
                     .runPreWalkListeners(executionContext, evaluationPathWithKeyword.last(), node, rootNode,
                         instanceLocation, this)) {
-                    var results: ?Set<ValidationMessage> = None
-                    try {
-                        if (let Some(root) <- rootNode) {
-                            results = validator.walk(executionContext, node, root, instanceLocation,
-                                shouldValidateSchema)
-                        }
-                    } finally {
-                        if (let Some(err) <- results) {
-                            errors.add(all: err)
-                        }
-                    }
+                    let errorsLocal = validator.walk(executionContext, node, rootNode, instanceLocation,
+                        shouldValidateSchema)
+                    errors.add(all: errorsLocal)
                 }
             } finally {
                 // Call all the post-walk listeners.
@@ -1044,7 +1026,7 @@ public class JsonSchema <: BaseJsonValidator & ToString {
                     .validationContext
                     .getConfig()
                     .getKeywordWalkListenerRunner()
-                    .runPostWalkListeners(executionContext, evaluationPathWithKeyword.getName(-1), node, rootNode,
+                    .runPostWalkListeners(executionContext, evaluationPathWithKeyword.last(), node, rootNode,
                         instanceLocation, this, errors)
             }
         }

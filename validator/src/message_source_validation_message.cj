@@ -93,7 +93,23 @@ public abstract class MessageSourceValidationMessageBuilderSupport<T> <: Validat
             this.property,
             this.arguments,
             this.messageKey,
-            {=> messageSource.getMessage(this.messageKey, getMessageArguments())},
+            {
+                => if (let Some(key) <- this.messageKey && key.isEmpty()) {
+                    if (let Some(msg) <- this.message) {
+                        var idx = 0
+                        var message = msg
+                        for (arg in getMessageArguments()) {
+                            message = message.replace("{${idx}}", arg.toString())
+                            idx++
+                        }
+                        message
+                    } else {
+                        "Can not generate message"
+                    }
+                } else {
+                    messageSource.getMessage(this.messageKey, getMessageArguments())
+                }
+            },
             this.instanceNode,
             this.schemaNode
         )
