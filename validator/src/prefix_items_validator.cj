@@ -56,8 +56,8 @@ public class PrefixItemsValidator <: BaseJsonValidator {
                 for (i in 0..schemaArray.size()) {
                     if (let Some(s) <- schemaArray.get(i)) {
                         let schema = validationContext.newSchema(
-                            schemaLocation.append(i.toString()), //TODO
-                            evaluationPath.append(i.toString()), //TODO
+                            schemaLocation.append(i), 
+                            evaluationPath.append(i), 
                             s,
                             parentSchema
                         )
@@ -86,7 +86,7 @@ public class PrefixItemsValidator <: BaseJsonValidator {
             let count = min(nodeArray.size(), tupleSchema.size)
 
             for (i in 0..count) {
-                let path = instanceLocation.append(i.toString()) //TODO
+                let path = instanceLocation.append(i)
                 if (let Some(nodeItem) <- nodeArray.get(i)) {
                     let results = tupleSchema[i].validate(executionContext, nodeItem, rootNode, path)
                     if (!results.isEmpty()) {
@@ -248,7 +248,7 @@ public class PrefixItemsValidator <: BaseJsonValidator {
             tupleSchema[i],
             node,
             rootNode,
-            instanceLocation.append(i.toString()), //TODO
+            instanceLocation.append(i), 
             shouldValidateSchema,
             validationMessages
         )

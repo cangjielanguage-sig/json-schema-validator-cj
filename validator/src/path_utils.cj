@@ -70,7 +70,6 @@ public class PathUtils {
                     continue
                 }
                 if (arrayStartIdx > arrayEndIdx) {
-                    // TODO think about message localization. May be use message code instead of text
                     throw JsonSchemaException("Invalid array index: ${path}")
                 }
                 if (arrayStartIdx < 0 && arrayEndIdx >= 0) {
@@ -95,7 +94,6 @@ public class PathUtils {
             case PathType.JSON_POINTER => return escapePointer(segment)
             case PathType.JSON_PATH => return escapePath(segment)
             case PathType.URI_REFERENCE => return escapeSchema(segment)
-            case PathType.LEGACY => return escapePath(segment)
         }
     }
 
@@ -104,7 +102,6 @@ public class PathUtils {
             case PathType.JSON_POINTER => return unescapePointer(segment)
             case PathType.JSON_PATH => return unescapePath(segment)
             case PathType.URI_REFERENCE => return unescapeSchema(segment)
-            case PathType.LEGACY => return unescapePath(segment)
         }
     }
 

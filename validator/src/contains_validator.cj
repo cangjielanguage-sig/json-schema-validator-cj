@@ -186,7 +186,7 @@ public class ContainsValidator <: BaseJsonValidator {
                             .setEvaluationPath(evaluationPath.append(minContainsKeyword))
                             .setSchemaLocation(schemaLocation.append(minContainsKeyword))
                             .setKeyword(minContainsKeyword)
-                            .setValue(JsonNodeAnnotationValue.StringValue(minValue.toString())) // TODO: Should be IntValue when available
+                            .setValue(JsonNodeAnnotationValue.IntValue(minValue))
                     }
                 }
             }
@@ -200,7 +200,7 @@ public class ContainsValidator <: BaseJsonValidator {
                             .setEvaluationPath(evaluationPath.append(maxContainsKeyword))
                             .setSchemaLocation(schemaLocation.append(maxContainsKeyword))
                             .setKeyword(maxContainsKeyword)
-                            .setValue(JsonNodeAnnotationValue.StringValue(maxValue.toString())) // TODO: Should be IntValue when available
+                            .setValue(JsonNodeAnnotationValue.IntValue(maxValue))
                     }
                 }
             }

@@ -43,8 +43,7 @@ public class ContentEncodingValidator <: BaseJsonValidator {
     ) {
         super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, validatorKeyword,
             validationContext)
-        //TODO: Handle the case where the schemaNode is not a string
-        contentEncoding = schemaNode.tryAsString().getOrThrow()
+        contentEncoding = schemaNode.tryAsString() ?? String.empty
     }
 
     private func matches(value: String): Bool {

@@ -59,9 +59,7 @@ public class JsonNodeUtil {
             }
 
             if (schemaType == JsonType.INTEGER && nodeType == JsonType.NUMBER &&
-                //TODO: Check if the number can be converted to an exact integral value
-                node.tryAsInt().isSome() &&
-                isV6OrLater(validationContext)) {
+                node.tryAsInt().isSome() && isV6OrLater(validationContext)) {
                 return true
             }
 

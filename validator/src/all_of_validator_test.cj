@@ -23,7 +23,7 @@ public class AllOfValidatorTest {
     public func invalidTypeShouldThrowJsonSchemaException(): Unit {
         let schemaLocation = SchemaLocation(AbsoluteIri.of(String.empty),
             JsonNodePath(ArrayList<String>(["allOf"]), PathType.JSON_POINTER))
-        let evaluationPath = JsonNodePath(ArrayList<String>(["allOf"]), PathType.LEGACY)
+        let evaluationPath = JsonNodePath(ArrayList<String>(["allOf"]), PathType.JSON_PATH)
         let schemaNode = JsonValue.fromStr(##"{ "$ref" : "#/defs/User" }"##)
         @Assert(true, schemaNode is JsonObject)
 

@@ -7,13 +7,11 @@ import std.core.Comparable
 /**
  * Enum representing the type of path used in JSON schema validation.
  * This determines how paths are formatted and interpreted during validation.
- * TODO get rid of LEGACY
  */
  @Derive[Hashable, Comparable]
 public enum PathType <: ToString {
     | JSON_POINTER
     | JSON_PATH
-    | LEGACY
     | URI_REFERENCE
 
     /**
@@ -24,7 +22,6 @@ public enum PathType <: ToString {
         match (this) {
             case JSON_POINTER => return "/"
             case JSON_PATH => return "$"
-            case LEGACY => return ""
             case URI_REFERENCE => return "#"
         }
     }
@@ -37,7 +34,6 @@ public enum PathType <: ToString {
         match (this) {
             case JSON_POINTER => return "/"
             case JSON_PATH => return "."
-            case LEGACY => return "."
             case URI_REFERENCE => return "/"
         }
     }
@@ -50,7 +46,6 @@ public enum PathType <: ToString {
         match (this) {
             case JSON_POINTER => return "/"
             case JSON_PATH => return "["
-            case LEGACY => return "["
             case URI_REFERENCE => return "/"
         }
     }
@@ -63,7 +58,6 @@ public enum PathType <: ToString {
         match (this) {
             case JSON_POINTER => return "/"
             case JSON_PATH => return "]"
-            case LEGACY => return "]"
             case URI_REFERENCE => return "/"
         }
     }
@@ -82,7 +76,7 @@ public enum PathType <: ToString {
                 } else {
                     return path + "/" + segment
                 }
-            case JSON_PATH | LEGACY =>
+            case JSON_PATH =>
                 if (path.isEmpty() || path == "$") {
                     return "$" + segment
                 } else {
@@ -99,7 +93,6 @@ public enum PathType <: ToString {
         match (this) {
             case JSON_POINTER => return ""
             case JSON_PATH => return "$" 
-            case LEGACY => return "$"
             case URI_REFERENCE => return ""
         }
     }
@@ -112,7 +105,6 @@ public enum PathType <: ToString {
         match (this) {
             case JSON_POINTER => return "JSON_POINTER"
             case JSON_PATH => return "JSON_PATH"
-            case LEGACY => return "LEGACY"
             case URI_REFERENCE => return "URI_REFERENCE"
         }
     }
