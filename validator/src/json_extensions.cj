@@ -1,16 +1,14 @@
 package jsonschemavalidator
 
-import stdx.encoding.json.JsonArray
-import stdx.encoding.json.JsonValue
-import stdx.encoding.json.JsonKind
-import stdx.encoding.json.JsonObject
-import stdx.encoding.json.JsonNull
+import stdx.encoding.json.{JsonArray, JsonBool, JsonFloat, JsonInt, JsonKind, JsonNull, JsonObject, JsonString, JsonValue}
 import std.collection.map
 import std.collection.HashMap
 import std.collection.forEach
 import std.convert.Parsable
 
+
 extend JsonKind {
+
     public func toString(): String {
         return match (this) {
             case JsonKind.JsString => "JsString"
@@ -326,6 +324,56 @@ extend JsonValue {
         }
 
         return leftValue.toJsonString() == rightValue.toJsonString()
+    }
+
+    func asBoolean(): Bool {
+        if (let Some(thisValue) <- this.tryAsBool()) {
+            return thisValue
+        } else {
+            return false
+        }
+    }
+
+    func deepCopy(): JsonValue {
+        return match (this.kind()) {
+            case JsonKind.JsString =>
+                JsonString(this.asString().getValue())
+
+            case JsonKind.JsInt =>
+                JsonInt(this.asInt().getValue())
+
+            case JsonKind.JsFloat =>
+                JsonFloat(this.asFloat().getValue())
+
+            case JsonKind.JsBool =>
+                JsonBool(this.asBool().getValue())
+                
+            case JsonKind.JsNull =>
+                JsonNull()
+
+            case JsonKind.JsArray =>
+                let clonedArray = JsonArray()
+                for (child in this.asArray().getItems().iterator()) {
+                    clonedArray.add(child.deepCopy())
+                }
+                clonedArray
+
+            case JsonKind.JsObject =>
+                let clonedObj = JsonObject()
+                this.asObject().getFields().iterator() |> forEach {
+                    entry: (String, JsonValue) => clonedObj.put(entry[0], entry[1].deepCopy())
+                }
+                clonedObj
+        }
+    }
+
+    /**
+     * Hash code.
+     */
+    public func hashCode(): Int64 {
+        var hasher = DefaultHasher()
+        hasher.write(this.toString())
+        return hasher.finish()
     }
 }
 
