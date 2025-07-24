@@ -580,7 +580,7 @@ public class PropertiesValidatorTest {
         }
         "###)
         let result = validate(validator, input)
-        @Assert(result.size, 2) // All three properties should fail validation
+        @Assert(result.size, 3) // All three properties should fail validation
     }
 
     // Helper methods
