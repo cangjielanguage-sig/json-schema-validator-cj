@@ -2,14 +2,81 @@ package hellojsonschema
 
 import std.unittest.testmacro.Test
 import std.unittest.testmacro.Assert
+import std.io.InputStream
+import stdx.net.http.Client
+import stdx.net.http.ClientBuilder
+import stdx.net.http.HttpRequestBuilder
+import stdx.net.tls.TlsClientConfig
+import stdx.net.tls.CertificateVerifyMode
+import stdx.net.tls.TlsVersion
+import stdx.net.tls.TlsException
+
 import jsonschemavalidator.DomainValidator
 
 @Test
 public class ExampleTest {
     @TestCase
     public static func testValidDomains(): Unit {
-        let isValid = DomainValidator.getInstance(false).isValid("www.apache.org" /* cjlint-ignore !G.OTH.03 */) // cjlint-ignore !G.VAR.02
+        let isValid = DomainValidator.getInstance(false).isValid("www.apache.org")
         println("Domain validation result: ${isValid}")
         @Expect(isValid, true)
-    }    
+    }
+
+    /**
+    * This test checks if TLS configured correctly. This is important for several features inside validator.
+    */
+    @TestCase
+    public func testIfTlsConnectionSucceeds(): Unit {
+        const url = "https://httpbin.org/get"
+        let client = ClientBuilder()
+            .tlsConfig(getTlsConfig())
+            .build()
+
+        try {
+            let request = HttpRequestBuilder().method("GET").url(url).build()
+            let response = client.send(request)
+        }
+        finally {
+            client.close()
+        }
+    }
+
+    @TestCase
+    public func testIfTlsConnectionFails(): Unit {
+        // json-schema.org URLs fails with TLS error
+        const url = "https://json-schema.org/draft/2020-12/schema"
+        let client = ClientBuilder()
+            .tlsConfig(getTlsConfig())
+            .build()
+
+        // json-schema.org URLs fails with TLS error
+        @AssertThrows[TlsException]({
+            try {
+                let request = HttpRequestBuilder().method("GET").url(url).build()
+                client.send(request)
+            }
+            finally {
+                client.close()
+            }
+        })
+    }
+
+    private func getTlsConfig(): TlsClientConfig {
+        var config = TlsClientConfig()
+        config.minVersion = TlsVersion.V1_2
+        config.maxVersion = TlsVersion.V1_3
+        config.alpnProtocolsList = ["h2", "http/1.1"]
+        config.cipherSuitesV1_2 = [
+            "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
+            "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384",
+            "TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256",
+            "TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384"
+        ]
+        config.cipherSuitesV1_3 = [
+            "TLS_AES_128_GCM_SHA256",
+            "TLS_AES_256_GCM_SHA384",
+            "TLS_CHACHA20_POLY1305_SHA256"
+        ]
+        return config
+    }
 }

@@ -45,12 +45,13 @@ Use absolute path, "~" is not acceptable.
 ## Setup environment variables
 
 The sole purpose of Cangjie SDK's *envsetup.sh* script is to initialize environment variables.
-To avoid executing *envsetup.sh* after every login, you can simply incorporate these variable initializations directly into your *.bashrc* file, thereby eliminating the need to run the script repeatedly. By implementing this approach, you can also add the STDX path to LD_LIBRARY_PATH, ensuring the necessary libraries are accessible by Cangjie tool and VSCode plugin.
+To avoid executing *envsetup.sh* after every login, you can simply incorporate these variable initializations directly into your *.bashrc* file, thereby eliminating the need to run the script repeatedly. By implementing this approach, you can also add the OpenSSL and STDX path to LD_LIBRARY_PATH, ensuring the necessary libraries are accessible by Cangjie tool and VSCode plugin.
 
 ```
 export CANGJIE_HOME=~/cangjie/1.0.0/sdk/cangjie
 export CANGJIE_STDX_PATH=~/cangjie/1.0.0/stdx
 export PATH=${CANGJIE_HOME}/bin:${CANGJIE_HOME}/tools/bin:$PATH:${HOME}/.cjpm/bin
+export LD_LIBRARY_PATH=/usr/lib/x86_64-linux-gnu${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}
 export LD_LIBRARY_PATH=${CANGJIE_HOME}/tools/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}
 export LD_LIBRARY_PATH=${CANGJIE_HOME}/runtime/lib/linux_x86_64_llvm${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}
 export LD_LIBRARY_PATH=${CANGJIE_STDX_PATH}/linux_x86_64_llvm/dynamic/stdx${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}
@@ -130,3 +131,8 @@ In this case, change output-type from "dynamic" to "static" in the *cjpm.toml* f
 ## Other VSCode plugin issues
 
 Remove *validator/.vscode* directory completely and try one more time.
+
+# Known Cangjie SDK issues
+
+- [stdx.net.http.Client.send method throws TlsException - sslv3 alert handshake failure (1040)](https://gitcode.com/Cangjie-TPC/json-schema-validator-cj/issues/48)
+  - HTTP client fails with TlsException accessing https://json-schema.org
