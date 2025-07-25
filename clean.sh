@@ -36,8 +36,11 @@ remove_directory "validator/cov_output"          "validator coverage output dire
 remove_directory "validator/reports"             "reports directory"
 remove_directory "validator/reports_with_tests"  "reports (with tests) directory"
 
-remove_directory "benchmarks/.cache" "benchmark cache directory"
-remove_directory "benchmarks/target" "benchmark target directory"
+remove_directory "benchmarks/bench-cangjie/.cache" "Cangjie benchmark cache directory"
+remove_directory "benchmarks/bench-cangjie/target" "Cangjie benchmark target directory"
+
+remove_directory "benchmarks/bench-java/build" "Java benchmark build directory"
+remove_directory "benchmarks/bench-java/.gradle" "Java benchmark Gradle cache directory"
 
 remove_directory "examples/hello-json-schema/.cache" "hello-json-schema cache directory"
 remove_directory "examples/hello-json-schema/target" "hello-json-schema target directory"

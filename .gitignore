@@ -1,7 +1,8 @@
 # IDE directories and files
 .vscode
-.idea
 .cursor
+.idea
+.gradle
 
 **/*.code-workspace
 
@@ -18,5 +19,10 @@ cjlintignore.cfg
 
 *.log
 
+*.class
+*.jar
+*.bin
+
 # Project directories and files
 reports
+benchmarks/bench-java/build/

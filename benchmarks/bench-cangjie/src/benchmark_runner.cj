@@ -5,7 +5,7 @@ import jsonschemavalidatorbenchmarks.jobs.{BenchmarkJob}
 
 class BenchmarkRunner {
     func run(benchmarkJob: BenchmarkJob, numberOfIterations: Int64): BenchmarkResult {
-        return benchmark({ i: Int64 => benchmarkJob.runIteration()}, numberOfIterations)
+        return benchmark({ i: Int64 => benchmarkJob.runIteration(i)}, numberOfIterations)
     }
 
     func benchmark(action: (i: Int64) -> Unit, numberOfIterations: Int64): BenchmarkResult {
@@ -25,7 +25,7 @@ class BenchmarkRunner {
         let avgIterationDurationMili = Float64(benchmarkResult.totalDuration.toMilliseconds())/(Float64(benchmarkResult.numberOfIterations))
         let avgIterationDurationMicro = Float64(benchmarkResult.totalDuration.toMicroseconds())/(Float64(benchmarkResult.numberOfIterations))
 
-        println(benchmarkName)
+        println("\n" + benchmarkName)
         println("         Iterations: ${benchmarkResult.numberOfIterations}")
         println("    First iteration: ${benchmarkResult.firstIterationDuration.toMilliseconds()} ms")
         println("                   : ${benchmarkResult.firstIterationDuration.toMicroseconds()} us")
