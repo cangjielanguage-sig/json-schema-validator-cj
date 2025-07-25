@@ -253,8 +253,12 @@ public class JsonSchema <: BaseJsonValidator & ToString {
     // cjlint-ignore -end !G.FUN.02
     // cjlint-ignore -end !G.ITF.04
 
-    public func validate(executionContext: ExecutionContext, jsonNode: JsonValue): Set<ValidationMessage> {
-        validate(executionContext, jsonNode, jsonNode, atRoot())
+    public func validate<T>(
+        rootNode: JsonValue,
+        format: OutputFormat<T>,
+        executionContextCustomizer: (ExecutionContext, ValidationContext) -> Unit
+    ): T {
+        validate(createExecutionContext(), rootNode, format, executionContextCustomizer)
     }
 
     public func validate<T>(
@@ -281,7 +285,7 @@ public class JsonSchema <: BaseJsonValidator & ToString {
             executionContextCustomizer(executionContext, validationContext)
         }
         var validationMessages = try {
-            validate(executionContext, jsonNode)
+            this.validate(executionContext, jsonNode)
         } catch (e: FailFastAssertionException) {
             e.getValidationMessages()
         }

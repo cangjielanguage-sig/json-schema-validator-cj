@@ -4,6 +4,9 @@ import std.collection.ArrayList
 import std.collection.HashMap
 import std.collection.HashSet
 import std.collection.forEach
+import std.fs.File
+import std.fs.OpenMode
+import std.io.StringReader
 import stdx.encoding.json.JsonValue
 
 extend<T> HashSet<T> where T <: Any & Hashable & Equatable<T> {
@@ -40,5 +43,24 @@ extend<T> ArrayList<T> where T <: Any {
         let hasher = Box(DefaultHasher(res: 0))
         this |> forEach {item: T => hasher.value.write((item as Hashable).hashCode())}
         hasher.value.finish()
+    }
+}
+
+extend File {
+    /**
+     * Read all text from a text file.
+     *
+     * @param path The path to the file.
+     * @return The contents of the file.
+     */
+    public static func readAllText(path: String): ?String {
+        try {
+            try (file = File(path, OpenMode.Read)) {
+                return StringReader(file).readToEnd()
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+        None
     }
 }

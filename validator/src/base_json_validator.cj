@@ -152,6 +152,10 @@ abstract class BaseJsonValidator <: ValidationMessageHandler & JsonValidator {
         instanceLocation: JsonNodePath): Set<ValidationMessage> {
         return HashSet<ValidationMessage>()
     }
+
+    public open func validate(executionContext: ExecutionContext, jsonNode: JsonValue): Set<ValidationMessage> {
+        validate(executionContext, jsonNode, jsonNode, atRoot())
+    }
     // cjlint-ignore -end !G.ITF.04
     // cjlint-ignore -end !G.FUN.02
 

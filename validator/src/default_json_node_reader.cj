@@ -2,6 +2,8 @@ package jsonschemavalidator
 
 import std.io.InputStream
 import std.io.StringReader
+import stdx.log.Logger
+import stdx.log.getGlobalLogger
 import stdx.encoding.json.JsonValue
 
 /**
@@ -9,6 +11,7 @@ import stdx.encoding.json.JsonValue
  * Currently supports JSON parsing with placeholder for YAML support.
  */
 public class DefaultJsonNodeReader <: JsonNodeReader {
+    private static let LOGGER: Logger = getGlobalLogger()
     public static let INSTANCE: DefaultJsonNodeReader = DefaultJsonNodeReader()
     private let bufferSize: Int
 
@@ -29,6 +32,7 @@ public class DefaultJsonNodeReader <: JsonNodeReader {
      * @throws Exception if parsing fails
      */
     public override func readTree(content: String, inputFormat: InputFormat): JsonValue {
+        LOGGER.debug("DefaultJsonNodeReader#readTree: ${content}")
         match (inputFormat) {
             case InputFormat.JSON => return parseJsonString(content)
             case InputFormat.YAML => throw IllegalArgumentException("YAML parsing is not yet implemented")
@@ -45,6 +49,7 @@ public class DefaultJsonNodeReader <: JsonNodeReader {
      */
     public override func readTree(content: InputStream, inputFormat: InputFormat): JsonValue {
         let contentString = readInputStreamToString(content)
+        LOGGER.debug("DefaultJsonNodeReader#readTree: ${contentString}")
         return readTree(contentString, inputFormat)
     }
 

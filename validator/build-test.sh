@@ -41,7 +41,7 @@ cjpm build # --verbose
 echo -e "${G}[OK]${N} $project_name build succeeded"
 
 echo "Testing $project_name..."
-cjpm test # --verbose
+cjpm test --no-color --show-all-output --no-progress # --verbose
 echo -e "${G}[OK]${N} $project_name test succeeded"
 
 echo "Building $project_name with coverage enabled..."
@@ -49,7 +49,7 @@ cjpm build --coverage # --verbose
 echo -e "${G}[OK]${N} $project_name build with coverage succeeded"
 
 echo "Testing $project_name with coverage enabled..."
-cjpm test --coverage # --verbose
+cjpm test --coverage --no-color --no-progress # --verbose
 echo -e "${G}[OK]${N} $project_name test with coverage succeeded"
 
 echo "Generating $project_name coverage report..."
