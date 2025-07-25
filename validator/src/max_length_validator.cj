@@ -32,7 +32,7 @@ public class MaxLengthValidator <: BaseJsonValidator & JsonValidator {
         super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, validatorKeyword,
             validationContext)
 
-        maxLength = if (let Some(intValue) <- schemaNode.tryAsInt()) {
+        maxLength = if (let Some(intValue) <- schemaNode.castNumericAsInt()) {
             intValue
         } else {
             Int64.Max

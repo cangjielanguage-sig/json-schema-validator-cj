@@ -126,10 +126,32 @@ extend JsonValue {
         Option<JsonValue>.Some(this).tryAsInt()
     }
 
+    public func castNumericAsInt(): ?Int64 {
+        if (this.isJsInt()) {
+            return this.asInt().getValue()
+        } else if (this.isJsFloat()) {
+            return Int64(this.asFloat().getValue())
+        } else {
+            return Option<Int64>.None
+        }
+    }
+
     public func tryAsFloat(): Option<Float64> {
         return match (this.kind()) {
             case JsonKind.JsFloat => this.asFloat().getValue()
             case _ => Option<Float64>.None
+        }
+    }
+
+    public func tryCastNumericAsIntField(field: String): Option<Int64> {
+        match (kind()) {
+            case JsonKind.JsObject =>
+                if (let Some(fieldObj) <- asObject().get(field)) {
+                    return fieldObj.castNumericAsInt()
+                } else {
+                    return Option<Int64>.None
+                }
+            case _ => return Option<Int64>.None
         }
     }
 

@@ -37,7 +37,7 @@ public class MaxItemsValidator <: BaseJsonValidator & JsonValidator {
         super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, validatorKeyword,
             validationContext)
 
-        max = schemaNode.tryAsInt() ?? 0
+        max = schemaNode.castNumericAsInt() ?? 0
     }
 
     public override func validate(
