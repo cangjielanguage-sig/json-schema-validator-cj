@@ -150,9 +150,9 @@ public abstract class AbstractJsonSchemaSuiteTest {
                 }
             )
             if (testSpec.isValid()) {
-                assertEqual("!errors.isEmpty()", "true", !errors.isEmpty(), true)
+                assertEqual("errors.isEmpty()", "true", true, errors.isEmpty())
             } else {
-                assertEqual("errors.isEmpty()", "true", errors.isEmpty(), true)
+                assertEqual("errors.isEmpty()", "false", false, errors.isEmpty())
             }
         } catch (e: Exception) {
             fail(e.message)
