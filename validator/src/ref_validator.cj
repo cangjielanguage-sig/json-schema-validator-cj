@@ -260,7 +260,7 @@ public class RefValidator <: BaseJsonValidator & ReferenceValidator {
         // these schemas will be cached along with config. We have to replace the config for cached $ref references
         // with the latest config. Reset the config.
         if (let Some(refSchema) <- this.schema.getSchema()) {
-            if (node == NULL_NODE) {
+            if (refEq(node, NULL_NODE)) {
                 // Check for circular dependency
                 let circularDependency = checkRefValidatorCircularDependency(refSchema)
                 if (circularDependency) {

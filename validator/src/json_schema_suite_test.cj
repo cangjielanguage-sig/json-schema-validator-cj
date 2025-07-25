@@ -28,8 +28,6 @@ public class JsonSchemaSuiteTest <: AbstractJsonSchemaSuiteTest {
                         "test/suite/tests/draft4/optional/bignum.json",
                         "test/suite/tests/draft4/optional/ecmascript-regex.json",
                         // Failed tests
-                        "test/suite/tests/draft4/additionalItems.json",
-                        "test/suite/tests/draft4/additionalProperties.json",
                         "test/suite/tests/draft4/allOf.json",
                         "test/suite/tests/draft4/anyOf.json",
                         "test/suite/tests/draft4/dependencies.json",
@@ -79,8 +77,6 @@ public class JsonSchemaSuiteTest <: AbstractJsonSchemaSuiteTest {
                         "test/suite/tests/draft6/optional/bignum.json",
                         "test/suite/tests/draft6/optional/ecmascript-regex.json",
                         // Failed tests
-                        "test/suite/tests/draft6/additionalItems.json",
-                        "test/suite/tests/draft6/additionalProperties.json",
                         "test/suite/tests/draft6/allOf.json",
                         "test/suite/tests/draft6/anyOf.json",
                         "test/suite/tests/draft6/const.json",
@@ -139,8 +135,6 @@ public class JsonSchemaSuiteTest <: AbstractJsonSchemaSuiteTest {
                         "test/suite/tests/draft7/optional/bignum.json",
                         "test/suite/tests/draft7/optional/ecmascript-regex.json",
                         // Failed tests
-                        "test/suite/tests/draft7/additionalItems.json",
-                        "test/suite/tests/draft7/additionalProperties.json",
                         "test/suite/tests/draft7/allOf.json",
                         "test/suite/tests/draft7/anyOf.json",
                         "test/suite/tests/draft7/const.json",
@@ -210,8 +204,6 @@ public class JsonSchemaSuiteTest <: AbstractJsonSchemaSuiteTest {
                         "test/suite/tests/draft2019-09/optional/bignum.json",
                         "test/suite/tests/draft2019-09/optional/ecmascript-regex.json",
                         // Failed tests
-                        "test/suite/tests/draft2019-09/additionalItems.json",
-                        "test/suite/tests/draft2019-09/additionalProperties.json",
                         "test/suite/tests/draft2019-09/allOf.json",
                         "test/suite/tests/draft2019-09/anyOf.json",
                         "test/suite/tests/draft2019-09/const.json",
@@ -296,7 +288,6 @@ public class JsonSchemaSuiteTest <: AbstractJsonSchemaSuiteTest {
                         "test/suite/tests/draft2020-12/optional/bignum.json",
                         "test/suite/tests/draft2020-12/optional/ecmascript-regex.json",
                         // Failed tests
-                        "test/suite/tests/draft2020-12/additionalProperties.json",
                         "test/suite/tests/draft2020-12/allOf.json",
                         "test/suite/tests/draft2020-12/anyOf.json",
                         "test/suite/tests/draft2020-12/const.json",

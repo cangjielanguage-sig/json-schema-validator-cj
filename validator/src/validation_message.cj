@@ -325,7 +325,7 @@ public abstract class ValidationMessageBuilderSupport<T> {
         self()
     }
 
-    public func setSchemaNode(schemaNode: JsonValue): T {
+    public func setSchemaNode(schemaNode: ?JsonValue): T {
         this.schemaNode = schemaNode
         self()
     }
