@@ -30,10 +30,11 @@ remove_files_by_pattern() {
 
 cd "$script_home_directory"
 
-remove_directory "validator/.cache"     "validator cache directory"
-remove_directory "validator/target"     "validator target directory"
-remove_directory "validator/cov_output" "validator coverage output directory"
-remove_directory "validator/reports"    "reports directory"
+remove_directory "validator/.cache"              "validator cache directory"
+remove_directory "validator/target"              "validator target directory"
+remove_directory "validator/cov_output"          "validator coverage output directory"
+remove_directory "validator/reports"             "reports directory"
+remove_directory "validator/reports_with_tests"  "reports (with tests) directory"
 
 remove_directory "benchmarks/.cache" "benchmark cache directory"
 remove_directory "benchmarks/target" "benchmark target directory"
