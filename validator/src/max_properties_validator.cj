@@ -33,7 +33,7 @@ public class MaxPropertiesValidator <: BaseJsonValidator {
     ) {
         super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, validatorKeyword,
             validationContext)
-        maxProperties = schemaNode.tryAsInt() ?? Int.Max
+        maxProperties = schemaNode.castNumericAsInt() ?? Int.Max
     }
     // cjlint-ignore -end !G.FUN.02
 

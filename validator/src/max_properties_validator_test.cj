@@ -5,6 +5,7 @@ import std.unittest.testmacro.Assert
 import std.unittest.testmacro.Fail
 import stdx.encoding.json.JsonValue
 import stdx.encoding.json.JsonInt
+import stdx.encoding.json.JsonFloat
 import stdx.encoding.json.JsonString
 import stdx.encoding.json.JsonObject
 import stdx.encoding.json.JsonArray
@@ -74,7 +75,7 @@ public class MaxPropertiesValidatorTest {
 
     @TestCase
     public func testLargeMaxProperties(): Unit {
-        let validator = createValidator(JsonInt(1000))
+        let validator = createValidator(JsonFloat(1000.5))
 
         // Test with large maximum requirement
         let smallObject = createObject(Array<(String, String)>(10) {i => ("prop${i}", "value${i}")})

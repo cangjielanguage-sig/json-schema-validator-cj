@@ -33,7 +33,7 @@ public class MinItemsValidator <: BaseJsonValidator {
     ) {
         super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, validatorKeyword,
             validationContext)
-        minItems = schemaNode.tryAsInt() ?? 0
+        minItems = schemaNode.castNumericAsInt() ?? 0
     }
     // cjlint-ignore -end !G.FUN.02
 

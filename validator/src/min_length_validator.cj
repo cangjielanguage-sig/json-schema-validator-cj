@@ -32,7 +32,7 @@ public class MinLengthValidator <: BaseJsonValidator {
         super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, validatorKeyword,
             validationContext)
 
-        minLength = if (let Some(intValue) <- schemaNode.tryAsInt()) {
+        minLength = if (let Some(intValue) <- schemaNode.castNumericAsInt()) {
             intValue
         } else {
             Int64.Min

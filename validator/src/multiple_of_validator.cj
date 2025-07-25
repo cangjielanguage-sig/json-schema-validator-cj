@@ -23,6 +23,8 @@ public class MultipleOfValidator <: BaseJsonValidator {
     )
 
     private static let DECIMAL_ZERO = Decimal(0)
+    private static let DECIMAL_ONE = Decimal(1)
+    private static let PRECISION = 16
     private let divisor: Option<Decimal>
 
     // cjlint-ignore -start !G.FUN.02
@@ -48,9 +50,10 @@ public class MultipleOfValidator <: BaseJsonValidator {
         instanceLocation: JsonNodePath): Set<ValidationMessage> {
         if (let Some(_divisor) <- divisor && let Some(dividend) <- getDecimalFromJsonValue(node, this.validationContext,
             true, true)) {
-            let (div, reminder) = dividend.divAndMod(_divisor)
-
-            if (reminder > DECIMAL_ZERO || reminder < DECIMAL_ZERO) {
+            let (div, reminder) = dividend
+                .divWithPrecision(DECIMAL_ONE, PRECISION)
+                .divAndMod(_divisor.divWithPrecision(DECIMAL_ONE, PRECISION))
+            if (reminder != DECIMAL_ZERO) {
                 return HashSet<ValidationMessage>(
                     [message()
                         .setInstanceNode(node)
@@ -76,14 +79,14 @@ public class MultipleOfValidator <: BaseJsonValidator {
             case JsonKind.JsInt =>
                 let _divisor: Int64 = schemaNode.asInt().getValue()
                 if (allowZeroValue || _divisor != 0) {
-                    Option.Some(Decimal(_divisor))
+                    Decimal(_divisor)
                 } else {
                     Option.None
                 }
             case JsonKind.JsFloat =>
                 let _divisor: Float64 = schemaNode.asFloat().getValue()
                 if (allowZeroValue || _divisor != 0.0) {
-                    Option.Some(Decimal(_divisor))
+                    Decimal(_divisor)
                 } else {
                     Option.None
                 }
@@ -93,14 +96,16 @@ public class MultipleOfValidator <: BaseJsonValidator {
                     try {
                         let _divisor: Decimal = Decimal.parse(schemaNode.asString().getValue())
                         if (allowZeroValue || _divisor != DECIMAL_ZERO) {
-                            Option.Some(_divisor)
+                            _divisor
+                        } else {
+                            Option<Decimal>.None
                         }
                     } catch (e: IllegalArgumentException) {
                         Option<Decimal>.None
                     }
+                } else {
+                    Option<Decimal>.None
                 }
-                Option.None
-
             case _ => Option<Decimal>.None
         }
     }
