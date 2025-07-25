@@ -36,8 +36,7 @@ public class TestCaseJson <: ToString {
      * compliance suite
      * </p>
      */
-    //TODO:
-    // private let disabled: Bool
+    private let disabled: Bool
 
     private var source: ?TestSourceJson = None
 
@@ -51,6 +50,10 @@ public class TestCaseJson <: ToString {
 
     public func getTestSpecs(): Array<TestSpecJson> {
         tests
+    }
+
+    public func isDisabled(): Bool {
+        disabled
     }
 
     public func getSource(): TestSourceJson {
@@ -68,10 +71,12 @@ public class TestCaseJson <: ToString {
     public init(
         description: String,
         schema: JsonValue,
+        disabled: Bool,
         tests: Array<TestSpecJson>
     ) {
         this.description = description
         this.schema = schema
+        this.disabled = disabled
         this.tests = tests
     }
 

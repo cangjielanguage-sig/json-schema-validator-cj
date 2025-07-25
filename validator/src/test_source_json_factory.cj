@@ -1,36 +1,42 @@
 package jsonschemavalidator
 
 import std.collection.ArrayList
-import std.collection.forEach
+import std.collection.collectArray
+import std.collection.map
+import std.fs.File
+import stdx.encoding.json.JsonKind
 import stdx.encoding.json.JsonValue
 
 class TestSourceJsonFactory {
+    public static func load(path: String): TestSourceJson {
+        let jsonText = File.readAllText(path).getOrThrow()
+        let jsonValue = JsonValue.fromStr(jsonText)
+        create(jsonValue, path)
+    }
+
     public static func create(jsonValue: JsonValue, path: String): TestSourceJson {
-        let testCaseValues = jsonValue.asArray().getItems()
-
-        let testCases = ArrayList<TestCaseJson>()
-        for (testCaseValue in testCaseValues) {
-            let testCase = createTestCase(testCaseValue)
-            testCases.add(testCase)
+        match (jsonValue.kind()) {
+            case JsonKind.JsArray =>
+                let testCases = jsonValue.asArray().getItems() |> map {
+                    jv: JsonValue => createTestCase(jv)
+                } |> collectArray
+                TestSourceJson(testCases, path)
+            case _ => TestSourceJson([], path)
         }
-
-        return TestSourceJson(testCases.toArray(), path)
     }
 
     private static func createTestCase(jsonValue: JsonValue): TestCaseJson {
         let jsonObject = jsonValue.asObject()
-
-        var description = jsonObject.get("description").getOrThrow().asString().getValue()
+        var description = jsonObject.get("description")?.asString().getValue() ?? String.empty
         let schema = jsonObject.get("schema").getOrThrow()
+        let disabled = jsonObject.get("disabled")?.asBool().getValue() ?? false
         let testSpecValues = jsonObject.get("tests").getOrThrow().asArray().getItems()
 
-        let testSpecs = ArrayList<TestSpecJson>()
-        for (testSpecValue in testSpecValues) {
-            let testSpec = createTestSpec(testSpecValue)
-            testSpecs.add(testSpec)
-        }
+        let testSpecs = testSpecValues |> map {
+            jv: JsonValue => createTestSpec(jv)
+        } |> collectArray
 
-        TestCaseJson(description, schema, testSpecs.toArray())
+        TestCaseJson(description, schema, disabled, testSpecs)
     }
 
     private static func createTestSpec(jsonValue: JsonValue): TestSpecJson {
@@ -38,9 +44,10 @@ class TestSourceJsonFactory {
 
         var description = jsonObject.get("description").getOrThrow().asString().getValue()
         let data = jsonObject.get("data").getOrThrow()
+        let config = jsonObject.get("config")
+        let disabled = jsonObject.get("disabled")?.asBool().getValue() ?? false
         let valid = jsonObject.get("valid").getOrThrow().asBool().getValue()
-        let config = jsonObject.get("config") // For validators configuration
 
-        return TestSpecJson(description, data, config, valid)
+        TestSpecJson(description, data, config, disabled, valid)
     }
 }

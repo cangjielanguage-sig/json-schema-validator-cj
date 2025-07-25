@@ -2,6 +2,8 @@ package jsonschemavalidator
 
 import std.collection.ArrayList
 import std.collection.collectArray
+import std.collection.filter
+import std.collection.flatten
 import std.collection.forEach
 import std.collection.map
 import std.env.getStdOut
@@ -16,6 +18,7 @@ import std.unittest.testmacro.TestTemplate
 import std.unittest.assertEqual
 import std.unittest.fail
 import std.unittest.Configuration
+import std.unittest.KeySkip
 import std.unittest.TestClass
 import std.unittest.TestSuite
 import std.unittest.TestSuiteBuilder
@@ -43,8 +46,6 @@ public abstract class AbstractJsonSchemaSuiteTest {
     }
 
     private let httpServiceSupport = HttpServiceSupport()
-
-    private let unitTestCaseConfiguration = Configuration()
 
     private func beforeAll(): Unit {
         let logger = SimpleLogger(getStdOut())
@@ -100,25 +101,37 @@ public abstract class AbstractJsonSchemaSuiteTest {
      * @return An array of TestCaseJson instances aggregated from all discovered files.
      */
     private static func createTestCases(param: TestSuiteParam): Array<TestCaseJson> {
-        let testCases = ArrayList<TestCaseJson>()
-
-        let jsonFiles = findJsonFilesRecursively(param.testDir)
-        for (jsonFile in jsonFiles) {
-            if (needToSkipFile(jsonFile, param)) {
-                LOGGER.debug("Skip file: ${jsonFile}")
-                continue
+        findJsonFilesRecursively(param.testDir) |>
+            filter {
+            f: String =>
+            let nts = needToSkipByFile(f, param)
+            if (nts) {
+                LOGGER.debug("TestCase is skipped by file: ${f}")
             }
-
-            let testSource = loadTestSourceFromJsonFile(jsonFile, false, String.empty)
-            for (testCase in testSource.getTestCases()) {
-                testCases.add(testCase)
+            !nts
+        } |> map {
+            f: String => TestSourceJsonFactory.load(f).getTestCases()
+        } |> flatten |>
+            filter {
+            tc: TestCaseJson =>
+            let nts = needToSkipByDescription(tc.getDescription(), param)
+            if (nts) {
+                LOGGER.debug("TestCase is skipped by description: ${tc.getDescription()}")
             }
-        }
-
-        return testCases.toArray()
+            !nts
+        } |> collectArray
     }
 
-    private static func needToSkipFile(fileName: String, param: TestSuiteParam): Bool {
+    private static func needToSkipByDescription(description: String, param: TestSuiteParam): Bool {
+        for (skipDescription in param.skipByDescriptions) {
+            if (description.contains(skipDescription)) {
+                return true
+            }
+        }
+        return false
+    }
+
+    private static func needToSkipByFile(fileName: String, param: TestSuiteParam): Bool {
         for (skipFile in param.skipFiles) {
             if (fileName.endsWith(skipFile)) {
                 return true // Skip file
@@ -160,33 +173,52 @@ public abstract class AbstractJsonSchemaSuiteTest {
     }
 
     private func buildTestCase(param: TestSuiteParam, testCase: TestCaseJson, testSpec: TestSpecJson): UnitTestCase {
-        //TODO:
-        // if (testCase.isDisabled()) {
-        //     return None
-        // }
+        let configuration = Configuration()
+        let name = "${param.testName} - ${testCase.getSource().getShortPathString()} - testCase(${testCase.getDescription()}) - testSpec(${testSpec.getDescription()})"
 
-        let name = "${param.testName} - ${testCase.getDescription()} - ${testCase.getSource().getShortPathString()}"
-        UnitTestCase.create(name, configuration: unitTestCaseConfiguration) {
+        if (testSpec.isDisabled() || testCase.isDisabled() || needToSkipByDescription(testSpec.getDescription(), param)) {
+            if (testCase.isDisabled()) {
+                LOGGER.debug("TestCase is disabled: ${name}")
+            }
+            if (testSpec.isDisabled()) {
+                LOGGER.debug("TestSpec is disabled: ${name}")
+            }
+            if (needToSkipByDescription(testSpec.getDescription(), param)) {
+                LOGGER.debug("TestSpec is skipped by description: ${name}")
+            }
+            configuration.set(KeySkip.skip, true) // Make a test case as skipped
+            return UnitTestCase.create(name, configuration: configuration) {=> ()}
+        }
+        UnitTestCase.create(name, configuration: configuration) {
             =>
+            let configBuilder = SchemaValidatorsConfig.builder()
+
+            if (let Some(config) <- testSpec.getConfig()) {
+                if (let Some(isCustomMessageSupported) <- config.tryBoolField("isCustomMessageSupported")) {
+                    configBuilder.errorMessageKeyword(if (isCustomMessageSupported) {
+                        "message"
+                    } else {
+                        None
+                    })
+                }
+                if (let Some(readOnly) <- config.tryBoolField("readOnly")) {
+                    configBuilder.readOnly(readOnly)
+                }
+                if (let Some(writeOnly) <- config.tryBoolField("writeOnly")) {
+                    configBuilder.writeOnly(writeOnly)
+                }
+            }
             let validatorFactory = buildValidatorFactory(param.versionFlag, testCase)
-            let configBuilder = SchemaValidatorsConfig.builder().build()
-            //TODO(Damir): Add strictness to testCase and isCustomMessageSupported, readOnly, writeOnly to testCase's config
-            // configBuilder.typeLoose
-            // configBuilder.getStrictness() |> forEach {
-            //     (key: String, value: Bool) =>
-            //     if (key == "typeLoose") {
-            //         configBuilder.strictness(value)
-            //     }
-            // }
-            // configBuilder.readOnly
-            // configBuilder.writeOnly
-            let schema = validatorFactory.getSchema(testCase.getSchema(), configBuilder)
+            let schema = validatorFactory.getSchema(testCase.getSchema(), configBuilder.build())
             runTestCase(schema, testCase, testSpec)
         }
     }
 
     private static func findJsonFilesRecursively(basePath: String): Array<String> {
         let resultFiles = ArrayList<String>()
+        if (basePath.endsWith(".json")) {
+            return [basePath]
+        }
         let fileInfos = Directory.readFrom(basePath)
         for (fileInfo in fileInfos) {
             if (fileInfo.isDirectory()) {
@@ -201,21 +233,7 @@ public abstract class AbstractJsonSchemaSuiteTest {
         return resultFiles.toArray()
     }
 
-    private static func loadTestSourceFromJsonFile(
-        path: String,
-        disabled: Bool,
-        reason: String
-    ): TestSourceJson {
-        LOGGER.debug("Reading file: ${path}")
-        let jsonText = File.readAllText(path).getOrThrow()
-        let jsonValue = JsonValue.fromStr(jsonText)
-        return TestSourceJsonFactory.create(jsonValue, path)
-    }
-
     private func buildValidatorFactory(defaultVersion: VersionFlag, testCase: TestCaseJson): JsonSchemaFactory {
-        // if (testCase.isDisabled()) {
-        //     return None
-        // }
         let specVersion: VersionFlag = SpecVersionDetector.detectVersion(
             testCase.getSchema(),
             testCase.getSpecification(),
@@ -223,10 +241,12 @@ public abstract class AbstractJsonSchemaSuiteTest {
             false
         )
         let base = JsonSchemaFactory.getInstance(specVersion)
+        //cjlint-ignore -start !G.OTF.03
         JsonSchemaFactory
             .builder(base)
             .schemaMappers(
                 SchemaMappers.builder().mapPrefix("https://", "http://").mapPrefix("http://json-schema.org", "resource:"))
             .build()
+        //cjlint-ignore -end !G.OTF.03
     }
 }

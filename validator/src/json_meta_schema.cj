@@ -174,8 +174,10 @@ public class JsonMetaSchema <: ToString {
         var keyword = this.keywords.get(keywordStr)
 
         if (keyword.isNone()) {
-            if (keywordStr == validationContext.getConfig().getErrorMessageKeyword()) {
-                return Option<JsonValidator>.None
+            if (let Some(errorMessageKeyword) <- validationContext.getConfig().getErrorMessageKeyword()) {
+                if (keywordStr == errorMessageKeyword) {
+                    return Option<JsonValidator>.None
+                }
             }
             if (validationContext.getConfig().isNullableKeywordEnabled() && keywordStr == "nullable") {
                 return Option<JsonValidator>.None
