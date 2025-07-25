@@ -22,31 +22,31 @@ public class JsonSchemaResourceTest <: AbstractJsonSchemaSuiteTest {
                     "Resources: Draft 4",
                     VersionFlag.V4,
                     "../test/resources/draft4",
-                    draft4SkipFiles
+                    skipByFiles: draft4SkipFiles
                 ),
                 TestSuiteParam(
                     "Resources: Draft 6",
                     VersionFlag.V6,
                     "../test/resources/draft6",
-                    draft6SkipFiles
+                    skipByFiles: draft6SkipFiles
                 ),
                 TestSuiteParam(
                     "Resources: Draft 7",
                     VersionFlag.V7,
                     "../test/resources/draft7",
-                    draft7SkipFiles
+                    skipByFiles: draft7SkipFiles
                 ),
                 TestSuiteParam(
                     "Resources: Draft 2019-09",
                     VersionFlag.V201909,
                     "../test/resources/draft2019-09",
-                    draft201909SkipFiles
+                    skipByFiles: draft201909SkipFiles
                 ),
                 TestSuiteParam(
                     "Resources: Draft 2020-12",
                     VersionFlag.V202012,
                     "../test/resources/draft2020-12",
-                    draft202012SkipFiles
+                    skipByFiles: draft202012SkipFiles
                 )
             ]
         }

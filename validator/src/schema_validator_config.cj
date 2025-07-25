@@ -18,7 +18,7 @@ public class SchemaValidatorsConfig {
     public static const DEFAULT_OPENAPI3_DISCRIMINATOR_LOOKUP_FAIL_FAST_STRICT_STRICT_STRICT: Bool = false
 
     // Configuration fields
-    private let errorMessageKeyword: String
+    private let errorMessageKeyword: ?String
     private let messageSource: MessageSource
     private let strictness: HashMap<String, Bool>
     private let pathType: PathType
@@ -50,7 +50,7 @@ public class SchemaValidatorsConfig {
 
     //cjlint-ignore -start !G.FUN.01 - The function 'init' is recommended to have no more than 50 lines of code.
     public init(
-        errorMessageKeyword: String,
+        errorMessageKeyword: ?String,
         messageSource: MessageSource,
         strictness: HashMap<String, Bool>,
         pathType: PathType,
@@ -130,7 +130,7 @@ public class SchemaValidatorsConfig {
         typeLoose
     }
 
-    public func getErrorMessageKeyword(): String {
+    public func getErrorMessageKeyword(): ?String {
         errorMessageKeyword
     }
 
@@ -321,7 +321,7 @@ public class SchemaValidatorsConfig {
  * Builder class for creating SchemaValidatorsConfig instances with fluent API.
  */
 public class SchemaValidatorsConfigBuilder {
-    private var errorMessageKeywordField: String = "message"
+    private var errorMessageKeywordField: ?String = "message"
     private var messageSourceField: MessageSource = DefaultMessageSource.getInstance()
     private var strictnessField: HashMap<String, Bool> = HashMap<String, Bool>()
     private var pathTypeField: PathType = PathType.JSON_POINTER
@@ -357,7 +357,7 @@ public class SchemaValidatorsConfigBuilder {
     private var keywordWalkListenerRunnerField: WalkListenerRunner = DefaultKeywordWalkListenerRunner(
         HashMap<String, Collection<JsonSchemaWalkListener>>())
 
-    public func errorMessageKeyword(keyword: String): SchemaValidatorsConfigBuilder {
+    public func errorMessageKeyword(keyword: ?String): SchemaValidatorsConfigBuilder {
         this.errorMessageKeywordField = keyword
         return this
     }

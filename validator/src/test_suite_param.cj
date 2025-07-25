@@ -9,16 +9,18 @@ public struct TestSuiteParam <: ToString {
     let versionFlag: VersionFlag
     let testDir: String
     let skipFiles: Array<String>
+    let skipByDescriptions: Array<String>
 
-    init(testName: String, versionFlag: VersionFlag, testDir: String, skipFiles: Array<String>) {
+    init(testName: String, versionFlag: VersionFlag, testDir: String, skipByFiles!: Array<String> = [], skipByDescriptions!: Array<String> = []) {
         this.testName = testName
         this.versionFlag = versionFlag
         this.testDir = testDir
-        this.skipFiles = skipFiles
+        this.skipFiles = skipByFiles
+        this.skipByDescriptions = skipByDescriptions
     }
 
     public override func toString(): String {
-        "TestSuiteParam(testName: ${testName}, versionFlag: ${versionFlag}, testDir: ${testDir}, skipFiles: ${skipFiles})"
+        "TestSuiteParam(testName: ${testName}, versionFlag: ${versionFlag}, testDir: ${testDir}, skipFiles: ${skipFiles}, skipByDescriptions: ${skipByDescriptions})"
     }
 }
 

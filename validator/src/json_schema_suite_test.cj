@@ -24,7 +24,7 @@ public class JsonSchemaSuiteTest <: AbstractJsonSchemaSuiteTest {
                     "Test Suite: Draft 4",
                     VersionFlag.V4,
                     "../test/suite/tests/draft4",
-                    [
+                    skipByFiles: [
                         "test/suite/tests/draft4/optional/bignum.json",
                         "test/suite/tests/draft4/optional/ecmascript-regex.json",
                         // Failed tests
@@ -75,7 +75,7 @@ public class JsonSchemaSuiteTest <: AbstractJsonSchemaSuiteTest {
                     "Test Suite: Draft 6",
                     VersionFlag.V6,
                     "../test/suite/tests/draft6",
-                    [
+                    skipByFiles: [
                         "test/suite/tests/draft6/optional/bignum.json",
                         "test/suite/tests/draft6/optional/ecmascript-regex.json",
                         // Failed tests
@@ -135,7 +135,7 @@ public class JsonSchemaSuiteTest <: AbstractJsonSchemaSuiteTest {
                     "Test Suite: Draft 7",
                     VersionFlag.V7,
                     "../test/suite/tests/draft7",
-                    [
+                    skipByFiles: [
                         "test/suite/tests/draft7/optional/bignum.json",
                         "test/suite/tests/draft7/optional/ecmascript-regex.json",
                         // Failed tests
@@ -206,7 +206,7 @@ public class JsonSchemaSuiteTest <: AbstractJsonSchemaSuiteTest {
                     "Test Suite: Draft 2019-09",
                     VersionFlag.V201909,
                     "../test/suite/tests/draft2019-09",
-                    [
+                    skipByFiles: [
                         "test/suite/tests/draft2019-09/optional/bignum.json",
                         "test/suite/tests/draft2019-09/optional/ecmascript-regex.json",
                         // Failed tests
@@ -292,7 +292,7 @@ public class JsonSchemaSuiteTest <: AbstractJsonSchemaSuiteTest {
                     "Test Suite: Draft 2020-12",
                     VersionFlag.V202012,
                     "../test/suite/tests/draft2020-12",
-                    [
+                    skipByFiles: [
                         "test/suite/tests/draft2020-12/optional/bignum.json",
                         "test/suite/tests/draft2020-12/optional/ecmascript-regex.json",
                         // Failed tests
