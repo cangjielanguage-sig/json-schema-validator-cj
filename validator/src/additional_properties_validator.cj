@@ -133,7 +133,7 @@ public class AdditionalPropertiesValidator <: BaseJsonValidator {
             }
         }
 
-        var errors: ?Set<ValidationMessage> = None
+        var errors = HashSet<ValidationMessage>()
 
         for ((pname, entry) in node.asObject().getFields()) {
             // skip the context items
@@ -142,18 +142,14 @@ public class AdditionalPropertiesValidator <: BaseJsonValidator {
             }
             if (!allowedProperties.contains(pname) && !handledByPatternProperties(pname)) {
                 if (!allowAdditionalProperties) {
-                    if (let Some(errs) <- errors) {
-                        errs.add(
-                            message()
-                                .setInstanceNode(node)
-                                .setProperty(pname)
-                                .setInstanceLocation(instanceLocation)
-                                .setFailFast(executionContext.isFailFast())
-                                .setArguments([pname])
-                                .build())
-                    } else {
-                        errors = HashSet<ValidationMessage>()
-                    }
+                    errors.add(
+                        message()
+                            .setInstanceNode(node)
+                            .setProperty(pname)
+                            .setInstanceLocation(instanceLocation)
+                            .setFailFast(executionContext.isFailFast())
+                            .setArguments([pname])
+                            .build())
                 } else {
                     if (let Some(additionalSchema) <- additionalPropertiesSchema) {
                         let results = if (!walk) {
@@ -162,13 +158,7 @@ public class AdditionalPropertiesValidator <: BaseJsonValidator {
                             additionalSchema.walk(executionContext, entry, rootNode, instanceLocation.append(pname),
                                 true)
                         }
-                        if (!results.isEmpty()) {
-                            if (let Some(errors) <- errors) {
-                                errors.add(all: results)
-                            } else {
-                                errors = HashSet<ValidationMessage>()
-                            }
-                        }
+                        errors.add(all: results)
                     }
                 }
             }
@@ -184,7 +174,7 @@ public class AdditionalPropertiesValidator <: BaseJsonValidator {
             }
         }
 
-        errors.getOrDefault { => HashSet<ValidationMessage>() }
+        return errors
     }
 
     public func walk(

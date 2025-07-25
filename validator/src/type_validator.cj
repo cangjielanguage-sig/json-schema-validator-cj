@@ -59,7 +59,7 @@ public class TypeValidator <: BaseJsonValidator {
         instanceLocation: JsonNodePath
     ): Set<ValidationMessage> {
         logDebug(executionContext, node, rootNode, instanceLocation)
-        if (node == NULL_NODE) {
+        if (refEq(node, NULL_NODE)) {
             return HashSet<ValidationMessage>()
         }
         if (schemaType == JsonType.UNION) {

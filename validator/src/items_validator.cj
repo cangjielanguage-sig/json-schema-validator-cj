@@ -77,16 +77,14 @@ public class ItemsValidator <: BaseJsonValidator {
                 let parentSchemaNode = parent.getSchemaNode()
                 if (parentSchemaNode.isJsObject()) {
                     let parentObject = parentSchemaNode.asObject()
-                    let addItemNode = parentObject.tryObjectField(PROPERTY_ADDITIONAL_ITEMS)
-                    if (let Some(someParentObject) <- addItemNode && let Some(addItemNodeAsBool) <- someParentObject
-                        .tryAsBool()) {
-                        foundAdditionalItems = addItemNodeAsBool
-                    } else if (let Some(someParentObject) <- addItemNode && let Some(addItemNodeAsObject) <- someParentObject
-                        .tryAsObject()) {
+                    foundAdditionalItemsSchemaNode = parentObject.tryNestedField(PROPERTY_ADDITIONAL_ITEMS)
+                    if (let Some(boolField) <- parentObject.tryBoolField(PROPERTY_ADDITIONAL_ITEMS)) {
+                        foundAdditionalItems = boolField
+                    } else if (let Some(someParentObject) <- parentObject.tryObjectField(PROPERTY_ADDITIONAL_ITEMS)) {
                         foundAdditionalSchema = validationContext.newSchema(
                             parent.getSchemaLocation().append(PROPERTY_ADDITIONAL_ITEMS),
                             parent.getEvaluationPath().append(PROPERTY_ADDITIONAL_ITEMS),
-                            addItemNodeAsObject,
+                            someParentObject,
                             parentSchema
                         )
                     }
@@ -238,11 +236,9 @@ public class ItemsValidator <: BaseJsonValidator {
                 if (let Some(addItems) <- additionalItems && addItems) {
                     isAdditionalItem = true
                 }
-                if (let Some(_) <- additionalSchema) {
-                    isAdditionalItem = true
-                }
 
                 if (let Some(addSchema) <- additionalSchema) {
+                    isAdditionalItem = true
                     // validate against additional item schema
                     let results = addSchema.validate(executionContext, node, rootNode, path)
                     if (!results.isEmpty()) {
@@ -251,20 +247,18 @@ public class ItemsValidator <: BaseJsonValidator {
                 } else if (let Some(addItems) <- additionalItems) {
                     if (!addItems) {
                         // no additional item allowed, return error
-                        if (let Some(additionalItemsSchemaNode) <- additionalItemsSchemaNode) {
-                            let validationMessage = message()
-                                .setInstanceNode(rootNode)
-                                .setInstanceLocation(instanceLocation)
-                                .setType("additionalItems")
-                                .setMessageKey("additionalItems")
-                                .setEvaluationPath(additionalItemsEvaluationPath)
-                                .setSchemaLocation(additionalItemsSchemaLocation)
-                                .setSchemaNode(additionalItemsSchemaNode)
-                                .setFailFast(executionContext.isFailFast())
-                                .setArguments([i.toString()])
-                                .build()
-                            errors.add(validationMessage)
-                        }
+                        let validationMessage = message()
+                            .setInstanceNode(rootNode)
+                            .setInstanceLocation(instanceLocation)
+                            .setType("additionalItems")
+                            .setMessageKey("additionalItems")
+                            .setEvaluationPath(additionalItemsEvaluationPath)
+                            .setSchemaLocation(additionalItemsSchemaLocation)
+                            .setSchemaNode(additionalItemsSchemaNode)
+                            .setFailFast(executionContext.isFailFast())
+                            .setArguments([i.toString()])
+                            .build()
+                        errors.add(validationMessage)
                     }
                 }
             }
@@ -393,7 +387,7 @@ public class ItemsValidator <: BaseJsonValidator {
                         tupleSchema[i],
                         currentNode,
                         rootNode,
-                        instanceLocation.append(i), 
+                        instanceLocation.append(i),
                         shouldValidateSchema,
                         validationMessages,
                         ValidatorTypeCodeValues.ITEMS
@@ -404,7 +398,7 @@ public class ItemsValidator <: BaseJsonValidator {
                         tupleSchema[i],
                         Option<JsonValue>.None,
                         rootNode,
-                        instanceLocation.append(i), 
+                        instanceLocation.append(i),
                         shouldValidateSchema,
                         validationMessages,
                         ValidatorTypeCodeValues.ITEMS
@@ -439,7 +433,7 @@ public class ItemsValidator <: BaseJsonValidator {
                             addSchema,
                             currentNode,
                             rootNode,
-                            instanceLocation.append(i), 
+                            instanceLocation.append(i),
                             shouldValidateSchema,
                             validationMessages,
                             PROPERTY_ADDITIONAL_ITEMS
@@ -453,7 +447,7 @@ public class ItemsValidator <: BaseJsonValidator {
                             addSchema,
                             Option<JsonValue>.None,
                             rootNode,
-                            instanceLocation.append(i), 
+                            instanceLocation.append(i),
                             shouldValidateSchema,
                             validationMessages,
                             PROPERTY_ADDITIONAL_ITEMS

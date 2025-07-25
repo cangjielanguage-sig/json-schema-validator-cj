@@ -142,7 +142,6 @@ abstract class BaseJsonValidator <: ValidationMessageHandler & JsonValidator {
             case PathType.JSON_POINTER => return JSON_POINTER_ROOT
             case PathType.JSON_PATH => return JSON_PATH_ROOT
             case PathType.URI_REFERENCE => return URI_REFERENCE_ROOT
-            case _ => throw JsonSchemaException("Unsupported path type")
         }
     }
 
