@@ -13,45 +13,46 @@ import stdx.encoding.json.JsonValue
  * behavior
  */
 public class TestCaseJson <: ToString {
-    /**
-     * The test case description (Required)
-     */
+    private let fileName: String
     private let description: String
-
-    /**
-     * A valid JSON Schema (one written for the corresponding version directory that
-     * the file sits within). (Required)
-     */
     private let schema: JsonValue
-
-    /**
-     * A set of related tests all using the same schema (Required)
-     */
     private let tests: Array<TestSpecJson>
-
-    /**
-     * Indicates whether this test-case should be executed
-     * <p>
-     * This is an extension of the schema used to describe tests in the
-     * compliance suite
-     * </p>
-     */
     private let disabled: Bool
-
     private var source: ?TestSourceJson = None
 
+    /*
+    * JSON file name where this test case resides.
+    */
+    public func getFileName(): String {
+        fileName
+    }
+
+    /**
+     * Test case description.
+     */
     public func getDescription(): String {
         description
     }
 
+    /**
+     * A valid JSON Schema. One written for the corresponding version directory that the file sits within.
+     */
     public func getSchema(): JsonValue {
         schema
     }
 
+    /**
+     * A set of related tests all using the same schema.
+     */
     public func getTestSpecs(): Array<TestSpecJson> {
         tests
     }
 
+    /**
+     * Indicates whether this test-case should be executed.
+     * This is an extension of the schema used to describe tests
+     * in the compliance suite.
+     */
     public func isDisabled(): Bool {
         disabled
     }
@@ -69,11 +70,13 @@ public class TestCaseJson <: ToString {
     }
 
     public init(
+        fileName: String,
         description: String,
         schema: JsonValue,
         disabled: Bool,
         tests: Array<TestSpecJson>
     ) {
+        this.fileName = fileName
         this.description = description
         this.schema = schema
         this.disabled = disabled

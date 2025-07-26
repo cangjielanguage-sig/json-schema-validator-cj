@@ -8,24 +8,24 @@ import stdx.encoding.json.JsonKind
 import stdx.encoding.json.JsonValue
 
 class TestSourceJsonFactory {
-    public static func load(path: String): TestSourceJson {
-        let jsonText = File.readAllText(path).getOrThrow()
+    public static func load(fileName: String): TestSourceJson {
+        let jsonText = File.readAllText(fileName).getOrThrow()
         let jsonValue = JsonValue.fromStr(jsonText)
-        create(jsonValue, path)
+        create(jsonValue, fileName)
     }
 
-    public static func create(jsonValue: JsonValue, path: String): TestSourceJson {
+    public static func create(jsonValue: JsonValue, fileName: String): TestSourceJson {
         match (jsonValue.kind()) {
             case JsonKind.JsArray =>
                 let testCases = jsonValue.asArray().getItems() |> map {
-                    jv: JsonValue => createTestCase(jv)
+                    jv: JsonValue => createTestCase(fileName, jv)
                 } |> collectArray
-                TestSourceJson(testCases, path)
-            case _ => TestSourceJson([], path)
+                TestSourceJson(testCases, fileName)
+            case _ => TestSourceJson([], fileName)
         }
     }
 
-    private static func createTestCase(jsonValue: JsonValue): TestCaseJson {
+    private static func createTestCase(fileName: String, jsonValue: JsonValue): TestCaseJson {
         let jsonObject = jsonValue.asObject()
         var description = jsonObject.get("description")?.asString().getValue() ?? String.empty
         let schema = jsonObject.get("schema").getOrThrow()
@@ -36,7 +36,7 @@ class TestSourceJsonFactory {
             jv: JsonValue => createTestSpec(jv)
         } |> collectArray
 
-        TestCaseJson(description, schema, disabled, testSpecs)
+        TestCaseJson(fileName, description, schema, disabled, testSpecs)
     }
 
     private static func createTestSpec(jsonValue: JsonValue): TestSpecJson {
