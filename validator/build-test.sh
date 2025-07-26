@@ -34,6 +34,10 @@ coverage_report_directory=$script_home_directory/reports/coverage
 remove_directory "reports/coverage" "coverage report directory"
 create_directory "reports/coverage" "coverage report directory"
 
+coverage_report_with_tests_directory=$script_home_directory/reports/coverage_with_tests
+remove_directory "reports/coverage_with_tests" "coverage report (with tests) directory"
+create_directory "reports/coverage_with_tests" "coverage report (with tests) directory"
+
 project_name=json-schema-validator
 
 echo "Building $project_name..."
@@ -53,8 +57,12 @@ cjpm test --coverage --no-color --no-progress # --verbose
 echo -e "${G}[OK]${N} $project_name test with coverage succeeded"
 
 echo "Generating $project_name coverage report..."
-cjcov --html-details --verbose --output="$coverage_report_directory"
+cjcov --html-details --branches --verbose --exclude=*_test.cj --output="$coverage_report_directory"
 echo -e "${G}[OK]${N} $project_name coverage report generated"
+
+echo "Generating $project_name coverage report (with tests)..."
+cjcov --html-details --branches --verbose --output="$coverage_report_with_tests_directory"
+echo -e "${G}[OK]${N} $project_name coverage report (with tests) generated"
 
 echo ""
 echo -e "${G}[STATUS]${N} $project_name build and tests succeeded"
