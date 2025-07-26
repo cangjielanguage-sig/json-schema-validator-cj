@@ -8,13 +8,15 @@ public struct TestSuiteParam <: ToString {
     let testName: String
     let versionFlag: VersionFlag
     let testDir: String
+    let skipTests: Array<SkipFile>
     let skipFiles: Array<String>
     let skipByDescriptions: Array<String>
 
-    init(testName: String, versionFlag: VersionFlag, testDir: String, skipByFiles!: Array<String> = [], skipByDescriptions!: Array<String> = []) {
+    init(testName: String, versionFlag: VersionFlag, testDir: String, skipTests!: Array<SkipFile> = [], skipByFiles!: Array<String> = [], skipByDescriptions!: Array<String> = []) {
         this.testName = testName
         this.versionFlag = versionFlag
         this.testDir = testDir
+        this.skipTests = skipTests
         this.skipFiles = skipByFiles
         this.skipByDescriptions = skipByDescriptions
     }
@@ -24,3 +26,22 @@ public struct TestSuiteParam <: ToString {
     }
 }
 
+public struct SkipFile {
+    let fileName: String
+    let testCases: Array<SkipTestCase>
+
+    init(fileName: String, testCases: Array<SkipTestCase>) {
+        this.fileName = fileName
+        this.testCases = testCases
+    }
+}
+
+public struct SkipTestCase {
+    let description: String
+    let specDescriptions: Array<String>
+
+    init(description: String, specs!: Array<String> = []) {
+        this.description = description
+        this.specDescriptions = specs
+    }
+}

@@ -24,49 +24,87 @@ public class JsonSchemaSuiteTest <: AbstractJsonSchemaSuiteTest {
                     "Test Suite: Draft 4",
                     VersionFlag.V4,
                     "../test/suite/tests/draft4",
+                    skipTests: [
+                        SkipFile("allOf.json", [SkipTestCase("allOf combined with anyOf, oneOf", specs: ["allOf: true, anyOf: false, oneOf: true"])]),
+                        SkipFile("anyOf.json", [
+                            SkipTestCase("anyOf with base schema", specs: ["both anyOf invalid"]),
+                            SkipTestCase("anyOf complex types", specs: ["neither anyOf valid (complex)"]),
+                            SkipTestCase("nested anyOf, to check validation semantics", specs: ["anything non-null is invalid"])]),
+                        SkipFile("enum.json", [
+                            SkipTestCase("enum with 0 does not match false", specs: ["float zero is valid"]),
+                            SkipTestCase("enum with [0] does not match [false]", specs: ["[0.0] is valid"]),
+                            SkipTestCase("enum with [1] does not match [true]", specs: ["[1.0] is valid"]),
+                            SkipTestCase("enum with 1 does not match true", specs: ["float one is valid"])]),
+                        SkipFile("optional/format/email.json", [
+                            SkipTestCase("validation of e-mail addresses", specs: [
+                                "an invalid e-mail address",
+                                "dot before local part is not valid",
+                                "dot after local part is not valid",
+                                "two subsequent dots inside local part are not valid"])]),
+                        SkipFile("optional/format/ipv4.json", [
+                            SkipTestCase("validation of IP addresses", specs: [
+                                "an IP address with too many components",
+                                "an IP address with out-of-range values",
+                                "an IP address without 4 components",
+                                "an IP address as an integer",
+                                "an IP address as an integer (decimal)",
+                                "invalid leading zeroes, as they are treated as octals",
+                                "invalid non-ASCII '২' (a Bengali 2)",
+                                "netmask is not a part of ipv4 address"])]),
+                        SkipFile("optional/format/date-time.json", [
+                            SkipTestCase("validation of date-time strings", specs: [
+                                "an invalid date-time past leap second, UTC",
+                                "an invalid date-time with leap second on a wrong minute, UTC",
+                                "an invalid date-time with leap second on a wrong hour, UTC",
+                                "an invalid day in date-time string",
+                                "an invalid offset in date-time string",
+                                "an invalid closing Z after time-zone offset",
+                                "an invalid date-time string",
+                                "only RFC3339 not all of ISO 8601 are valid",
+                                "invalid non-padded month dates",
+                                "invalid non-padded day dates",
+                                "invalid non-ASCII '৪' (a Bengali 4) in date portion",
+                                "invalid non-ASCII '৪' (a Bengali 4) in time portion"])]),
+                        SkipFile("optional/format/hostname.json", [
+                            SkipTestCase("validation of host names", specs: [
+                                "a host name starting with an illegal character",
+                                "a host name containing illegal characters",
+                                "a host name with a component too long",
+                                "starts with hyphen",
+                                "ends with hyphen",
+                                "starts with underscore",
+                                "ends with underscore",
+                                "contains underscore",
+                                "exceeds maximum label length"])]),
+                        SkipFile("optional/format/uri.json", [
+                            SkipTestCase("validation of URIs", specs: [
+                                "an invalid protocol-relative URI Reference",
+                                "an invalid relative URI Reference",
+                                "an invalid URI",
+                                "an invalid URI though valid URI reference",
+                                "an invalid URI with spaces",
+                                "an invalid URI with spaces and missing scheme",
+                                "an invalid URI with comma in scheme"])]),
+                        SkipFile("optional/id.json", [
+                            SkipTestCase("id inside an enum is not a real identifier", specs: [
+                                "match $ref to id",
+                                "no match on enum or $ref to id"])]),
+                        SkipFile("optional/uniqueItems.json", [
+                            SkipTestCase("uniqueItems validation", specs: [
+                                "property order of array of objects is ignored",
+                                "objects are non-unique despite key order"])]),
+                        SkipFile("optional/format/ipv6.json", []),
+                        SkipFile("ref.json", []),
+                        SkipFile("refRemote.json", []),
+                        SkipFile("definitions.json", []),
+                        SkipFile("uniqueItems.json", [
+                            SkipTestCase("uniqueItems validation", specs: [
+                                "property order of array of objects is ignored",
+                                "objects are non-unique despite key order"])])
+                    ],
                     skipByFiles: [
                         "test/suite/tests/draft4/optional/bignum.json",
-                        "test/suite/tests/draft4/optional/ecmascript-regex.json",
-                        // Failed tests
-                        "test/suite/tests/draft4/allOf.json",
-                        "test/suite/tests/draft4/anyOf.json",
-                        "test/suite/tests/draft4/dependencies.json",
-                        "test/suite/tests/draft4/enum.json",
-                        "test/suite/tests/draft4/items.json",
-                        "test/suite/tests/draft4/multipleOf.json",
-                        "test/suite/tests/draft4/optional/format/date-time.json",
-                        "test/suite/tests/draft4/optional/format/email.json",
-                        "test/suite/tests/draft4/optional/format/hostname.json",
-                        "test/suite/tests/draft4/optional/format/ipv4.json",
-                        "test/suite/tests/draft4/optional/format/ipv6.json",
-                        "test/suite/tests/draft4/optional/format/uri.json",
-                        "test/suite/tests/draft4/patternProperties.json",
-                        "test/suite/tests/draft4/properties.json",
-                        "test/suite/tests/draft4/ref.json",
-                        "test/suite/tests/draft4/type.json",
-                        "test/suite/tests/draft4/uniqueItems.json",
-                        "test/suite/tests/draft4/default.json",
-                        "test/suite/tests/draft4/definitions.json",
-                        "test/suite/tests/draft4/format.json",
-                        "test/suite/tests/draft4/infinite-loop-detection.json",
-                        "test/suite/tests/draft4/maxItems.json",
-                        "test/suite/tests/draft4/maxLength.json",
-                        "test/suite/tests/draft4/maxProperties.json",
-                        "test/suite/tests/draft4/maximum.json",
-                        "test/suite/tests/draft4/minItems.json",
-                        "test/suite/tests/draft4/minLength.json",
-                        "test/suite/tests/draft4/minProperties.json",
-                        "test/suite/tests/draft4/minimum.json",
-                        "test/suite/tests/draft4/not.json",
-                        "test/suite/tests/draft4/oneOf.json",
-                        "test/suite/tests/draft4/optional/float-overflow.json",
-                        "test/suite/tests/draft4/optional/format/unknown.json",
-                        "test/suite/tests/draft4/optional/id.json",
-                        "test/suite/tests/draft4/optional/non-bmp-regex.json",
-                        "test/suite/tests/draft4/optional/zeroTerminatedFloats.json",
-                        "test/suite/tests/draft4/pattern.json",
-                        "test/suite/tests/draft4/refRemote.json",
-                        "test/suite/tests/draft4/required.json"
+                        "test/suite/tests/draft4/optional/ecmascript-regex.json"
                     ]
                 ),
                 TestSuiteParam(

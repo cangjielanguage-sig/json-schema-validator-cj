@@ -122,6 +122,52 @@ public abstract class AbstractJsonSchemaSuiteTest {
         } |> collectArray
     }
 
+    private static func needToSkipTestCase(testCaseName: String, param: TestSuiteParam, testCase: TestCaseJson, testSpec: TestSpecJson): Bool {
+        for (skipTest in param.skipTests) {
+            let skipFileName = Path(param.testDir.replace("../", ""))
+                .join(skipTest.fileName)
+                .toString()
+            if (testCase.getFileName().endsWith(skipFileName)) {
+                // Test file is in the skip list
+                if (skipTest.testCases.size == 0) {
+                    // Skip the test file completely
+                    LOGGER.debug("Test file is skipped: ${testCaseName}")
+                    return true
+                }
+                for (skipTestCase in skipTest.testCases) {
+                    if (skipTestCase.description == testCase.getDescription()) {
+                        if (skipTestCase.specDescriptions.size == 0) {
+                            // Skip the test case completely
+                            LOGGER.debug("Test case is skipped: ${testCaseName}")
+                            return true
+                        }
+                        for (skipSpecDescriptions in skipTestCase.specDescriptions) {
+                            if (skipSpecDescriptions == testSpec.getDescription()) {
+                                // Skip the test spec
+                                LOGGER.debug("Test spec is skipped: ${testCaseName}")
+                                return true
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        if (testCase.isDisabled()) {
+            LOGGER.debug("TestCase is disabled: ${testCaseName}")
+            return true
+        }
+        if (testSpec.isDisabled()) {
+            LOGGER.debug("TestSpec is disabled: ${testCaseName}")
+            return true
+        }
+        if (needToSkipByDescription(testSpec.getDescription(), param)) {
+            LOGGER.debug("TestSpec is skipped by description: ${testCaseName}")
+            return true
+        }
+
+        return false
+    }
+
     private static func needToSkipByDescription(description: String, param: TestSuiteParam): Bool {
         for (skipDescription in param.skipByDescriptions) {
             if (description.contains(skipDescription)) {
@@ -176,19 +222,11 @@ public abstract class AbstractJsonSchemaSuiteTest {
         let configuration = Configuration()
         let name = "${param.testName} - ${testCase.getSource().getShortPathString()} - testCase(${testCase.getDescription()}) - testSpec(${testSpec.getDescription()})"
 
-        if (testSpec.isDisabled() || testCase.isDisabled() || needToSkipByDescription(testSpec.getDescription(), param)) {
-            if (testCase.isDisabled()) {
-                LOGGER.debug("TestCase is disabled: ${name}")
-            }
-            if (testSpec.isDisabled()) {
-                LOGGER.debug("TestSpec is disabled: ${name}")
-            }
-            if (needToSkipByDescription(testSpec.getDescription(), param)) {
-                LOGGER.debug("TestSpec is skipped by description: ${name}")
-            }
+        if (needToSkipTestCase(name, param, testCase, testSpec)) {
             configuration.set(KeySkip.skip, true) // Make a test case as skipped
             return UnitTestCase.create(name, configuration: configuration) {=> ()}
         }
+
         UnitTestCase.create(name, configuration: configuration) {
             =>
             let configBuilder = SchemaValidatorsConfig.builder()
