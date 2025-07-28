@@ -21,8 +21,8 @@ public class TestCaseJson <: ToString {
     private var source: ?TestSourceJson = None
 
     /*
-    * JSON file name where this test case resides.
-    */
+     * JSON file name where this test case resides.
+     */
     public func getFileName(): String {
         fileName
     }

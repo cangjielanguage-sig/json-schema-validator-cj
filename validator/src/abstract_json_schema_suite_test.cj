@@ -85,7 +85,11 @@ public abstract class AbstractJsonSchemaSuiteTest {
                 }
             }
         }
-        builder
+        builder.beforeAll({
+            => beforeAll()
+        }).afterAll({
+            => afterAll()
+        })
     }
 
     /**
@@ -122,11 +126,15 @@ public abstract class AbstractJsonSchemaSuiteTest {
         } |> collectArray
     }
 
-    private static func needToSkipTestCase(testCaseName: String, param: TestSuiteParam, testCase: TestCaseJson, testSpec: TestSpecJson): Bool {
+    //cjlint-ignore -start !G.FUN.01
+    private static func needToSkipTestCase(
+        testCaseName: String,
+        param: TestSuiteParam,
+        testCase: TestCaseJson,
+        testSpec: TestSpecJson
+    ): Bool {
         for (skipTest in param.skipTests) {
-            let skipFileName = Path(param.testDir.replace("../", ""))
-                .join(skipTest.fileName)
-                .toString()
+            let skipFileName = Path(param.testDir.replace("../", "")).join(skipTest.fileName).toString()
             if (testCase.getFileName().endsWith(skipFileName)) {
                 // Test file is in the skip list
                 if (skipTest.testCases.size == 0) {
@@ -167,6 +175,7 @@ public abstract class AbstractJsonSchemaSuiteTest {
 
         return false
     }
+    //cjlint-ignore -end !G.FUN.01
 
     private static func needToSkipByDescription(description: String, param: TestSuiteParam): Bool {
         for (skipDescription in param.skipByDescriptions) {
@@ -223,7 +232,7 @@ public abstract class AbstractJsonSchemaSuiteTest {
         let name = "${param.testName} - ${testCase.getSource().getShortPathString()} - testCase(${testCase.getDescription()}) - testSpec(${testSpec.getDescription()})"
 
         if (needToSkipTestCase(name, param, testCase, testSpec)) {
-            configuration.set(KeySkip.skip, true) // Make a test case as skipped
+            configuration.set(KeySkip.skip, true) // Mark a test case as skipped
             return UnitTestCase.create(name, configuration: configuration) {=> ()}
         }
 
@@ -279,12 +288,12 @@ public abstract class AbstractJsonSchemaSuiteTest {
             false
         )
         let base = JsonSchemaFactory.getInstance(specVersion)
-        //cjlint-ignore -start !G.OTF.03
+        //cjlint-ignore -start !G.OTH.03
         JsonSchemaFactory
             .builder(base)
             .schemaMappers(
                 SchemaMappers.builder().mapPrefix("https://", "http://").mapPrefix("http://json-schema.org", "resource:"))
             .build()
-        //cjlint-ignore -end !G.OTF.03
+        //cjlint-ignore -end !G.OTH.03
     }
 }
