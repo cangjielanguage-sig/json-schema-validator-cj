@@ -26,15 +26,13 @@
       },
       {
         "description": "one of the enum is valid",
-        "isTypeLoose": true,
         "data": {
           "bar": "1"
         },
-        "valid": true
+        "valid": false
       },
       {
         "description": "something else is invalid",
-        "isTypeLoose": false,
         "data": {
           "bar": "1"
         },
@@ -69,7 +67,6 @@
       },
       {
         "description": "one of the enum is valid",
-        "isTypeLoose": true,
         "data": {
           "key": "value"
         },

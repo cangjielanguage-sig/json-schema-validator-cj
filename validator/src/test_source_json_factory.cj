@@ -6,6 +6,7 @@ import std.collection.map
 import std.fs.File
 import stdx.encoding.json.JsonKind
 import stdx.encoding.json.JsonValue
+import stdx.encoding.json.JsonObject
 
 class TestSourceJsonFactory {
     public static func load(fileName: String): TestSourceJson {
@@ -28,9 +29,13 @@ class TestSourceJsonFactory {
     private static func createTestCase(fileName: String, jsonValue: JsonValue): TestCaseJson {
         let jsonObject = jsonValue.asObject()
         var description = jsonObject.get("description")?.asString().getValue() ?? String.empty
-        let schema = jsonObject.get("schema").getOrThrow()
+        let schema = jsonObject.get("schema") ?? JsonObject()
         let disabled = jsonObject.get("disabled")?.asBool().getValue() ?? false
-        let testSpecValues = jsonObject.get("tests").getOrThrow().asArray().getItems()
+        let testSpecValues = if (let Some(tests) <- jsonObject.get("tests")) {
+            tests.asArray().getItems()
+        } else {
+            ArrayList<JsonValue>()
+        }
 
         let testSpecs = testSpecValues |> map {
             jv: JsonValue => createTestSpec(jv)

@@ -54,7 +54,7 @@ private class JsonFilesHandler <: HttpRequestHandler {
     }
 
     public func handle(httpContext: HttpContext): Unit {
-        if (path.endsWith(".json") || path.startsWith("/draft")) {
+        if (path.endsWith(".json") || path.startsWith("/draft") || path.endsWith("/schema")) {
             if (let Some(body) <- File.readAllText("../test/suite/remotes/${path}")) {
                 httpContext.responseBuilder.header("content-type", "application/json").status(200).body(body)
                 return ()

@@ -77,9 +77,6 @@ public class JsonSchemaResourceTest <: AbstractJsonSchemaSuiteTest {
         "test/resources/draft4/schemaTag.json",
         "test/resources/draft4/subSchemas.json",
         // Failed tests
-        "test/resources/draft4/enumObject.json",
-        "test/resources/draft4/extra/union_type.json",
-        "test/resources/draft4/extra/uuid.json",
         "test/resources/draft4/extra/classpath/schema.json",
         "test/resources/draft4/extra/property.json",
         "test/resources/draft4/idRef.json",

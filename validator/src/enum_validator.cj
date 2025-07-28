@@ -80,6 +80,7 @@ public class EnumValidator <: BaseJsonValidator {
         rootNode: JsonValue,
         instanceLocation: JsonNodePath
     ): Set<ValidationMessage> {
+        logDebug(executionContext, node, rootNode, instanceLocation)
         let result = HashSet<ValidationMessage>()
         let baseJsonNode = BaseJsonNode.create(node)
 
@@ -121,6 +122,7 @@ interface BaseJsonNode <: Hashable & Equatable<BaseJsonNode> {
 
     static func create(jsonValue: JsonValue): BaseJsonNode {
         return match (jsonValue.kind()) {
+            case JsonKind.JsInt => DecimalValueNode(jsonValue.asInt())
             case JsonKind.JsFloat => DecimalValueNode(jsonValue.asFloat())
             case JsonKind.JsArray => ArrayNode(jsonValue.asArray())
             case JsonKind.JsObject => ObjectNode(jsonValue.asObject())
@@ -166,6 +168,10 @@ class DecimalValueNode <: BaseJsonNode {
 
     public init(jsonFloat: JsonFloat) {
         strippedZeroesDecimalValue = getDecimalWithStrippedZeroes(jsonFloat)
+    }
+
+    public init(jsonInt: JsonInt) {
+        strippedZeroesDecimalValue = Decimal(jsonInt.getValue())
     }
 
     public func asText(): String {

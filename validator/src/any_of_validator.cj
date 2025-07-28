@@ -148,8 +148,8 @@ public class AnyOfValidator <: BaseJsonValidator {
                                 return walkErrors
                             }
                         }
-                        allErrors.add(all: walkErrors)
                     }
+                    allErrors.add(all: walkErrors)
                 }
             } finally {
                 // Restore flag
