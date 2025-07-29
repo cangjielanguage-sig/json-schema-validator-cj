@@ -214,7 +214,7 @@ public abstract class AbstractJsonSchemaSuiteTest {
                     executionContext
                         .getExecutionConfig()
                         .setFormatAssertionsEnabled(
-                            path.parent.toString().contains("/format/") || "ecmascript-regex.json" == path.fileName)
+                            path.parent.toString().contains("/format/") || path.toString().contains("/uuid.json") || "ecmascript-regex.json" == path.fileName)
                 }
             )
             if (testSpec.isValid()) {
@@ -291,8 +291,11 @@ public abstract class AbstractJsonSchemaSuiteTest {
         //cjlint-ignore -start !G.OTH.03
         JsonSchemaFactory
             .builder(base)
+            .schemaLoaders(
+                SchemaLoaders.builder().add(LocalhostUriSchemaLoader())
+            )
             .schemaMappers(
-                SchemaMappers.builder().mapPrefix("https://", "http://").mapPrefix("http://json-schema.org", "resource:"))
+                SchemaMappers.builder().mapPrefix("https://", "http://"))
             .build()
         //cjlint-ignore -end !G.OTH.03
     }
