@@ -8,17 +8,27 @@ if %ERRORLEVEL% neq 0 goto ERROR
 call "%~dp0clean.cmd"
 if %ERRORLEVEL% neq 0 goto ERROR
 
-call "%~dp0validator/build-test.cmd"
+rem validator
+call "%~dp0validator/scripts/build-test.cmd"
+if %ERRORLEVEL% neq 0 goto ERROR
+call "%~dp0validator/scripts/lint.cmd"
 if %ERRORLEVEL% neq 0 goto ERROR
 
-rem TODO: implement remaining part of the script
-rem call "%~dp0validator/lint.cmd"
+rem examples\hello-json-schema
+call "%~dp0examples\hello-json-schema\scripts\build-test.cmd"
+if %ERRORLEVEL% neq 0 goto ERROR
+call "%~dp0examples\hello-json-schema\scripts\lint.cmd"
+if %ERRORLEVEL% neq 0 goto ERROR
 
-rem call "%~dp0benchmarks/build-test.cmd"
-rem call "%~dp0benchmarks/lint.cmd"
+rem benchmarks\bench-cangjie 
+call "%~dp0benchmarks\bench-cangjie\scripts\build-test.cmd"
+if %ERRORLEVEL% neq 0 goto ERROR
+call "%~dp0benchmarks\bench-cangjie\scripts\lint.cmd"
+if %ERRORLEVEL% neq 0 goto ERROR
 
-rem call "%~dp0examples/hello-json-schema/build-test.cmd"
-rem call "%~dp0examples/hello-json-schema/lint.cmd"
+rem benchmarks\bench-java
+call "%~dp0benchmarks\bench-java\scripts\build-test.cmd"
+if %ERRORLEVEL% neq 0 goto ERROR
 
 echo.
 echo [STATUS] Pre-commit checks succeeded
