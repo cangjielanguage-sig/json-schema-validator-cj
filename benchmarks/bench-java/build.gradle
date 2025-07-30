@@ -1,0 +1,78 @@
+plugins {
+    id 'java'
+    id 'application'
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation(group: 'com.networknt', name: 'json-schema-validator', version: '1.5.8')
+    
+    testImplementation platform('org.junit:junit-bom:5.9.1')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+}
+
+// Comprehensive compiler optimizations
+compileJava {
+    sourceCompatibility = '11'
+    targetCompatibility = '11'
+    options.debug = false
+    options.debugOptions.debugLevel = "none"
+    options.compilerArgs += [
+        '-g:none',                    // No debug info at all
+        '-O',                         // Enable optimizations (if supported)
+        '-Xlint:none',               // Disable all lint warnings for cleaner output
+        '-nowarn',                   // Suppress all warnings
+        '-parameters'                // Keep parameter names for reflection (minimal overhead)
+    ]
+    // Additional JVM args for compilation process
+    options.forkOptions.jvmArgs += [
+        '-server',                   // Use server VM for compilation
+        '-XX:+UseG1GC',             // Use G1 garbage collector
+        '-Xmx2g',                   // Increase heap for faster compilation
+    ]
+    options.fork = true
+    options.incremental = true
+}
+
+// Optimize test compilation as well
+compileTestJava {
+    options.debug = false
+    options.debugOptions.debugLevel = "none"
+    options.compilerArgs += ['-g:none', '-Xlint:none', '-nowarn']
+}
+
+application {
+    mainClass = 'jsonschemavalidatorbenchmarks.Main'
+    // JVM arguments for runtime optimization
+    applicationDefaultJvmArgs = [
+        '-server',                          // Use server VM for better performance
+        '-XX:+UseG1GC',                    // G1 garbage collector for low latency
+        '-XX:+UseStringDeduplication',     // Reduce memory usage
+        '-XX:+OptimizeStringConcat',       // Optimize string operations
+        '-XX:+UseCompressedOops',          // Compress object pointers (64-bit JVMs)
+        '-XX:+TieredCompilation',          // Enable tiered compilation
+        '-XX:TieredStopAtLevel=4',         // Use C2 compiler for best optimization
+        '-Xms512m',                        // Initial heap size
+        '-Xmx2g'                          // Maximum heap size
+    ]
+}
+
+test {
+    useJUnitPlatform()
+    // Optimize test execution
+    jvmArgs = [
+        '-server',
+        '-XX:+UseG1GC',
+        '-Xmx1g'
+    ]
+}
+
+// Additional Gradle build optimizations
+gradle.projectsEvaluated {
+    tasks.withType(JavaCompile) {
+        options.compilerArgs += ['-Xlint:none', '-nowarn']
+    }
+} 

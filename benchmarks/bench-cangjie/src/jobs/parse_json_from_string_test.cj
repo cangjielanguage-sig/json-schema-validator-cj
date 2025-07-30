@@ -8,6 +8,6 @@ class ParseJsonFromStringTest {
 
     @Bench
     func benchmarkValidate() {
-        job.runIteration()
+        job.runIteration(0)
     }
 }

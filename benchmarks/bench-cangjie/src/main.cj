@@ -3,7 +3,9 @@ package jsonschemavalidatorbenchmarks
 import jsonschemavalidatorbenchmarks.jobs.{
     ParseJsonFromStringJob,
     ParseJsonFromFileJob,
-    InetAddressValidatorJob
+    InetAddressValidatorJob,
+    RegexPatternMatchingJob,
+    SchemaValidationJob
 }
 
 // Benchmarks can be obtained by two different ways.
@@ -27,5 +29,9 @@ main(): Unit {
     runner.printResult("Parse JSON from string", runner.run(ParseJsonFromStringJob(), 10000))
     println("====================")
     runner.printResult("Inet Address Validator", runner.run(InetAddressValidatorJob(), 10000))
+    println("====================")
+    runner.printResult("Regex pattern matching", runner.run(RegexPatternMatchingJob(), 10000))
+    println("====================")
+    runner.printResult("Schema validation", runner.run(SchemaValidationJob(), 10000))
     println("====================")
 }

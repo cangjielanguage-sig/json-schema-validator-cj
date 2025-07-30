@@ -23,10 +23,8 @@ public class InetAddressValidatorJob <: BenchmarkJob {
         "1111:2222:33334444:5555:6666:7777:8888"
     ])
 
-    public override func runIteration(): Unit {
-        let jsonAsText = readAllTextFromFile("./resources/perftest.json")
-        let nodes = getNodes(jsonAsText, "schemas")
-        let nodesCount = nodes.size
+    public override func runIteration(iteration: Int64): Unit {
+        test(ips)
     }
 
     private static func test(ips: ArrayList<String>): Unit {

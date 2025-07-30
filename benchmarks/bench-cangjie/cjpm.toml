@@ -5,14 +5,14 @@
   version = "0.1.0"
   src-dir = "src"
   target-dir = "target"
-  compile-option = "-ldl -Woff all -Woff deprecated --diagnostic-format=noColor"
+  compile-option = "-ldl -Woff all -Woff deprecated --diagnostic-format=noColor -O2 --strip-all"
   override-compile-option = ""
   link-option = ""
   output-type = "executable"
   package-configuration = {}
 
 [dependencies]
-  jsonschemavalidator = { path = "./../validator" }
+  jsonschemavalidator = { path = "./../../validator" }
 
 [target]
   [target.x86_64-unknown-linux-gnu]

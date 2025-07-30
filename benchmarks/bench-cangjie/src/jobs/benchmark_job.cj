@@ -6,5 +6,5 @@ public interface BenchmarkJob {
     * Test initialization is currently suggested to be implemented
     * in the init() constructor of the class that implement this interface.
     */
-    func runIteration(): Unit
+    func runIteration(iteration: Int64): Unit
 }
