@@ -6,3 +6,5 @@ script_home_directory=$(cd -P -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
 cd "$script_home_directory"
 
 ./gradlew clean run
+
+./gradlew clean jmh
