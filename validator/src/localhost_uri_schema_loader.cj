@@ -11,18 +11,19 @@ import stdx.log.getGlobalLogger
  */
 public class LocalhostUriSchemaLoader <: SchemaLoader {
     private static let LOGGER: Logger = getGlobalLogger()
-    private static let HTTP_CLIENT = ClientBuilder()
-        .readTimeout(1 * Duration.second)
-        .build()
+    private static let HTTP_CLIENT = ClientBuilder().readTimeout(1 * Duration.second).build()
 
     /**
      * Load a schema by AbsoluteIri, returning an InputStreamSource (function returning InputStream).
      */
     public override func loadSchema(iri: AbsoluteIri): ?InputStreamSource {
         let uri = AbsoluteIris.toUri(iri)
-        let localUri = uri.replace("https://json-schema.org/", "http://localhost:1234/").replace("http://json-schema.org/", "http://localhost:1234/")
+        let localUri = uri
+            .replace("https://json-schema.org/", "http://localhost:1234/")
+            .replace("http://json-schema.org/", "http://localhost:1234/")
+            .replace("http://example.com/", "http://localhost:1234/")
 
         LOGGER.debug("Trying to load schema from ${uri} -> ${localUri}")
-        return { => HTTP_CLIENT.get(localUri).body }
+        return {=> HTTP_CLIENT.get(localUri).body}
     }
 }
