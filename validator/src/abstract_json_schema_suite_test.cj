@@ -188,7 +188,7 @@ public abstract class AbstractJsonSchemaSuiteTest {
 
     private static func needToSkipByFile(fileName: String, param: TestSuiteParam): Bool {
         for (skipFile in param.skipFiles) {
-            if (fileName.endsWith(skipFile)) {
+            if (fileName.replace("\\", "/").endsWith(skipFile)) { // Replace is a minor hack for Windows to match files properly
                 return true // Skip file
             }
         }
