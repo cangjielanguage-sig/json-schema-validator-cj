@@ -11,27 +11,27 @@ public class CollectorContext {
     /**
      * Map for holding the name and {@link Collector} or a simple Object.
      */
-    private var collectorMap: HashMap<String, Any>
+    private var collectorMap: HashMap<String, CollectorMapValue>
 
     /**
      * Map for holding the name and {@link Collector} class collect method output.
      */
-    private var collectorLoadMap: HashMap<String, Any>
+    private var collectorLoadMap: HashMap<String, CollectorMapValue>
 
     /**
      * Default constructor will use an unsynchronized HashMap to store data. This is
      * suitable if the collector context is not shared with multiple threads.
      */
     public init() {
-        collectorMap = HashMap<String, Any>()
-        collectorLoadMap = HashMap<String, Any>()
+        collectorMap = HashMap<String, CollectorMapValue>()
+        collectorLoadMap = HashMap<String, CollectorMapValue>()
     }
 
     /**
      * Constructor that creates the context using the specified instances to store
      * data.
      */
-    public init(collectorMap: HashMap<String, Any>, collectorLoadMap: HashMap<String, Any>) {
+    public init(collectorMap: HashMap<String, CollectorMapValue>, collectorLoadMap: HashMap<String, CollectorMapValue>) {
         this.collectorMap = collectorMap
         this.collectorLoadMap = collectorLoadMap
     }
@@ -40,14 +40,14 @@ public class CollectorContext {
      * Adds a collector with give name. Preserving this method for backward
      * compatibility.
      */
-    public func add(name: String, collector: Collector<Any>): Unit {
-        collectorMap[name] = collector
+    public func add(name: String, collector: AbstractCollector): Unit {
+        collectorMap[name] = CollectorValue(collector)
     }
 
     /**
      * Adds a collector or a simple object with give name.
      */
-    public func add(name: String, object: Any): Unit {
+    public func add(name: String, object: CollectorMapValue): Unit {
         collectorMap[name] = object
     }
 
@@ -56,7 +56,7 @@ public class CollectorContext {
      * {@link Collector} instances you should wait till the validation is complete
      * to gather all data.
      */
-    public func get(name: String): ?Any {
+    public func get(name: String): ?CollectorMapValue {
         // Check if collector was loaded first
         if (collectorLoadMap.contains(name)) {
             return collectorLoadMap.get(name)
@@ -68,15 +68,15 @@ public class CollectorContext {
     /**
      * Gets the collector map.
      */
-    public func getCollectorMap(): HashMap<String, Any> {
+    public func getCollectorMap(): HashMap<String, CollectorMapValue> {
         return collectorMap
     }
 
     /**
      * Returns all the collected data. Please look into {@link #get(String)} method for more details.
      */
-    public func getAll(): HashMap<String, Any> {
-        let mergedMap = HashMap<String, Any>()
+    public func getAll(): HashMap<String, CollectorMapValue> {
+        let mergedMap = HashMap<String, CollectorMapValue>()
         for ((key, value) in collectorMap) {
             mergedMap[key] = value
         }
@@ -87,21 +87,20 @@ public class CollectorContext {
     }
 
     /**
-     * Combines data with Collector identified by the given name.
-     */
-    public func combineWithCollector(name: String, _data: Any): Unit {
-        if (let Some(obj) <- collectorMap.get(name) && let Some(collector) <- (obj as Collector<Any>)) {
-            collector.combine(_data)
-        }
-    }
-
-    /**
      * Loads data from all collectors.
      */
     public func loadCollectors(): Unit {
         for ((key, value) in collectorMap) {
-            if (let Some(c) <- (value as Collector<Any>)) {
-                collectorLoadMap[key] = c.collect()
+            match (value) {
+                case CollectorMapValue.CollectorValue(c) => collectorLoadMap[key] = c.collect()
+                case CollectorMapValue.ArrayListValue(list) => collectorLoadMap[key] = CollectorMapValue
+                    .ArrayListValue(list)
+                case CollectorMapValue.AtomicInt32Value(count) => collectorLoadMap[key] = CollectorMapValue
+                    .AtomicInt32Value(count)
+                case CollectorMapValue.StringValue(str) => collectorLoadMap[key] = CollectorMapValue.StringValue(str)
+                case CollectorMapValue.ArrayListValueOfWalkEvent(list) => collectorLoadMap[key] = CollectorMapValue
+                    .ArrayListValueOfWalkEvent(list)
+                case _ => ()
             }
         }
     }

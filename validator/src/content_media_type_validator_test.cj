@@ -56,7 +56,7 @@ public class ContentMediaTypeValidatorTest {
         let messages = validator.validate(executionContext, testNode, testNode, JsonNodePath.root(PathType.JSON_POINTER))
 
         @Assert(messages.size > 0) // Should be invalid
-        @Assert(messages.iterator().next().getOrThrow().getMessage(), "/: is not a content media type application/json")
+        @Assert(messages.iterator().next().getOrThrow().getMessage(), ": is not a content media type application/json")
     }
 
     @TestCase

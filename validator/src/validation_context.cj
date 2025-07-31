@@ -11,7 +11,7 @@ public class ValidationContext {
     private let schemaResources: ConcurrentHashMap<String, JsonSchema>
     private let dynamicAnchors: ConcurrentHashMap<String, JsonSchema>
 
-    public init(metaSchema: JsonMetaSchema, jsonSchemaFactory: JsonSchemaFactory, config: SchemaValidatorsConfig) {
+    public init(metaSchema: JsonMetaSchema, jsonSchemaFactory: JsonSchemaFactory, config: ?SchemaValidatorsConfig) {
         this(
             metaSchema,
             jsonSchemaFactory,

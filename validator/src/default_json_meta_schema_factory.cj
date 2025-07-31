@@ -51,12 +51,10 @@ public class DefaultJsonMetaSchemaFactory <: JsonMetaSchemaFactory {
             let result = loadMetaSchemaBuilder(iri, schemaFactory, config).build()
             return result
         } catch (e: InvalidSchemaException) {
-            //TODO(Damir): This is for my troubleshooting, I will remove later!
-            //e.printStackTrace()
+            // e.printStackTrace()
             throw e
         } catch (e: Exception) {
-            //TODO(Damir): This is for my troubleshooting, I will remove later!
-            //e.printStackTrace()
+            // e.printStackTrace()
             let validationMessage = ValidationMessageBuilder()
                 .setMessage("Failed to load meta-schema '{0}'")
                 .setArguments([iri])

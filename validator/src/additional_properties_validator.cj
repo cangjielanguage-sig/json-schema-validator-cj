@@ -127,7 +127,9 @@ public class AdditionalPropertiesValidator <: BaseJsonValidator {
                 if (let Some(propertyNames) <- matchedInstancePropertyNames.value) {
                     propertyNames.add(key)
                 } else {
-                    matchedInstancePropertyNames.value = HashSet<String>()
+                    let newSet = HashSet<String>()
+                    newSet.add(key)
+                    matchedInstancePropertyNames.value = newSet
                 }
                 ()
             }

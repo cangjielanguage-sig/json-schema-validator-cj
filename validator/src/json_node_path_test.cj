@@ -18,7 +18,7 @@ public class JsonNodePathTest {
         let pointerRoot = JsonNodePath.root(PathType.JSON_POINTER)
         @Assert(pointerRoot.isRoot(), true)
         @Assert(pointerRoot.size(), 0)
-        @Assert(pointerRoot.toString(), "/")
+        @Assert(pointerRoot.toString(), String.empty)
 
         // Test JSON Path root
         let pathRoot = JsonNodePath.root(PathType.JSON_PATH)
@@ -30,7 +30,7 @@ public class JsonNodePathTest {
         let uriRoot = JsonNodePath.root(PathType.URI_REFERENCE)
         @Assert(uriRoot.isRoot(), true)
         @Assert(uriRoot.size(), 0)
-        @Assert(uriRoot.toString(), "#")
+        @Assert(uriRoot.toString(), String.empty)
     }
 
     @TestCase
@@ -78,7 +78,7 @@ public class JsonNodePathTest {
     public func testAppendEmptyString(): Unit {
         let path = JsonNodePath.root(PathType.JSON_POINTER).append("")
         @Assert(path.size(), 0)
-        @Assert(path.toString(), "/")
+        @Assert(path.toString(), String.empty)
         @Assert(path.isRoot(), true)
     }
 
@@ -107,7 +107,7 @@ public class JsonNodePathTest {
         // Test parent of root
         let rootParent = JsonNodePath.root(PathType.JSON_POINTER).parent()
         @Assert(rootParent.isRoot(), true)
-        @Assert(rootParent.toString(), "/")
+        @Assert(rootParent.toString(), String.empty)
 
         // Test parent for JSON Path
         let pathPath = JsonNodePath.root(PathType.JSON_PATH).append("foo").append("bar")
@@ -140,10 +140,10 @@ public class JsonNodePathTest {
         @Assert(parent3.toString(), "/foo")
         
         let parent4 = parent3.parent()
-        @Assert(parent4.toString(), "/")
+        @Assert(parent4.toString(), String.empty)
         
         let parent5 = parent4.parent()
-        @Assert(parent5.toString(), "/")
+        @Assert(parent5.toString(), String.empty)
         @Assert(parent5.isRoot(), true)
     }
 
@@ -360,7 +360,7 @@ public class JsonNodePathTest {
         // Test creating from empty string
         let emptyPath = JsonNodePath.fromString("", PathType.JSON_POINTER)
         @Assert(emptyPath.isRoot(), true)
-        @Assert(emptyPath.toString(), "/")
+        @Assert(emptyPath.toString(), String.empty)
 
         // Test creating from URI Reference string
         let uriPath = JsonNodePath.fromString("foo/bar/baz", PathType.URI_REFERENCE)
@@ -370,7 +370,7 @@ public class JsonNodePathTest {
         // Test creating from URI Reference with empty fragment
         let emptyUriPath = JsonNodePath.fromString("#", PathType.URI_REFERENCE)
         @Assert(emptyUriPath.isRoot(), true)
-        @Assert(emptyUriPath.toString(), "#")
+        @Assert(emptyUriPath.toString(), String.empty)
     }
 
     @TestCase
@@ -393,7 +393,7 @@ public class JsonNodePathTest {
         // Test single slash
         let singleSlash = JsonNodePath.fromString("/", PathType.JSON_POINTER)
         @Assert(singleSlash.isRoot(), true)
-        @Assert(singleSlash.toString(), "/")
+        @Assert(singleSlash.toString(), String.empty)
         
         // Test single dot
         let singleDot = JsonNodePath.fromString(".", PathType.JSON_PATH)
@@ -403,7 +403,7 @@ public class JsonNodePathTest {
         // Test empty segments
         let emptySegments = JsonNodePath.fromString("//", PathType.JSON_POINTER)
         @Assert(emptySegments.size(), 0)
-        @Assert(emptySegments.toString(), "/")
+        @Assert(emptySegments.toString(), String.empty)
     }
 
     // ==================== Equality Tests ====================

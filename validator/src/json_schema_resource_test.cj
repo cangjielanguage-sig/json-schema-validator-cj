@@ -1,6 +1,8 @@
 package jsonschemavalidator
 
+import std.unittest.Configuration
 import std.unittest.TestSuite
+import std.unittest.TestPackage
 import std.unittest.testmacro.TestBuilder
 
 @TestBuilder

@@ -5,7 +5,7 @@ import stdx.encoding.url.URL
 import stdx.encoding.url.UrlSyntaxException
 
 public abstract class AbstractRFC3986Format <: Format {
-    private static let VALID: Regex = Regex("([A-Za-z0-9+\\-\\.]*:)?//|[A-Za-z0-9+\\-\\.]+:")
+    private static let VALID: Regex = Regex(#"([A-Za-z0-9+-\.]*:)?\/\/|[A-Za-z0-9+-\.]+:"#)
 
     // cjlint-ignore -start !G.FUN.02
     public func matches(executionContext: ExecutionContext, value: ?String): Bool {
@@ -34,7 +34,7 @@ public abstract class AbstractRFC3986Format <: Format {
      */
     // cjlint-ignore -start !G.FUN.02
     protected func handleException(input: String, e: UrlSyntaxException): Bool {
-        return VALID.matches(input)
+        VALID.matcher(input).fullMatch().isSome()
     }
     // cjlint-ignore -end !G.FUN.02
 }

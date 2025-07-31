@@ -192,7 +192,7 @@ public class ExclusiveMaximumValidatorTest {
         if (let Some(message) <- result.iterator().next()) {
             // Test message content
             let messageText = message.getMessage()
-            @Assert(messageText == "/: must have an exclusive maximum value of 100")
+            @Assert(messageText == ": must have an exclusive maximum value of 100")
 
             // Test message properties
             @Assert((message.getInstanceNode().tryAsInt() ?? 0), invalidValue.getValue())

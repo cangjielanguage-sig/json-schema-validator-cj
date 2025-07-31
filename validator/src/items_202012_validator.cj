@@ -42,19 +42,19 @@ public class ItemsValidator202012 <: BaseJsonValidator {
         super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, validatorKeyword,
             validationContext)
 
-        var currentPrefixCount: Int64 = 0
-        if (let Some(parent) <- parentSchema && let Some(prefixItems) <- parent
+        let prefixItemsNode = parentSchema?
             .getSchemaNode()
-            .tryObjectField("prefixItems")) {
+            .asObject()
+            .get("prefixItems")
+        if (let Some(prefixItemsPresent) <- prefixItemsNode && let Some(prefixItems) <- prefixItemsPresent) {
             if (prefixItems.isJsArray()) {
-                currentPrefixCount = prefixItems.asArray().size()
+                prefixCount = prefixItems.asArray().size()
             } else {
                 throw IllegalArgumentException("The value of 'prefixItems' must be an array of JSON Schema.")
             }
         } else {
-            currentPrefixCount = 0
+            prefixCount = 0
         }
-        prefixCount = currentPrefixCount
 
         if (schemaNode.isJsObject() || schemaNode.isJsBool()) {
             schema = validationContext.newSchema(schemaLocation, evaluationPath, schemaNode, parentSchema)

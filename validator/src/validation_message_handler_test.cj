@@ -26,7 +26,7 @@ class TestKeyword <: Keyword {
     }
     
     public func newValidator(schemaLocation: SchemaLocation, evaluationPath: JsonNodePath, schemaNode: JsonValue,
-            parentSchema: ?JsonSchema, validationContext: ValidationContext): JsonValidator {
+            parentSchema: ?JsonSchema, validationContext: ValidationContext): ?JsonValidator {
         // Return a simple stub validator for testing
         return TestValidator()
     }
@@ -168,7 +168,7 @@ public class ValidationMessageHandlerTest {
     @TestCase
     public func testJsonNodePathCreation(): Unit {
         let path = JsonNodePath.root(PathType.JSON_POINTER)
-        @Assert(path.toString(), "/")
+        @Assert(path.toString(), String.empty)
     }
     
     @TestCase

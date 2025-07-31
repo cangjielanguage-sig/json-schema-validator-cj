@@ -3,7 +3,7 @@ package jsonschemavalidator
 /**
  * Base collector.
  */
-public abstract class AbstractCollector<E> <: Collector<E> {
-    public func combine(_: E): Unit {
+public abstract class AbstractCollector <: Collector {
+    public open func combine(_: CollectorMapValue): Unit {
     }
 }

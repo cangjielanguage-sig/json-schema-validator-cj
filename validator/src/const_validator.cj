@@ -1,8 +1,10 @@
 package jsonschemavalidator
 
 import stdx.encoding.json.JsonValue
+import stdx.encoding.json.JsonKind
 import std.collection.Set
 import std.collection.HashSet
+import std.math.numeric.Decimal
 
 public class ConstValidator <: BaseJsonValidator {
     public static let newInstance: ValidatorFactory = {
@@ -43,20 +45,23 @@ public class ConstValidator <: BaseJsonValidator {
         logDebug(executionContext, node, rootNode, instanceLocation)
         let result = HashSet<ValidationMessage>()
 
-        if (schemaNode.tryAsInt() != node.tryAsInt()) {
+        if (schemaNode.isJsNumber() && node.isJsNumber()) {
+            if (let Some(schemaDecimal) <- schemaNode.tryAsDecimal() && let Some(nodeDecimal) <- node.tryAsDecimal() &&
+                schemaDecimal != nodeDecimal) {
+                result.add(
+                    message()
+                        .setInstanceNode(node)
+                        .setInstanceLocation(instanceLocation)
+                        .setFailFast(executionContext.isFailFast())
+                        .setArguments(schemaNode.toString(), node.toString())
+                        .build())
+            }
+        } else if (schemaNode != node) {
             result.add(
                 message()
                     .setInstanceNode(node)
                     .setInstanceLocation(instanceLocation)
-                    .setFailFast(executionContext.isFailFast())
-                    .setArguments(schemaNode.tryAsInt(), node.tryAsInt())
-                    .build())
-        } else if (schemaNode.toString() != node.toString()) {
-            result.add(
-                message()
-                    .setInstanceNode(node)
-                    .setInstanceLocation(instanceLocation)
-                    .setArguments(schemaNode.tryAsString(), node.tryAsString())
+                    .setArguments(schemaNode.toString(), node.toString())
                     .build())
         }
         return result

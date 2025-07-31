@@ -13,7 +13,7 @@ public class NonValidationKeyword <: AbstractKeyword {
 
     // cjlint-ignore -start !G.ITF.04
     public func newValidator(schemaLocation: SchemaLocation, evaluationPath: JsonNodePath, schemaNode: JsonValue,
-        parentSchema: ?JsonSchema, validationContext: ValidationContext): JsonValidator {
+        parentSchema: ?JsonSchema, validationContext: ValidationContext): ?JsonValidator {
         // cjlint-ignore -end !G.ITF.04
         NonValidationKeywordValidator(schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext, this)
     }

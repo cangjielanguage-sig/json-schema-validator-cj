@@ -1,27 +1,26 @@
 package jsonschemavalidator
 
-import std.collection.HashMap
-import std.collection.Set
 import std.collection.ArrayList
-import std.collection.List
 import std.collection.forEach
+import std.collection.HashMap
+import std.collection.List
+import std.collection.Set
+import std.collection.TreeMap
 
 /**
  * Output Unit Data.
  */
 public class OutputUnitData {
-    private let valid: HashMap<OutputUnitKey, Bool> = HashMap<OutputUnitKey, Bool>()
-    private let errors: HashMap<OutputUnitKey, HashMap<String, ArrayList<String>>> = HashMap<OutputUnitKey, HashMap<String, ArrayList<String>>>()
-    private let annotations: HashMap<OutputUnitKey, HashMap<String, JsonNodeAnnotationValue>> = HashMap<OutputUnitKey, HashMap<String,
-            JsonNodeAnnotationValue>>()
-    private let droppedAnnotations: HashMap<OutputUnitKey, HashMap<String, JsonNodeAnnotationValue>> = HashMap<OutputUnitKey, HashMap<String,
-            JsonNodeAnnotationValue>>()
+    private let valid = HashMap<OutputUnitKey, Bool>()
+    private let errors = HashMap<OutputUnitKey, HashMap<String, AssertionErrorValue>>()
+    private let annotations = HashMap<OutputUnitKey, HashMap<String, JsonNodeAnnotationValue>>()
+    private let droppedAnnotations = HashMap<OutputUnitKey, HashMap<String, JsonNodeAnnotationValue>>()
 
     public func getValid(): HashMap<OutputUnitKey, Bool> {
         valid
     }
 
-    public func getErrors(): HashMap<OutputUnitKey, HashMap<String, ArrayList<String>>> {
+    public func getErrors(): HashMap<OutputUnitKey, HashMap<String, AssertionErrorValue>> {
         errors
     }
 
@@ -33,11 +32,11 @@ public class OutputUnitData {
         droppedAnnotations
     }
 
-    public static func formatAssertion(validationMessage: ValidationMessage): String {
+    public static func formatAssertion(validationMessage: ValidationMessage): AssertionErrorValue {
         formatMessage(validationMessage.getMessage())
     }
 
-    public static func formatMessage(message: String): String {
+    public static func formatMessage(message: String): AssertionErrorValue {
         let index = message.indexOf(':')
         if (let Some(idx) <- index) {
             let length = message.size
@@ -49,9 +48,9 @@ public class OutputUnitData {
                     break
                 }
             }
-            message[currentIndex + 1..]
+            AsString(message[currentIndex + 1..])
         } else {
-            message
+            AsString(message)
         }
     }
 
@@ -59,7 +58,7 @@ public class OutputUnitData {
     public static func from(
         validationMessages: Set<ValidationMessage>,
         executionContext: ExecutionContext,
-        assertionMapper: (ValidationMessage) -> String
+        assertionMapper: (ValidationMessage) -> AssertionErrorValue
     ): OutputUnitData {
         let data = OutputUnitData()
 
@@ -79,20 +78,23 @@ public class OutputUnitData {
                 assertion.getInstanceLocation()
             )
             valid[key] = false
-            let errorMap = errors.get(key).getOrDefault {HashMap<String, ArrayList<String>>()}
-
+            let errorMap = errors.get(key).getOrDefault {HashMap<String, AssertionErrorValue>()}
             if (let Some(assertionType) <- assertion.getType()) {
-                errorMap
-                    .get(assertionType)
-                    .getOrDefault {
-                        =>
-                        let newList = ArrayList<String>()
-                        errorMap[assertionType] = newList
-                        newList
+                if (let Some(value) <- errorMap.get(assertionType)) {
+                    match (value) {
+                        case AsList(value) =>
+                            value.add(assertionMapper(assertion))
+                        case _ =>
+                            let values = ArrayList<AssertionErrorValue>()
+                            values.add(value)
+                            values.add(assertionMapper(assertion))
+                            errorMap[assertionType] = AsList(values)
                     }
-                    .add(assertionMapper(assertion))
-                errors[key] = errorMap
+                } else {
+                    errorMap[assertionType] = assertionMapper(assertion)
+                }
             }
+            errors[key] = errorMap
         }
 
         // Process annotations from execution context
@@ -100,10 +102,10 @@ public class OutputUnitData {
             for (annotation in annotationsList) {
                 if (executionContext.getExecutionConfig().getAnnotationCollectionFilter()(annotation.getKeyword())) {
                     let annotationSchemaLocation = SchemaLocation(annotation.getSchemaLocation().getAbsoluteIri(),
-                        annotation.getSchemaLocation().getJsonPointer())
+                        annotation.getSchemaLocation().getJsonPointer().parent())
 
                     let key = OutputUnitKey(
-                        annotation.getEvaluationPath(),
+                        annotation.getEvaluationPath().parent(),
                         annotationSchemaLocation,
                         annotation.getInstanceLocation()
                     )

@@ -4,6 +4,13 @@ import stdx.encoding.json.ToJson
 import std.unittest.testmacro.Test
 import std.unittest.testmacro.TestCase
 import std.unittest.testmacro.Assert
+import std.unittest.assertEqual
+import std.unittest.fail
+import std.unittest.Configuration
+import std.unittest.TestClass
+import std.unittest.TestPackage
+import std.unittest.TestSuite
+import std.unittest.UnitTestCase
 
 @Test
 public class ValidationMessageTest {
@@ -19,7 +26,6 @@ public class ValidationMessageTest {
             .setSchemaLocation(SchemaLocation.of("https://www.example.com/#defs/definition"))
             .build()
 
-        println(">>>> validationMessage = ${validationMessage}")
         @Assert(
             validationMessage.toJsonString(),
             "{\"message\":\"hello\",\"schemaLocation\":\"https://www.example.com/#defs/definition\"}"

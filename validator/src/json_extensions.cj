@@ -5,10 +5,9 @@ import std.collection.map
 import std.collection.HashMap
 import std.collection.forEach
 import std.convert.Parsable
-
+import std.math.numeric.Decimal
 
 extend JsonKind {
-
     public func toString(): String {
         return match (this) {
             case JsonKind.JsString => "JsString"
@@ -61,6 +60,18 @@ extend Option<JsonValue> {
             }
         }
         return Option<Int64>.None
+    }
+
+    public func tryAsDecimal(): Option<Decimal> {
+        if (let Some(object) <- this) {
+            match (object.kind()) {
+                case JsonKind.JsInt => Decimal(object.asInt().getValue())
+                case JsonKind.JsFloat => Decimal(object.asFloat().getValue())
+                case _ => Option<Decimal>.None
+            }
+        } else {
+            Option<Decimal>.None
+        }
     }
 
     public func tryAsBool(): Option<Bool> {
@@ -124,6 +135,10 @@ extend JsonValue {
 
     public func tryAsInt(): Option<Int64> {
         Option<JsonValue>.Some(this).tryAsInt()
+    }
+
+    public func tryAsDecimal(): Option<Decimal> {
+        Option<JsonValue>.Some(this).tryAsDecimal()
     }
 
     public func castNumericAsInt(): ?Int64 {

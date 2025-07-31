@@ -1,6 +1,8 @@
 package jsonschemavalidator
 
+import std.unittest.Configuration
 import std.unittest.TestSuite
+import std.unittest.TestPackage
 import std.unittest.testmacro.TestBuilder
 
 @TestBuilder
@@ -16,8 +18,21 @@ public class JsonSchemaSuiteExtrasTest <: AbstractJsonSchemaSuiteTest {
     }
 
     protected prop testParams: Array<TestSuiteParam> {
+        //cjlint-ignore -start !G.FUN.01
         get() {
             [
+                TestSuiteParam(
+                    "Test Suite Extras - Draft 2020-12",
+                    VersionFlag.V202012,
+                    "../test/resources/draft2020-12",
+                    skipByFiles: [
+                        // Failed tests
+                        "draft2020-12/issue495.json",
+                        "draft2020-12/issue656.json",
+                        "draft2020-12/invalid-min-max-contains.json",
+                        "prefixItemsException/prefixItemsException.json"
+                    ]
+                ),
                 TestSuiteParam(
                     "Test Suite Extras - Draft 2019-09",
                     VersionFlag.V201909,
@@ -32,18 +47,12 @@ public class JsonSchemaSuiteExtrasTest <: AbstractJsonSchemaSuiteTest {
                     "../test/resources/draft7",
                     skipByFiles: [
                         // Failed tests
-                        "draft7/issue470.json",
-                        "draft7/issue386.json",
-                        "draft7/idRef.json"
-                    ]
+                        "draft7/issue386.json"]
                 ),
                 TestSuiteParam(
                     "Test Suite Extras - Draft 6",
                     VersionFlag.V6,
-                    "../test/resources/draft6",
-                    skipByFiles: [
-                        // Failed tests
-                        "draft6/idRef.json"]
+                    "../test/resources/draft6"
                 ),
                 TestSuiteParam(
                     "Test Suite Extras - Draft 4",
@@ -51,21 +60,13 @@ public class JsonSchemaSuiteExtrasTest <: AbstractJsonSchemaSuiteTest {
                     "../test/resources/draft4",
                     skipByFiles: [
                         "draft4/relativeRefRemote.json",
-                        // These don't have schemas at all..
-                        "uri_mapping/uri-mapping.json",
-                        "uri_mapping/schema-with-ref-mapping.json",
-                        "uri_mapping/invalid-schema-uri.json",
                         // Failed tests
                         "draft4/complex.json",
-                        "draft4/enumObject.json",
-                        "draft4/idRef.json",
-                        "extra/union_type.json",
-                        "extra/uuid.json",
-                        "extra/property.json",
                         "classpath/schema.json"
                     ]
                 )
             ]
         }
+        //cjlint-ignore -end !G.FUN.01
     }
 }

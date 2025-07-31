@@ -1,85 +1,74 @@
 package jsonschemavalidator
 
-import std.collection.HashMap
-import std.collection.Set
 import std.collection.ArrayList
 import std.collection.forEach
+import std.collection.HashMap
+import std.collection.Set
 
 /**
  * ListOutputUnitFormatter.
  */
 public class ListOutputUnitFormatter {
     //cjlint-ignore -start !G.FUN.01
+    //cjlint-ignore -start !G.VAR.02
     public static func format(root: OutputUnit, data: OutputUnitData): OutputUnit {
-        // Process the list
         let valid = data.getValid()
-        valid |>
-            forEach {
-            entry: (OutputUnitKey, Bool) =>
+        let errors = data.getErrors()
+        let annotations = data.getAnnotations()
+        let droppedAnnotations = data.getDroppedAnnotations()
+
+        // Process the list
+        for (entry in valid) {
             let output = OutputUnit()
             let key = entry[0]
-            let isValid = entry[1]
-            output.setValid(isValid)
-            output.setEvaluationPath(key.getEvaluationPath().toString())
-            output.setSchemaLocation(key.getSchemaLocation().toString())
-            output.setInstanceLocation(key.getInstanceLocation().toString())
+            output.setValid(entry[1])
+            if (let Some(ep) <- key.getEvaluationPath()) {
+                output.setEvaluationPath(ep.toString())
+            }
+            if (let Some(sl) <- key.getSchemaLocation()) {
+                output.setSchemaLocation(sl.toString())
+            }
+            if (let Some(il) <- key.getInstanceLocation()) {
+                output.setInstanceLocation(il.toString())
+            }
 
             // Errors
-            let errors = data.getErrors()
-            if (let Some(errorMap) <- errors.get(key)) {
-                if (!errorMap.isEmpty()) {
-                    if (output.getErrors().isNone()) {
-                        output.setErrors(HashMap<String, ArrayList<String>>())
-                    }
-                    if (let Some(outputErrors) <- output.getErrors()) {
-                        errorMap |> forEach {
-                            errorEntry: (String, ArrayList<String>) => outputErrors[errorEntry[0]] = errorEntry[1]
-                        }
-                    }
+            if (let Some(errorMap) <- errors.get(key) && !errorMap.isEmpty()) {
+                if (output.getErrors().isNone()) {
+                    output.setErrors(HashMap<String, AssertionErrorValue>())
+                }
+                for (e in errorMap) {
+                    output.getErrors()?.add(e[0], e[1])
                 }
             }
 
             // Annotations
-            let annotations = data.getAnnotations()
-            if (let Some(annotationsMap) <- annotations.get(key)) {
-                if (!annotationsMap.isEmpty()) {
-                    if (output.getAnnotations().isNone()) {
-                        output.setAnnotations(HashMap<String, JsonNodeAnnotationValue>())
-                    }
-                    if (let Some(outputAnnotations) <- output.getAnnotations()) {
-                        annotationsMap |>
-                            forEach {
-                            annotationEntry: (String, JsonNodeAnnotationValue) => outputAnnotations[annotationEntry[0]] = annotationEntry[1]
-                        }
-                    }
+            if (let Some(annotationsMap) <- annotations.get(key) && !annotationsMap.isEmpty()) {
+                if (output.getAnnotations().isNone()) {
+                    output.setAnnotations(HashMap<String, JsonNodeAnnotationValue>())
+                }
+                for (e in annotationsMap) {
+                    output.getAnnotations()?.add(e[0], e[1])
                 }
             }
 
             // Dropped Annotations
-            let droppedAnnotations = data.getDroppedAnnotations()
-            if (let Some(droppedAnnotationsMap) <- droppedAnnotations.get(key)) {
-                if (!droppedAnnotationsMap.isEmpty()) {
-                    if (output.getDroppedAnnotations().isNone()) {
-                        output.setDroppedAnnotations(HashMap<String, JsonNodeAnnotationValue>())
-                    }
-                    if (let Some(outputDroppedAnnotations) <- output.getDroppedAnnotations()) {
-                        droppedAnnotationsMap |>
-                            forEach {
-                            droppedAnnotationEntry: (String, JsonNodeAnnotationValue) => outputDroppedAnnotations[droppedAnnotationEntry[0]] = droppedAnnotationEntry[1]
-                        }
-                    }
+            if (let Some(droppedAnnotationsMap) <- droppedAnnotations.get(key) && !droppedAnnotationsMap.isEmpty()) {
+                if (output.getDroppedAnnotations().isNone()) {
+                    output.setDroppedAnnotations(HashMap<String, JsonNodeAnnotationValue>())
+                }
+                for (e in droppedAnnotationsMap) {
+                    output.getDroppedAnnotations()?.add(e[0], e[1])
                 }
             }
 
-            root
-                .getDetails()
-                .getOrDefault {
-                    =>
-                    let details = ArrayList<OutputUnit>()
-                    root.setDetails(details)
-                    details
-                }
-                .add(output)
+            if (let Some(details) <- root.getDetails()) {
+                details.add(output)
+            } else {
+                let details = ArrayList<OutputUnit>()
+                details.add(output)
+                root.setDetails(details)
+            }
         }
 
         return root
@@ -89,11 +78,12 @@ public class ListOutputUnitFormatter {
         validationMessages: Set<ValidationMessage>,
         executionContext: ExecutionContext,
         _: ValidationContext,
-        assertionMapper: (ValidationMessage) -> String
+        assertionMapper: (ValidationMessage) -> AssertionErrorValue
     ): OutputUnit {
         let root = OutputUnit()
         root.setValid(validationMessages.isEmpty())
         return format(root, OutputUnitData.from(validationMessages, executionContext, assertionMapper))
     }
+    //cjlint-ignore -end !G.VAR.02
     //cjlint-ignore -end !G.FUN.01
 }

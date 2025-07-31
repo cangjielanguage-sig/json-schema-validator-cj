@@ -185,7 +185,7 @@ public class MinItemsValidatorTest {
         if (let Some(message) <- result.iterator().next()) {
             // Test message content
             let messageText = message.getMessage()
-            @Assert(messageText == "/: must have at least 5 items but found 2")
+            @Assert(messageText == ": must have at least 5 items but found 2")
 
             // Test message properties
             let size = if (let Some(instanceNode) <- message.getInstanceNode()) {
