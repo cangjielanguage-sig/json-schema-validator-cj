@@ -21,7 +21,7 @@ public class Main {
         runner.printResult("Regex pattern matching", runner.run(new RegexPatternMatchingJob(), 10000));
 
         System.out.println("====================");
-        runner.printResult("Schema validation", runner.run(new SchemaValidationJob(), 10000));
+        runner.printResult("Schema validation", runner.run(new SchemaValidationJob(), 5000));
 
         System.out.println("====================");
     }
