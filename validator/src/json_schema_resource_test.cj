@@ -24,6 +24,9 @@ public class JsonSchemaResourceTest <: AbstractJsonSchemaSuiteTest {
                     "Resources: Draft 4",
                     VersionFlag.V4,
                     "../test/resources/draft4",
+                    skipTests: [
+                        SkipFile("complex.json", [SkipTestCase("test on complex schema", specs: ["test on complex schema"])])
+                    ],
                     skipByFiles: draft4SkipFiles
                 ),
                 TestSuiteParam(
@@ -36,18 +39,42 @@ public class JsonSchemaResourceTest <: AbstractJsonSchemaSuiteTest {
                     "Resources: Draft 7",
                     VersionFlag.V7,
                     "../test/resources/draft7",
+                    skipTests: [
+                        SkipFile("issue386.json", [SkipTestCase("issue386", specs: [
+                            "address5",
+                            "invalid through first then"])])
+                    ],
                     skipByFiles: draft7SkipFiles
                 ),
                 TestSuiteParam(
                     "Resources: Draft 2019-09",
                     VersionFlag.V201909,
                     "../test/resources/draft2019-09",
+                    skipTests: [
+                        SkipFile("invalid-min-max-contains.json", [
+                            SkipTestCase("minContains is not a number", specs: ["should fail"]),
+                            SkipTestCase("minContains is not an integer", specs: ["should fail"]),
+                            SkipTestCase("minContains is a negative number", specs: ["should fail"])])
+                    ],
                     skipByFiles: draft201909SkipFiles
                 ),
                 TestSuiteParam(
                     "Resources: Draft 2020-12",
                     VersionFlag.V202012,
                     "../test/resources/draft2020-12",
+                    skipTests: [
+                        SkipFile("invalid-min-max-contains.json", [
+                            SkipTestCase("minContains is not a number", specs: ["should fail"]),
+                            SkipTestCase("minContains is not an integer", specs: ["should fail"]),
+                            SkipTestCase("minContains is a negative number", specs: ["should fail"])]),
+                        SkipFile("issue495.json", [
+                            SkipTestCase("issue495 using ECMA-262", specs: [
+                                "embedded newline",
+                                "leading newline"]),
+                            SkipTestCase("issue495 using Java Pattern", specs: [
+                                "embedded newline",
+                                "leading newline"])])
+                    ],
                     skipByFiles: draft202012SkipFiles
                 )
             ]
@@ -80,16 +107,10 @@ public class JsonSchemaResourceTest <: AbstractJsonSchemaSuiteTest {
         "test/resources/draft4/subSchemas.json",
         // Failed tests
         "test/resources/draft4/extra/classpath/schema.json",
-        "test/resources/draft4/extra/property.json",
-        "test/resources/draft4/idRef.json",
-        "test/resources/draft4/issue425.json",
-        "test/resources/draft4/relativeRefRemote.json",
-        "test/resources/draft4/complex.json"
+        "test/resources/draft4/relativeRefRemote.json"
     ]
     private let draft6SkipFiles: Array<String> = [
-        "test/resources/draft6/schemaTag.json",
-        // Failed tests
-        "test/resources/draft6/idRef.json"
+        "test/resources/draft6/schemaTag.json"
     ]
     private let draft7SkipFiles: Array<String> = [
         "test/resources/draft7/urn/account.schema.json",
@@ -99,36 +120,17 @@ public class JsonSchemaResourceTest <: AbstractJsonSchemaSuiteTest {
         "test/resources/draft7/urn/test.json",
         "test/resources/draft7/urn/urn.schema.json",
         "test/resources/draft7/issue650.json",
-        "test/resources/draft7/schemaTag.json",
-        // Failed tests
-        "test/resources/draft7/issue386.json",
-        "test/resources/draft7/issue470.json",
-        "test/resources/draft7/idRef.json",
-        "test/resources/draft7/issue491.json",
-        "test/resources/draft7/issue516.json",
-        "test/resources/draft7/issue590.json",
-        "test/resources/draft7/issue653.json",
-        "test/resources/draft7/issue678.json"
+        "test/resources/draft7/schemaTag.json"
     ]
     private let draft201909SkipFiles: Array<String> = [
         "test/resources/draft2019-09/issue255.json",
         "test/resources/draft2019-09/issue375.json",
-        "test/resources/draft2019-09/schemaTag.json",
-        // Failed tests
-        "test/resources/draft2019-09/invalid-min-max-contains.json",
-        "test/resources/draft2019-09/dependencies.json",
-        "test/resources/draft2019-09/permissive-duration.json",
-        "test/resources/draft2019-09/properties.json"
+        "test/resources/draft2019-09/schemaTag.json"
     ]
     private let draft202012SkipFiles: Array<String> = [
         "test/resources/draft2020-12/schemaTag.json",
         // Failed tests
-        "test/resources/draft2020-12/invalid-min-max-contains.json",
-        "test/resources/draft2020-12/issue495.json",
         "test/resources/draft2020-12/issue656.json",
-        "test/resources/draft2020-12/issue798.json",
-        "test/resources/draft2020-12/issue782.json",
-        "test/resources/draft2020-12/recursiveRefException/invalidRecursiveReference.json",
         "test/resources/draft2020-12/prefixItemsException/prefixItemsException.json"
     ]
 }
