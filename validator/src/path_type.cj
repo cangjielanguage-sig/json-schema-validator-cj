@@ -27,6 +27,18 @@ public enum PathType <: ToString {
     }
 
     /**
+     * Gets the prefix used for this path type.
+     * @return the prefix
+     */
+    public func getRootToken(): String {
+        match (this) {
+            case JSON_POINTER => return String.empty
+            case JSON_PATH => return "$"
+            case URI_REFERENCE => return String.empty
+        }
+    }
+
+    /**
      * Gets the separator used for this path type.
      * @return the separator
      */
@@ -91,9 +103,9 @@ public enum PathType <: ToString {
      */
     public func getRoot(): String {
         match (this) {
-            case JSON_POINTER => return ""
+            case JSON_POINTER => return String.empty
             case JSON_PATH => return "$" 
-            case URI_REFERENCE => return ""
+            case URI_REFERENCE => return String.empty
         }
     }
 

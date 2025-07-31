@@ -98,7 +98,7 @@ public class FlagOutputFormat <: OutputFormat<OutputFlag> {
  * The List output format.
  */
 public class ListOutputFormat <: OutputFormat<OutputUnit> {
-    private let assertionMapper: (ValidationMessage) -> String
+    private let assertionMapper: (ValidationMessage) -> AssertionErrorValue
 
     public init() {
         assertionMapper = {validationMessage => OutputUnitData.formatAssertion(validationMessage)}
@@ -109,7 +109,7 @@ public class ListOutputFormat <: OutputFormat<OutputUnit> {
      *
      * @param assertionMapper to map the assertion
      */
-    public init(assertionMapper: (ValidationMessage) -> String) {
+    public init(assertionMapper: (ValidationMessage) -> AssertionErrorValue) {
         this.assertionMapper = assertionMapper
     }
 
@@ -136,7 +136,7 @@ public class ListOutputFormat <: OutputFormat<OutputUnit> {
  * The Hierarchical output format.
  */
 public class HierarchicalOutputFormat <: OutputFormat<OutputUnit> {
-    private let assertionMapper: (ValidationMessage) -> String
+    private let assertionMapper: (ValidationMessage) -> AssertionErrorValue
 
     public init() {
         assertionMapper = {validationMessage => OutputUnitData.formatAssertion(validationMessage)}
@@ -147,7 +147,7 @@ public class HierarchicalOutputFormat <: OutputFormat<OutputUnit> {
      *
      * @param assertionMapper to map the assertion
      */
-    public init(assertionMapper: (ValidationMessage) -> String) {
+    public init(assertionMapper: (ValidationMessage) -> AssertionErrorValue) {
         this.assertionMapper = assertionMapper
     }
 

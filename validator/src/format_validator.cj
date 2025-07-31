@@ -36,7 +36,7 @@ public class FormatValidator <: BaseFormatJsonValidator & JsonValidator {
             return JsonNodeAnnotationValue.StringValue(fmt.getName())
         }
         if (schemaNode.isJsString()) {
-            return JsonNodeAnnotationValue.Value(schemaNode)
+            return JsonNodeAnnotationValue.StringValue(schemaNode.asString().getValue())
         }
         return JsonNodeAnnotationValue.Null
     }
@@ -55,10 +55,12 @@ public class FormatValidator <: BaseFormatJsonValidator & JsonValidator {
          * Annotations must be collected even if the format is unknown according to the specification.
          */
         if (collectAnnotations(executionContext)) {
-            putAnnotation(executionContext) {
-                annotationBuilder => annotationBuilder
-                    .setInstanceLocation(instanceLocation)
-                    .setValue(getAnnotationValue())
+            let annotation = getAnnotationValue()
+            match (annotation) {
+                case JsonNodeAnnotationValue.Null => ()
+                case _ => putAnnotation(executionContext) {
+                    annotationBuilder => annotationBuilder.setInstanceLocation(instanceLocation).setValue(annotation)
+                }
             }
         }
 

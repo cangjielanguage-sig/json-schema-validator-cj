@@ -109,9 +109,9 @@ public class JsonMetaSchema <: ToString {
             .formats(blueprint._builder._formats.values())
             .specification(blueprint.getSpecification())
             .vocabularies(vocabularies)
-            .vocabularyFactory(blueprint._builder._vocabularyFactory.getOrThrow())
-            .formatKeywordFactory(blueprint._builder._formatKeywordFactory.getOrThrow())
-            .unknownKeywordFactory(blueprint._builder._unknownKeywordFactory.getOrThrow())
+            .vocabularyFactory(blueprint._builder._vocabularyFactory)
+            .formatKeywordFactory(blueprint._builder._formatKeywordFactory)
+            .unknownKeywordFactory(blueprint._builder._unknownKeywordFactory)
     }
 
     public func getIdKeyword(): String {
@@ -171,42 +171,49 @@ public class JsonMetaSchema <: ToString {
      */
     public func newValidator(validationContext: ValidationContext, schemaLocation: SchemaLocation,
         evaluationPath: JsonNodePath, keywordStr: String, schemaNode: JsonValue, parentSchema: ?JsonSchema): ?JsonValidator {
-        var keyword = this.keywords.get(keywordStr)
+        try {
+            var keyword = this.keywords.get(keywordStr)
 
-        if (keyword.isNone()) {
-            if (let Some(errorMessageKeyword) <- validationContext.getConfig().getErrorMessageKeyword()) {
-                if (keywordStr == errorMessageKeyword) {
+            if (keyword.isNone()) {
+                if (let Some(errorMessageKeyword) <- validationContext.getConfig().getErrorMessageKeyword()) {
+                    if (keywordStr == errorMessageKeyword) {
+                        return Option<JsonValidator>.None
+                    }
+                }
+                if (validationContext.getConfig().isNullableKeywordEnabled() && keywordStr == "nullable") {
+                    return Option<JsonValidator>.None
+                }
+                if (ValidatorTypeCodeValues.DISCRIMINATOR == keywordStr &&
+                    validationContext.getConfig().isDiscriminatorKeywordEnabled()) {
+                    return DiscriminatorValidator.newInstance(
+                        schemaLocation,
+                        evaluationPath,
+                        schemaNode,
+                        parentSchema,
+                        validationContext
+                    )
+                }
+
+                keyword = if (let Some(factory) <- this._builder._unknownKeywordFactory) {
+                    factory.getKeyword(keywordStr, validationContext)
+                } else {
+                    UnknownKeywordFactory.INSTANCE.getKeyword(keywordStr, validationContext)
+                }
+
+                if (keyword.isNone()) {
                     return Option<JsonValidator>.None
                 }
             }
-            if (validationContext.getConfig().isNullableKeywordEnabled() && keywordStr == "nullable") {
-                return Option<JsonValidator>.None
-            }
-            if (ValidatorTypeCodeValues.DISCRIMINATOR == keywordStr &&
-                validationContext.getConfig().isDiscriminatorKeywordEnabled()) {
-                return DiscriminatorValidator.newInstance(
-                    schemaLocation,
-                    evaluationPath,
-                    schemaNode,
-                    parentSchema,
-                    validationContext
-                )
-            }
 
-            keyword = if (let Some(factory) <- this._builder._unknownKeywordFactory) {
-                factory.getKeyword(keywordStr, validationContext)
-            } else {
-                UnknownKeywordFactory.INSTANCE.getKeyword(keywordStr, validationContext)
-            }
-
-            if (keyword.isNone()) {
-                return Option<JsonValidator>.None
-            }
+            return keyword
+                .getOrThrow()
+                .newValidator(schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext)
+        } catch (e: JsonSchemaException) {
+            throw e
+        } catch (e: Exception) {
+            LOGGER.warn("Could not load validator ${keywordStr}")
+            throw JsonSchemaException(e.message)
         }
-
-        return keyword
-            .getOrThrow()
-            .newValidator(schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext)
     }
 
     public func toString(): String {
@@ -270,7 +277,7 @@ public class JsonMetaSchemaBuilder {
      * @param formatKeywordFactory the format keyword factory
      * @return the builder
      */
-    public func formatKeywordFactory(aformatKeywordFactory: FormatKeywordFactory): JsonMetaSchemaBuilder {
+    public func formatKeywordFactory(aformatKeywordFactory: ?FormatKeywordFactory): JsonMetaSchemaBuilder {
         this._formatKeywordFactory = aformatKeywordFactory
         return this;
     }
@@ -281,7 +288,7 @@ public class JsonMetaSchemaBuilder {
      * @param vocabularyFactory the factory
      * @return the builder
      */
-    public func vocabularyFactory(avocabularyFactory: VocabularyFactory): JsonMetaSchemaBuilder {
+    public func vocabularyFactory(avocabularyFactory: ?VocabularyFactory): JsonMetaSchemaBuilder {
         this._vocabularyFactory = avocabularyFactory
         return this;
     }
@@ -292,7 +299,7 @@ public class JsonMetaSchemaBuilder {
      * @param unknownKeywordFactory the factory
      * @return the builder
      */
-    public func unknownKeywordFactory(aunknownKeywordFactory: KeywordFactory): JsonMetaSchemaBuilder {
+    public func unknownKeywordFactory(aunknownKeywordFactory: ?KeywordFactory): JsonMetaSchemaBuilder {
         this._unknownKeywordFactory = aunknownKeywordFactory
         return this;
     }

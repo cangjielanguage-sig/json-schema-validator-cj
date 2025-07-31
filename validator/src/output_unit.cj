@@ -1,8 +1,8 @@
 package jsonschemavalidator
 
 import std.collection.ArrayList
-import std.collection.HashMap
 import std.collection.forEach
+import std.collection.HashMap
 import stdx.encoding.json.ToJson
 import stdx.serialization.serialization.Serializable
 import stdx.serialization.serialization.DataModel
@@ -18,7 +18,7 @@ public class OutputUnit <: ToString & Hashable & Equatable<OutputUnit> & Seriali
     private var instanceLocation: ?String = None
     private var evaluationPath: ?String = None
     private var schemaLocation: ?String = None
-    private var errors: ?HashMap<String, ArrayList<String>> = None
+    private var errors: ?HashMap<String, AssertionErrorValue> = None
     private var annotations: ?HashMap<String, JsonNodeAnnotationValue> = None
     private var droppedAnnotations: ?HashMap<String, JsonNodeAnnotationValue> = None
     private var details: ?ArrayList<OutputUnit> = None
@@ -35,7 +35,7 @@ public class OutputUnit <: ToString & Hashable & Equatable<OutputUnit> & Seriali
         instanceLocation
     }
 
-    public func setInstanceLocation(instanceLocation: String): Unit {
+    public func setInstanceLocation(instanceLocation: ?String): Unit {
         this.instanceLocation = instanceLocation
     }
 
@@ -51,15 +51,15 @@ public class OutputUnit <: ToString & Hashable & Equatable<OutputUnit> & Seriali
         schemaLocation
     }
 
-    public func setSchemaLocation(schemaLocation: String): Unit {
+    public func setSchemaLocation(schemaLocation: ?String): Unit {
         this.schemaLocation = schemaLocation
     }
 
-    public func getErrors(): ?HashMap<String, ArrayList<String>> {
+    public func getErrors(): ?HashMap<String, AssertionErrorValue> {
         errors
     }
 
-    public func setErrors(errors: HashMap<String, ArrayList<String>>): Unit {
+    public func setErrors(errors: HashMap<String, AssertionErrorValue>): Unit {
         this.errors = errors
     }
 
@@ -88,9 +88,9 @@ public class OutputUnit <: ToString & Hashable & Equatable<OutputUnit> & Seriali
     }
 
     public operator func ==(other: OutputUnit): Bool {
-        valid == other.valid && instanceLocation == other.instanceLocation && evaluationPath == other.evaluationPath
-            && schemaLocation == other.schemaLocation && errors == other.errors && annotations == other.annotations
-            && droppedAnnotations == other.droppedAnnotations && details == other.details
+        valid == other.valid && instanceLocation == other.instanceLocation && evaluationPath == other.evaluationPath &&
+            schemaLocation == other.schemaLocation && errors == other.errors && annotations == other.annotations &&
+            droppedAnnotations == other.droppedAnnotations && details == other.details
     }
 
     public func hashCode(): Int64 {
@@ -106,9 +106,9 @@ public class OutputUnit <: ToString & Hashable & Equatable<OutputUnit> & Seriali
         if (let Some(errors) <- errors) {
             errors |>
                 forEach {
-                entry: (String, ArrayList<String>) =>
+                entry: (String, AssertionErrorValue) =>
                 hasherBox.value.write(entry[0].hashCode())
-                entry[1] |> forEach {error => hasherBox.value.write(error.hashCode())}
+                hasherBox.value.write(entry[1].hashCode())
             }
         }
         if (let Some(details) <- details) {
@@ -122,20 +122,26 @@ public class OutputUnit <: ToString & Hashable & Equatable<OutputUnit> & Seriali
     public func serialize(): DataModel {
         let dataModel = DataModelStruct()
         dataModel.add(field<Bool>("valid", valid))
-        dataModel.add(field<String>("evaluationPath", evaluationPath ?? ""))
-        dataModel.add(field<String>("schemaLocation", schemaLocation ?? ""))
-        dataModel.add(field<String>("instanceLocation", instanceLocation ?? ""))
+        if (let Some(ep) <- evaluationPath) {
+            dataModel.add(field<String>("evaluationPath", ep))
+        }
+        if (let Some(sl) <- schemaLocation) {
+            dataModel.add(field<String>("schemaLocation", sl))
+        }
+        if (let Some(il) <- instanceLocation) {
+            dataModel.add(field<String>("instanceLocation", il))
+        }
         if (let Some(errors) <- errors) {
             dataModel.add(Field("errors", errors.serialize()))
         }
-        if (let Some(annotations) <- annotations) {
-            dataModel.add(Field("annotations", annotations.serialize()))
+        if (let Some(a) <- annotations) {
+            dataModel.add(Field("annotations", a.serialize()))
         }
-        if (let Some(droppedAnnotations) <- droppedAnnotations) {
-            dataModel.add(Field("droppedAnnotations", droppedAnnotations.serialize()))
+        if (let Some(da) <- droppedAnnotations) {
+            dataModel.add(Field("droppedAnnotations", da.serialize()))
         }
-        if (let Some(details) <- details) {
-            dataModel.add(Field("details", details.serialize()))
+        if (let Some(d) <- details) {
+            dataModel.add(Field("details", d.serialize()))
         }
 
         dataModel
@@ -160,7 +166,7 @@ public class OutputUnit <: ToString & Hashable & Equatable<OutputUnit> & Seriali
 
     public func toString(): String {
         try {
-            serialize().toJson().toJsonString()
+            serialize().toJson().toString()
         } catch (e: Exception) {
             "OutputUnit [valid=${valid}, evaluationPath=${evaluationPath}, schemaLocation=${schemaLocation}, instanceLocation=${instanceLocation}, errors=${errors?.toString()}, annotations=${annotations?.toString()}, droppedAnnotations=${droppedAnnotations?.toString()}, details=${details?.toString()}]"
         }

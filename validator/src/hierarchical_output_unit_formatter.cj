@@ -2,11 +2,9 @@ package jsonschemavalidator
 
 import std.collection.ArrayList
 import std.collection.ArrayDeque
-import std.collection.List
 import std.collection.HashMap
 import std.collection.HashSet
 import std.collection.Set
-import std.collection.forEach
 
 /**
  * HierarchicalOutputUnitFormatter.
@@ -20,65 +18,96 @@ public class HierarchicalOutputUnitFormatter {
         let droppedAnnotations = data.getDroppedAnnotations()
 
         // Evaluation path to output unit
-        let index: HashMap<JsonNodePath, HashMap<JsonNodePath, OutputUnit>> = HashMap<JsonNodePath, HashMap<JsonNodePath,
-                OutputUnit>>()
-        let r: HashMap<JsonNodePath, OutputUnit> = HashMap<JsonNodePath, OutputUnit>()
+        let index = HashMap<JsonNodePath, HashMap<JsonNodePath, OutputUnit>>()
+        let r = HashMap<JsonNodePath, OutputUnit>()
         r[rootPath] = root
         index[rootPath] = r
 
         // Get all the evaluation paths with data
         // This is a map of evaluation path to instance location
-        let keys: HashMap<JsonNodePath, HashSet<JsonNodePath>> = HashMap<JsonNodePath, HashSet<JsonNodePath>>()
+        let keys = HashMap<JsonNodePath, HashSet<JsonNodePath>>()
 
-        // Collect instance locations
-        errors |>
-            forEach {
-            entry: (OutputUnitKey, HashMap<String, ArrayList<String>>) => collectInstanceLocations(entry[0], keys)
+        for ((key, _) in errors) {
+            collectInstanceLocations(key, keys)
         }
-        annotations |>
-            forEach {e: (OutputUnitKey, HashMap<String, JsonNodeAnnotationValue>) => collectInstanceLocations(e[0], keys)}
-        droppedAnnotations |>
-            forEach {e: (OutputUnitKey, HashMap<String, JsonNodeAnnotationValue>) => collectInstanceLocations(e[0], keys)}
+        for ((key, _) in annotations) {
+            collectInstanceLocations(key, keys)
+        }
+        for ((key, _) in droppedAnnotations) {
+            collectInstanceLocations(key, keys)
+        }
 
         // Build index for all keys
-        errors |> forEach {e: (OutputUnitKey, HashMap<String, ArrayList<String>>) => buildIndex(e[0], index, keys, root)}
-        annotations |>
-            forEach {e: (OutputUnitKey, HashMap<String, JsonNodeAnnotationValue>) => buildIndex(e[0], index, keys, root)}
-        droppedAnnotations |>
-            forEach {e: (OutputUnitKey, HashMap<String, JsonNodeAnnotationValue>) => buildIndex(e[0], index, keys, root)}
+        for ((key, _) in errors) {
+            buildIndex(key, index, keys, root)
+        }
+        for ((key, _) in annotations) {
+            buildIndex(key, index, keys, root)
+        }
+        for ((key, _) in droppedAnnotations) {
+            buildIndex(key, index, keys, root)
+        }
 
         // Process all the data
-        errors |>
-            forEach {
-            entry: (OutputUnitKey, HashMap<String, ArrayList<String>>) =>
-            let key = entry[0]
-            let errorMap = entry[1]
+        for ((key, errorValue) in errors) {
             if (let Some(evaluationPath) <- key.getEvaluationPath() && let Some(instanceLocation) <- key
                 .getInstanceLocation()) {
                 if (let Some(v1) <- index.get(evaluationPath) && let Some(unit) <- v1.get(instanceLocation)) {
-                    unit.setInstanceLocation(instanceLocation.toString())
-                    unit.setSchemaLocation(key.getSchemaLocation()?.toString() ?? "")
+                    unit.setInstanceLocation(key.getInstanceLocation()?.toString())
+                    unit.setSchemaLocation(key.getSchemaLocation()?.toString())
                     unit.setValid(false)
-                    unit.setErrors(errorMap)
+                    unit.setErrors(errorValue)
                 }
             }
         }
 
-        processAnnotationMap(annotations, index, valid) {
-            unit, annotationData => unit.setAnnotations(annotationData)
+        for ((key, annotationValue) in annotations) {
+            if (let Some(evaluationPath) <- key.getEvaluationPath() && let Some(instanceLocation) <- key.getInstanceLocation()) {
+                if (let Some(v1) <- index.get(evaluationPath) && let Some(unit) <- v1.get(instanceLocation)) {
+                    let instanceLocationStr = instanceLocation.toString()
+                    let schemaLocationStr = key.getSchemaLocation()?.toString()
+
+                    if (unit.getInstanceLocation().isSome() && unit.getInstanceLocation() != instanceLocationStr) {
+                        throw IllegalArgumentException()
+                    }
+                    if (unit.getSchemaLocation().isSome() && unit.getSchemaLocation() != schemaLocationStr) {
+                        throw IllegalArgumentException()
+                    }
+
+                    unit.setInstanceLocation(instanceLocationStr)
+                    unit.setSchemaLocation(schemaLocationStr)
+                    unit.setAnnotations(annotationValue)
+                    unit.setValid(valid.get(key).getOrDefault {=> false})
+                }
+            }
         }
 
-        processAnnotationMap(droppedAnnotations, index, valid) {
-            unit, annotationData => unit.setDroppedAnnotations(annotationData)
+        for ((key, droppedAnnotationValue) in droppedAnnotations) {
+            if (let Some(evaluationPath) <- key.getEvaluationPath() && let Some(instanceLocation) <- key.getInstanceLocation()) {
+                if (let Some(v1) <- index.get(evaluationPath) && let Some(unit) <- v1.get(instanceLocation)) {
+                    let instanceLocationStr = instanceLocation.toString()
+                    let schemaLocationStr = key.getSchemaLocation()?.toString()
+
+                    if (unit.getInstanceLocation().isSome() && unit.getInstanceLocation() != instanceLocationStr) {
+                        throw IllegalArgumentException()
+                    }
+                    if (unit.getSchemaLocation().isSome() && unit.getSchemaLocation() != schemaLocationStr) {
+                        throw IllegalArgumentException()
+                    }
+
+                    unit.setInstanceLocation(instanceLocationStr)
+                    unit.setSchemaLocation(schemaLocationStr)
+                    unit.setDroppedAnnotations(droppedAnnotationValue)
+                    unit.setValid(valid.get(key).getOrDefault {=> false})
+                }
+            }
         }
 
         return root
     }
 
     private static func collectInstanceLocations(key: OutputUnitKey, keys: HashMap<JsonNodePath, HashSet<JsonNodePath>>): Unit {
-        let evaluationPath = key.getEvaluationPath()
-        let instanceLocation = key.getInstanceLocation()
-        if (let Some(evaluationPath) <- evaluationPath && let Some(instanceLocation) <- instanceLocation) {
+        if (let Some(evaluationPath) <- key.getEvaluationPath() && let Some(instanceLocation) <- key.getInstanceLocation()) {
             let existing = keys.get(evaluationPath).getOrDefault {=> HashSet<JsonNodePath>()}
             existing.add(instanceLocation)
             keys[evaluationPath] = existing
@@ -90,7 +119,7 @@ public class HierarchicalOutputUnitFormatter {
         validationMessages: Set<ValidationMessage>,
         executionContext: ExecutionContext,
         validationContext: ValidationContext,
-        assertionMapper: (ValidationMessage) -> String
+        assertionMapper: (ValidationMessage) -> AssertionErrorValue
     ): OutputUnit {
         let root = OutputUnit()
         root.setValid(validationMessages.isEmpty())
@@ -101,43 +130,6 @@ public class HierarchicalOutputUnitFormatter {
         let data = OutputUnitData.from(validationMessages, executionContext, assertionMapper)
 
         return format(root, data, JsonNodePath.root(validationContext.getConfig().getPathType()))
-    }
-
-    private static func processAnnotationMap(
-        annotationMap: HashMap<OutputUnitKey, HashMap<String, JsonNodeAnnotationValue>>,
-        index: HashMap<JsonNodePath, HashMap<JsonNodePath, OutputUnit>>,
-        valid: HashMap<OutputUnitKey, Bool>,
-        setter: (OutputUnit, HashMap<String, JsonNodeAnnotationValue>) -> Unit
-    ): Unit {
-        annotationMap |>
-            forEach {
-            entry: (OutputUnitKey, HashMap<String, JsonNodeAnnotationValue>) =>
-            let key = entry[0]
-            let annotationData = entry[1]
-            if (let Some(evaluationPath) <- key.getEvaluationPath() && let Some(instanceLocation) <- key
-                .getInstanceLocation()) {
-                if (let Some(v1) <- index.get(evaluationPath) && let Some(unit) <- v1.get(instanceLocation)) {
-                    let instanceLocationStr = instanceLocation.toString()
-                    let schemaLocationStr = key.getSchemaLocation()?.toString() ?? ""
-
-                    if (let Some(existingInstanceLocation) <- unit.getInstanceLocation()) {
-                        if (existingInstanceLocation != instanceLocationStr) {
-                            throw IllegalArgumentException("Instance location mismatch")
-                        }
-                    }
-                    if (let Some(existingSchemaLocation) <- unit.getSchemaLocation()) {
-                        if (existingSchemaLocation != schemaLocationStr) {
-                            throw IllegalArgumentException("Schema location mismatch")
-                        }
-                    }
-
-                    unit.setInstanceLocation(instanceLocationStr)
-                    unit.setSchemaLocation(schemaLocationStr)
-                    setter(unit, annotationData)
-                    unit.setValid(valid.get(key).getOrDefault {=> false})
-                }
-            }
-        }
     }
 
     /**
@@ -160,13 +152,12 @@ public class HierarchicalOutputUnitFormatter {
                 return
             }
         } else {
-            // If evaluationPath is None, we can't process this key
             return
         }
 
         // Ensure the path is created
         var path: ?JsonNodePath = key.getEvaluationPath()
-        let stack: ArrayDeque<JsonNodePath> = ArrayDeque<JsonNodePath>()
+        let stack = ArrayDeque<JsonNodePath>()
 
         while (let Some(currentPath) <- path && currentPath.size() > 0) {
             stack.addFirst(currentPath)
@@ -176,17 +167,16 @@ public class HierarchicalOutputUnitFormatter {
         var parent = root
         while (!stack.isEmpty()) {
             if (let Some(current) <- stack.removeFirst()) {
-                // If index doesn't contain this path but keys does, create children
-                if (index.get(current).isNone()) {
+                if (!index.get(current).isSome() && keys.get(current).isSome()) {
+                    // the index doesn't contain this path but this is a path with data
                     if (let Some(instanceLocations) <- keys.get(current)) {
-                        // the index doesn't contain this path but this is a path with data
                         for (instanceLocation in instanceLocations) {
                             let child = OutputUnit()
                             child.setValid(true)
                             child.setEvaluationPath(current.toString())
                             child.setInstanceLocation(instanceLocation.toString())
 
-                            let currentMap = index.get(current).getOrDefault() {HashMap<JsonNodePath, OutputUnit>()}
+                            let currentMap = index.get(current).getOrDefault {=> HashMap<JsonNodePath, OutputUnit>()}
                             currentMap[instanceLocation] = child
                             index[current] = currentMap
 
@@ -204,8 +194,8 @@ public class HierarchicalOutputUnitFormatter {
                 // If exists in the index this is the new parent
                 // Otherwise this is an evaluation path with no data and hence should be skipped
                 // InstanceLocation to OutputUnit
-                if (let Some(resultMap) <- index.get(current)) {
-                    for ((instanceLoc, unit) in resultMap) {
+                if (let Some(result) <- index.get(current)) {
+                    for ((instanceLoc, unit) in result) {
                         if (let Some(instanceLocation) <- key.getInstanceLocation()) {
                             if (instanceLocation.startsWith(instanceLoc)) {
                                 parent = unit

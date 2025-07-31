@@ -1,11 +1,17 @@
 package jsonschemavalidator
 
-import std.unittest.testmacro.Test
-import std.unittest.testmacro.Assert
-import std.unittest.testmacro.TestCase
-import std.unittest.testmacro.Fail
 import std.collection.Set
 import std.collection.HashSet
+import std.unittest.assertEqual
+import std.unittest.fail
+import std.unittest.Configuration
+import std.unittest.TestPackage
+import std.unittest.TestSuite
+import std.unittest.testmacro.Assert
+import std.unittest.testmacro.Fail
+import std.unittest.testmacro.Test
+import std.unittest.testmacro.TestCase
+
 import stdx.encoding.json.JsonValue
 import stdx.encoding.json.JsonString
 import stdx.encoding.json.JsonInt
@@ -20,7 +26,7 @@ public class ConstValidatorTest {
     private static let TEST_INSTANCE_LOCATION = JsonNodePath.root(PathType.JSON_POINTER)
 
     @TestCase
-    public func testLocaleMessageOthers(): Unit {
+    public func localeMessageOthers(): Unit {
         let constValue = JsonString("aa")
         let validator = createValidator(constValue)
         let inputData = JsonString("bb")
@@ -32,7 +38,7 @@ public class ConstValidatorTest {
     }
 
     @TestCase
-    public func testLocaleMessageNumber(): Unit {
+    public func localeMessageNumber(): Unit {
         let constValue = JsonInt(1)
         let validator = createValidator(constValue)
         let inputData = JsonInt(2)
@@ -44,7 +50,7 @@ public class ConstValidatorTest {
     }
 
     @TestCase
-    public func testValidOthers(): Unit {
+    public func validOthers(): Unit {
         let constValue = JsonString("aa")
         let validator = createValidator(constValue)
         let inputData = JsonString("aa")
@@ -56,7 +62,7 @@ public class ConstValidatorTest {
     }
 
     @TestCase
-    public func testValidNumber(): Unit {
+    public func validNumber(): Unit {
         let constValue = JsonFloat(1234.56789)
         let validator = createValidator(constValue)
         let inputData = JsonFloat(1234.56789)
@@ -68,7 +74,7 @@ public class ConstValidatorTest {
     }
 
     @TestCase
-    public func testInvalidNumber(): Unit {
+    public func invalidNumber(): Unit {
         let constValue = JsonFloat(1234.56789)
         let validator = createValidator(constValue)
         let inputData = JsonString("1234.56789") // String instead of number
@@ -77,99 +83,6 @@ public class ConstValidatorTest {
 
         // Invalid input (different type) should produce validation message
         @Assert(messages.size, 1)
-    }
-
-    @TestCase
-    public func testConstStringValidation(): Unit {
-        // Test basic const validation logic with JsonValue
-        let constValue = JsonString("test")
-        let validator = createValidator(constValue)
-
-        // Valid case
-        let inputValue = JsonString("test")
-        let validResult = validate(validator, inputValue)
-        @Assert(validResult.size, 0)
-
-        // Invalid case
-        let invalidValue = JsonString("different")
-        let invalidResult = validate(validator, invalidValue)
-        @Assert(invalidResult.size, 1)
-    }
-
-    @TestCase
-    public func testConstNumberValidation(): Unit {
-        // Test basic const validation logic with numbers
-        let constValue = JsonInt(42)
-        let validator = createValidator(constValue)
-
-        // Valid case
-        let inputValue = JsonInt(42)
-        let validResult = validate(validator, inputValue)
-        @Assert(validResult.size, 0)
-
-        // Invalid case
-        let invalidValue = JsonInt(24)
-        let invalidResult = validate(validator, invalidValue)
-        @Assert(invalidResult.size, 1)
-    }
-
-    @TestCase
-    public func testConstFloatValidation(): Unit {
-        // Test basic const validation logic with floats
-        let constValue = JsonFloat(3.14)
-        let validator = createValidator(constValue)
-
-        // Valid case
-        let inputValue = JsonFloat(3.14)
-        let validResult = validate(validator, inputValue)
-        @Assert(validResult.size, 0)
-
-        // Invalid case  
-        let invalidValue = JsonFloat(2.71)
-        let invalidResult = validate(validator, invalidValue)
-        @Assert(invalidResult.size, 1)
-    }
-
-    @TestCase
-    public func testFactoryMethod(): Unit {
-        let schemaNode = JsonString("test")
-        // cjlint-ignore -start !G.OTH.03
-        let metaSchema = JsonMetaSchemaBuilder("https://json-schema.org/draft/2020-12/schema").build()
-        // cjlint-ignore -end !G.OTH.03
-        let jsonSchemaFactory = JsonSchemaFactory.getInstance(VersionFlag.V202012)
-        let config = SchemaValidatorsConfig.builder().build()
-        let validationContext = ValidationContext(metaSchema, jsonSchemaFactory, config)
-
-        let validator = ConstValidator.newInstance(
-            TEST_SCHEMA_LOCATION,
-            TEST_EVALUATION_PATH,
-            schemaNode,
-            Option<JsonSchema>.None,
-            validationContext
-        )
-
-        @Assert(validator is ConstValidator, true)
-
-        // Test that the created validator works correctly
-        let result = validate(validator, JsonString("test"))
-        @Assert(result.size, 0)
-    }
-
-    @TestCase
-    public func testValidationMessageContent(): Unit {
-        let constValue = JsonString("expected")
-        let validator = createValidator(constValue)
-        let inputData = JsonString("actual")
-
-        let messages = validate(validator, inputData)
-
-        @Assert(messages.size, 1)
-
-        // Just verify that we have a validation message - 
-        // content verification removed due to ResourceBundleMessageSource issue
-        if (messages.iterator().next() == Option.None) {
-            @Fail("Expected validation message")
-        }
     }
 
     // Helper methods

@@ -1,6 +1,5 @@
 package jsonschemavalidator
 
-import std.collection.concurrent.ConcurrentHashMap
 import stdx.log.Logger
 import stdx.log.getGlobalLogger
 

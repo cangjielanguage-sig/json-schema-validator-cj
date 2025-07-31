@@ -270,6 +270,40 @@ public class JsonSchema <: BaseJsonValidator & ToString {
             })
     }
 
+    public func validate(
+        input: String,
+        inputFormat: InputFormat,
+        executionCustomizer: (ExecutionContext) -> Unit
+    ): Set<ValidationMessage> {
+        validate(createExecutionContext(), deserialize(input, inputFormat), OutputFormats.DEFAULT,
+            {
+                executionContext: ExecutionContext, validatioinContext: ValidationContext => executionCustomizer(
+                    executionContext)
+            })
+    }
+
+    public func validate(
+        input: String,
+        inputFormat: InputFormat
+    ): Set<ValidationMessage> {
+        validate(deserialize(input, inputFormat), OutputFormats.DEFAULT)
+    }
+
+    public func validate<T>(
+        jsonValue: JsonValue,
+        outputFormat: OutputFormat<T>
+    ): T {
+        validate(jsonValue, outputFormat, Option<(ExecutionContext, ValidationContext) -> Unit>.None)
+    }
+
+    public func validate<T>(
+        jsonValue: JsonValue,
+        outputFormat: OutputFormat<T>,
+        executionContextCustomizer: ?((ExecutionContext, ValidationContext) -> Unit)
+    ): T {
+        validate(createExecutionContext(), jsonValue, outputFormat, executionContextCustomizer)
+    }
+
     public func validate<T>(
         executionContext: ExecutionContext,
         jsonNode: JsonValue,
@@ -349,27 +383,6 @@ public class JsonSchema <: BaseJsonValidator & ToString {
 
     public func getId(): ?String {
         return this.id
-    }
-
-    /**
-     * Validate JSON string and return ValidationResult with CollectorContext
-     */
-    // cjlint-ignore -start !G.FUN.02
-    public func validateAndCollect(jsonString: String): ValidationResult {
-        // cjlint-ignore -end !G.FUN.02
-
-        // Simplified implementation for testing
-        let collectorContext = CollectorContext()
-
-        // Simulate adding validation results to collector context
-        let contextValues = ArrayList<String>()
-        contextValues.add("actual_value_added_to_context1")
-        contextValues.add("actual_value_added_to_context2")
-        collectorContext.add("sampleCollector", contextValues)
-
-        let executionContext = ExecutionContext(ExecutionConfig(), collectorContext)
-
-        return ValidationResult(HashSet<ValidationMessage>(), executionContext)
     }
 
     /**

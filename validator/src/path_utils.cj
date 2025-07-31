@@ -18,15 +18,19 @@ public class PathUtils {
      * @return the formatted path
      */
     public static func formatPath(pathType: PathType, segments: List<String>): String {
-        let result = StringBuilder(pathType.getPrefix())
+        let result = StringBuilder(pathType.getRootToken())
         var idx = 0
         for (segment in segments) {
             if (isNumeric(segment)) {
                 result.append(pathType.getArrayStart())
                 result.append(segment)
-                result.append(pathType.getArrayEnd())
+                if (pathType == PathType.JSON_PATH) {
+                    result.append(pathType.getArrayEnd())
+                } 
             } else {
-                if (idx > 0 || pathType.getSeparator() == ".") {
+                if (idx == 0 && pathType != PathType.JSON_PATH) {
+                    result.append(pathType.getPrefix())
+                } else {
                     result.append(pathType.getSeparator())
                 }
                 result.append(escapeSegment(pathType, segment))

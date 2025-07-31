@@ -62,7 +62,7 @@ public class PathUtilsTest {
         // Test empty segments
         let emptySegments = ArrayList<String>()
         let emptyFormatted = PathUtils.formatPath(PathType.JSON_POINTER, emptySegments)
-        @Assert(emptyFormatted, "/")
+        @Assert(emptyFormatted, String.empty)
     }
 
     @TestCase

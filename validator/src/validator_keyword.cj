@@ -57,7 +57,7 @@ public class ValidatorKeyword <: Keyword {
         schemaNode: JsonValue,
         parentSchema: ?JsonSchema,
         validationContext: ValidationContext
-    ): JsonValidator {
+    ): ?JsonValidator {
         return validatorFactory(schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext)
     }
 }

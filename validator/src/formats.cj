@@ -33,6 +33,7 @@ public class Formats {
         DEFAULT.add(IdnHostnameFormat())
         DEFAULT.add(IriFormat())
         DEFAULT.add(IriReferenceFormat())
+        DEFAULT.add(IPv6Format())
         DEFAULT.add(RegexFormat())
         DEFAULT.add(TimeFormat())
         DEFAULT.add(UriFormat())

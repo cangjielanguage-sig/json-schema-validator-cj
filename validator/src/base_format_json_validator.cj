@@ -29,13 +29,17 @@ public abstract class BaseFormatJsonValidator <: BaseJsonValidator {
         )
 
         let dialect = this.validationContext.getMetaSchema().getSpecification()
-        // cjlint-ignore -start !G.VAR.02
-        this.assertionsEnabled = if (let Some(dialect) <- dialect && dialect.getVersionFlagValue() <
-            // cjlint-ignore -end !G.VAR.02
-            VersionFlag.V201909.getVersionFlagValue()) {
-            true
+        assertionsEnabled = if (let Some(d) <- dialect) {
+            if (d.getVersionFlagValue() < VersionFlag.V201909.getVersionFlagValue()) {
+                true
+            } else {
+                isAssertionVocabularyEnabled(
+                    dialect,
+                    validationContext.getMetaSchema().getVocabularies()
+                )
+            }
         } else {
-            isAssertionVocabularyEnabled(dialect, validationContext.getMetaSchema().getVocabularies())
+            true
         }
     }
 

@@ -35,7 +35,7 @@ public class FormatKeyword <: Keyword {
     }
 
     public func newValidator(schemaLocation: SchemaLocation, evaluationPath: JsonNodePath, schemaNode: JsonValue,
-        parentSchema: ?JsonSchema, validationContext: ValidationContext): JsonValidator {
+        parentSchema: ?JsonSchema, validationContext: ValidationContext): ?JsonValidator {
         let format = match (schemaNode.kind()) {
             case JsonKind.JsString => formats.get(schemaNode.asString().getValue())
             case _ => Option<Format>.None
@@ -62,7 +62,7 @@ public class NonValidationFormatKeyword <: Keyword {
     }
 
     public func newValidator(schemaLocation: SchemaLocation, evaluationPath: JsonNodePath, schemaNode: JsonValue,
-        parentSchema: ?JsonSchema, validationContext: ValidationContext): JsonValidator {
+        parentSchema: ?JsonSchema, validationContext: ValidationContext): ?JsonValidator {
         throw UnsupportedException("Use FormatKeyword instead")
     }
 }

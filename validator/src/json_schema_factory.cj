@@ -39,6 +39,9 @@ public class JsonSchemaFactory {
         this.metaSchemaFactory = metaSchemaFactory
         this.schemaLoader = DefaultSchemaLoader(schemaLoadersBuilder.build().getLoaders(),
             schemaMappersBuilder.build().getMappers())
+        if (defaultMetaSchemaIri.isEmpty()) {
+            throw IllegalArgumentException("defaultMetaSchemaIri must not be null or empty")
+        }
         if (metaSchemas.isEmpty()) {
             throw IllegalArgumentException("Json Meta Schemas must not be null or empty")
         } else if (metaSchemas.get(normalizeMetaSchemaUri(defaultMetaSchemaIri)).isNone()) {
@@ -90,7 +93,7 @@ public class JsonSchemaFactory {
      * @param config the config to use
      * @return the schema
      */
-    protected func newJsonSchema(schemaUri: SchemaLocation, schemaNode: JsonValue, config: SchemaValidatorsConfig): JsonSchema {
+    protected func newJsonSchema(schemaUri: ?SchemaLocation, schemaNode: JsonValue, config: SchemaValidatorsConfig): JsonSchema {
         let validationContext = createValidationContext(schemaNode, config)
         let jsonSchema = doCreate(validationContext, getSchemaLocation(schemaUri),
             JsonNodePath.root(validationContext.getConfig().getPathType()), schemaNode, Option.None, false)
@@ -169,8 +172,7 @@ public class JsonSchemaFactory {
     private func getMetaSchema(schemaNode: JsonValue, config: SchemaValidatorsConfig): ?JsonMetaSchema {
         let iriNode = schemaNode.tryStringField("$schema")
         if (let Some(iri) <- iriNode) {
-            metaSchemas.addIfAbsent(iri, loadMetaSchema(iri, config))
-            return metaSchemas.get(iri)
+            return getMetaSchema(iri, config)
         }
         return Option.None
     }
@@ -197,8 +199,13 @@ public class JsonSchemaFactory {
      */
     public func getMetaSchema(iri: String, config: SchemaValidatorsConfig): JsonMetaSchema {
         let key = normalizeMetaSchemaUri(iri)
-        metaSchemas.addIfAbsent(key, loadMetaSchema(key, config))
-        return metaSchemas.get(key).getOrThrow()
+        if (let Some(metaSchema) <- metaSchemas.get(key)) {
+            metaSchema
+        } else {
+            let newMetaSchema = loadMetaSchema(key, config)
+            metaSchemas.add(key, newMetaSchema)
+            newMetaSchema
+        }
     }
 
     /**
@@ -247,7 +254,7 @@ public class JsonSchemaFactory {
      */
     public func getSchema(schema: String, inputFormat: InputFormat, config: SchemaValidatorsConfig): JsonSchema {
         let schemaNode = readTree(schema, inputFormat: inputFormat)
-        return newJsonSchema(SchemaLocation.DOCUMENT, schemaNode, config)
+        return newJsonSchema(Option<SchemaLocation>.None, schemaNode, config)
     }
 
     /**

@@ -27,7 +27,7 @@ public class EnumValidatorTest {
                 }"##
 
         testValidationMessages(schemaData, inputData,
-            ["/: does not have a value in the enumeration [6.015, \"foo\", [], true, {\"foo\":12}]"])
+            [": does not have a value in the enumeration [6.015, \"foo\", [], true, {\"foo\":12}]"])
     }
 
     private func testValidationMessages(schemaData: String, inputData: String,

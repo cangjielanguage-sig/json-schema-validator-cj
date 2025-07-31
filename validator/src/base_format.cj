@@ -12,11 +12,11 @@ public abstract class BaseFormat <: Format {
         this.errorMessageDescription = errorMessageDescription
     }
 
-    public override func getName(): String {
+    public open override func getName(): String {
         return name
     }
 
-    public override func getErrorMessageDescription(): String {
+    public open override func getErrorMessageDescription(): String {
         return errorMessageDescription
     }
 }

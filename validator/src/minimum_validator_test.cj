@@ -193,7 +193,7 @@ public class MinimumValidatorTest {
         if (let Some(message) <- result.iterator().next()) {
             // Test message content
             let messageText = message.getMessage()
-            @Assert(messageText == "/: must have a minimum value of 100")
+            @Assert(messageText == ": must have a minimum value of 100")
 
             // Test message properties
             @Assert((message.getInstanceNode().tryAsInt() ?? 0), invalidValue.getValue())
