@@ -134,22 +134,18 @@ public class RefValidator <: BaseJsonValidator & ReferenceValidator {
             return JsonSchemaRef(
                 {
                     =>
-                    let schemaResource = validationContext.getSchemaResources().get(absoluteIri)
+                    var schemaResource = validationContext.getSchemaResources().get(absoluteIri)
                     if (schemaResource.isNone()) {
-                        let dynamicSchema = validationContext.getDynamicAnchors().get(absoluteIri)
-                        if (dynamicSchema.isNone()) {
-                            let resolvedSchema = getJsonSchema(parentSchema, validationContext, refValue,
+                        schemaResource = validationContext.getDynamicAnchors().get(absoluteIri)
+                    }
+                    if (schemaResource.isNone()) {
+                        schemaResource = getJsonSchema(parentSchema, validationContext, refValue,
                                 refValueOriginal, evaluationPath)
-                            if (let Some(resolved) <- resolvedSchema) {
-                                return resolved.fromRef(parentSchema, evaluationPath)
-                            } else {
-                                return None
-                            }
-                        } else {
-                            return dynamicSchema.getOrThrow().fromRef(parentSchema, evaluationPath)
-                        }
+                    }
+                    if (let Some(schemaResource) <- schemaResource) {
+                        return schemaResource.fromRef(parentSchema, evaluationPath)
                     } else {
-                        return schemaResource.getOrThrow().fromRef(parentSchema, evaluationPath)
+                        return None
                     }
                 }
             )
