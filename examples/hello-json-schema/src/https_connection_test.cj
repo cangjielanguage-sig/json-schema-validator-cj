@@ -64,27 +64,6 @@ public class HttpsConnectionTest {
         })
     }
 
-    @TestCase
-    public static func testCompareStrings(): Unit {
-        let expected = "This is a test string"
-        let actual = Some<String>("This is a test string")
-        let exampleOutput = OutputUnit()
-        exampleOutput.setSchemaLocation(actual.getOrThrow())
-        let outputUnit = OutputUnit()
-        if (let Some(schemaLocation) <- exampleOutput.getSchemaLocation()) {
-            outputUnit.setSchemaLocation(schemaLocation)
-        }
-        if (let Some(schemaLocation) <- outputUnit.getSchemaLocation()) {
-            println("%%${schemaLocation}%%")
-            println("%%${expected}%%")
-            if (schemaLocation != expected) {
-                throw IllegalStateException("${schemaLocation} != ${expected}")
-            }
-            if (true) {
-                throw IllegalStateException("This is a test string")
-            }
-        }
-    }
     private func getTlsConfig(): TlsClientConfig {
         var config = TlsClientConfig()
         config.minVersion = TlsVersion.V1_2
