@@ -116,7 +116,7 @@ public class AbsoluteIri {
                 for (x in 0..iriParts.size) {
                     if (iriParts[x] == "..") {
                         base = AbsoluteIri.parent(base, scheme)
-                    } else if (iriParts[x] == ".") {
+                    } else if (iriParts[x] == "." || iriParts[x].isEmpty()) {
                     // skip
                     } else {
                         if (base.endsWith(":")) {

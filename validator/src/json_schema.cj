@@ -91,7 +91,7 @@ public class JsonSchema <: BaseJsonValidator & ToString {
             // In earlier drafts $id may contain an anchor fragment see draft4/idRef.json
             // Note that json pointer fragments in $id are not allowed
             let result = if (idValue.indexOf('#').isSome()) {
-                schemaLocation.resolve(idValue)
+                SchemaLocation.of(SchemaLocation.resolveStatic(schemaLocation, idValue))
             } else {
                 this.schemaLocation
             }
