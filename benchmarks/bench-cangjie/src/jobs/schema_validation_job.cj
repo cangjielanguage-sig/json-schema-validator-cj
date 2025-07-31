@@ -11,10 +11,6 @@ public class SchemaValidationJob <: BenchmarkJob {
     private let nodes: HashMap<String, JsonValue>
 
     public init() {
-        // let jsonSchemaFactory = JsonSchemaFactory.getInstance(VersionFlag.V202012)
-        // let schemaLoaders = SchemaLoaders.builder().schemas(schemas)
-        // return JsonSchemaFactory.builder(jsonSchemaFactory).schemaLoaders(schemaLoaders).build()
-
         let schemaFactory = JsonSchemaFactory.getInstance(VersionFlag.V4)
         let config = SchemaValidatorsConfig.builder().build()
         schema = schemaFactory.getSchema(readAllTextFromFile("./resources/schema-draft4.json"), config)

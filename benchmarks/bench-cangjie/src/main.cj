@@ -32,6 +32,6 @@ main(): Unit {
     println("====================")
     runner.printResult("Regex pattern matching", runner.run(RegexPatternMatchingJob(), 10000))
     println("====================")
-    runner.printResult("Schema validation", runner.run(SchemaValidationJob(), 10000))
+    runner.printResult("Schema validation", runner.run(SchemaValidationJob(), 5000))
     println("====================")
 }
