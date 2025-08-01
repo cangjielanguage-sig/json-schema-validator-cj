@@ -2,8 +2,10 @@ $ErrorActionPreference = "Stop"
 
 Import-Module $PSScriptRoot/../../scripts/functions/Invoke-Lint.ps1
 
+$projectName = "json-schema-validator"
+
 try {
-    Invoke-Lint -projectName "json-schema-validator" -projectDirectory "$PSScriptRoot/.."
+    Invoke-Lint -projectName "$projectName" -projectDirectory "$PSScriptRoot/.."
 } catch {
     Write-Host ""
     Write-Host "[ERROR] $($_.Exception.Message)" -ForegroundColor Red

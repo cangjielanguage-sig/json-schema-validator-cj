@@ -11,8 +11,14 @@ import stdx.encoding.json.JsonObject
 class TestSourceJsonFactory {
     public static func load(fileName: String): TestSourceJson {
         let jsonText = File.readAllText(fileName).getOrThrow()
-        let jsonValue = JsonValue.fromStr(jsonText)
-        create(jsonValue, fileName)
+        try {
+            let jsonValue = JsonValue.fromStr(jsonText)
+            create(jsonValue, fileName)
+        } catch (e: Exception) {
+            // We use println, for some strange reasons, logger is not output this message
+            println("ERROR: Failed to parse JSON file ${fileName}. ${e.message}")
+            throw e
+        }
     }
 
     public static func create(jsonValue: JsonValue, fileName: String): TestSourceJson {

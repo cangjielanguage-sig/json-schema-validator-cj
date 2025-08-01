@@ -17,6 +17,10 @@ try {
     Create-DirectoryIfNotExists -directory (Join-PathMultiple $PSScriptRoot ".." "reports" "coverage")            -description "$projectName coverage report directory"
     Create-DirectoryIfNotExists -directory (Join-PathMultiple $PSScriptRoot ".." "reports" "coverage_with_tests") -description "$projectName coverage report (with tests) directory"
 
+    Write-Host "Cleaning $projectName..."
+    Invoke-Process -cmd "cjpm" -cmdArgs "clean"
+    Write-Host "[OK] $projectName clean succeeded" -ForegroundColor Green
+
     Write-Host "Building $projectName..."
     Invoke-Process -cmd "cjpm" -cmdArgs "build" # --verbose
     Write-Host "[OK] $projectName build succeeded" -ForegroundColor Green
