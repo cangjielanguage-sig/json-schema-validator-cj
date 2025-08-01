@@ -25,7 +25,23 @@ public class JsonSchemaResourceTest <: AbstractJsonSchemaSuiteTest {
                     VersionFlag.V4,
                     "../test/resources/draft4",
                     skipTests: [
-                        SkipFile("complex.json", [SkipTestCase("test on complex schema", specs: ["test on complex schema"])])
+                        SkipFile("complex.json", [SkipTestCase("test on complex schema", specs: ["test on complex schema"])]),
+                        SkipFile("relativeRefRemote.json", [
+                            SkipTestCase("remote ref",
+                                specs: ["remote ref valid", "remote ref invalid"]),
+                            SkipTestCase("fragment within remote ref",
+                                specs: ["remote fragment valid", "remote fragment invalid"]),
+                            SkipTestCase("ref within remote ref",
+                                specs: ["ref within ref valid", "ref within ref invalid"]),
+                            SkipTestCase("change resolution scope",
+                                specs: ["changed scope ref valid", "changed scope ref invalid"]),
+                            SkipTestCase("sub directory reference with ref",
+                                specs: ["remote fragment valid", "remote fragment invalid"]),
+                            SkipTestCase("domain reference with ref",
+                                specs: ["remote ref valid", "remote ref invalid"])]),
+                        SkipFile("extra/classpath/schema.json", [
+                            SkipTestCase("Sub schema in classpath",
+                                specs: ["an integer is an integer", "a number is not an integer"])])
                     ],
                     skipByFiles: draft4SkipFiles
                 ),
@@ -73,7 +89,13 @@ public class JsonSchemaResourceTest <: AbstractJsonSchemaSuiteTest {
                                 "leading newline"]),
                             SkipTestCase("issue495 using Java Pattern", specs: [
                                 "embedded newline",
-                                "leading newline"])])
+                                "leading newline"])]),
+                        SkipFile("issue656.json", [
+                            SkipTestCase("issue656 - Should be valid to one and only one of schema, but more than one are valid error",
+                                specs: ["Sample 2"])]),
+                        SkipFile("prefixItemsException/prefixItemsException.json", [
+                            SkipTestCase("no prefix items, exception testing",
+                                specs: ["zero elements"])])
                     ],
                     skipByFiles: draft202012SkipFiles
                 )
@@ -104,10 +126,7 @@ public class JsonSchemaResourceTest <: AbstractJsonSchemaSuiteTest {
         "test/resources/draft4/integer.json",
         "test/resources/draft4/refRemoteSchema.json",
         "test/resources/draft4/schemaTag.json",
-        "test/resources/draft4/subSchemas.json",
-        // Failed tests
-        "test/resources/draft4/extra/classpath/schema.json",
-        "test/resources/draft4/relativeRefRemote.json"
+        "test/resources/draft4/subSchemas.json"
     ]
     private let draft6SkipFiles: Array<String> = [
         "test/resources/draft6/schemaTag.json"
@@ -128,9 +147,6 @@ public class JsonSchemaResourceTest <: AbstractJsonSchemaSuiteTest {
         "test/resources/draft2019-09/schemaTag.json"
     ]
     private let draft202012SkipFiles: Array<String> = [
-        "test/resources/draft2020-12/schemaTag.json",
-        // Failed tests
-        "test/resources/draft2020-12/issue656.json",
-        "test/resources/draft2020-12/prefixItemsException/prefixItemsException.json"
+        "test/resources/draft2020-12/schemaTag.json"
     ]
 }
