@@ -17,7 +17,7 @@ try {
     Write-Host "[OK] Benchmarks as $project_name executable succeeded" -ForegroundColor Green
 
     Write-Host "Running benchmarks as $project_name tests..."
-    Invoke-Process -cmd "cjpm" -cmdArgs "bench --no-color" # --verbose
+    Invoke-Process -cmd "cjpm" -cmdArgs "bench --jobs 16 --no-color" # --verbose
     Write-Host "[OK] Benchmarks as $project_name tests succeeded" -ForegroundColor Green
 
     Write-Host ""

@@ -6,7 +6,7 @@
   target-dir = ""
   src-dir = ""
   output-type = "dynamic"
-  compile-option = "-Woff all --diagnostic-format=noColor"
+  compile-option = "-O1 -Woff all --diagnostic-format=noColor"
   override-compile-option = ""
   link-option = ""
   [package.package-configuration]

@@ -23,7 +23,7 @@ public class RegexPatternMatchingJob <: BenchmarkJob {
     public init() {
     }
 
-    public override func runIteration(iteration: Int64): Unit {
+    public override func runIteration(): Unit {
         for (i in 0..testData.size) {
             let result = USER_REGEX.matches(testData[i])
             if ((i == 0 || i == 1) && result) {

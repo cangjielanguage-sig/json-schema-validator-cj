@@ -1,13 +1,11 @@
 package jsonschemavalidatorbenchmarks.jobs
 
-import stdx.encoding.json.{JsonObject, JsonValue}
-
 @Test
-class SchemaValidationJobTest {
+class SchemaValidationTest {
     let job = SchemaValidationJob()
 
     @Bench
     func benchmarkValidate() {
-        job.runIteration(0)
+        job.runIteration()
     }
 }

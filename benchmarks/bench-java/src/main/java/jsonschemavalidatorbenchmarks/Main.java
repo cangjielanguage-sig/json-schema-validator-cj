@@ -9,20 +9,15 @@ public class Main {
         BenchmarkRunner runner = new BenchmarkRunner();
 
         System.out.println("====================");
-        runner.printResult("Parse JSON from file", runner.run(new ParseJsonFromFileJob(), 10000));
-
+        runner.printResult("Parse JSON from file", runner.run(new ParseJsonFromFileJob(), 1500, 3000));
         System.out.println("====================");
-        runner.printResult("Parse JSON from string", runner.run(new ParseJsonFromStringJob(), 10000));
-
+        runner.printResult("Parse JSON from string", runner.run(new ParseJsonFromStringJob(), 1500, 3000));
         System.out.println("====================");
-        runner.printResult("Inet Address Validator", runner.run(new InetAddressValidatorJob(), 10000));
-
+        runner.printResult("Inet Address Validator", runner.run(new InetAddressValidatorJob(), 1500, 3000));
         System.out.println("====================");
-        runner.printResult("Regex pattern matching", runner.run(new RegexPatternMatchingJob(), 10000));
-
+        runner.printResult("Regex pattern matching", runner.run(new RegexPatternMatchingJob(), 1500, 3000));
         System.out.println("====================");
-        runner.printResult("Schema validation", runner.run(new SchemaValidationJob(), 5000));
-
+        runner.printResult("Schema validation", runner.run(new SchemaValidationJob(), 1500, 3000));
         System.out.println("====================");
     }
-} 
+}

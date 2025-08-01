@@ -2,8 +2,12 @@ package jsonschemavalidatorbenchmarks.jobs
 
 import std.collection.HashMap
 import stdx.encoding.json.JsonValue
-import jsonschemavalidator.{JsonSchemaFactory, JsonSchema, SchemaLocation, SchemaValidatorsConfig, VersionFlag}
-
+import jsonschemavalidator.JsonSchemaFactory
+import jsonschemavalidator.JsonSchema
+import jsonschemavalidator.SchemaLocation
+import jsonschemavalidator.SchemaValidatorsConfig
+import jsonschemavalidator.VersionFlag
+import jsonschemavalidator.OutputFormats
 
 public class SchemaValidationJob <: BenchmarkJob {
 
@@ -12,14 +16,18 @@ public class SchemaValidationJob <: BenchmarkJob {
 
     public init() {
         let schemaFactory = JsonSchemaFactory.getInstance(VersionFlag.V4)
-        let config = SchemaValidatorsConfig.builder().build()
-        schema = schemaFactory.getSchema(readAllTextFromFile("./resources/schema-draft4.json"), config)
+        schema = schemaFactory.getSchema(readAllTextFromFile("./resources/schema-draft4.json"))
 
         let jsonAsText = readAllTextFromFile("./resources/perftest.json")
         nodes = getNodes(jsonAsText, "schemas")
     }
 
-    public override func runIteration(iteration: Int64): Unit {
-        schema.validate(nodes, iteration)
+    public override func runIteration(): Unit {
+        for ((_, nodeValue) in nodes) {
+            let messages = schema.validate(nodeValue)
+            if (messages.size > 0) {
+                throw Exception("ERROR: Schema validation failed")
+            }
+        }
     }
 }

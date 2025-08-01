@@ -5,7 +5,7 @@
   version = "0.1.0"
   src-dir = "src"
   target-dir = "target"
-  compile-option = "-Woff all -Woff deprecated --diagnostic-format=noColor -O2 --strip-all"
+  compile-option = "-O1 -Woff all -Woff deprecated --diagnostic-format=noColor"
   override-compile-option = ""
   link-option = ""
   output-type = "executable"
