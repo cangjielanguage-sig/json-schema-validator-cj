@@ -76,25 +76,6 @@ public class BooleanOutputFormat <: OutputFormat<Bool> {
 }
 
 /**
- * The Flag output format.
- */
-public class FlagOutputFormat <: OutputFormat<OutputFlag> {
-    public override func customize(executionContext: ExecutionContext, _: ValidationContext): Unit {
-        executionContext.getExecutionConfig().setAnnotationCollectionEnabled(false)
-        executionContext.getExecutionConfig().setFailFast(true)
-    }
-
-    public override func format(
-        _: JsonSchema,
-        validationMessages: Set<ValidationMessage>,
-        _: ExecutionContext,
-        _: ValidationContext
-    ): OutputFlag {
-        OutputFlag(validationMessages.isEmpty())
-    }
-}
-
-/**
  * The List output format.
  */
 public class ListOutputFormat <: OutputFormat<OutputUnit> {
@@ -204,11 +185,6 @@ public class OutputFormats {
      * The Boolean output format.
      */
     public static let BOOLEAN: BooleanOutputFormat = BooleanOutputFormat()
-
-    /**
-     * The Flag output format.
-     */
-    public static let FLAG: FlagOutputFormat = FlagOutputFormat()
 
     /**
      * The List output format.
