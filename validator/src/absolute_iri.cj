@@ -9,6 +9,7 @@ package jsonschemavalidator
  * absolute IRI format as in earlier drafts the IDs are not defined as such.
  */
 public class AbsoluteIri {
+    public static let NULL_IRI: AbsoluteIri = AbsoluteIri(String.empty)
     private let value: String
 
     /**
@@ -27,6 +28,9 @@ public class AbsoluteIri {
      * @return the new absolute IRI
      */
     public static func of(iri: String): AbsoluteIri {
+        if (iri.isEmpty()) {
+            return NULL_IRI
+        }
         return AbsoluteIri(iri)
     }
 
@@ -211,5 +215,9 @@ public class AbsoluteIri {
 
     public operator func !=(other: AbsoluteIri): Bool {
         return this.value != other.value
+    }
+
+    public func isNullIri(): Bool {
+        return refEq(this, NULL_IRI)
     }
 }
