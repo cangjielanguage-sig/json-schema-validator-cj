@@ -5,6 +5,7 @@ import std.collection.List
 import std.collection.ArrayList
 import std.core.StringBuilder
 import std.collection.forEach
+import stdx.encoding.url.URL
 
 /**
  * Utility class for formatting and parsing paths according to different path types.
@@ -114,7 +115,12 @@ public class PathUtils {
     }
 
     private static func unescapePointer(segment: String): String {
-        return segment.replace("~1", "/").replace("~0", "~")
+        let replacement = segment.replace("~1", "/").replace("~0", "~")
+        if (replacement.contains("%")) {
+            // there is no built in function to decode url. This a workaround
+            return URL.parse("http://host/${replacement}").path[1..]
+        }
+        return replacement
     }
 
     private static func escapePath(segment: String): String {

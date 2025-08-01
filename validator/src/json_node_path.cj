@@ -76,7 +76,7 @@ public class JsonNodePath <: Comparable<JsonNodePath> & Hashable & ToString {
      * let newPath = path.append("foo").append("bar")  // "/foo/bar"
      */
     public func append(segment: String): JsonNodePath {
-        if (segment.isEmpty()) {
+        if (segment.isEmpty() && this.pathType != PathType.JSON_POINTER) {
             return this
         }
         let newSegments = ArrayList<String>(this.segments)
@@ -163,7 +163,7 @@ public class JsonNodePath <: Comparable<JsonNodePath> & Hashable & ToString {
      * @Assert(path.isRoot(), false)
      */
     public func isRoot(): Bool {
-        return this.segments.isEmpty()
+        return this.segments.isEmpty() || (this.pathType == PathType.JSON_POINTER && this.segments[0] == String.empty)
     }
 
     /**

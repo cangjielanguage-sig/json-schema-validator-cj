@@ -8,6 +8,7 @@ import std.collection.List
 import std.collection.ArrayList
 import std.collection.filter
 import std.collection.forEach
+import std.collection.collectArray
 
 /**
  * JsonValidator for unevaluatedItems.
@@ -123,8 +124,7 @@ public class UnevaluatedItemsValidator <: BaseJsonValidator {
         } else {
             // Get all the "items" for the instanceLocation
             let items = instanceLocationAnnotations |> filter {a: JsonNodeAnnotation => a.getKeyword() == itemsKeyword} |>
-                filter(adjacentEvaluationPathFilter) |> filter(validEvaluationPathFilter)
-
+                filter(adjacentEvaluationPathFilter) |> filter(validEvaluationPathFilter) |> collectArray
             if (items.isEmpty()) {
                 // The "items" wasn't applied meaning it is unevaluated if there is content
                 valid.value = false
