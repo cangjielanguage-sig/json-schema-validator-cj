@@ -192,6 +192,17 @@ public abstract class AbstractJsonSchemaSuiteTest {
                 return true // Skip file
             }
         }
+
+        for (skipTest in param.skipTests) {
+            let skipFileName = Path(param.testDir.replace("../", "")).join(skipTest.fileName).toString()
+            if (fileName.replace("\\", "/").endsWith(skipFileName)) {
+                if (skipTest.testCases.size == 0) { // No test cases - skip the test file completely
+                    LOGGER.debug("Test file is skipped: ${fileName}")
+                    return true
+                }
+            }
+        }
+
         return false // File is ok to proceed with it
     }
 

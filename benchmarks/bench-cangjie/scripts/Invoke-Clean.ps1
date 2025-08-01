@@ -1,6 +1,7 @@
 # Set error action preference to stop on errors
 $ErrorActionPreference = "Stop"
 
+Import-Module $PSScriptRoot/../../../scripts/functions/Invoke-Process.ps1
 Import-Module $PSScriptRoot/../../../scripts/functions/Remove-Directory.ps1
 Import-Module $PSScriptRoot/../../../scripts/functions/Remove-FilesByPattern.ps1
 
@@ -8,6 +9,10 @@ $projectName = "json-schema-validator-benchmarks"
 
 try {
     Set-Location "$PSScriptRoot/.."
+
+    Write-Host "Cleaning $projectName..."
+    Invoke-Process -cmd "cjpm" -cmdArgs "clean"
+    Write-Host "[OK] $projectName clean succeeded" -ForegroundColor Green
 
     Remove-Directory -directory ".cache"     -description "$projectName cache directory"
     Remove-Directory -directory "target"     -description "$projectName target directory"
