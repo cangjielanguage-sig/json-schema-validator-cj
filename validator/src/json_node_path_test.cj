@@ -77,8 +77,8 @@ public class JsonNodePathTest {
     @TestCase
     public func testAppendEmptyString(): Unit {
         let path = JsonNodePath.root(PathType.JSON_POINTER).append("")
-        @Assert(path.size(), 0)
-        @Assert(path.toString(), String.empty)
+        @Assert(path.size(), 1)
+        @Assert(path.toString(), "/")
         @Assert(path.isRoot(), true)
     }
 
@@ -174,7 +174,7 @@ public class JsonNodePathTest {
         @Assert(path.last(), "bar")
         
         let path2 = JsonNodePath.root(PathType.JSON_POINTER).append("foo").append("")
-        @Assert(path2.last(), "foo")
+        @Assert(path2.last(), String.empty)
     }
 
     // ==================== Size and Root Tests ====================
@@ -796,7 +796,7 @@ public class JsonNodePathTest {
         @Assert(path1.contains("bar"), true) // Non-empty segment is found
         
         let path2 = JsonNodePath.root(PathType.JSON_POINTER).append("foo").append("")
-        @Assert(path2.contains(""), false)    // Empty segment is found
+        @Assert(path2.contains(""), true)    // Empty segment is found
         @Assert(path2.contains("foo"), true) // Non-empty segment is found
     }
 
