@@ -65,13 +65,13 @@ public class ContainsValidator <: BaseJsonValidator {
                 let parentSchemaNode = parentSchema.getSchemaNode()
                 if (parentSchemaNode.isJsObject()) {
                     // Check for maxContains
-                    let maxNode = parentSchemaNode.tryIntField(ValidatorTypeCodeValues.MAX_CONTAINS)
+                    let maxNode = parentSchemaNode.tryCastNumericAsIntField(ValidatorTypeCodeValues.MAX_CONTAINS)
                     if (let Some(maxValue) <- maxNode) {
                         currentMax = maxValue
                     }
 
                     // Check for minContains  
-                    let minNode = parentSchemaNode.tryIntField(ValidatorTypeCodeValues.MIN_CONTAINS)
+                    let minNode = parentSchemaNode.tryCastNumericAsIntField(ValidatorTypeCodeValues.MIN_CONTAINS)
                     if (let Some(minValue) <- minNode) {
                         currentMin = minValue
                     }
@@ -100,7 +100,7 @@ public class ContainsValidator <: BaseJsonValidator {
         logDebug(executionContext, node, rootNode, instanceLocation)
 
         // ignores non-arrays
-        var results: ?Set<ValidationMessage> = None
+        var results: Set<ValidationMessage> = HashSet<ValidationMessage>()
         var actual = 0
         var nodeArrayIndex = 0
         let indexes = ArrayList<Int64>() // for the annotation
@@ -113,9 +113,9 @@ public class ContainsValidator <: BaseJsonValidator {
             // cjlint-ignore -end !G.VAR.02
             try {
                 let nodeArray = node.asArray()
+                nodeArrayIndex = nodeArray.size()
                 executionContext.setFailFast(false)
                 for (i in 0..nodeArray.size()) {
-                    nodeArrayIndex = i
                     if (let Some(iNode) <- nodeArray.get(i)) {
                         let path = instanceLocation.append(i.toString())
                         if (schema.validate(executionContext, iNode, rootNode, path).isEmpty()) {
@@ -206,7 +206,7 @@ public class ContainsValidator <: BaseJsonValidator {
             }
         }
 
-        return results.getOrDefault({=> HashSet<ValidationMessage>()})
+        return results
     }
 
     public override func preloadJsonSchema(): Unit {
