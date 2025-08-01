@@ -69,26 +69,20 @@ public class FormatValidator <: BaseFormatJsonValidator & JsonValidator {
         // cjlint-ignore -start !G.VAR.02
         if (let Some(fmt) <- format) {
             // cjlint-ignore -end !G.VAR.02
-            try {
-                return fmt.validate(
-                    executionContext,
-                    validationContext,
-                    node,
-                    rootNode,
-                    instanceLocation,
-                    assertionsEnabled,
-                    this
-                ) {
-                    => message()
-                        .setInstanceNode(node)
-                        .setInstanceLocation(instanceLocation)
-                        .setMessageKey(fmt.getMessageKey())
-                        .setFailFast(executionContext.isFailFast())
-                }
-            } catch (e: PatternSyntaxException) {
-                // String is considered valid if pattern is invalid
-                LOGGER.error("Failed to apply pattern on ${instanceLocation}: Invalid RE syntax [${fmt.getName()}]")
-                return HashSet<ValidationMessage>()
+            return fmt.validate(
+                executionContext,
+                validationContext,
+                node,
+                rootNode,
+                instanceLocation,
+                assertionsEnabled,
+                this
+            ) {
+                => message()
+                    .setInstanceNode(node)
+                    .setInstanceLocation(instanceLocation)
+                    .setMessageKey(fmt.getMessageKey())
+                    .setFailFast(executionContext.isFailFast())
             }
         } else {
             return validateUnknownFormat(executionContext, node, rootNode, instanceLocation)
