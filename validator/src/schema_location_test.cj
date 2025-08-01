@@ -51,7 +51,7 @@ public class SchemaLocationTest {
         let loc = SchemaLocation.of("http://example.com/schema#/")
         @Assert(loc.getFragment(), String.empty)
         @Assert(loc.getJsonPointer().toString(), String.empty)
-        @Assert(loc.toString(), "http://example.com/schema")
+        @Assert(loc.toString(), "http://example.com/schema#")
     }
 
     @TestCase

@@ -74,7 +74,7 @@ public class DynamicRefValidator <: BaseJsonValidator & ReferenceValidator {
                 } else {
                     // Check parents
                     var base = parentSchema
-                    let anchor = PathUtils.extractFragment(ref)
+                    let anchor = "#${PathUtils.extractFragment(ref)}"
                     var absoluteIri = PathUtils.extractPath(ref)
 
                     while (base.getEvaluationParentSchema().isSome()) {

@@ -25,6 +25,10 @@ import std.collection.collectString
  */
 public class JsonNodePath <: Comparable<JsonNodePath> & Hashable & ToString {
     
+    public static let NULL_POINTER_ROOT: JsonNodePath = JsonNodePath.root(PathType.JSON_POINTER)
+    public static let NULL_PATH_ROOT: JsonNodePath = JsonNodePath.root(PathType.JSON_PATH)
+    public static let NULL_REFERENCE_ROOT: JsonNodePath = JsonNodePath.root(PathType.URI_REFERENCE)
+
     private let segments: ArrayList<String>
     private let pathType: PathType
 
@@ -106,7 +110,7 @@ public class JsonNodePath <: Comparable<JsonNodePath> & Hashable & ToString {
      */
     public func parent(): JsonNodePath {
         if (this.segments.isEmpty()) {
-            return this
+            return getNullNode()
         }
         let newSegments = ArrayList<String>(this.segments)
         newSegments.remove(at: newSegments.size - 1)
@@ -537,5 +541,17 @@ public class JsonNodePath <: Comparable<JsonNodePath> & Hashable & ToString {
 
     public func getName(index: Int): String {
         getElement(index)
+    }
+
+    public func isNullNode(): Bool {
+        return refEq(this, getNullNode())
+    }
+
+    private func getNullNode(): JsonNodePath {
+        return match (this.pathType) {
+            case PathType.JSON_POINTER => NULL_POINTER_ROOT
+            case PathType.JSON_PATH => NULL_PATH_ROOT
+            case PathType.URI_REFERENCE => NULL_REFERENCE_ROOT
+        }
     }
 }

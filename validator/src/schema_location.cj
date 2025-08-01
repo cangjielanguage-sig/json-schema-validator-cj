@@ -9,14 +9,13 @@ package jsonschemavalidator
 public class SchemaLocation <: Hashable & Equatable<SchemaLocation> & ToString {
     private let absoluteIri: AbsoluteIri
     private let jsonPointer: JsonNodePath
-    private static let EMPTY_DOCUMENT_LOCATION: SchemaLocation = SchemaLocation(AbsoluteIri.of(""),
-        JsonNodePath.root(PathType.JSON_POINTER))
+    private static let JSON_POINTER: JsonNodePath = JsonNodePath.root(PathType.JSON_POINTER)
+    private static let ANCHOR: JsonNodePath = JsonNodePath.root(PathType.URI_REFERENCE)
 
     /**
      * Document schema location constant.
      */
-    public static let DOCUMENT: SchemaLocation = SchemaLocation(AbsoluteIri.of(String.empty),
-        JsonNodePath.root(PathType.JSON_POINTER))
+    public static let DOCUMENT: SchemaLocation = SchemaLocation(AbsoluteIri.of(String.empty), JsonNodePath.NULL_POINTER_ROOT)
 
     public init(absoluteIri: AbsoluteIri, jsonPointer: JsonNodePath) {
         this.absoluteIri = absoluteIri
@@ -49,12 +48,13 @@ public class SchemaLocation <: Hashable & Equatable<SchemaLocation> & ToString {
      */
     public func toString(): String {
         let frag = this.getFragment()
-        if (frag == "/" || frag.isEmpty()) {
-            return this.absoluteIri.toString()
+        let iriString = this.absoluteIri.toString()
+        return if (this.jsonPointer.isNullNode() && !this.absoluteIri.isNullIri()) {
+            iriString
         } else if (this.jsonPointer.getPathType() == PathType.URI_REFERENCE) {
-            return this.absoluteIri.toString() + frag
+            "${iriString}${frag}"
         } else {
-            return this.absoluteIri.toString() + "#" + frag
+            "${iriString}#${frag}"
         }
     }
 
@@ -117,14 +117,17 @@ public class SchemaLocation <: Hashable & Equatable<SchemaLocation> & ToString {
      * If the reference contains a '#', splits into IRI and fragment.
      * If the IRI is relative, resolves it against the current absolute IRI.
      * If the fragment is missing, uses the current fragment.
-     * @param ref the reference string
+     * @param absoluteIriReferenceOrFragment the reference string
      * @return the resolved SchemaLocation
      */
-    public func resolve(ref: String): SchemaLocation {
-        let hashIdxOpt = ref.indexOf('#')
+    public func resolve(absoluteIriReferenceOrFragment: String): SchemaLocation {
+        if ("#" == absoluteIriReferenceOrFragment) {
+            return SchemaLocation(this.getAbsoluteIri(), JSON_POINTER)
+        }
+        let hashIdxOpt = absoluteIriReferenceOrFragment.indexOf('#')
         let (refIri, refFragment) = match (hashIdxOpt) {
-            case Option<Int64>.Some(idx) => (ref[0..idx], ref[idx + 1..ref.size])
-            case Option<Int64>.None => (ref, "")
+            case Option<Int64>.Some(idx) => (absoluteIriReferenceOrFragment[0..idx], absoluteIriReferenceOrFragment[idx + 1..absoluteIriReferenceOrFragment.size])
+            case Option<Int64>.None => (absoluteIriReferenceOrFragment, String.empty)
         }
         let resolvedIri = if (refIri.isEmpty()) {
             this.absoluteIri
@@ -132,18 +135,11 @@ public class SchemaLocation <: Hashable & Equatable<SchemaLocation> & ToString {
             this.absoluteIri.resolve(refIri)
         }
         let fragment = if (!refFragment.isEmpty()) {
-            refFragment
+            JsonNodePath.fromString("#${refFragment}")
         } else {
-            this.getFragment()
+            JSON_POINTER
         }
-        let pointer = if (fragment.isEmpty()) {
-            "/"
-        } else if (fragment.startsWith("/")) {
-            fragment
-        } else {
-            "/" + fragment
-        }
-        return SchemaLocation(resolvedIri, JsonNodePath.fromString(pointer, PathType.JSON_POINTER))
+        return SchemaLocation(resolvedIri, fragment)
     }
 
     /**
