@@ -352,15 +352,20 @@ extend JsonValue {
         return true
     }
 
-    /**
-     * TODO: prove by pertests that usage of toJsonString() for equality is reasonable
-     */
     func equalsJsonObject(leftValue: JsonObject, rightValue: JsonObject): Bool {
         if (leftValue.size() != rightValue.size()) {
             return false
         }
-
-        return leftValue.toJsonString() == rightValue.toJsonString()
+        for ((fieldName, leftField) in leftValue.getFields()) {
+            if (let Some(rightField) <- rightValue.get(fieldName)) {
+                if (leftField != rightField) {
+                    return false
+                }
+            } else {
+                return false
+            }
+        }
+        return true
     }
 
     func asBoolean(): Bool {

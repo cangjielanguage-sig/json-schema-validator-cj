@@ -61,7 +61,7 @@ public open class MinMaxContainsValidator <: BaseJsonValidator {
                     } else {
                         this.minContains = minContains
                     }
-                } else {
+                } else if (parentSchema.getSchemaNode().tryNestedField("minContains").isSome()) {
                     this.analysis.add(("minContains", parentSchema.getSchemaNode()))
                 }
                 let maxContains = parentSchema.getSchemaNode().tryCastNumericAsIntField("maxContains")
@@ -71,7 +71,7 @@ public open class MinMaxContainsValidator <: BaseJsonValidator {
                     } else {
                         this.maxContains = maxContains
                     }
-                } else {
+                } else if (parentSchema.getSchemaNode().tryNestedField("maxContains").isSome()) {
                     this.analysis.add(("maxContains", parentSchema.getSchemaNode()))
                 }
                 if (this.minContains > this.maxContains) {
