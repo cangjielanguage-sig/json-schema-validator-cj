@@ -11,7 +11,7 @@ public class SchemaLocation <: Hashable & Equatable<SchemaLocation> & ToString {
     private let jsonPointer: JsonNodePath
     private static let JSON_POINTER: JsonNodePath = JsonNodePath.root(PathType.JSON_POINTER)
     private static let ANCHOR: JsonNodePath = JsonNodePath.root(PathType.URI_REFERENCE)
-
+    private var toStringValueCache: ?String = None
     /**
      * Document schema location constant.
      */
@@ -47,15 +47,20 @@ public class SchemaLocation <: Hashable & Equatable<SchemaLocation> & ToString {
      * Returns the full schema location as an IRI with fragment.
      */
     public func toString(): String {
+        if (let Some(cached) <- this.toStringValueCache) {
+            return cached
+        }
         let frag = this.getFragment()
         let iriString = this.absoluteIri.toString()
-        return if (this.jsonPointer.isNullNode() && !this.absoluteIri.isNullIri()) {
+        let result = if (this.jsonPointer.isNullNode() && !this.absoluteIri.isNullIri()) {
             iriString
         } else if (this.jsonPointer.getPathType() == PathType.URI_REFERENCE) {
             "${iriString}${frag}"
         } else {
             "${iriString}#${frag}"
         }
+        this.toStringValueCache = result
+        return result
     }
 
     /**

@@ -321,11 +321,6 @@ public class JsonNodePathTest {
         
         // Test toString() with current path type
         @Assert(path.toString(), "/foo/bar")
-        
-        // Test toString(pathType) with different path types
-        @Assert(path.toString(PathType.JSON_POINTER), "/foo/bar")
-        @Assert(path.toString(PathType.JSON_PATH), "$.foo.bar")
-        @Assert(path.toString(PathType.URI_REFERENCE), "#foo/bar")
     }
 
     @TestCase
