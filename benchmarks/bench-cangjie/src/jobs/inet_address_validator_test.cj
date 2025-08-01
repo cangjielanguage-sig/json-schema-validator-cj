@@ -8,6 +8,6 @@ class InetAddressValidatorTest {
 
     @Bench
     func benchmarkValidate() {
-        job.runIteration(0)
+        job.runIteration()
     }
 }

@@ -23,7 +23,7 @@ public class InetAddressValidatorJob <: BenchmarkJob {
         "1111:2222:33334444:5555:6666:7777:8888"
     ])
 
-    public override func runIteration(iteration: Int64): Unit {
+    public override func runIteration(): Unit {
         test(ips)
     }
 

@@ -4,34 +4,42 @@ import std.time.{MonoTime}
 import jsonschemavalidatorbenchmarks.jobs.{BenchmarkJob}
 
 class BenchmarkRunner {
-    func run(benchmarkJob: BenchmarkJob, numberOfIterations: Int64): BenchmarkResult {
-        return benchmark({ i: Int64 => benchmarkJob.runIteration(i)}, numberOfIterations)
+    public static func run(benchmarkJob: BenchmarkJob, numberOfWarmupIterations: Int64, numberOfIterations: Int64): BenchmarkResult {
+        let firstIterationDuration = measure(benchmarkJob.runIteration)
+
+        // Warmup iterations are used to avoid cold start effects.
+        let warmupDuration = measure({ =>
+            for (i in 1 .. numberOfWarmupIterations) {
+                benchmarkJob.runIteration()
+            }
+        })
+
+        let benchmarkDuration = measure({ =>
+            for (i in 1 .. numberOfIterations) {
+                benchmarkJob.runIteration()
+            }
+        })
+
+        return BenchmarkResult(numberOfIterations, firstIterationDuration, warmupDuration, benchmarkDuration)
     }
 
-    func benchmark(action: (i: Int64) -> Unit, numberOfIterations: Int64): BenchmarkResult {
-        let begin = MonoTime.now()
-        action(0)
+    public static func printResult(benchmarkName: String, benchmarkResult: BenchmarkResult): Unit {
+        let avgIterationDurationMili = Float64(benchmarkResult.benchmarkDuration.toMilliseconds())/(Float64(benchmarkResult.numberOfIterations))
+        let avgIterationDurationMicro = Float64(benchmarkResult.benchmarkDuration.toMicroseconds())/(Float64(benchmarkResult.numberOfIterations))
 
-        var firstIterationDuration = MonoTime.now() - begin;
-        for (i in 1 .. numberOfIterations) {
-            action(i)
-        }
-        let totalDuration = MonoTime.now() - begin
-
-        return BenchmarkResult(numberOfIterations, firstIterationDuration, totalDuration)
-    }
-
-    func printResult(benchmarkName: String, benchmarkResult: BenchmarkResult): Unit {
-        let avgIterationDurationMili = Float64(benchmarkResult.totalDuration.toMilliseconds())/(Float64(benchmarkResult.numberOfIterations))
-        let avgIterationDurationMicro = Float64(benchmarkResult.totalDuration.toMicroseconds())/(Float64(benchmarkResult.numberOfIterations))
-
-        println("\n" + benchmarkName)
-        println("         Iterations: ${benchmarkResult.numberOfIterations}")
+        println(benchmarkName)
+        println("    # of Iterations: ${benchmarkResult.numberOfIterations}")
+        println("         Total time: ${benchmarkResult.benchmarkDuration.toMilliseconds()} ms")
+        println("                   : ${benchmarkResult.benchmarkDuration.toMicroseconds()} us")
         println("    First iteration: ${benchmarkResult.firstIterationDuration.toMilliseconds()} ms")
         println("                   : ${benchmarkResult.firstIterationDuration.toMicroseconds()} us")
         println("  Average iteration: ${avgIterationDurationMili} ms")
         println("                   : ${avgIterationDurationMicro} us")
-        println("         Total time: ${benchmarkResult.totalDuration.toMilliseconds()} ms")
-        println("                   : ${benchmarkResult.totalDuration.toMicroseconds()} us")
+    }
+
+    private static func measure(action: () -> Unit): Duration {
+        let begin = MonoTime.now()
+        action()
+        return MonoTime.now() - begin
     }
 }

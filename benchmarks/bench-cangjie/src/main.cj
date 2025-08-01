@@ -21,17 +21,15 @@ import jsonschemavalidatorbenchmarks.jobs.{
 //     - mean latency
 //
 main(): Unit {
-    let runner = BenchmarkRunner()
-
     println("====================")
-    runner.printResult("Parse JSON from file", runner.run(ParseJsonFromFileJob(), 10000))
+    BenchmarkRunner.printResult("Parse JSON from file", BenchmarkRunner.run(ParseJsonFromFileJob(), 1500, 3000))
     println("====================")
-    runner.printResult("Parse JSON from string", runner.run(ParseJsonFromStringJob(), 10000))
+    BenchmarkRunner.printResult("Parse JSON from string", BenchmarkRunner.run(ParseJsonFromStringJob(), 1500, 3000))
     println("====================")
-    runner.printResult("Inet Address Validator", runner.run(InetAddressValidatorJob(), 10000))
+    BenchmarkRunner.printResult("Inet Address Validator", BenchmarkRunner.run(InetAddressValidatorJob(), 1500, 3000))
     println("====================")
-    runner.printResult("Regex pattern matching", runner.run(RegexPatternMatchingJob(), 10000))
+    BenchmarkRunner.printResult("Regex pattern matching", BenchmarkRunner.run(RegexPatternMatchingJob(), 1500, 3000))
     println("====================")
-    runner.printResult("Schema validation", runner.run(SchemaValidationJob(), 5000))
+    BenchmarkRunner.printResult("Schema validation", BenchmarkRunner.run(SchemaValidationJob(), 1500, 3000))
     println("====================")
 }
