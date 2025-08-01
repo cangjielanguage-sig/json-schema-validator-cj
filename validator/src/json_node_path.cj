@@ -31,6 +31,7 @@ public class JsonNodePath <: Comparable<JsonNodePath> & Hashable & ToString {
 
     private let segments: ArrayList<String>
     private let pathType: PathType
+    private var toStringValueCache: ?String = None
 
     /**
      * Creates a new JsonNodePath from a list of segments and a path type.
@@ -336,25 +337,6 @@ public class JsonNodePath <: Comparable<JsonNodePath> & Hashable & ToString {
     }
 
     /**
-     * Returns the string representation in the specified path type format.
-     *
-     * This method formats the path segments according to the specified path type,
-     * regardless of the current path's type.
-     *
-     * @param pathType the path type to use for formatting
-     * @return the string representation in the specified format
-     *
-     * @example
-     * let path = JsonNodePath.fromString("/foo/bar", PathType.JSON_POINTER)
-     * @Assert(path.toString(PathType.JSON_POINTER), "/foo/bar")
-     * @Assert(path.toString(PathType.JSON_PATH), "$.foo.bar")
-     * @Assert(path.toString(PathType.URI_REFERENCE), "#foo/bar")
-     */
-    public func toString(pathType: PathType): String {
-        return PathUtils.formatPath(pathType, this.segments)
-    }
-
-    /**
      * Returns the string representation in this path's type format.
      *
      * @return the string representation in the current path's format
@@ -367,7 +349,12 @@ public class JsonNodePath <: Comparable<JsonNodePath> & Hashable & ToString {
      * @Assert(pathPath.toString(), "$.foo.bar")
      */
     public func toString(): String {
-        return PathUtils.formatPath(this.pathType, this.segments)
+         if (let Some(cached) <- this.toStringValueCache) {
+            return cached
+        }
+        let result = PathUtils.formatPath(this.pathType, this.segments)
+        this.toStringValueCache = result
+        return result
     }
 
     /**
