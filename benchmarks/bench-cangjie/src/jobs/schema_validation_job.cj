@@ -10,7 +10,6 @@ import jsonschemavalidator.VersionFlag
 import jsonschemavalidator.OutputFormats
 
 public class SchemaValidationJob <: BenchmarkJob {
-
     private let schema: JsonSchema
     private let nodes: HashMap<String, JsonValue>
 

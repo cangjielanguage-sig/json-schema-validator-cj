@@ -8,14 +8,14 @@ class BenchmarkRunner {
         let firstIterationDuration = measure(benchmarkJob.runIteration)
 
         // Warmup iterations are used to avoid cold start effects.
-        let warmupDuration = measure({ =>
-            for (i in 1 .. numberOfWarmupIterations) {
+        let warmupDuration = measure({
+            => for (i in 1..numberOfWarmupIterations) {
                 benchmarkJob.runIteration()
             }
         })
 
-        let benchmarkDuration = measure({ =>
-            for (i in 1 .. numberOfIterations) {
+        let benchmarkDuration = measure({
+            => for (i in 1..numberOfIterations) {
                 benchmarkJob.runIteration()
             }
         })
@@ -24,8 +24,10 @@ class BenchmarkRunner {
     }
 
     public static func printResult(benchmarkName: String, benchmarkResult: BenchmarkResult): Unit {
-        let avgIterationDurationMili = Float64(benchmarkResult.benchmarkDuration.toMilliseconds())/(Float64(benchmarkResult.numberOfIterations))
-        let avgIterationDurationMicro = Float64(benchmarkResult.benchmarkDuration.toMicroseconds())/(Float64(benchmarkResult.numberOfIterations))
+        let avgIterationDurationMili = Float64(benchmarkResult.benchmarkDuration.toMilliseconds()) / (Float64(benchmarkResult
+            .numberOfIterations))
+        let avgIterationDurationMicro = Float64(benchmarkResult.benchmarkDuration.toMicroseconds()) / (Float64(benchmarkResult
+            .numberOfIterations))
 
         println(benchmarkName)
         println("    # of Iterations: ${benchmarkResult.numberOfIterations}")

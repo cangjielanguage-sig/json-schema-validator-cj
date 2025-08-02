@@ -12,34 +12,29 @@ import stdx.net.tls.CertificateVerifyMode
 import stdx.net.tls.TlsVersion
 import stdx.net.tls.TlsException
 import std.env.getVariable
-
 import jsonschemavalidator.DomainValidator
 
 @Test
 public class HttpsConnectionTest {
     /**
-    * This test checks if TLS configured correctly. This is important for several features inside validator.
-    */
+     * This test checks if TLS configured correctly. This is important for several features inside validator.
+     */
     @TestCase
     public func testIfTlsConnectionSucceeds(): Unit {
         const url = "https://httpbin.org/get"
-        let client = ClientBuilder()
-            .tlsConfig(getTlsConfig())
-            .build()
+        let client = ClientBuilder().tlsConfig(getTlsConfig()).build()
 
         try {
             let request = HttpRequestBuilder().method("GET").url(url).build()
             let response = client.send(request)
-        }
-        catch (e: TlsException) {
+        } catch (e: TlsException) {
             let os = detectOs()
             if (os == OperatingSystem.WINDOWS) {
                 // Ignore exception for the URL on Windows
                 // Cangjie TLS is not working on Windows for this URL
                 return
             }
-        }
-        finally {
+        } finally {
             client.close()
         }
     }
@@ -48,9 +43,7 @@ public class HttpsConnectionTest {
     public func testIfTlsConnectionFails(): Unit {
         // json-schema.org URLs fails with TLS error
         const url = "https://json-schema.org/draft/2020-12/schema"
-        let client = ClientBuilder()
-            .tlsConfig(getTlsConfig())
-            .build()
+        let client = ClientBuilder().tlsConfig(getTlsConfig()).build()
 
         // json-schema.org URLs fails with TLS error
         @AssertThrows[TlsException]({

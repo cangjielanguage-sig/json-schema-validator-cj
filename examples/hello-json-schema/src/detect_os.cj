@@ -23,8 +23,8 @@ public enum OperatingSystem <: Equatable<OperatingSystem> {
 }
 
 /**
-* Function to detect operating system
-*/
+ * Function to detect operating system
+ */
 func detectOs(): OperatingSystem {
     // Check Windows
     if (let Some(os) <- getVariable("OS")) {
@@ -32,30 +32,30 @@ func detectOs(): OperatingSystem {
             return OperatingSystem.WINDOWS
         }
     }
-    
+
     if (let Some(userProfile) <- getVariable("USERPROFILE")) {
         if (userProfile.contains("\\")) {
             return OperatingSystem.WINDOWS
         }
     }
-    
+
     if (let Some(_) <- getVariable("WINDIR")) {
         return OperatingSystem.WINDOWS
     }
-    
+
     // Check macOS
     if (let Some(home) <- getVariable("HOME")) {
         if (home.startsWith("/Users/")) {
             return OperatingSystem.MACOS
         }
     }
-    
+
     // Check Linux
     if (let Some(home) <- getVariable("HOME")) {
         if (home.startsWith("/home/")) {
             return OperatingSystem.LINUX
         }
     }
-    
+
     return OperatingSystem.UNKNOWN
 }
