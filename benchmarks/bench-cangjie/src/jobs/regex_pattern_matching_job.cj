@@ -3,9 +3,7 @@ package jsonschemavalidatorbenchmarks.jobs
 import std.regex.MatchData
 import std.regex.Regex
 
-
 public class RegexPatternMatchingJob <: BenchmarkJob {
-    
     static const USER_PATTERN = "^(\\\"(?:[^\\\"\\\\]|\\\\[\\x00-\\x7F])*\\\"|(?:[a-zA-Z0-9!#\\$%&'*+\\-/=?^_`{|}~]|\\\\[\\x00-\\x7F])+(?:\\.(?:[a-zA-Z0-9!#\\$%&'*+\\-/=?^_`{|}~]|\\\\[\\x00-\\x7F])+)*)$"
     static let USER_REGEX = Regex(USER_PATTERN)
 
@@ -17,7 +15,7 @@ public class RegexPatternMatchingJob <: BenchmarkJob {
             "Innullalacusconvalliseufringillautvenenatissitametdiam.Maecenasluctusligulascelerisquepulvinarfeugiat." +
             "Sedmolestienullaaliquetorciluctusidpharetranislfinibus.Suspendissemalesuadatinciduntduisitametportaarcusollicitudinnec." +
             "Donecetmassamagna.Curabitururnadiampretiumveldignissimporttitorfringillaeuneque.",
-            "joe!/blow"
+        "joe!/blow"
     ]
 
     public init() {

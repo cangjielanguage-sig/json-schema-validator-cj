@@ -1,12 +1,7 @@
 package jsonschemavalidatorbenchmarks
 
-import jsonschemavalidatorbenchmarks.jobs.{
-    ParseJsonFromStringJob,
-    ParseJsonFromFileJob,
-    InetAddressValidatorJob,
-    RegexPatternMatchingJob,
-    SchemaValidationJob
-}
+import jsonschemavalidatorbenchmarks.jobs.{ParseJsonFromStringJob, ParseJsonFromFileJob, InetAddressValidatorJob, 
+    RegexPatternMatchingJob, SchemaValidationJob}
 
 // Benchmarks can be obtained by two different ways.
 //

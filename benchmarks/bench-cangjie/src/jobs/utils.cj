@@ -8,9 +8,7 @@ import jsonschemavalidator.{JsonSchema}
 
 extend String {
     protected func toJsonObject(): JsonObject {
-        return JsonValue
-            .fromStr(this)
-            .asObject()
+        return JsonValue.fromStr(this).asObject()
     }
 }
 
@@ -27,10 +25,5 @@ protected func readAllTextFromFile(fileName: String): String {
 }
 
 func getNodes(jsonAsText: String, containerName: String): HashMap<String, JsonValue> {
-    return jsonAsText
-    .toJsonObject()
-    .get(containerName)
-    .getOrThrow()
-    .asObject()
-    .getFields()
+    return jsonAsText.toJsonObject().get(containerName).getOrThrow().asObject().getFields()
 }

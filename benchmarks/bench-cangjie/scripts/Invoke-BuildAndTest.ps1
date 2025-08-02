@@ -12,6 +12,10 @@ try {
     Invoke-Process -cmd "cjpm" -cmdArgs "clean"
     Write-Host "[OK] $projectName clean succeeded" -ForegroundColor Green
 
+    Write-Host "Cleaning $projectName..."
+    Invoke-Process -cmd "cjfmt" -cmdArgs "-d src"
+    Write-Host "[OK] $projectName clean succeeded" -ForegroundColor Green
+
     Write-Host "Building $projectName..."
     Invoke-Process -cmd "cjpm" -cmdArgs "build" # --verbose
     Write-Host "[OK] $projectName build succeeded" -ForegroundColor Green
