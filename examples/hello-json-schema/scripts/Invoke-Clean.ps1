@@ -1,7 +1,7 @@
 # Set error action preference to stop on errors
 $ErrorActionPreference = "Stop"
 
-Import-Module $PSScriptRoot/../../scripts/functions/Invoke-Process.ps1
+Import-Module $PSScriptRoot/../../../scripts/functions/Invoke-Process.ps1
 Import-Module $PSScriptRoot/../../../scripts/functions/Remove-Directory.ps1
 Import-Module $PSScriptRoot/../../../scripts/functions/Remove-FilesByPattern.ps1
 
