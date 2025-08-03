@@ -59,7 +59,7 @@ function Invoke-Process(
     # Write-Host "[DEBUG] Process exit code: $exitCode"
 
     if ($exitCode -ne 0) {
-        Write-Error "Process failed with exit code: $exitCode"
+        Write-Error "Process failed with exit code: $exitCode" -ForegroundColor Red
         exit 1
     }
 }

@@ -11,11 +11,15 @@ $projectName = "json-schema-validator"
 try {
     Set-Location "$PSScriptRoot/.."
 
+    # Define coverage directory paths
+    $coverageReportDir          = Join-PathMultiple $PSScriptRoot ".." "reports" "coverage"
+    $coverageWithTestsReportDir = Join-PathMultiple $PSScriptRoot ".." "reports" "coverage_with_tests"
+
     # Remove and create coverage directories
-    Remove-Directory -directory (Join-PathMultiple $PSScriptRoot ".." "reports" "coverage")                       -description "$projectName coverage report directory"
-    Remove-Directory -directory (Join-PathMultiple $PSScriptRoot ".." "reports" "coverage_with_tests")            -description "$projectName coverage report (with tests) directory"
-    Create-DirectoryIfNotExists -directory (Join-PathMultiple $PSScriptRoot ".." "reports" "coverage")            -description "$projectName coverage report directory"
-    Create-DirectoryIfNotExists -directory (Join-PathMultiple $PSScriptRoot ".." "reports" "coverage_with_tests") -description "$projectName coverage report (with tests) directory"
+    Remove-Directory            -directory $coverageReportDir          -description "$projectName coverage report directory"
+    Create-DirectoryIfNotExists -directory $coverageReportDir          -description "$projectName coverage report directory"
+    Remove-Directory            -directory $coverageWithTestsReportDir -description "$projectName coverage report (with tests) directory"
+    Create-DirectoryIfNotExists -directory $coverageWithTestsReportDir -description "$projectName coverage report (with tests) directory"
 
     Write-Host "Cleaning $projectName..."
     Invoke-Process -cmd "cjpm" -cmdArgs "clean"
@@ -38,11 +42,11 @@ try {
     Write-Host "[OK] $projectName test with coverage succeeded" -ForegroundColor Green
     
     Write-Host "Generating $projectName coverage report..."
-    Invoke-Process -cmd "cjcov" -cmdArgs "--html-details --branches --verbose --exclude=*_test.cj --output=`"$(Join-PathMultiple $PSScriptRoot ".." "reports" "coverage")`""
+    Invoke-Process -cmd "cjcov" -cmdArgs "--html-details --branches --verbose --exclude=*_test.cj --output=`"$coverageReportDir`""
     Write-Host "[OK] $projectName coverage report generated" -ForegroundColor Green
     
     Write-Host "Generating $projectName coverage report (with tests)..."
-    Invoke-Process -cmd "cjcov" -cmdArgs "--html-details --branches --verbose --output=`"$(Join-PathMultiple $PSScriptRoot ".." "reports" "coverage_with_tests")`""
+    Invoke-Process -cmd "cjcov" -cmdArgs "--html-details --branches --verbose --output=`"$coverageWithTestsReportDir`""
     Write-Host "[OK] $projectName coverage report (with tests) generated" -ForegroundColor Green
     
     Write-Host ""

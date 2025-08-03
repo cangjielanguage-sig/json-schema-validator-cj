@@ -3,7 +3,6 @@
 set -eu
 
 # ANSI color codes for output
-R='\033[0;31m' # Red
 G='\033[0;32m' # Green
 N='\033[0m'    # No color
 
@@ -16,17 +15,16 @@ cd "$script_home_directory"
 "$script_home_directory/validator/scripts/build-test.sh"
 "$script_home_directory/validator/scripts/lint.sh"
 
-# examples\hello-json-schema
+# examples
 "$script_home_directory/examples/hello-json-schema/scripts/build-test.sh"
 "$script_home_directory/examples/hello-json-schema/scripts/lint.sh"
 
-# benchmarks\bench-cangjie
+# benchmarks
 "$script_home_directory/benchmarks/bench-cangjie/scripts/build-test.sh"
 "$script_home_directory/benchmarks/bench-cangjie/scripts/lint.sh"
-
-# benchmarks\bench-java
+# benchmarks - JAVA
 "$script_home_directory/benchmarks/bench-java/scripts/build-test.sh"
 
 echo ""
-echo -e "${G}[STATUS]${N} Pre-commit checks succeeded"
+echo -e "${G}[STATUS] Pre-commit checks succeeded${N}"
 echo ""

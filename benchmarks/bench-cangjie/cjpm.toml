@@ -5,7 +5,14 @@
   version = "0.1.0"
   src-dir = "src"
   target-dir = "target"
-  compile-option = "-O1 -Woff all -Woff deprecated --diagnostic-format=noColor"
+  # TODO:
+  # Try other optimization levels.
+  # -O2 option causes crash during "cjpm test" - https://gitcode.com/Cangjie-TPC/json-schema-validator-cj/issues/61 - cjpm test crashes with "-O2" parameter - terminate called after throwing an instance of 'std::out_of_range'
+  # -O1 option causes warning with "cjpm test --coverage"
+  # The official documentation gives no good examples of how to resolve this.
+  # The benchmarks do not show a significant difference between "-O1" and "-O0"
+  # Therefore, we will retain "-O0"
+  compile-option = "-O0 -Woff all -Woff deprecated --diagnostic-format=noColor"
   override-compile-option = ""
   link-option = ""
   output-type = "executable"
