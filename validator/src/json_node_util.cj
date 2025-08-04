@@ -59,7 +59,7 @@ public class JsonNodeUtil {
             }
 
             if (schemaType == JsonType.INTEGER && nodeType == JsonType.NUMBER &&
-                node.tryAsInt().isSome() && isV6OrLater(validationContext)) {
+                node.isNumericIntValue() && isV6OrLater(validationContext)) {
                 return true
             }
 

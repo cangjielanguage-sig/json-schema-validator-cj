@@ -48,7 +48,7 @@ public class ValidatorTypeCode {
         (VersionCode.MaxV7, MaxLengthValidator.validatorKeyword),
         (VersionCode.MaxV7, MaxPropertiesValidator.validatorKeyword),
         (VersionCode.MaxV7, MaximumValidator.validatorKeyword),
-        (VersionCode.None, MinContainsValidator.validatorKeyword),
+        (VersionCode.None, MinContainsValidator.validatorKeywordMinContains),
         (VersionCode.MaxV7, MinItemsValidator.validatorKeyword),
         (VersionCode.MaxV7, MinLengthValidator.validatorKeyword),
         (VersionCode.MaxV7, MinPropertiesValidator.validatorKeyword),
