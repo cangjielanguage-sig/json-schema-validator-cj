@@ -6,6 +6,7 @@ import std.collection.HashMap
 import std.collection.forEach
 import std.convert.Parsable
 import std.math.numeric.Decimal
+import std.math.floor
 
 extend JsonKind {
     public func toString(): String {
@@ -92,6 +93,13 @@ extend Option<JsonValue> {
             }
         }
         return Option<JsonNull>.None
+    }
+
+    public func isNumericIntValue(): Bool {
+        if (let Some(object) <- this) {
+            return object.isNumericIntValue()
+        }
+        return false
     }
 }
 
@@ -223,6 +231,16 @@ extend JsonValue {
             return this.asArray().get(Int64.parse(propertyOrIndex))
         } else {
             return this.asObject().get(propertyOrIndex)
+        }
+    }
+
+    public func isNumericIntValue(): Bool {
+        return if (this.isJsInt()) {
+            true
+        } else if (let Some(value) <- this.tryAsFloat()) {
+            value.isNormal() && value == floor(value)
+        } else {
+            false
         }
     }
 

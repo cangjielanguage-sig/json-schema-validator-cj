@@ -56,7 +56,7 @@ public open class MinMaxContainsValidator <: BaseJsonValidator {
             if (parentSchema.getSchemaNode().isJsObject()) {
                 let minContains = parentSchema.getSchemaNode().tryCastNumericAsIntField("minContains")
                 if (let Some(minContains) <- minContains) {
-                    if (minContains < 0) {
+                    if (minContains < 0 || !parentSchema.getSchemaNode().tryNestedField("minContains").isNumericIntValue()) {
                         this.analysis.add(("minContains", parentSchema.getSchemaNode()))
                     } else {
                         this.minContains = minContains
@@ -66,7 +66,7 @@ public open class MinMaxContainsValidator <: BaseJsonValidator {
                 }
                 let maxContains = parentSchema.getSchemaNode().tryCastNumericAsIntField("maxContains")
                 if (let Some(maxContains) <- maxContains) {
-                    if (maxContains < 0) {
+                    if (maxContains < 0 || !parentSchema.getSchemaNode().tryNestedField("maxContains").isNumericIntValue()) {
                         this.analysis.add(("maxContains", parentSchema.getSchemaNode()))
                     } else {
                         this.maxContains = maxContains
@@ -90,6 +90,7 @@ public open class MinMaxContainsValidator <: BaseJsonValidator {
         rootNode: JsonValue,
         instanceLocation: JsonNodePath
     ): Set<ValidationMessage> {
+        logDebug(executionContext, node, rootNode, instanceLocation)
         analysis |>
             map {
             analysis: Analysis =>
