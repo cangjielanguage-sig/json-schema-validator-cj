@@ -1,5 +1,6 @@
 package jsonschemavalidator
 
+import std.fs.Path
 import std.collection.ArrayList
 
 /**
@@ -23,7 +24,7 @@ public struct TestSuiteParam <: ToString {
     ) {
         this.testName = testName
         this.versionFlag = versionFlag
-        this.testDir = testDir
+        this.testDir = testDir.replace("/", Path.Separator)
         this.skipTests = skipTests
         this.skipFiles = skipByFiles
         this.skipByDescriptions = skipByDescriptions
@@ -39,7 +40,7 @@ public struct SkipFile {
     let testCases: Array<SkipTestCase>
 
     init(fileName: String, testCases: Array<SkipTestCase>) {
-        this.fileName = fileName
+        this.fileName = fileName.replace("/", Path.Separator)
         this.testCases = testCases
     }
 }
