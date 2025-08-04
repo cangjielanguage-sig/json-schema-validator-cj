@@ -134,7 +134,7 @@ public abstract class AbstractJsonSchemaSuiteTest {
         testSpec: TestSpecJson
     ): Bool {
         for (skipTest in param.skipTests) {
-            let skipFileName = Path(param.testDir.replace("../", "")).join(skipTest.fileName).toString()
+            let skipFileName = Path(param.testDir).join(skipTest.fileName).normalize().toString()
             if (testCase.getFileName().endsWith(skipFileName)) {
                 // Test file is in the skip list
                 if (skipTest.testCases.size == 0) {
@@ -188,14 +188,14 @@ public abstract class AbstractJsonSchemaSuiteTest {
 
     private static func needToSkipByFile(fileName: String, param: TestSuiteParam): Bool {
         for (skipFile in param.skipFiles) {
-            if (fileName.replace("\\", "/").endsWith(skipFile)) { // Replace is a minor hack for Windows to match files properly
+            if (fileName.endsWith(skipFile)) { // Replace is a minor hack for Windows to match files properly
                 return true // Skip file
             }
         }
 
         for (skipTest in param.skipTests) {
-            let skipFileName = Path(param.testDir.replace("../", "")).join(skipTest.fileName).toString().replace("\\", "/")
-            if (fileName.replace("\\", "/").endsWith(skipFileName)) {
+            let skipFileName = Path(param.testDir).join(skipTest.fileName).normalize().toString()
+            if (fileName.endsWith(skipFileName)) {
                 if (skipTest.testCases.size == 0) { // No test cases - skip the test file completely
                     LOGGER.debug("Test file is skipped: ${fileName}")
                     return true
@@ -204,6 +204,12 @@ public abstract class AbstractJsonSchemaSuiteTest {
         }
 
         return false // File is ok to proceed with it
+    }
+
+    private func isAssertionsEnabled(testCase: TestCaseJson): Bool {
+        let fileName = testCase.getSource().getPath().fileName
+        let parentDir = testCase.getSource().getPath().parent.fileName
+        return parentDir == "format" || fileName == "ecmascript-regex.json" || fileName == "uuid.json"
     }
 
     /**
@@ -216,16 +222,15 @@ public abstract class AbstractJsonSchemaSuiteTest {
      */
     private func runTestCase(schema: JsonSchema, testCase: TestCaseJson, testSpec: TestSpecJson): Unit {
         try {
+
             let errors = schema.validate(
                 testSpec.getData(),
                 OutputFormats.DEFAULT,
                 {
                     executionContext: ExecutionContext, validationContext: ValidationContext =>
-                    let path = testCase.getSource().getPath()
                     executionContext
                         .getExecutionConfig()
-                        .setFormatAssertionsEnabled(
-                            path.parent.toString().contains("/format/") || path.toString().contains("/uuid.json") || "ecmascript-regex.json" == path.fileName)
+                        .setFormatAssertionsEnabled(isAssertionsEnabled(testCase))
                 }
             )
             if (testSpec.isValid()) {
