@@ -1,12 +1,11 @@
 function Invoke-Process(
     [Parameter(Mandatory)] [String] $cmd,
     [Parameter(Mandatory)] [String] $cmdArgs,
-                           [String] $redirectStandardInput = $null,
-                           [String] $redirectStandardOutput = $null,
-                           [String] $redirectStandardError = $null,
-                           [ValidateSet("Invoke-Expression", "Start-Process")]
-                           [String] $invokeType = "Start-Process")
-{
+    [String] $redirectStandardInput = $null,
+    [String] $redirectStandardOutput = $null,
+    [String] $redirectStandardError = $null,
+    [ValidateSet("Invoke-Expression", "Start-Process")]
+    [String] $invokeType = "Start-Process") {
     # Write-Host "[DEBUG] Invoke-Process(...)"
     Write-Host "$cmd $cmdArgs" -ForegroundColor Yellow
 
@@ -24,13 +23,15 @@ function Invoke-Process(
                 -RedirectStandardInput $redirectStandardInput `
                 -RedirectStandardOutput $redirectStandardOutput
             $exitCode = $process.ExitCode
-        } elseif (!$redirectStandardInput -and !$redirectStandardOutput) {
+        }
+        elseif (!$redirectStandardInput -and !$redirectStandardOutput) {
             # Write-Host "[DEBUG] Start process"
             $process = Start-Process `
                 -FilePath $cmd -ArgumentList $cmdArgs `
                 -Wait -PassThru -NoNewWindow
             $exitCode = $process.ExitCode
-        } elseif ($redirectStandardInput) {
+        }
+        elseif ($redirectStandardInput) {
             # Write-Host "[DEBUG] Start process with standard input redirection"
             # Write-Host "[DEBUG] Redirect standard input: $redirectStandardInput"
             $process = Start-Process `
@@ -38,7 +39,8 @@ function Invoke-Process(
                 -Wait -PassThru -NoNewWindow `
                 -RedirectStandardInput $redirectStandardInput
             $exitCode = $process.ExitCode
-        } elseif ($redirectStandardOutput) {
+        }
+        elseif ($redirectStandardOutput) {
             # Write-Host "[DEBUG] Start process with standard output redirection"
             # Write-Host "[DEBUG] Redirect standard output: $redirectStandardOutput"
             # Write-Host "[DEBUG] Remove standard output file if exists - $redirectStandardOutput"
@@ -51,7 +53,8 @@ function Invoke-Process(
                 -RedirectStandardError $redirectStandardError
             $exitCode = $process.ExitCode
         }
-    } else {
+    }
+    else {
         Invoke-Expression "$cmd $cmdArgs"
         $exitCode = $LASTEXITCODE
     }
@@ -59,7 +62,8 @@ function Invoke-Process(
     # Write-Host "[DEBUG] Process exit code: $exitCode"
 
     if ($exitCode -ne 0) {
-        Write-Error "Process failed with exit code: $exitCode" -ForegroundColor Red
-        exit 1
+        $errorMessage = "Process failed with exit code: $exitCode`n$cmd $cmdArgs"
+        # Write-Host "[ERROR] $errorMessage" -ForegroundColor Red
+        throw $errorMessage
     }
 }
