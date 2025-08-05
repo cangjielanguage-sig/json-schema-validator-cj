@@ -1,4 +1,4 @@
-package hellojsonschema
+package json_schema_validator_quick_start
 
 import std.unittest.testmacro.Test
 import std.unittest.testmacro.Assert
@@ -6,6 +6,7 @@ import std.unittest.testmacro.TestCase
 import std.io.InputStream
 import stdx.net.http.Client
 import stdx.net.http.ClientBuilder
+import stdx.net.http.HttpException
 import stdx.net.http.HttpRequestBuilder
 import stdx.net.tls.TlsClientConfig
 import stdx.net.tls.CertificateVerifyMode
@@ -14,22 +15,23 @@ import stdx.net.tls.TlsException
 import std.env.getVariable
 import jsonschemavalidator.DomainValidator
 
+/**
+ * This test demonstrates several HTTP client issues.
+ */
 @Test
-public class HttpsConnectionTest {
-    /**
-     * This test checks if TLS configured correctly. This is important for several features inside validator.
-     */
+public class HttpClientTest {
     @TestCase
-    public func testIfTlsConnectionSucceeds(): Unit {
+    public func tlsConnectionSucceeds(): Unit {
+        // Arrange
         const url = "https://httpbin.org/get"
         let client = ClientBuilder().tlsConfig(getTlsConfig()).build()
 
+        // Act & Assert
         try {
             let request = HttpRequestBuilder().method("GET").url(url).build()
             let response = client.send(request)
         } catch (e: TlsException) {
-            let os = detectOs()
-            if (os == OperatingSystem.WINDOWS) {
+            if (detectOs() == OperatingSystem.WINDOWS) {
                 // Ignore exception for the URL on Windows
                 // Cangjie TLS is not working on Windows for this URL
                 return
@@ -40,15 +42,41 @@ public class HttpsConnectionTest {
     }
 
     @TestCase
-    public func testIfTlsConnectionFails(): Unit {
-        // json-schema.org URLs fails with TLS error
+    public func connectionFailsWithHttpException(): Unit {
+        // Arrange
+        const url = "https://geojson.org/schema/Feature.json"
+        let client = ClientBuilder().tlsConfig(getTlsConfig()).build()
+
+        // Act & Assert
+        @AssertThrows[HttpException]({
+            try {
+                 let request = HttpRequestBuilder().method("GET").url(url).build()
+
+                // HttpClient throw HttpException: Unknown HTTP/2 setting
+                // Refer for more details
+                // https://gitcode.com/Cangjie-TPC/json-schema-validator-cj/issues/62
+                client.send(request)
+            }
+            finally {
+                client.close()
+            }
+        })
+    }
+
+    @TestCase
+    public func connectionFailsWithTlsException(): Unit {
+        // Arrange
         const url = "https://json-schema.org/draft/2020-12/schema"
         let client = ClientBuilder().tlsConfig(getTlsConfig()).build()
 
-        // json-schema.org URLs fails with TLS error
-        @AssertThrows[TlsException]({
+        // Act & Assert
+        @AssertThrows[TlsException]({ // REASON: An exception has occurred:
             try {
                 let request = HttpRequestBuilder().method("GET").url(url).build()
+
+                // HttpClient throws TlsException: TLS handshake failed (client): sslv3 alert handshake failure (1040), TLS alert handshake failure(F)
+                // Refer for more details
+                // https://gitcode.com/Cangjie-TPC/json-schema-validator-cj/issues/48
                 client.send(request)
             }
             finally {

@@ -8,7 +8,9 @@ if %ERRORLEVEL% neq 0 goto ERROR
 call "%~dp0validator\scripts\clean.cmd"
 if %ERRORLEVEL% neq 0 goto ERROR
 
-call "%~dp0examples\hello-json-schema\scripts\clean.cmd"
+call "%~dp0examples\hello-world\scripts\clean.cmd"
+if %ERRORLEVEL% neq 0 goto ERROR
+call "%~dp0examples\quick-start\scripts\clean.cmd"
 if %ERRORLEVEL% neq 0 goto ERROR
 
 call "%~dp0benchmarks\bench-cangjie\scripts\clean.cmd"

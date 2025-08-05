@@ -15,6 +15,7 @@ cjpm.lock
 cjlintignore.cfg
 *.cjo
 *.gcno
+*.gcda
 **/*.macrocall
 
 *.log

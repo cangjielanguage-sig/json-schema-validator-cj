@@ -16,8 +16,10 @@ cd "$script_home_directory"
 "$script_home_directory/validator/scripts/lint.sh"
 
 # examples
-"$script_home_directory/examples/hello-json-schema/scripts/build-test.sh"
-"$script_home_directory/examples/hello-json-schema/scripts/lint.sh"
+"$script_home_directory/examples/hello-world/scripts/build-test.sh"
+"$script_home_directory/examples/hello-world/scripts/lint.sh"
+"$script_home_directory/examples/quick-start/scripts/build-test.sh"
+"$script_home_directory/examples/quick-start/scripts/lint.sh"
 
 # benchmarks
 "$script_home_directory/benchmarks/bench-cangjie/scripts/build-test.sh"
