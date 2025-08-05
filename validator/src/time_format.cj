@@ -3,46 +3,29 @@ package jsonschemavalidator
 import std.time.DateTime
 import std.time.DateTimeFormat as dtf
 import std.time.TimeParseException
+import stdx.log.Logger
+import stdx.log.getGlobalLogger
 
 public class TimeFormat <: Format {
-    private static let MAX_OFFSET_MIN: Int64 = 24 * 60 - 1
+    private static let LOGGER: Logger = getGlobalLogger()
+    private static let DATE_PREFIX = "1970-12-01T"
 
-    private static let MIN_OFFSET_MIN: Int64 = -MAX_OFFSET_MIN
-
-    // cjlint-ignore -start !G.FUN.02
     public override func matches(_: ExecutionContext, value: ?String): Bool {
-        // cjlint-ignore -end !G.FUN.02
-        if (let Some(v) <- value) {
-            if (let Some(pos) <- v.indexOf('Z') && pos != v.size - 1) {
-                return false
+        isValid(value)
+    }
+
+    private static func isValid(value: ?String): Bool {
+        try {
+            if (let Some(time) <- value) {
+                DateTime.parse("${DATE_PREFIX}${time}")
+                true
+            } else {
+                false
             }
-            try {
-                let time = DateTime.parse("1970-01-01 ${v}", "yyyy-MM-dd HH:mm:ssSSS OO")
-                let offset = time.zoneOffset.toSeconds() / 60
-                if (MAX_OFFSET_MIN < offset || MIN_OFFSET_MIN > offset) {
-                    return false
-                }
-                var hour = time.hour - offset / 60
-                var min = time.minute - offset % 60
-                var sec = time.second
-
-                if (min < 0) {
-                    hour -= 1
-                    min += 60
-                }
-                if (hour < 0) {
-                    hour += 24
-                }
-
-                var isStandardTimeRange = (sec <= 59 && min <= 59 && hour <= 23)
-                var isSpecialCaseEndOfDay = (sec == 60 && min == 59 && hour == 23)
-
-                return isStandardTimeRange || isSpecialCaseEndOfDay
-            } catch (e: TimeParseException) {
-                return false
-            }
+        } catch (e: Exception) {
+            LOGGER.error("Invalid time ${value}: ${e.toString()}")
+            false
         }
-        return false
     }
 
     public override func getName(): String {

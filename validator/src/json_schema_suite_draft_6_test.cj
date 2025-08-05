@@ -32,12 +32,7 @@ public class JsonSchemaSuiteDraft6Test <: AbstractJsonSchemaSuiteTest {
                                 specs: ["a valid date-time with a leap second, UTC",
                                     "a valid date-time with a leap second, with minus offset",
                                     "an invalid offset in date-time string",
-                                    "case-insensitive T and Z"])]),
-                        SkipFile("uniqueItems.json", [
-                            SkipTestCase("uniqueItems validation",
-                                specs: [
-                                    "property order of array of objects is ignored",
-                                    "objects are non-unique despite key order"])])
+                                    "case-insensitive T and Z"])])
                     ])
                 )
             ]

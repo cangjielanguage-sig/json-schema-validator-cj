@@ -31,7 +31,7 @@ public class DateTimeFormat <: Format {
                 false
             }
         } catch (e: Exception) {
-            LOGGER.error("Invalid date-time: ${e.toString()}")
+            LOGGER.error("Invalid date-time ${value}: ${e.toString()}")
             false
         }
     }
