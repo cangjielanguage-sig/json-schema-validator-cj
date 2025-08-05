@@ -4,6 +4,8 @@ import stdx.encoding.json.JsonValue
 import stdx.encoding.json.JsonKind
 import std.collection.Set
 import std.collection.HashSet
+import std.collection.ArrayList
+import std.collection.any
 
 public class UniqueItemsValidator <: BaseJsonValidator & JsonValidator {
     private let unique: Bool
@@ -49,13 +51,13 @@ public class UniqueItemsValidator <: BaseJsonValidator & JsonValidator {
         if (unique && node.isJsArray()) {
             let nodeArray = node.asArray()
             // cjlint-ignore -start !G.VAR.02
-            let seenElements = HashSet<String>() //TODO: Using string (instead of JsonValue) representation for comparison
+            let seenElements = ArrayList<JsonValue>()
 
             // cjlint-ignore -end !G.VAR.02
             for (i in 0..nodeArray.size()) {
                 if (let Some(element) <- nodeArray.get(i)) {
-                    let elementStr = element.toString()
-                    if (!seenElements.add(elementStr)) {
+                    let duplicate = seenElements |> any { seenElement => seenElement == element }
+                    if (duplicate) {
                         // Element already exists, return validation error
                         return HashSet<ValidationMessage>(
                             [message()
@@ -63,6 +65,8 @@ public class UniqueItemsValidator <: BaseJsonValidator & JsonValidator {
                                 .setInstanceLocation(instanceLocation)
                                 .setFailFast(executionContext.isFailFast())
                                 .build()])
+                    } else {
+                        seenElements.add(element)
                     }
                 }
             }

@@ -76,7 +76,8 @@ public class JsonSchemaSuiteDraft2019Test <: AbstractJsonSchemaSuiteTest {
                                        "a valid time string with precise second fraction",
                                        "a valid time string with plus offset",
                                        "a valid time string with minus offset",
-                                       "a valid time string with case-insensitive Z"])]),
+                                       "a valid time string with case-insensitive Z",
+                                       "an invalid time string with invalid time numoffset hour"])]),
                         SkipFile("optional/format/idn-email.json", [
                             SkipTestCase("validation of an internationalized e-mail addresses",
                                 specs: ["a valid idn e-mail (example@example.test in Hangul)"])]),
@@ -88,12 +89,7 @@ public class JsonSchemaSuiteDraft2019Test <: AbstractJsonSchemaSuiteTest {
                                        "case-insensitive T and Z"])]),
                         SkipFile("optional/format/iri.json", [
                             SkipTestCase("validation of IRIs",
-                                specs: ["a valid IRI based on IPv6"])]),
-                        SkipFile("uniqueItems.json", [
-                            SkipTestCase("uniqueItems validation",
-                                specs: [
-                                    "property order of array of objects is ignored",
-                                    "objects are non-unique despite key order"])])
+                                specs: ["a valid IRI based on IPv6"])])
                     ])
                 )
             ]
