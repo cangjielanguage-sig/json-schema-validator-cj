@@ -30,7 +30,8 @@ main(): Unit {
 
     // Check for no validation messages
     if (validationMessages.size != 0) {
-        throw Exception("Validation is expected to succeed but one has failed with ${validationMessages.size} validation messages.")
+        throw Exception(
+            "Validation is expected to succeed but one has failed with ${validationMessages.size} validation messages.")
     }
 
     // Validate wrong vallue (outside of allowed values)

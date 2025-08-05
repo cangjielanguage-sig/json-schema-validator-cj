@@ -206,7 +206,7 @@ public abstract class AbstractJsonSchemaSuiteTest {
         return false // File is ok to proceed with it
     }
 
-    private func isAssertionsEnabled(testCase: TestCaseJson): Bool {
+    private static func isAssertionsEnabled(testCase: TestCaseJson): Bool {
         let fileName = testCase.getSource().getPath().fileName
         let parentDir = testCase.getSource().getPath().parent.fileName
         return parentDir == "format" || fileName == "ecmascript-regex.json" || fileName == "uuid.json"
