@@ -173,7 +173,8 @@ public class PrefixItemsValidator <: BaseJsonValidator {
                     currentNode,
                     rootNode,
                     instanceLocation,
-                    shouldValidateSchema
+                    shouldValidateSchema,
+                    getValidator()
                 )
             }
 
@@ -216,7 +217,7 @@ public class PrefixItemsValidator <: BaseJsonValidator {
         } else {
             for (i in 0..tupleSchema.size) {
                 doWalk(executionContext, validationMessages, i, Option<JsonValue>.None, rootNode, instanceLocation,
-                    shouldValidateSchema)
+                    shouldValidateSchema, getValidator())
             }
         }
 
@@ -234,23 +235,25 @@ public class PrefixItemsValidator <: BaseJsonValidator {
         return None
     }
 
-    private func doWalk(
+        private func doWalk(
         executionContext: ExecutionContext,
         validationMessages: Set<ValidationMessage>,
         i: Int64,
         node: ?JsonValue,
-        rootNode: JsonValue,
+        rootNode: ?JsonValue,
         instanceLocation: JsonNodePath,
-        shouldValidateSchema: Bool
+        shouldValidateSchema: Bool,
+        validator: JsonValidator
     ): Unit {
         walkSchema(
             executionContext,
             tupleSchema[i],
             node,
             rootNode,
-            instanceLocation.append(i), 
+            instanceLocation.append(i),
             shouldValidateSchema,
-            validationMessages
+            validationMessages,
+            validator
         )
     }
 
@@ -258,10 +261,11 @@ public class PrefixItemsValidator <: BaseJsonValidator {
         executionContext: ExecutionContext,
         walkSchema: JsonSchema,
         node: ?JsonValue,
-        rootNode: JsonValue,
+        rootNode: ?JsonValue,
         instanceLocation: JsonNodePath,
         shouldValidateSchema: Bool,
-        validationMessages: Set<ValidationMessage>
+        validationMessages: Set<ValidationMessage>,
+        validator: JsonValidator
     ): Unit {
         let executeWalk = validationContext
             .getConfig()
@@ -272,15 +276,18 @@ public class PrefixItemsValidator <: BaseJsonValidator {
                 node,
                 rootNode,
                 instanceLocation,
-                walkSchema
+                walkSchema,
+                validator
             )
 
         if (executeWalk) {
+            let nodeValue = node ?? NULL_NODE
+            let rootNodeValue = rootNode ?? NULL_NODE
             validationMessages.add(
                 all: walkSchema.walk(
                     executionContext,
-                    node ?? NULL_NODE,
-                    rootNode,
+                    nodeValue,
+                    rootNodeValue,
                     instanceLocation,
                     shouldValidateSchema
                 )
@@ -297,6 +304,7 @@ public class PrefixItemsValidator <: BaseJsonValidator {
                 rootNode,
                 instanceLocation,
                 walkSchema,
+                validator,
                 validationMessages
             )
     }
@@ -321,4 +329,15 @@ public class PrefixItemsValidator <: BaseJsonValidator {
     }
     // cjlint-ignore -end !G.FUN.02
     // cjlint-ignore -end !G.FUN.01
+
+    private func getValidator(): JsonValidator {
+        return PrefixItemsValidator(
+            errorMessageType,
+            schemaLocation,
+            evaluationPath,
+            schemaNode,
+            parentSchema,
+            validationContext
+        )
+    }
 }

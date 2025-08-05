@@ -209,7 +209,8 @@ public class PropertiesValidator <: BaseJsonValidator {
             propertyNode ?? NULL_NODE,
             rootNode,
             path,
-            propertySchema
+            propertySchema,
+            this
         )
 
         if (executeWalk) {
@@ -225,6 +226,7 @@ public class PropertiesValidator <: BaseJsonValidator {
             rootNode,
             path,
             propertySchema,
+            this,
             validationMessages
         )
     }

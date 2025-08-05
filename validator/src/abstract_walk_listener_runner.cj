@@ -13,8 +13,6 @@ import stdx.encoding.json.JsonValue
  * listener management functionality.
  */
 public abstract class AbstractWalkListenerRunner <: WalkListenerRunner {
-    // cjlint-ignore -start !G.ITF.04
-    // cjlint-ignore -start !G.FUN.01
 
     /**
      * Runs all registered listeners before walking a schema.
@@ -26,35 +24,27 @@ public abstract class AbstractWalkListenerRunner <: WalkListenerRunner {
      * @param walkEvent the walk event containing all walking context information
      * @return true if walking should continue, false if it should stop
      */
-    public func runPreWalkListeners(walkListeners: Iterable<JsonSchemaWalkListener>, walkEvent: WalkEvent): Bool {
-        return runPreWalkListeners(walkListeners.iterator(), walkEvent)
-    }
-
-    /**
-     * Runs all registered listeners before walking a schema.
-     * This method iterates through all registered listeners and calls their
-     * onWalkStart method. Returns true if walking should continue,
-     * false if it should stop.
-     *
-     * @param walkListeners the list of walk listeners to execute
-     * @param walkEvent the walk event containing all walking context information
-     * @return true if walking should continue, false if it should stop
-     */
-    public func runPreWalkListeners(walkListeners: Iterator<JsonSchemaWalkListener>, walkEvent: WalkEvent): Bool {
+    protected func runPreWalkListeners(walkListeners: ?List<JsonSchemaWalkListener>, walkEvent: WalkEvent): Bool {
         var continueToWalkMethod = true
-        for (listener in walkListeners) {
-            let flow = listener.onWalkStart(walkEvent)
-            match (flow) {
-                case WalkFlow.SKIP => continueToWalkMethod = false
-                case WalkFlow.TERMINATE =>
-                    continueToWalkMethod = false
-                    break
-                case _ => continue
-            }
+        match (walkListeners) {
+            case Option.Some(listeners) => 
+                for (listener in listeners) {
+                    match (listener.onWalkStart(walkEvent)) {
+                        case WalkFlow.SKIP => 
+                            continueToWalkMethod = false
+                        case WalkFlow.TERMINATE =>
+                            continueToWalkMethod = false
+                            break
+                        case _ => ()
+                    }
+                }
+
+            case Option.None => ()
         }
-        return continueToWalkMethod
+        continueToWalkMethod
     }
 
+    // cjlint-ignore -start !G.ITF.04
     /**
      * Runs all registered listeners after walking a schema.
      * This method iterates through all registered listeners and calls their
@@ -64,30 +54,17 @@ public abstract class AbstractWalkListenerRunner <: WalkListenerRunner {
      * @param walkEvent the walk event containing all walking context information
      * @param validationMessages the validation messages from the walk
      */
-    public func runPostWalkListeners(
-        walkListeners: Iterable<JsonSchemaWalkListener>,
+    protected func runPostWalkListeners(
+        walkListeners: ?List<JsonSchemaWalkListener>,
         walkEvent: WalkEvent,
         validationMessages: Set<ValidationMessage>
     ): Unit {
-        runPostWalkListeners(walkListeners.iterator(), walkEvent, validationMessages)
-    }
-
-    /**
-     * Runs all registered listeners after walking a schema.
-     * This method iterates through all registered listeners and calls their
-     * onWalkEnd method with the validation messages collected during the walk.
-     *
-     * @param walkListeners the list of walk listeners to execute
-     * @param walkEvent the walk event containing all walking context information
-     * @param validationMessages the validation messages from the walk
-     */
-    public func runPostWalkListeners(
-        walkListeners: Iterator<JsonSchemaWalkListener>,
-        walkEvent: WalkEvent,
-        validationMessages: Set<ValidationMessage>
-    ): Unit {
-        for (listener in walkListeners) {
-            listener.onWalkEnd(walkEvent, validationMessages)
+        match (walkListeners) {
+            case Option.Some(listeners) => 
+                for (listener in listeners) {
+                    listener.onWalkEnd(walkEvent, validationMessages)
+                }
+            case Option.None => ()
         }
     }
 
@@ -102,24 +79,20 @@ public abstract class AbstractWalkListenerRunner <: WalkListenerRunner {
      * @param rootNode the root node of the instance
      * @param instanceLocation the location of the instance node
      * @param schema the schema being walked
+     * @param validator the validator being used
      * @return a new WalkEvent instance
      */
+    // cjlint-ignore -start !G.FUN.01
     protected func constructWalkEvent(
         executionContext: ExecutionContext,
         keyword: String,
         instanceNode: ?JsonValue,
         rootNode: ?JsonValue,
         instanceLocation: JsonNodePath,
-        schema: JsonSchema
+        schema: JsonSchema,
+        validator: JsonValidator
     ): WalkEvent {
-        return WalkEvent(
-            executionContext,
-            keyword,
-            instanceNode,
-            rootNode,
-            instanceLocation,
-            schema
-        )
+        WalkEvent(executionContext, keyword, instanceNode, rootNode, instanceLocation, schema, validator)
     }
     // cjlint-ignore -end !G.FUN.01
     // cjlint-ignore -end !G.ITF.04

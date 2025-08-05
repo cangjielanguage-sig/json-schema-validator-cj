@@ -3,6 +3,7 @@ package jsonschemavalidator
 import std.collection.Set
 import std.collection.HashMap
 import std.collection.ArrayList
+import std.collection.List
 import std.collection.filter
 import std.collection.map
 import std.collection.flatMap
@@ -15,14 +16,14 @@ import stdx.encoding.json.JsonValue
  * It maintains a map of registered listeners and executes them in sequence.
  */
 public class DefaultKeywordWalkListenerRunner <: AbstractWalkListenerRunner {
-    private let walkListeners: HashMap<String, Collection<JsonSchemaWalkListener>>
+    private let walkListeners: HashMap<String, List<JsonSchemaWalkListener>>
 
     /**
      * Creates a new DefaultKeywordWalkListenerRunner with the specified map of listeners.
      *
      * @param walkListeners the map of walk listeners to register, where key is the listener name
      */
-    public init(walkListeners: HashMap<String, Collection<JsonSchemaWalkListener>>) {
+    public init(walkListeners: HashMap<String, List<JsonSchemaWalkListener>>) {
         this.walkListeners = walkListeners
     }
 
@@ -37,6 +38,7 @@ public class DefaultKeywordWalkListenerRunner <: AbstractWalkListenerRunner {
      * @param rootNode the root node of the instance
      * @param instanceLocation the location of the instance node
      * @param schema the schema being walked
+     * @param validator the validator being used
      * @return true if walking should continue, false if it should stop
      */
     // cjlint-ignore -start !G.FUN.01
@@ -46,7 +48,8 @@ public class DefaultKeywordWalkListenerRunner <: AbstractWalkListenerRunner {
         instanceNode: ?JsonValue,
         rootNode: ?JsonValue,
         instanceLocation: JsonNodePath,
-        schema: JsonSchema
+        schema: JsonSchema,
+        validator: JsonValidator
     ): Bool {
         let walkEvent = constructWalkEvent(
             executionContext,
@@ -54,13 +57,12 @@ public class DefaultKeywordWalkListenerRunner <: AbstractWalkListenerRunner {
             instanceNode,
             rootNode,
             instanceLocation,
-            schema
+            schema,
+            validator
         )
-        let preWalkResult = runPreWalkListeners(walkListeners.get(keyword) ?? ArrayList<JsonSchemaWalkListener>(),
-            walkEvent)
+        let preWalkResult = runPreWalkListeners(walkListeners.get(keyword), walkEvent)
         if (preWalkResult) {
-            runPreWalkListeners(
-                walkListeners.get(SchemaValidatorsConfig.ALL_KEYWORD) ?? ArrayList<JsonSchemaWalkListener>(), walkEvent)
+            runPreWalkListeners(walkListeners.get(SchemaValidatorsConfig.ALL_KEYWORD), walkEvent)
         }
         return preWalkResult
     }
@@ -76,6 +78,7 @@ public class DefaultKeywordWalkListenerRunner <: AbstractWalkListenerRunner {
      * @param rootNode the root node of the instance
      * @param instanceLocation the location of the instance node
      * @param schema the schema being walked
+     * @param validator the validator being used
      * @param validationMessages the validation messages from the walk
      */
     public override func runPostWalkListeners(
@@ -85,6 +88,7 @@ public class DefaultKeywordWalkListenerRunner <: AbstractWalkListenerRunner {
         rootNode: ?JsonValue,
         instanceLocation: JsonNodePath,
         schema: JsonSchema,
+        validator: JsonValidator,
         validationMessages: Set<ValidationMessage>
     ): Unit {
         let walkEvent = constructWalkEvent(
@@ -93,14 +97,12 @@ public class DefaultKeywordWalkListenerRunner <: AbstractWalkListenerRunner {
             instanceNode,
             rootNode,
             instanceLocation,
-            schema
+            schema,
+            validator
         )
 
-        runPostWalkListeners(walkListeners.get(keyword) ?? ArrayList<JsonSchemaWalkListener>(), walkEvent,
-            validationMessages)
-        runPostWalkListeners(
-            walkListeners.get(SchemaValidatorsConfig.ALL_KEYWORD) ?? ArrayList<JsonSchemaWalkListener>(), walkEvent,
-            validationMessages)
+        runPostWalkListeners(walkListeners.get(keyword), walkEvent, validationMessages)
+        runPostWalkListeners(walkListeners.get(SchemaValidatorsConfig.ALL_KEYWORD), walkEvent, validationMessages)
     }
     // cjlint-ignore -end !G.FUN.01
 }

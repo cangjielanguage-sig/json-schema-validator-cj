@@ -644,14 +644,14 @@ public class JsonSchema <: BaseJsonValidator & ToString {
             }
         }
         sort(validators, by: BaseJsonValidator.COMPARATOR)
-        return validators
+        validators
     }
 
     /**
      * Gets the active dialect version flag value.
      */
     private func activeDialect(): Int64 {
-        return this.validationContext.getMetaSchema().getSpecification()?.getVersionFlagValue() ?? Int64.Max
+        validationContext.getMetaSchema().getSpecification()?.getVersionFlagValue() ?? Int64.Max
     }
 
     public func getValidators(): ArrayList<JsonValidator> {
@@ -659,15 +659,15 @@ public class JsonSchema <: BaseJsonValidator & ToString {
             this.validators = read(getSchemaNode())
             this.validatorsLoaded = true
         }
-        return this.validators
+        validators
     }
 
     public func isRecursiveAnchor(): Bool {
-        return this.recursiveAnchor
+        recursiveAnchor
     }
 
     protected func getNode(node: JsonValue, propertyOrIndex: String): JsonValue {
-        return node.tryNestedValueByPropertyOrIndex(propertyOrIndex).getOrThrow()
+        node.tryNestedValueByPropertyOrIndex(propertyOrIndex).getOrThrow()
     }
 
     public func getRefSchema(fragment: JsonNodePath): JsonSchema {
@@ -1032,7 +1032,7 @@ public class JsonSchema <: BaseJsonValidator & ToString {
                     .getConfig()
                     .getKeywordWalkListenerRunner()
                     .runPreWalkListeners(executionContext, evaluationPathWithKeyword.last(), node, rootNode,
-                        instanceLocation, this)) {
+                        instanceLocation, this, validator)) {
                     let errorsLocal = validator.walk(executionContext, node, rootNode, instanceLocation,
                         shouldValidateSchema)
                     errors.add(all: errorsLocal)
@@ -1044,7 +1044,7 @@ public class JsonSchema <: BaseJsonValidator & ToString {
                     .getConfig()
                     .getKeywordWalkListenerRunner()
                     .runPostWalkListeners(executionContext, evaluationPathWithKeyword.last(), node, rootNode,
-                        instanceLocation, this, errors)
+                        instanceLocation, this, validator, errors)
             }
         }
         return errors

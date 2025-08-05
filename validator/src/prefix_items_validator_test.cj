@@ -1,13 +1,18 @@
 package jsonschemavalidator
 
-import std.unittest.assertEqual
-import std.unittest.fail
+import std.unittest.AssertIntermediateException
+import std.unittest.AssertException
 import std.unittest.Configuration
+import std.unittest.KeySkip
 import std.unittest.TestClass
 import std.unittest.TestPackage
 import std.unittest.TestSuite
 import std.unittest.UnitTestCase
+import std.unittest.assertCaughtUnexpectedE
+import std.unittest.assertEqual
+import std.unittest.fail
 import std.unittest.testmacro.Assert
+import std.unittest.testmacro.AssertThrows
 import std.unittest.testmacro.Fail
 import std.unittest.testmacro.Skip
 import std.unittest.testmacro.Test
@@ -26,6 +31,22 @@ import stdx.encoding.json.JsonNull
 
 @Test
 public class PrefixItemsValidatorTest {
+    @TestCase
+    public func testEmptyPrefixItemsException(): Unit {
+        let param = TestSuiteParam(
+            "PrefixItemsValidatorTest",
+            VersionFlag.V202012,
+            "../test/resources/prefixItemsException"
+        )
+        let testCase = AbstractJsonSchemaSuiteTest.createTestCases(param).get(0).getOrThrow()
+        let testSpec = testCase.getTestSpecs()[0]
+
+        @AssertThrows[JsonSchemaException]({
+            let schema = AbstractJsonSchemaSuiteTest.buildSchema(param, testCase, testSpec)
+            AbstractJsonSchemaSuiteTest.runTestCase(schema, testCase, testSpec)
+        })
+    }
+
     //cjlint-ignore -start !G.OTH.03
     @TestCase
     public func messageInvalid(): Unit {
@@ -34,7 +55,7 @@ public class PrefixItemsValidatorTest {
     "$id": "https://www.example.org/schema",
     "prefixItems": [{"type": "string"}, {"type": "integer"}]
 }
-        "###
+"###
         let factory = JsonSchemaFactory.getInstance(VersionFlag.V202012)
         let config = SchemaValidatorsConfig.builder().build()
         let schema = factory.getSchema(schemaData, config)
@@ -60,7 +81,7 @@ public class PrefixItemsValidatorTest {
     "$id": "https://www.example.org/schema",
     "prefixItems": [{"type": "string"}, {"type": "integer"}]
 }
-        "###
+"###
         let factory = JsonSchemaFactory.getInstance(VersionFlag.V202012)
         let config = SchemaValidatorsConfig.builder().build()
         let schema = factory.getSchema(schemaData, config)
@@ -77,7 +98,7 @@ public class PrefixItemsValidatorTest {
     "prefixItems": [{"type": "string"}, {"type": "integer"}],
     "items": false
 }
-        "###
+"###
         let factory = JsonSchemaFactory.getInstance(VersionFlag.V202012)
         let config = SchemaValidatorsConfig.builder().build()
         let schema = factory.getSchema(schemaData, config)
@@ -96,7 +117,7 @@ public class PrefixItemsValidatorTest {
         }
     }
 
-    @Skip
+    // @Skip
     @TestCase
     public func walkNull(): Unit {
         let schemaData = ###"
@@ -113,26 +134,25 @@ public class PrefixItemsValidatorTest {
         }
     ]
 }
-        "###
+"###
         let factory = JsonSchemaFactory.getInstance(VersionFlag.V202012)
-        let config = SchemaValidatorsConfig.builder().walkListener("items", TestWalkListener2()).build()
+        let config = SchemaValidatorsConfig.builder().itemWalkListener(PrefixItemsTestWalkListener()).build()
         let schema = factory.getSchema(schemaData, config)
         let result = schema.walk(JsonNull(), true)
         @Assert(result.getValidationMessages().isEmpty(), true)
 
         match (result.getExecutionContext().getCollectorContext().get("items").getOrThrow()) {
             case CollectorMapValue.ArrayListValueOfWalkEvent(value) =>
-                let itemsList = (value as Array<WalkEvent>).getOrThrow()
-                @Assert(itemsList.size, 3)
-                @Assert(itemsList[0].getInstanceLocation().toString(), "/0")
-                @Assert(itemsList[0].getKeyword(), "prefixItems")
-                @Assert(itemsList[0].getSchema().getSchemaLocation().toString(), "#/prefixItems/0")
-                @Assert(itemsList[1].getInstanceLocation().toString(), "/1")
-                @Assert(itemsList[1].getKeyword(), "prefixItems")
-                @Assert(itemsList[1].getSchema().getSchemaLocation().toString(), "#/prefixItems/1")
-                @Assert(itemsList[2].getInstanceLocation().toString(), "/2")
-                @Assert(itemsList[2].getKeyword(), "prefixItems")
-                @Assert(itemsList[2].getSchema().getSchemaLocation().toString(), "#/prefixItems/2")
+                @Assert(value.size, 3)
+                @Assert(value[0].getInstanceLocation().toString(), "/0")
+                @Assert(value[0].getKeyword(), "prefixItems")
+                @Assert(value[0].getSchema().getSchemaLocation().toString(), "#/prefixItems/0")
+                @Assert(value[1].getInstanceLocation().toString(), "/1")
+                @Assert(value[1].getKeyword(), "prefixItems")
+                @Assert(value[1].getSchema().getSchemaLocation().toString(), "#/prefixItems/1")
+                @Assert(value[2].getInstanceLocation().toString(), "/2")
+                @Assert(value[2].getKeyword(), "prefixItems")
+                @Assert(value[2].getSchema().getSchemaLocation().toString(), "#/prefixItems/2")
             case _ => @Fail("Unexpected collector map value")
         }
     }
@@ -157,58 +177,51 @@ public class PrefixItemsValidatorTest {
         }
     ]
 }
-        "###
+"###
         let factory = JsonSchemaFactory.getInstance(VersionFlag.V202012)
         let config = SchemaValidatorsConfig
             .builder()
             .applyDefaultsStrategy(ApplyDefaultsStrategy(true, true, true))
-            .walkListener("items", TestWalkListener2())
+            .itemWalkListener(PrefixItemsTestWalkListener())
             .build()
         let schema = factory.getSchema(schemaData, config)
         let input = JsonValue.fromStr("[null, null]")
         let result = schema.walk(input, true)
         @Assert(result.getValidationMessages().isEmpty(), true)
 
-        match (result.getExecutionContext().getCollectorContext().get("items").getOrThrow()) {
+        match (result.getExecutionContext().getCollectorContext().get("prefixItems").getOrThrow()) {
             case CollectorMapValue.ArrayListValueOfWalkEvent(value) =>
-                let itemsList = (value as Array<WalkEvent>).getOrThrow()
-                @Assert(itemsList.size, 3)
-                @Assert(itemsList[0].getInstanceLocation().toString(), "/0")
-                @Assert(itemsList[0].getKeyword(), "prefixItems")
-                @Assert(itemsList[0].getSchema().getSchemaLocation().toString(), "#/prefixItems/0")
-                @Assert(itemsList[1].getInstanceLocation().toString(), "/1")
-                @Assert(itemsList[1].getKeyword(), "prefixItems")
-                @Assert(itemsList[1].getSchema().getSchemaLocation().toString(), "#/prefixItems/1")
-                @Assert(itemsList[2].getInstanceLocation().toString(), "/2")
-                @Assert(itemsList[2].getKeyword(), "prefixItems")
-                @Assert(itemsList[2].getSchema().getSchemaLocation().toString(), "#/prefixItems/2")
+                @Assert(value.size, 3)
+                @Assert(value[0].getInstanceLocation().toString(), "/0")
+                @Assert(value[0].getKeyword(), "prefixItems")
+                @Assert(value[0].getSchema().getSchemaLocation().toString(), "#/prefixItems/0")
+                @Assert(value[1].getInstanceLocation().toString(), "/1")
+                @Assert(value[1].getKeyword(), "prefixItems")
+                @Assert(value[1].getSchema().getSchemaLocation().toString(), "#/prefixItems/1")
+                @Assert(value[2].getInstanceLocation().toString(), "/2")
+                @Assert(value[2].getKeyword(), "prefixItems")
+                @Assert(value[2].getSchema().getSchemaLocation().toString(), "#/prefixItems/2")
             case _ => @Fail("Unexpected collector map value")
         }
     }
 }
 
-class TestWalkListener2 <: JsonSchemaWalkListener {
+class PrefixItemsTestWalkListener <: JsonSchemaWalkListener {
     public func onWalkStart(_: WalkEvent): WalkFlow {
-        return WalkFlow.CONTINUE
+        WalkFlow.CONTINUE
     }
     //cjlint-ignore -start !G.ITF.04
     public func onWalkEnd(walkEvent: WalkEvent, _: Set<ValidationMessage>): Unit {
-        if (let Some(items) <- walkEvent.getExecutionContext().getCollectorContext().getCollectorMap().get("items")) {
+        let collectorMap = walkEvent.getExecutionContext().getCollectorContext().getCollectorMap()
+        if (let Some(items) <- collectorMap.get("items")) {
             match (items) {
-                case CollectorMapValue.ArrayListValueOfWalkEvent(value) =>
-                    value.add(walkEvent)
-                case _ =>
-
-                    ()
+                case CollectorMapValue.ArrayListValueOfWalkEvent(value) => value.add(walkEvent)
+                case _ => ()
             }
         } else {
             let itemsList = ArrayList<WalkEvent>()
             itemsList.add(walkEvent)
-            walkEvent
-                .getExecutionContext()
-                .getCollectorContext()
-                .getCollectorMap()
-                .add("items", CollectorMapValue.ArrayListValueOfWalkEvent(itemsList))
+            collectorMap.add("items", CollectorMapValue.ArrayListValueOfWalkEvent(itemsList))
         }
     }
     //cjlint-ignore -end !G.ITF.04

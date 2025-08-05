@@ -14,6 +14,7 @@ public class WalkEvent {
     private let rootNode: ?JsonValue
     private let instanceLocation: JsonNodePath
     private let schema: JsonSchema
+    private let validator: JsonValidator
 
     /**
      * Creates a new WalkEvent with all the necessary information.
@@ -24,6 +25,7 @@ public class WalkEvent {
      * @param rootNode the root node of the instance
      * @param instanceLocation the location of the instance node
      * @param schema the schema being walked
+     * @param validator the validator being used
      */
     public init(
         executionContext: ExecutionContext,
@@ -31,7 +33,8 @@ public class WalkEvent {
         instanceNode: ?JsonValue,
         rootNode: ?JsonValue,
         instanceLocation: JsonNodePath,
-        schema: JsonSchema
+        schema: JsonSchema,
+        validator: JsonValidator
     ) {
         this.executionContext = executionContext
         this.keyword = keyword
@@ -39,6 +42,7 @@ public class WalkEvent {
         this.rootNode = rootNode
         this.instanceLocation = instanceLocation
         this.schema = schema
+        this.validator = validator
     }
 
     /**
@@ -47,7 +51,7 @@ public class WalkEvent {
      * @return the execution context
      */
     public func getExecutionContext(): ExecutionContext {
-        return executionContext
+        executionContext
     }
 
     /**
@@ -56,7 +60,7 @@ public class WalkEvent {
      * @return the keyword
      */
     public func getKeyword(): String {
-        return keyword
+        keyword
     }
 
     /**
@@ -65,7 +69,7 @@ public class WalkEvent {
      * @return the instance node
      */
     public func getInstanceNode(): ?JsonValue {
-        return instanceNode
+        instanceNode
     }
 
     /**
@@ -74,7 +78,7 @@ public class WalkEvent {
      * @return the root node
      */
     public func getRootNode(): ?JsonValue {
-        return rootNode
+        rootNode
     }
 
     /**
@@ -83,7 +87,7 @@ public class WalkEvent {
      * @return the instance location
      */
     public func getInstanceLocation(): JsonNodePath {
-        return instanceLocation
+        instanceLocation
     }
 
     /**
@@ -92,6 +96,15 @@ public class WalkEvent {
      * @return the schema
      */
     public func getSchema(): JsonSchema {
-        return schema
+        schema
+    }
+
+    /**
+     * Gets the validator being used.
+     *
+     * @return the validator
+     */
+    public func getValidator(): JsonValidator {
+        validator
     }
 }

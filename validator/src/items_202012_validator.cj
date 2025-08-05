@@ -229,7 +229,8 @@ public class ItemsValidator202012 <: BaseJsonValidator {
                 node,
                 rootNode,
                 instanceLocation,
-                walkSchema
+                walkSchema,
+                this
             )
 
         if (executeWalk) {
@@ -248,6 +249,7 @@ public class ItemsValidator202012 <: BaseJsonValidator {
                 rootNode,
                 instanceLocation,
                 walkSchema,
+                this,
                 validationMessages
             )
     }

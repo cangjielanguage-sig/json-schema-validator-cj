@@ -104,7 +104,7 @@ public abstract class AbstractJsonSchemaSuiteTest {
      * @param skipFiles A list of file paths or names to exclude from processing.
      * @return An array of TestCaseJson instances aggregated from all discovered files.
      */
-    private static func createTestCases(param: TestSuiteParam): Array<TestCaseJson> {
+    public static func createTestCases(param: TestSuiteParam): Array<TestCaseJson> {
         findJsonFilesRecursively(param.testDir) |>
             filter {
             f: String =>
@@ -177,7 +177,7 @@ public abstract class AbstractJsonSchemaSuiteTest {
     }
     //cjlint-ignore -end !G.FUN.01
 
-    private static func needToSkipByDescription(description: String, param: TestSuiteParam): Bool {
+    public static func needToSkipByDescription(description: String, param: TestSuiteParam): Bool {
         for (skipDescription in param.skipByDescriptions) {
             if (description.contains(skipDescription)) {
                 return true
@@ -220,7 +220,7 @@ public abstract class AbstractJsonSchemaSuiteTest {
      * @param testCase The test case to execute, including schema and input specifications.
      * @return The result of the test execution: either Succeeded or Failed.
      */
-    private func runTestCase(schema: JsonSchema, testCase: TestCaseJson, testSpec: TestSpecJson): Unit {
+    public static func runTestCase(schema: JsonSchema, testCase: TestCaseJson, testSpec: TestSpecJson): Unit {
         try {
 
             let errors = schema.validate(
@@ -254,27 +254,31 @@ public abstract class AbstractJsonSchemaSuiteTest {
 
         UnitTestCase.create(name, configuration: configuration) {
             =>
-            let configBuilder = SchemaValidatorsConfig.builder()
-
-            if (let Some(config) <- testSpec.getConfig()) {
-                if (let Some(isCustomMessageSupported) <- config.tryBoolField("isCustomMessageSupported")) {
-                    configBuilder.errorMessageKeyword(if (isCustomMessageSupported) {
-                        "message"
-                    } else {
-                        None
-                    })
-                }
-                if (let Some(readOnly) <- config.tryBoolField("readOnly")) {
-                    configBuilder.readOnly(readOnly)
-                }
-                if (let Some(writeOnly) <- config.tryBoolField("writeOnly")) {
-                    configBuilder.writeOnly(writeOnly)
-                }
-            }
-            let validatorFactory = buildValidatorFactory(param.versionFlag, testCase)
-            let schema = validatorFactory.getSchema(testCase.getSchema(), configBuilder.build())
+            let schema = buildSchema(param, testCase, testSpec)
             runTestCase(schema, testCase, testSpec)
         }
+    }
+
+    public static func buildSchema(param: TestSuiteParam, testCase: TestCaseJson, testSpec: TestSpecJson): JsonSchema {
+        let configBuilder = SchemaValidatorsConfig.builder()
+
+        if (let Some(config) <- testSpec.getConfig()) {
+            if (let Some(isCustomMessageSupported) <- config.tryBoolField("isCustomMessageSupported")) {
+                configBuilder.errorMessageKeyword(if (isCustomMessageSupported) {
+                    "message"
+                } else {
+                    None
+                })
+            }
+            if (let Some(readOnly) <- config.tryBoolField("readOnly")) {
+                configBuilder.readOnly(readOnly)
+            }
+            if (let Some(writeOnly) <- config.tryBoolField("writeOnly")) {
+                configBuilder.writeOnly(writeOnly)
+            }
+        }
+        let validatorFactory = buildValidatorFactory(param.versionFlag, testCase)
+        validatorFactory.getSchema(testCase.getSchema(), configBuilder.build())
     }
 
     private static func findJsonFilesRecursively(basePath: String): Array<String> {
@@ -296,7 +300,7 @@ public abstract class AbstractJsonSchemaSuiteTest {
         return resultFiles.toArray()
     }
 
-    private func buildValidatorFactory(defaultVersion: VersionFlag, testCase: TestCaseJson): JsonSchemaFactory {
+    private static func buildValidatorFactory(defaultVersion: VersionFlag, testCase: TestCaseJson): JsonSchemaFactory {
         let specVersion: VersionFlag = SpecVersionDetector.detectVersion(
             testCase.getSchema(),
             testCase.getSpecification(),
