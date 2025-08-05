@@ -4,6 +4,7 @@ import std.collection.HashMap
 import std.collection.ArrayList
 import std.collection.List
 
+//cjlint-ignore -start !G.ITF.04 - G.ITF.04: The type of parameter '...' is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
 /**
  * Configuration class for JSON Schema validators.
  */
@@ -44,7 +45,11 @@ public class SchemaValidatorsConfig {
     private let schemaIdValidator: ?JsonSchemaIdValidator
     private let applyDefaultsStrategy: ApplyDefaultsStrategy
     private let propertyWalkListenerRunner: WalkListenerRunner
+    private let propertyWalkListeners: ArrayList<JsonSchemaWalkListener>
+
+    private let keywordWalkListenersMap: HashMap<String, List<JsonSchemaWalkListener>>
     private let keywordWalkListenerRunner: WalkListenerRunner
+
     private let itemWalkListenerRunner: WalkListenerRunner
     private let itemWalkListeners: ArrayList<JsonSchemaWalkListener>
 
@@ -57,6 +62,9 @@ public class SchemaValidatorsConfig {
         failFast: Bool,
         formatAssertionsEnabled: Bool,
         nullableKeywordEnabled: Bool,
+        itemWalkListeners: ArrayList<JsonSchemaWalkListener>,
+        propertyWalkListeners: ArrayList<JsonSchemaWalkListener>,
+        keywordWalkListenersMap: HashMap<String, List<JsonSchemaWalkListener>>,
         losslessNarrowing: Bool,
         typeLoose: Bool,
         openApi3DiscriminatorFailFast: Bool,
@@ -74,9 +82,7 @@ public class SchemaValidatorsConfig {
         executionConfig: ExecutionConfig,
         walkListeners: HashMap<String, ArrayList<JsonSchemaWalkListener>>,
         schemaIdValidator: ?JsonSchemaIdValidator,
-        applyDefaultsStrategy: ApplyDefaultsStrategy,
-        propertyWalkListenerRunner: WalkListenerRunner,
-        keywordWalkListenerRunner: WalkListenerRunner
+        applyDefaultsStrategy: ApplyDefaultsStrategy
     ) {
         this.errorMessageKeyword = errorMessageKeyword
         this.messageSource = messageSource
@@ -85,6 +91,9 @@ public class SchemaValidatorsConfig {
         this.failFast = failFast
         this.formatAssertionsEnabled = formatAssertionsEnabled
         this.nullableKeywordEnabled = nullableKeywordEnabled
+        this.itemWalkListeners = itemWalkListeners
+        this.propertyWalkListeners = propertyWalkListeners
+        this.keywordWalkListenersMap = keywordWalkListenersMap
         this.losslessNarrowing = losslessNarrowing
         this.typeLoose = typeLoose
         this.openApi3DiscriminatorFailFast = openApi3DiscriminatorFailFast
@@ -103,10 +112,9 @@ public class SchemaValidatorsConfig {
         this.walkListeners = walkListeners
         this.schemaIdValidator = schemaIdValidator
         this.applyDefaultsStrategy = applyDefaultsStrategy
-        this.propertyWalkListenerRunner = propertyWalkListenerRunner
-        this.keywordWalkListenerRunner = keywordWalkListenerRunner
-        this.itemWalkListeners = ArrayList<JsonSchemaWalkListener>()
         this.itemWalkListenerRunner = DefaultItemWalkListenerRunner(itemWalkListeners)
+        this.keywordWalkListenerRunner = DefaultKeywordWalkListenerRunner(keywordWalkListenersMap)
+        this.propertyWalkListenerRunner = DefaultPropertyWalkListenerRunner(propertyWalkListeners)
     }
     //cjlint-ignore -end !G.FUN.01
 
@@ -238,6 +246,10 @@ public class SchemaValidatorsConfig {
         keywordWalkListenerRunner
     }
 
+    public func getKeywordWalkListenersMap(): HashMap<String, List<JsonSchemaWalkListener>> {
+        keywordWalkListenersMap
+    }
+
     /**
      * Gets the strictness settings map.
      *
@@ -328,6 +340,9 @@ public class SchemaValidatorsConfigBuilder {
     private var failFastField: Bool = false
     private var formatAssertionsEnabledField: Bool = true
     private var nullableKeywordEnabledField: Bool = false
+    private var itemWalkListenersField: ArrayList<JsonSchemaWalkListener> = ArrayList<JsonSchemaWalkListener>()
+    private var propertyWalkListenersField: ArrayList<JsonSchemaWalkListener> = ArrayList<JsonSchemaWalkListener>()
+    private var keywordWalkListenersMapField: HashMap<String, List<JsonSchemaWalkListener>> = HashMap<String, List<JsonSchemaWalkListener>>()
     private var losslessNarrowingField: Bool = false
     private var typeLooseField: Bool = false
     private var openApi3DiscriminatorFailFastField: Bool = SchemaValidatorsConfig
@@ -355,7 +370,7 @@ public class SchemaValidatorsConfigBuilder {
     private var propertyWalkListenerRunnerField: WalkListenerRunner = DefaultPropertyWalkListenerRunner(
         ArrayList<JsonSchemaWalkListener>())
     private var keywordWalkListenerRunnerField: WalkListenerRunner = DefaultKeywordWalkListenerRunner(
-        HashMap<String, Collection<JsonSchemaWalkListener>>())
+        HashMap<String, List<JsonSchemaWalkListener>>())
 
     public func errorMessageKeyword(keyword: ?String): SchemaValidatorsConfigBuilder {
         this.errorMessageKeywordField = keyword
@@ -494,6 +509,23 @@ public class SchemaValidatorsConfigBuilder {
         return this
     }
 
+    public func itemWalkListener(listener: JsonSchemaWalkListener): SchemaValidatorsConfigBuilder {
+        itemWalkListenersField.add(listener)
+        this
+    }
+
+    public func keywordWalkListener(keywordWalkListenersMap: HashMap<String, List<JsonSchemaWalkListener>>): SchemaValidatorsConfigBuilder {
+        keywordWalkListenersMapField = keywordWalkListenersMap
+        this
+    }
+
+    public func keywordWalkListener(keyword: String, listener: JsonSchemaWalkListener): SchemaValidatorsConfigBuilder {
+        let listeners = keywordWalkListenersMapField.get(keyword).getOrDefault {ArrayList<JsonSchemaWalkListener>()}
+        listeners.add(listener)
+        keywordWalkListenersMapField.add(keyword, listeners)
+        this
+    }
+
     public func build(): SchemaValidatorsConfig {
         return SchemaValidatorsConfig(
             errorMessageKeywordField,
@@ -503,6 +535,9 @@ public class SchemaValidatorsConfigBuilder {
             failFastField,
             formatAssertionsEnabledField,
             nullableKeywordEnabledField,
+            itemWalkListenersField,
+            propertyWalkListenersField,
+            keywordWalkListenersMapField,
             losslessNarrowingField,
             typeLooseField,
             openApi3DiscriminatorFailFastField,
@@ -520,9 +555,8 @@ public class SchemaValidatorsConfigBuilder {
             executionConfigField,
             walkListenersField,
             schemaIdValidatorField,
-            applyDefaultsStrategyField,
-            propertyWalkListenerRunnerField,
-            keywordWalkListenerRunnerField
+            applyDefaultsStrategyField
         )
     }
 }
+//cjlint-ignore -end !G.ITF.04

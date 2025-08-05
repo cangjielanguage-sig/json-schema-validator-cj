@@ -502,7 +502,8 @@ public class ItemsValidator <: BaseJsonValidator {
                 node,
                 rootNode,
                 instanceLocation,
-                walkSchema
+                walkSchema,
+                this
             )
         if (executeWalk) {
             validationMessages.add(
@@ -525,6 +526,7 @@ public class ItemsValidator <: BaseJsonValidator {
                 rootNode,
                 instanceLocation,
                 walkSchema,
+                this,
                 validationMessages
             )
     }

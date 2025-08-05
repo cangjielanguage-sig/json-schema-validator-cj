@@ -18,14 +18,15 @@ public class WalkEventTest {
     @TestCase
     public func testConstructor(): Unit {
         let keyword = "test-keyword"
-
+        let validator = mock<JsonValidator>()
         let walkEvent = WalkEvent(
             executionContext,
             keyword,
             instanceNode,
             rootNode,
             instanceLocation,
-            schema
+            schema,
+            validator
         )
 
         @Assert(walkEvent.getKeyword(), keyword)
@@ -42,14 +43,15 @@ public class WalkEventTest {
     public func testMultipleInstances(): Unit {
         let keyword1 = "test-keyword-1"
         let keyword2 = "test-keyword-2"
-
+        let validator = mock<JsonValidator>()
         let walkEvent1 = WalkEvent(
             executionContext,
             keyword1,
             instanceNode,
             rootNode,
             instanceLocation,
-            schema
+            schema,
+            validator
         )
 
         let walkEvent2 = WalkEvent(
@@ -58,7 +60,8 @@ public class WalkEventTest {
             instanceNode,
             rootNode,
             instanceLocation,
-            schema
+            schema,
+            validator
         )
 
         @Assert(walkEvent1.getKeyword(), keyword1)
