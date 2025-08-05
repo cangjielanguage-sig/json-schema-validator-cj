@@ -17,7 +17,7 @@ public class DiscriminatorContext {
         discriminators["#${schemaLocation.getFragment()}"] = discriminator
     }
 
-    public func getDiscriminatorForPath(schemaLocation: SchemaLocation): ?JsonObject {
+    public func getDiscriminatorForSchemaLocation(schemaLocation: SchemaLocation): ?JsonObject {
         discriminators.get("#${schemaLocation.getFragment()}")
     }
 

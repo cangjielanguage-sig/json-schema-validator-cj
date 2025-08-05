@@ -282,7 +282,7 @@ abstract class BaseJsonValidator <: ValidationMessageHandler & JsonValidator {
      * @param node the JSON node to check
      * @return the type of the field as a string, or "unknown" if not found
      */
-    protected func getNodeFieldType(node: JsonValue): ?String {
+    static protected func getNodeFieldType(node: JsonValue): ?String {
         match (node.kind()) {
             case JsonKind.JsObject =>
                 let object = node.asObject()
@@ -316,7 +316,7 @@ abstract class BaseJsonValidator <: ValidationMessageHandler & JsonValidator {
     public static func registerAndMergeDiscriminator(currentDiscriminatorContext: DiscriminatorContext,
         discriminator: JsonObject, schema: JsonSchema, instanceLocation: JsonNodePath): Unit {
         if (let Some(discriminatorOnSchema) <- schema.schemaNode.tryObjectField("discriminator") &&
-            currentDiscriminatorContext.getDiscriminatorForPath(schema.schemaLocation).isSome()) {
+            currentDiscriminatorContext.getDiscriminatorForSchemaLocation(schema.schemaLocation).isSome()) {
             if (discriminatorOnSchema.get("propertyName").isSome()) {
                 throw JsonSchemaException(
                     "${instanceLocation} schema ${schema} attempts redefining the discriminator property")
@@ -385,7 +385,7 @@ abstract class BaseJsonValidator <: ValidationMessageHandler & JsonValidator {
     // cjlint-ignore -end !G.SEC.01
 
     // cjlint-ignore -start !G.SEC.01
-    private static func checkForImplicitDiscriminatorMappingMatch(currentDiscriminatorContext: DiscriminatorContext,
+    static func checkForImplicitDiscriminatorMappingMatch(currentDiscriminatorContext: DiscriminatorContext,
         discriminatorPropertyValueOpt: Option<String>, schema: JsonSchema): Unit {
         if (let Some(discriminatorPropertyValue) <- discriminatorPropertyValueOpt &&
             discriminatorPropertyValue == schema.schemaLocation.getJsonPointer().last()) {
@@ -395,21 +395,22 @@ abstract class BaseJsonValidator <: ValidationMessageHandler & JsonValidator {
     // cjlint-ignore -end !G.SEC.01
 
     // cjlint-ignore -start !G.SEC.01
-    private static func checkForExplicitDiscriminatorMappingMatch(currentDiscriminatorContext: DiscriminatorContext,
+    static func checkForExplicitDiscriminatorMappingMatch(currentDiscriminatorContext: DiscriminatorContext,
         discriminatorPropertyValueOpt: Option<String>, discriminatorMapping: JsonValue, schema: JsonSchema): Unit {
         let discriminatorPropertyValue = discriminatorPropertyValueOpt.getOrDefault {=> ""}
         let fragmentWithHash = "#" + schema.schemaLocation.getFragment().toString()
+        
         discriminatorMapping.tryObjectFields {
-            fieldName: String, fieldValue: JsonValue => if (fieldName == discriminatorPropertyValue &&
-                fragmentWithHash == fieldValue.asString().getValue()) {
-                currentDiscriminatorContext.markMatch()
-                return
+            fieldName: String, fieldValue: JsonValue =>
+                if (fieldName == discriminatorPropertyValue && fragmentWithHash == fieldValue.asString().getValue()) {
+                    currentDiscriminatorContext.markMatch()
+                    return
             }
         }
     }
     // cjlint-ignore -end !G.SEC.01
 
-    private static func noExplicitDiscriminatorKeyOverride(discriminatorMapping: JsonValue, parentSchema: JsonSchema): Bool {
+    static func noExplicitDiscriminatorKeyOverride(discriminatorMapping: JsonValue, parentSchema: JsonSchema): Bool {
         match (discriminatorMapping.kind()) {
             case JsonKind.JsObject =>
                 let fieldsIterator = discriminatorMapping.asObject().getFields().iterator()
@@ -423,7 +424,8 @@ abstract class BaseJsonValidator <: ValidationMessageHandler & JsonValidator {
                     }
                 }
                 return true
-            case _ => return false
+            case _ =>
+                return false
         }
     }
 

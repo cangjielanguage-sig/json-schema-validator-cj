@@ -40,7 +40,7 @@ public class DiscriminatorContextTest {
 
         context.registerDiscriminator(schemaLocation, discriminator)
 
-        let result = context.getDiscriminatorForPath(schemaLocation)
+        let result = context.getDiscriminatorForSchemaLocation(schemaLocation)
         @Assert(result.isSome(), true)
         if (let Some(retrieved) <- result) {
             // Since JsonObject doesn't have equals, we verify it's not null
@@ -114,10 +114,10 @@ public class DiscriminatorContextTest {
         @Assert(context.isActive(), true)
 
         // Both discriminators should be retrievable
-        let result1 = context.getDiscriminatorForPath(schemaLocation1)
+        let result1 = context.getDiscriminatorForSchemaLocation(schemaLocation1)
         @Assert(result1.isSome(), true)
 
-        let result2 = context.getDiscriminatorForPath(schemaLocation2)
+        let result2 = context.getDiscriminatorForSchemaLocation(schemaLocation2)
         @Assert(result2.isSome(), true)
     }
 
@@ -130,12 +130,12 @@ public class DiscriminatorContextTest {
 
         // Register first discriminator
         context.registerDiscriminator(schemaLocation, discriminator1)
-        let result1 = context.getDiscriminatorForPath(schemaLocation)
+        let result1 = context.getDiscriminatorForSchemaLocation(schemaLocation)
         @Assert(result1.isSome(), true)
 
         // Register second discriminator with same location (should overwrite)
         context.registerDiscriminator(schemaLocation, discriminator2)
-        let result2 = context.getDiscriminatorForPath(schemaLocation)
+        let result2 = context.getDiscriminatorForSchemaLocation(schemaLocation)
         @Assert(result2.isSome(), true)
 
         @Assert(context.isActive(), true)
@@ -199,7 +199,7 @@ public class DiscriminatorContextTest {
         @Assert(context.isDiscriminatorMatchFound(), true)
         @Assert(context.isDiscriminatorIgnore(), true)
 
-        let result = context.getDiscriminatorForPath(schemaLocation)
+        let result = context.getDiscriminatorForSchemaLocation(schemaLocation)
         @Assert(result.isSome(), true)
     }
 }
