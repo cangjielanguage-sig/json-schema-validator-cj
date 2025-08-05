@@ -5,7 +5,7 @@ Import-Module $PSScriptRoot/../../../scripts/functions/Invoke-Process.ps1
 Import-Module $PSScriptRoot/../../../scripts/functions/Remove-Directory.ps1
 Import-Module $PSScriptRoot/../../../scripts/functions/Remove-FilesByPattern.ps1
 
-$projectName = "hello-json-schema"
+$projectName = "hello-world"
 
 try {
     Set-Location "$PSScriptRoot/.."
@@ -28,7 +28,8 @@ try {
     Write-Host "[STATUS] $projectName cleanup succeeded" -ForegroundColor Green
     Write-Host ""
     
-} catch {
+}
+catch {
     Write-Host ""
     Write-Host "[ERROR] $($_.Exception.Message)" -ForegroundColor Red
     Write-Host ""

@@ -1,4 +1,8 @@
 [package]
+  name = "json_schema_validator_quick_start"
+  description = "JSON Schema Validator Quick Start"
+  output-type = "executable"
+  version = "1.0.0"
   cjc-version = "1.0.0"
   # TODO:
   # Try other optimization levels.
@@ -8,13 +12,9 @@
   # The benchmarks do not show a significant difference between "-O1" and "-O0"
   # Therefore, we will retain "-O0"
   compile-option = "-O0 -Woff all --diagnostic-format=noColor"
-  description = "Hello World for JSON Schema Validator"
-  link-option = ""
-  name = "hellojsonschema"
-  output-type = "executable"
   src-dir = "src"
   target-dir = "target"
-  version = "1.0.0"
+  link-option = ""
   [package.package-configuration]
 
 [dependencies]
@@ -24,10 +24,10 @@
 [target]
   [target.x86_64-unknown-linux-gnu]
     [target.x86_64-unknown-linux-gnu.bin-dependencies]
-      path-option = [ "${CANGJIE_STDX_PATH}/linux_x86_64_llvm/dynamic/stdx" ]
+      path-option = ["${CANGJIE_STDX_PATH}/linux_x86_64_llvm/dynamic/stdx"]
   [target.aarch64-apple-darwin]
     [target.aarch64-apple-darwin.bin-dependencies]
-      path-option = [ "${CANGJIE_STDX_PATH}/darwin_aarch64_llvm/dynamic/stdx" ]
+      path-option = ["${CANGJIE_STDX_PATH}/darwin_aarch64_llvm/dynamic/stdx"]
   [target.x86_64-w64-mingw32]
     [target.x86_64-w64-mingw32.bin-dependencies]
-      path-option = [ "${CANGJIE_STDX_PATH}\\windows_x86_64_llvm\\dynamic\\stdx" ]
+      path-option = ["${CANGJIE_STDX_PATH}\\windows_x86_64_llvm\\dynamic\\stdx"]

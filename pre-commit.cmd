@@ -15,9 +15,14 @@ call "%~dp0validator/scripts/lint.cmd"
 if %ERRORLEVEL% neq 0 goto ERROR
 
 rem examples\hello-json-schema
-call "%~dp0examples\hello-json-schema\scripts\build-test.cmd"
+call "%~dp0examples\hello-world\scripts\build-test.cmd"
 if %ERRORLEVEL% neq 0 goto ERROR
 call "%~dp0examples\hello-json-schema\scripts\lint.cmd"
+if %ERRORLEVEL% neq 0 goto ERROR
+rem examples\quick-start
+call "%~dp0examples\quick-start\scripts\build-test.cmd"
+if %ERRORLEVEL% neq 0 goto ERROR
+call "%~dp0examples\quick-start\scripts\lint.cmd"
 if %ERRORLEVEL% neq 0 goto ERROR
 
 rem benchmarks\bench-cangjie 

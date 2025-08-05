@@ -1,4 +1,4 @@
-package hellojsonschema
+package json_schema_validator_quick_start
 
 import std.unittest.testmacro.Test
 import std.unittest.testmacro.Assert

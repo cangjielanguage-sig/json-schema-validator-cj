@@ -1,4 +1,4 @@
-package hellojsonschema
+package json_schema_validator_hello_world
 
 public class OutputUnit {
     private var instanceLocation: ?String = None

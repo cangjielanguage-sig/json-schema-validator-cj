@@ -13,7 +13,8 @@ cd "$script_home_directory"
 "$script_home_directory/validator/scripts/clean.sh"
 
 # examples
-"$script_home_directory/examples/hello-json-schema/scripts/clean.sh"
+"$script_home_directory/examples/hello-world/scripts/clean.sh"
+"$script_home_directory/examples/quick-start/scripts/clean.sh"
 
 # benchmarks
 "$script_home_directory/benchmarks/bench-cangjie/scripts/clean.sh"
