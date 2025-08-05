@@ -310,8 +310,8 @@ public class JsonMetaSchemaBuilder {
      * @param customizer the customizer
      * @return the builder
      */
-    public func formats(customizer: Consumer<Map<String, Format>>): JsonMetaSchemaBuilder {
-        customizer.accept(this._formats);
+    public func formats(customizer: (Map<String, Format>) -> Unit): JsonMetaSchemaBuilder {
+        customizer(this._formats);
         return this;
     }
 
@@ -321,8 +321,8 @@ public class JsonMetaSchemaBuilder {
      * @param customizer the customizer
      * @return the builder
      */
-    public func keywords(customizer: Consumer<Map<String, Keyword>>): JsonMetaSchemaBuilder {
-        customizer.accept(this._keywords);
+    public func keywords(customizer: (Map<String, Keyword>) -> Unit): JsonMetaSchemaBuilder {
+        customizer(this._keywords);
         return this;
     }
 
@@ -416,8 +416,8 @@ public class JsonMetaSchemaBuilder {
      * @param customizer the customizer
      * @return the builder
      */
-    public func vocabularies(acustomizer: Consumer<Map<String, Bool>>): JsonMetaSchemaBuilder {
-        acustomizer.accept(this._vocabularies);
+    public func vocabularies(acustomizer: (Map<String, Bool>) -> Unit): JsonMetaSchemaBuilder {
+        acustomizer(this._vocabularies);
         return this;
     }
 

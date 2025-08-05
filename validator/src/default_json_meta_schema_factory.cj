@@ -83,6 +83,7 @@ public class DefaultJsonMetaSchemaFactory <: JsonMetaSchemaFactory {
                     vocabulary.tryObjectFields { key, value => 
                         vocab.add(key, value.tryAsBool() ?? false) 
                     }
+                    builder.vocabularies { vocab: Map<String, Bool> => vocab.clear() }
                     builder.vocabularies(vocab)
                 }
             }
