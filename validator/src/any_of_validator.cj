@@ -106,7 +106,11 @@ public class AnyOfValidator <: BaseJsonValidator {
                         // If schema has type validator and node type doesn't match with schemaType then ignore it.
                         // For union type, it is a must to call TypeValidator
                         if (typeValidator.getSchemaType() != JsonType.UNION && !typeValidator.equalsToSchemaType(node)) {
-                            allErrors.add(all: typeValidator.validate(executionContext, node, rootNode, instanceLocation))
+                            let results = typeValidator.validate(executionContext, node, rootNode, instanceLocation)
+                            if (!results.isEmpty()) {
+                               allErrors.add(all: results)
+                            }
+
                             continue
                         }
                     }
@@ -114,7 +118,10 @@ public class AnyOfValidator <: BaseJsonValidator {
                     if (walk) {
                         walkErrors.add(all: schema.walk(executionContext, node, rootNode, instanceLocation, true))
                     } else {
-                        walkErrors.add(all: schema.validate(executionContext, node, rootNode, instanceLocation))
+                        let results = schema.validate(executionContext, node, rootNode, instanceLocation)
+                        if (!results.isEmpty()) {
+                           walkErrors.add(all: results)
+                        }
                     }
                     if (walkErrors.isEmpty()) {
                         numberOfValidSubSchemas++

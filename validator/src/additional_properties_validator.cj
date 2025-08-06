@@ -28,8 +28,8 @@ public class AdditionalPropertiesValidator <: BaseJsonValidator {
 
     private let allowAdditionalProperties: Bool
     private let additionalPropertiesSchema: ?JsonSchema
-    private let allowedProperties: Set<String>
-    private let patternProperties: List<Regex>
+    private let allowedProperties: HashSet<String>
+    private let patternProperties: ArrayList<Regex>
     private var hasUnevaluatedPropertiesValidator: ?Bool = None
 
     // cjlint-ignore -start !G.FUN.01
@@ -160,7 +160,9 @@ public class AdditionalPropertiesValidator <: BaseJsonValidator {
                             additionalSchema.walk(executionContext, entry, rootNode, instanceLocation.append(pname),
                                 true)
                         }
-                        errors.add(all: results)
+                        if (!results.isEmpty()) {
+                           errors.add(all: results)
+                        }
                     }
                 }
             }
@@ -221,8 +223,11 @@ public class AdditionalPropertiesValidator <: BaseJsonValidator {
     }
 
     private func handledByPatternProperties(pname: String): Bool {
-        for (pattern in patternProperties) {
-            if (pattern.matches(pname)) {
+        if (patternProperties.isEmpty()) {
+          return false
+        }
+        for (i in 0..patternProperties.size) {
+            if (patternProperties[i].matches(pname)) {
                 return true
             }
         }

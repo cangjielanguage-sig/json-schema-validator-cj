@@ -209,10 +209,13 @@ public class JsonSchema <: BaseJsonValidator & ToString {
             }
         }
 
-        var errors: Set<ValidationMessage> = HashSet<ValidationMessage>()
+        var errors: HashSet<ValidationMessage> = HashSet<ValidationMessage>()
+
         for (v in getValidators()) {
             let results = v.validate(executionContext, jsonNode, rootNode, instanceLocation)
-            errors.add(all: results)
+            if (!results.isEmpty()) {
+                errors.add(all: results)
+            }
         }
 
         if (this.validationContext.getConfig().isDiscriminatorKeywordEnabled()) {

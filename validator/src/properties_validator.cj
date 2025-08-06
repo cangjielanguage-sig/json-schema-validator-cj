@@ -90,8 +90,10 @@ public class PropertiesValidator <: BaseJsonValidator {
                 }
                 if (!walk) {
                     // Validate the child element(s)
-                    let result = propertySchema.validate(executionContext, propertyNode, rootNode, path)
-                    errors.add(all: result)
+                    let results = propertySchema.validate(executionContext, propertyNode, rootNode, path)
+                    if (!results.isEmpty()) {
+                        errors.add(all: results)
+                    }
                 } else {
                     // Check if walker is enabled. If it is enabled it is up to the walker implementation to decide about the validation.
                     walkSchema(executionContext, propertyName, propertySchema, node, rootNode, instanceLocation, true,
