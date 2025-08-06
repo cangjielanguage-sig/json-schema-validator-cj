@@ -3,7 +3,6 @@ package jsonschemavalidator
 import std.unittest.AssertIntermediateException
 import std.unittest.AssertException
 import std.unittest.Configuration
-import std.unittest.KeySkip
 import std.unittest.TestClass
 import std.unittest.TestPackage
 import std.unittest.TestSuite
@@ -47,7 +46,7 @@ public class PrefixItemsValidatorTest {
         })
     }
 
-    //cjlint-ignore -start !G.OTH.03
+    // cjlint-ignore -start !G.OTH.03
     @TestCase
     public func messageInvalid(): Unit {
         let schemaData = ###"
@@ -136,9 +135,9 @@ public class PrefixItemsValidatorTest {
 }
 "###
         let factory = JsonSchemaFactory.getInstance(VersionFlag.V202012)
-        let config = SchemaValidatorsConfig.builder().itemWalkListener(PrefixItemsTestWalkListener()).build()
+        let config = SchemaValidatorsConfig.builder().itemWalkListener(ValidatorTestCollectorWalkListener("items")).build()
         let schema = factory.getSchema(schemaData, config)
-        let result = schema.walk(JsonNull(), true)
+        let result = schema.walk(NULL_NODE, true)
         @Assert(result.getValidationMessages().isEmpty(), true)
 
         match (result.getExecutionContext().getCollectorContext().get("items").getOrThrow()) {
@@ -157,7 +156,6 @@ public class PrefixItemsValidatorTest {
         }
     }
 
-    @Skip
     @TestCase
     public func walkDefaults(): Unit {
         let schemaData = ###"
@@ -182,14 +180,14 @@ public class PrefixItemsValidatorTest {
         let config = SchemaValidatorsConfig
             .builder()
             .applyDefaultsStrategy(ApplyDefaultsStrategy(true, true, true))
-            .itemWalkListener(PrefixItemsTestWalkListener())
+            .itemWalkListener(ValidatorTestCollectorWalkListener("items"))
             .build()
         let schema = factory.getSchema(schemaData, config)
         let input = JsonValue.fromStr("[null, null]")
         let result = schema.walk(input, true)
         @Assert(result.getValidationMessages().isEmpty(), true)
 
-        match (result.getExecutionContext().getCollectorContext().get("prefixItems").getOrThrow()) {
+        match (result.getExecutionContext().getCollectorContext().get("items").getOrThrow()) {
             case CollectorMapValue.ArrayListValueOfWalkEvent(value) =>
                 @Assert(value.size, 3)
                 @Assert(value[0].getInstanceLocation().toString(), "/0")
@@ -203,27 +201,5 @@ public class PrefixItemsValidatorTest {
                 @Assert(value[2].getSchema().getSchemaLocation().toString(), "#/prefixItems/2")
             case _ => @Fail("Unexpected collector map value")
         }
-    }
-}
-
-class PrefixItemsTestWalkListener <: JsonSchemaWalkListener {
-    public func onWalkStart(_: WalkEvent): WalkFlow {
-        WalkFlow.CONTINUE
-    }
-    //cjlint-ignore -start !G.ITF.04
-    public func onWalkEnd(walkEvent: WalkEvent, _: Set<ValidationMessage>): Unit {
-        let collectorMap = walkEvent.getExecutionContext().getCollectorContext().getCollectorMap()
-        if (let Some(items) <- collectorMap.get("items")) {
-            match (items) {
-                case CollectorMapValue.ArrayListValueOfWalkEvent(value) => value.add(walkEvent)
-                case _ => ()
-            }
-        } else {
-            let itemsList = ArrayList<WalkEvent>()
-            itemsList.add(walkEvent)
-            collectorMap.add("items", CollectorMapValue.ArrayListValueOfWalkEvent(itemsList))
-        }
-    }
-    //cjlint-ignore -end !G.ITF.04
-    //cjlint-ignore -end !G.OTH.03
+    }    // cjlint-ignore -end !G.OTH.03
 }

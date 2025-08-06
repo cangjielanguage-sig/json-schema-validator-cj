@@ -92,7 +92,7 @@ public class NotValidator <: BaseJsonValidator {
         instanceLocation: JsonNodePath,
         shouldValidateSchema: Bool
     ): Set<ValidationMessage> {
-        if (shouldValidateSchema && node != NULL_NODE) {
+        if (shouldValidateSchema && !refEq(node, NULL_NODE)) {
             return validate(executionContext, node, rootNode, instanceLocation, true)
         }
 

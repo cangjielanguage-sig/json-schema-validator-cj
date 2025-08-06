@@ -43,8 +43,8 @@ public let FORMAT_INPUTS: Array<FormatInput> = [
  */
 @Test
 public class FormatValidatorTest {
-    //cjlint-ignore -start !G.OTH.03
-    //cjlint-ignore -start !G.FUN.01
+    // cjlint-ignore -start !G.OTH.03
+    // cjlint-ignore -start !G.FUN.01
     @TestCase
     public func unknownFormatNoVocab(): Unit {
         let schemaData = ##"{
@@ -233,8 +233,8 @@ public class FormatValidatorTest {
         }
         @Assert(messages.size, 0)
     }
-    //cjlint-ignore -end !G.FUN.01
-    //cjlint-ignore -end !G.OTH.03
+    // cjlint-ignore -end !G.FUN.01
+    // cjlint-ignore -end !G.OTH.03
 
 }
 

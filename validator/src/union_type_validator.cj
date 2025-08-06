@@ -73,7 +73,7 @@ public class UnionTypeValidator <: BaseJsonValidator {
                         ValidatorTypeCodeValues.TYPE,
                         node,
                         parentSchema
-                    )
+                    ).getOrThrow() // This will never throw..
                 })
         }
 

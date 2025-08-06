@@ -30,12 +30,8 @@ public class WalkEventTest {
         )
 
         @Assert(walkEvent.getKeyword(), keyword)
-        if (let Some(we) <- walkEvent.getInstanceNode()) {
-            @Assert(we.toJsonString(), instanceNode.toJsonString())
-        } else {
-            @Fail("Instance node is None")
-        }
-        @Assert(walkEvent.getRootNode().getOrThrow().toJsonString(), rootNode.toJsonString())
+        @Assert(walkEvent.getInstanceNode().toJsonString(), instanceNode.toJsonString())
+        @Assert(walkEvent.getRootNode().toJsonString(), rootNode.toJsonString())
         @Assert(walkEvent.getInstanceLocation(), instanceLocation)
     }
 
@@ -66,10 +62,6 @@ public class WalkEventTest {
 
         @Assert(walkEvent1.getKeyword(), keyword1)
         @Assert(walkEvent2.getKeyword(), keyword2)
-        if (let Some(we1) <- walkEvent1.getInstanceNode() && let Some(we2) <- walkEvent2.getInstanceNode()) {
-            @Assert(we1.toJsonString(), we2.toJsonString())
-        } else {
-            @Fail("Instance nodes are None")
-        }
+        @Assert(walkEvent1.getInstanceNode().toJsonString(), walkEvent2.getInstanceNode().toJsonString())
     }
 }

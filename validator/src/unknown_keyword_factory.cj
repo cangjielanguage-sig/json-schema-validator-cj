@@ -11,7 +11,7 @@ public class UnknownKeywordFactory <: KeywordFactory {
     private let keywords = ConcurrentHashMap<String, Keyword>()
 
     // cjlint-ignore -start !G.ITF.04
-    public func getKeyword(value: String, validationContext: ValidationContext): Keyword {
+    public func getKeyword(value: String, _: ValidationContext): Keyword {
         if (keywords.get(value).isNone()) {
             LOGGER.warn(
                 "Unknown keyword ${value} - you should define your own Meta Schema. If the keyword is irrelevant for validation, just use a NonValidationKeyword or if it should generate annotations AnnotationKeyword")

@@ -293,7 +293,6 @@ public class EmailValidatorTest {
 
     static private func testEmails(testData: Array<(String, Bool)>, emailValidator!: EmailValidator = EmailValidator.getInstance(false)) {
         for ((email, shouldBeValid) in testData) {
-            println("\n\nTest email: \"${email}\" should be valid: ${shouldBeValid}")
             @Assert(shouldBeValid, emailValidator.isValid(Option<String>.Some(email)) )
         }
     }

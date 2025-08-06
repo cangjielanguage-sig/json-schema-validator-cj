@@ -27,12 +27,12 @@ import stdx.serialization.serialization.DataModel
 public class OutputUnitTest {
     public init() {
         let logger = SimpleLogger(getStdOut())
-        logger.level = LogLevel.DEBUG
+        logger.level = LogLevel.ERROR
         setGlobalLogger(logger)
     }
 
-    //cjlint-ignore -start !G.FUN.01
-    //cjlint-ignore -start !G.OTH.03
+    // cjlint-ignore -start !G.FUN.01
+    // cjlint-ignore -start !G.OTH.03
     private static let SCHEMA_DATA = ##"{
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://json-schema.org/schemas/example",

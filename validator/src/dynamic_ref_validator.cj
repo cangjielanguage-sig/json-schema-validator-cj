@@ -29,6 +29,7 @@ public class DynamicRefValidator <: BaseJsonValidator & ReferenceValidator {
         newInstance
     )
 
+    // cjlint-ignore -start !G.ITF.04
     public init(
         errorMessageType: ErrorMessageType,
         schemaLocation: SchemaLocation,
@@ -195,4 +196,5 @@ public class DynamicRefValidator <: BaseJsonValidator & ReferenceValidator {
             throw JsonSchemaException(e.message)
         }
     }
+    // cjlint-ignore -end !G.ITF.04
 }

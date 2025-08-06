@@ -56,7 +56,7 @@ public class DependentSchemas <: BaseJsonValidator & JsonValidator {
         rootNode: JsonValue,
         instanceLocation: JsonNodePath
     ): Set<ValidationMessage> {
-        return validate(executionContext, node, rootNode, instanceLocation, false)
+        validate(executionContext, node, rootNode, instanceLocation, false)
     }
 
     protected func validate(
@@ -100,7 +100,7 @@ public class DependentSchemas <: BaseJsonValidator & JsonValidator {
             return validate(executionContext, node, rootNode, instanceLocation, true)
         }
 
-        for ((_, schema) in schemaDependencies) {
+        for ((pname, schema) in schemaDependencies) {
             schema.walk(executionContext, node, rootNode, instanceLocation, false)
         }
 

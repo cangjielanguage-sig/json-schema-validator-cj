@@ -359,7 +359,7 @@ public class ItemsValidator <: BaseJsonValidator {
                 walkSchema(
                     executionContext,
                     itemSchema,
-                    Option<JsonValue>.None,
+                    NULL_NODE,
                     rootNode,
                     instanceLocation.append("0"),
                     shouldValidateSchema,
@@ -385,7 +385,7 @@ public class ItemsValidator <: BaseJsonValidator {
                     walkSchema(
                         executionContext,
                         tupleSchema[i],
-                        currentNode,
+                        currentNode ?? NULL_NODE,
                         rootNode,
                         instanceLocation.append(i),
                         shouldValidateSchema,
@@ -396,7 +396,7 @@ public class ItemsValidator <: BaseJsonValidator {
                     walkSchema(
                         executionContext,
                         tupleSchema[i],
-                        Option<JsonValue>.None,
+                        NULL_NODE,
                         rootNode,
                         instanceLocation.append(i),
                         shouldValidateSchema,
@@ -431,21 +431,21 @@ public class ItemsValidator <: BaseJsonValidator {
                         walkSchema(
                             executionContext,
                             addSchema,
-                            currentNode,
+                            currentNode ?? NULL_NODE,
                             rootNode,
                             instanceLocation.append(i),
                             shouldValidateSchema,
                             validationMessages,
                             PROPERTY_ADDITIONAL_ITEMS
                         )
-                        if (let Some(_) <- currentNode) {
+                        if (!refEq(currentNode ?? NULL_NODE, NULL_NODE)) {
                             hasAdditionalItem = true
                         }
                     } else {
                         walkSchema(
                             executionContext,
                             addSchema,
-                            Option<JsonValue>.None,
+                            NULL_NODE,
                             rootNode,
                             instanceLocation.append(i),
                             shouldValidateSchema,
@@ -474,19 +474,19 @@ public class ItemsValidator <: BaseJsonValidator {
     }
 
     private static func getDefaultNode(schema: JsonSchema): ?JsonValue {
-        if (let Some(defaultNode) <- schema.getSchemaNode().tryObjectField("default")) {
-            return defaultNode
+        var result = schema.getSchemaNode().tryNestedField("default")
+        if (refEq(result ?? NULL_NODE, NULL_NODE) && let Some(schemaRef) <- JsonSchemaRefs.from(schema)) {
+            if (let Some(schema) <- schemaRef.getSchema()) {
+                result = getDefaultNode(schema)
+            }
         }
-        if (let Some(schemaRef) <- JsonSchemaRefs.from(schema) && let Some(schema) <- schemaRef.getSchema()) {
-            return getDefaultNode(schema)
-        }
-        return None
+        result
     }
 
     private func walkSchema(
         executionContext: ExecutionContext,
         walkSchema: JsonSchema,
-        node: ?JsonValue,
+        node: JsonValue,
         rootNode: JsonValue,
         instanceLocation: JsonNodePath,
         shouldValidateSchema: Bool,
@@ -509,7 +509,7 @@ public class ItemsValidator <: BaseJsonValidator {
             validationMessages.add(
                 all: walkSchema.walk(
                     executionContext,
-                    node ?? NULL_NODE,
+                    node,
                     rootNode,
                     instanceLocation,
                     shouldValidateSchema

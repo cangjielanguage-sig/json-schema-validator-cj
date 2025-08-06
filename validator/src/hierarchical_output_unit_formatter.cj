@@ -10,7 +10,7 @@ import std.collection.Set
  * HierarchicalOutputUnitFormatter.
  */
 public class HierarchicalOutputUnitFormatter {
-    //cjlint-ignore -start !G.FUN.01
+    // cjlint-ignore -start !G.FUN.01
     public static func format(root: OutputUnit, data: OutputUnitData, rootPath: JsonNodePath): OutputUnit {
         let valid = data.getValid()
         let errors = data.getErrors()
@@ -207,5 +207,5 @@ public class HierarchicalOutputUnitFormatter {
             }
         }
     }
-    //cjlint-ignore -end !G.FUN.01
+    // cjlint-ignore -end !G.FUN.01
 }

@@ -85,6 +85,16 @@ extend Option<JsonValue> {
         return Option<Bool>.None
     }
 
+    public func tryNestedField(field: String): Option<JsonValue> {
+        if (let Some(object) <- this) {
+            match (object.kind()) {
+                case JsonKind.JsObject => return object.asObject().get(field)
+                case _ => return Option<JsonValue>.None
+            }
+        }
+        return Option<JsonValue>.None
+    }
+
     public func tryAsNull(): Option<JsonNull> {
         if (let Some(object) <- this) {
             match (object.kind()) {
@@ -396,20 +406,15 @@ extend JsonValue {
 
     func deepCopy(): JsonValue {
         return match (this.kind()) {
-            case JsonKind.JsString =>
-                JsonString(this.asString().getValue())
+            case JsonKind.JsString => JsonString(this.asString().getValue())
 
-            case JsonKind.JsInt =>
-                JsonInt(this.asInt().getValue())
+            case JsonKind.JsInt => JsonInt(this.asInt().getValue())
 
-            case JsonKind.JsFloat =>
-                JsonFloat(this.asFloat().getValue())
+            case JsonKind.JsFloat => JsonFloat(this.asFloat().getValue())
 
-            case JsonKind.JsBool =>
-                JsonBool(this.asBool().getValue())
-                
-            case JsonKind.JsNull =>
-                JsonNull()
+            case JsonKind.JsBool => JsonBool(this.asBool().getValue())
+
+            case JsonKind.JsNull => JsonNull()
 
             case JsonKind.JsArray =>
                 let clonedArray = JsonArray()
@@ -420,7 +425,8 @@ extend JsonValue {
 
             case JsonKind.JsObject =>
                 let clonedObj = JsonObject()
-                this.asObject().getFields().iterator() |> forEach {
+                this.asObject().getFields().iterator() |>
+                    forEach {
                     entry: (String, JsonValue) => clonedObj.put(entry[0], entry[1].deepCopy())
                 }
                 clonedObj
@@ -438,9 +444,38 @@ extend JsonValue {
 }
 
 extend JsonArray {
+    /**
+     * Sets the element at the specified position in this array.
+     * Creates a new array with the element at the specified index replaced by the given value.
+     *
+     * @param index the index of the element to replace
+     * @param value the element to be stored at the specified position
+     * @return a new array with the element at the specified position replaced
+     * @throws IndexOutOfBoundsException if the index is out of range (index < 0 || index >= size())
+     */
     public func set(index: Int64, value: JsonValue): JsonArray {
-        let array = this.asArray()
-        array.set(index, value)
-        JsonArray(array)
+        let arraySize = this.size()
+
+        if (index < 0 || index >= arraySize) {
+            throw IndexOutOfBoundsException("Illegal index ${index}, array size ${arraySize}")
+        }
+
+        let newArray = JsonArray()
+        for (i in 0..arraySize) {
+            if (i == index) {
+                newArray.add(value)
+            } else {
+                newArray.add(if (let Some(item) <- this.get(i)) {
+                    item
+                } else {
+                    JsonNull()
+                })
+            }
+        }
+        newArray
+    }
+
+    public func getOrThrow(index: Int64): JsonValue {
+        get(index).getOrThrow()
     }
 }

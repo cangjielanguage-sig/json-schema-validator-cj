@@ -1,7 +1,14 @@
 package jsonschemavalidator
 
+import std.unittest.Configuration
+import std.unittest.TestClass
+import std.unittest.TestPackage
+import std.unittest.TestSuite
+import std.unittest.UnitTestCase
+import std.unittest.assertEqual
 import std.unittest.testmacro.Test
 import std.unittest.testmacro.Assert
+import std.unittest.testmacro.TestCase
 import std.unittest.testmacro.Fail
 import std.unittest.mock.mock
 import std.collection.HashSet
@@ -233,12 +240,8 @@ public class DefaultItemWalkListenerRunnerTest {
         @Assert(testListener1.lastWalkEvent.isSome(), true)
         if (let Some(walkEvent) <- testListener1.lastWalkEvent) {
             @Assert(walkEvent.getKeyword(), keyword)
-            if (let Some(we) <- walkEvent.getInstanceNode()) {
-                @Assert(we.toJsonString(), instanceNode.toJsonString())
-            } else {
-                @Fail("Instance node is None")
-            }
-            @Assert(walkEvent.getRootNode().getOrThrow().toJsonString(), rootNode.toJsonString())
+            @Assert(walkEvent.getInstanceNode().toJsonString(), instanceNode.toJsonString())
+            @Assert(walkEvent.getRootNode().toJsonString(), rootNode.toJsonString())
             @Assert(walkEvent.getInstanceLocation(), instanceLocation)
         }
     }
@@ -425,11 +428,13 @@ class TestWalkListener <: JsonSchemaWalkListener {
         return flowToReturn
     }
 
+    // cjlint-ignore -start !G.ITF.04
     public func onWalkEnd(walkEvent: WalkEvent, validationMessages: Set<ValidationMessage>): Unit {
         walkEndCalled = true
         lastWalkEvent = walkEvent
         lastValidationMessages = validationMessages
     }
+    // cjlint-ignore -end !G.ITF.04
 
     public func reset(): Unit {
         walkStartCalled = false

@@ -19,7 +19,7 @@ public class JsonSchemaSuiteExtrasTest <: AbstractJsonSchemaSuiteTest {
     }
 
     protected prop testParams: Array<TestSuiteParam> {
-        //cjlint-ignore -start !G.FUN.01
+        // cjlint-ignore -start !G.FUN.01
         get() {
             var testSuiteParams = Array<TestSuiteParam>()
             testSuiteParams = [
@@ -79,6 +79,6 @@ public class JsonSchemaSuiteExtrasTest <: AbstractJsonSchemaSuiteTest {
             return testSuiteParams
 
         }
-        //cjlint-ignore -end !G.FUN.01
+        // cjlint-ignore -end !G.FUN.01
     }
 }

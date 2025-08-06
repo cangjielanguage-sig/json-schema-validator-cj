@@ -7,9 +7,10 @@ import std.collection.ArrayList
 import std.collection.List
 import std.collection.Map
 import stdx.encoding.json.JsonValue
-import stdx.encoding.json.JsonNull
 import stdx.encoding.json.JsonObject
 
+// cjlint-ignore -start !G.ITF.04
+// cjlint-ignore -start !G.VAR.02
 public class PropertiesValidator <: BaseJsonValidator {
     public static let PROPERTY: String = "properties"
 
@@ -66,7 +67,7 @@ public class PropertiesValidator <: BaseJsonValidator {
         rootNode: JsonValue,
         instanceLocation: JsonNodePath
     ): Set<ValidationMessage> {
-        return validate(executionContext, node, rootNode, instanceLocation, false)
+        validate(executionContext, node, rootNode, instanceLocation, false)
     }
 
     protected func validate(
@@ -94,7 +95,7 @@ public class PropertiesValidator <: BaseJsonValidator {
                 } else {
                     // Check if walker is enabled. If it is enabled it is up to the walker implementation to decide about the validation.
                     walkSchema(executionContext, propertyName, propertySchema, node, rootNode, instanceLocation, true,
-                        errors, this.validationContext.getConfig().getPropertyWalkListenerRunner())
+                        errors, validationContext.getConfig().getPropertyWalkListenerRunner())
                 }
             } else {
                 if (walk) {
@@ -104,7 +105,7 @@ public class PropertiesValidator <: BaseJsonValidator {
                     // The actual walk needs to be skipped as the validators assume that node is not
                     // null.
                     walkSchema(executionContext, propertyName, propertySchema, node, rootNode, instanceLocation, true,
-                        errors, this.validationContext.getConfig().getPropertyWalkListenerRunner())
+                        errors, validationContext.getConfig().getPropertyWalkListenerRunner())
                 }
             }
         }
@@ -121,7 +122,7 @@ public class PropertiesValidator <: BaseJsonValidator {
                         .setValue(JsonNodeAnnotationValue.SetValue(matchedInstancePropertyNames))
                         .build())
         }
-        return errors
+        errors
     }
 
     public override func walk(
@@ -138,26 +139,27 @@ public class PropertiesValidator <: BaseJsonValidator {
         }
 
         if (shouldValidateSchema) {
-            validationMessages.add(all: validate(executionContext, node, rootNode, instanceLocation, true))
+            validationMessages.add(
+                all: validate(executionContext, node, rootNode, instanceLocation, true))
         } else {
-            let propertyWalkListenerRunner = this.validationContext.getConfig().getPropertyWalkListenerRunner()
+            let propertyWalkListenerRunner = validationContext.getConfig().getPropertyWalkListenerRunner()
             for ((propertyName, propertySchema) in schemas) {
                 walkSchema(executionContext, propertyName, propertySchema, node, rootNode, instanceLocation,
                     shouldValidateSchema, validationMessages, propertyWalkListenerRunner)
             }
         }
-        return validationMessages
+        validationMessages
     }
 
     private func collectAnnotations(): Bool {
-        return getHasUnevaluatedPropertiesValidator()
+        getHasUnevaluatedPropertiesValidator()
     }
 
     private func getHasUnevaluatedPropertiesValidator(): Bool {
         if (hasUnevaluatedPropertiesValidator.isNone()) {
             hasUnevaluatedPropertiesValidator = hasAdjacentKeywordInEvaluationPath("unevaluatedProperties")
         }
-        return hasUnevaluatedPropertiesValidator ?? false
+        hasUnevaluatedPropertiesValidator ?? false
     }
 
     private func applyPropertyDefaults(node: JsonValue): Unit {
@@ -178,17 +180,17 @@ public class PropertiesValidator <: BaseJsonValidator {
         }
     }
 
-    private static func getDefaultNode(schema: JsonSchema): ?JsonObject {
-        let result = schema.getSchemaNode().tryObjectField("default")
-        if (result.isNone()) {
-            if (let Some(schemaRef) <- JsonSchemaRefs.from(schema)) {
-                return getDefaultNode(schemaRef.getSchema().getOrThrow())
+    private static func getDefaultNode(schema: JsonSchema): ?JsonValue {
+        var result = schema.getSchemaNode().tryNestedField("default")
+        if (refEq(result ?? NULL_NODE, NULL_NODE) && let Some(schemaRef) <- JsonSchemaRefs.from(schema)) {
+            if (let Some(schema) <- schemaRef.getSchema()) {
+                result = getDefaultNode(schema)
             }
         }
-        return result
+        result
     }
 
-    //cjlint-ignore -start !G.FUN.01 - The function 'walkSchema' is recommended to have no more than 5 parameters.
+    // cjlint-ignore -start !G.FUN.01 - The function 'walkSchema' is recommended to have no more than 5 parameters.
     private func walkSchema(
         executionContext: ExecutionContext,
         propertyName: String,
@@ -215,8 +217,7 @@ public class PropertiesValidator <: BaseJsonValidator {
 
         if (executeWalk) {
             validationMessages.add(
-                all: propertySchema.walk(executionContext, propertyNode ?? NULL_NODE, rootNode, path,
-                    shouldValidateSchema))
+                all: propertySchema.walk(executionContext, propertyNode ?? NULL_NODE, rootNode, path, shouldValidateSchema))
         }
 
         propertyWalkListenerRunner.runPostWalkListeners(
@@ -230,7 +231,7 @@ public class PropertiesValidator <: BaseJsonValidator {
             validationMessages
         )
     }
-    //cjlint-ignore -end !G.FUN.01
+    // cjlint-ignore -end !G.FUN.01
 
     public func getSchemas(): Map<String, JsonSchema> {
         schemas
@@ -241,3 +242,5 @@ public class PropertiesValidator <: BaseJsonValidator {
         collectAnnotations() // cache the flag
     }
 }
+// cjlint-ignore -end !G.VAR.02
+// cjlint-ignore -end !G.ITF.04

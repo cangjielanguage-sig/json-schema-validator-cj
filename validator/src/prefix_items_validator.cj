@@ -56,8 +56,8 @@ public class PrefixItemsValidator <: BaseJsonValidator {
                 for (i in 0..schemaArray.size()) {
                     if (let Some(s) <- schemaArray.get(i)) {
                         let schema = validationContext.newSchema(
-                            schemaLocation.append(i), 
-                            evaluationPath.append(i), 
+                            schemaLocation.append(i),
+                            evaluationPath.append(i),
                             s,
                             parentSchema
                         )
@@ -170,7 +170,7 @@ public class PrefixItemsValidator <: BaseJsonValidator {
                     executionContext,
                     validationMessages,
                     i,
-                    currentNode,
+                    currentNode ?? NULL_NODE,
                     rootNode,
                     instanceLocation,
                     shouldValidateSchema,
@@ -216,7 +216,7 @@ public class PrefixItemsValidator <: BaseJsonValidator {
             }
         } else {
             for (i in 0..tupleSchema.size) {
-                doWalk(executionContext, validationMessages, i, Option<JsonValue>.None, rootNode, instanceLocation,
+                doWalk(executionContext, validationMessages, i, NULL_NODE, rootNode, instanceLocation,
                     shouldValidateSchema, getValidator())
             }
         }
@@ -226,21 +226,21 @@ public class PrefixItemsValidator <: BaseJsonValidator {
     // cjlint-ignore -end !G.ITF.04
 
     private static func getDefaultNode(schema: JsonSchema): ?JsonValue {
-        if (let Some(defaultNode) <- schema.getSchemaNode().tryObjectField("default")) {
-            return defaultNode
+        var result = schema.getSchemaNode().tryNestedField("default")
+        if (refEq(result ?? NULL_NODE, NULL_NODE) && let Some(schemaRef) <- JsonSchemaRefs.from(schema)) {
+            if (let Some(schema) <- schemaRef.getSchema()) {
+                result = getDefaultNode(schema)
+            }
         }
-        if (let Some(schemaRef) <- JsonSchemaRefs.from(schema) && let Some(schema) <- schemaRef.getSchema()) {
-            return getDefaultNode(schema)
-        }
-        return None
+        result
     }
 
-        private func doWalk(
+    private func doWalk(
         executionContext: ExecutionContext,
         validationMessages: Set<ValidationMessage>,
         i: Int64,
-        node: ?JsonValue,
-        rootNode: ?JsonValue,
+        node: JsonValue,
+        rootNode: JsonValue,
         instanceLocation: JsonNodePath,
         shouldValidateSchema: Bool,
         validator: JsonValidator
@@ -260,8 +260,8 @@ public class PrefixItemsValidator <: BaseJsonValidator {
     private func walkSchema(
         executionContext: ExecutionContext,
         walkSchema: JsonSchema,
-        node: ?JsonValue,
-        rootNode: ?JsonValue,
+        node: JsonValue,
+        rootNode: JsonValue,
         instanceLocation: JsonNodePath,
         shouldValidateSchema: Bool,
         validationMessages: Set<ValidationMessage>,
@@ -281,13 +281,11 @@ public class PrefixItemsValidator <: BaseJsonValidator {
             )
 
         if (executeWalk) {
-            let nodeValue = node ?? NULL_NODE
-            let rootNodeValue = rootNode ?? NULL_NODE
             validationMessages.add(
                 all: walkSchema.walk(
                     executionContext,
-                    nodeValue,
-                    rootNodeValue,
+                    node,
+                    rootNode,
                     instanceLocation,
                     shouldValidateSchema
                 )
