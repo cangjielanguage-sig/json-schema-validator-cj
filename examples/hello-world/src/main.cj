@@ -11,6 +11,13 @@ import jsonschemavalidator.ValidationMessage
  * Simple Hello World example for the JSON Schema Validator
  */
 main(): Unit {
+    validateSchemaFromFile("resources/schema.json", "resources/document.json")
+    validateSchemaFromMemory()
+}
+
+func validateSchemaFromMemory() {
+    println("Validate schema and document from memory")
+
     // Create factory
     let factory = JsonSchemaFactory.getInstance(VersionFlag.V202012)
 
@@ -51,6 +58,36 @@ main(): Unit {
     }
 
     // Print validation message
+    for (validationMessage in validationMessages) {
+        println("${validationMessage}") // : does not have a value in the enumeration [1, 2, 3, 4]
+    }
+}
+
+func validateSchemaFromFile(schemaFilename: String, document: String) {
+    println("Validate schema and document from file")
+
+    // Read schema and document from file
+    let schemaAsString = readAllTextFromFile(schemaFilename)
+    let documentAsString = readAllTextFromFile(document)
+
+    // Create factory
+    let factory = JsonSchemaFactory.getInstance(VersionFlag.V202012)
+
+    // Create schema from string
+    let schema = factory.getSchema(schemaAsString)
+
+    // Validate document
+    var validationMessages = schema.validate(
+        documentAsString,
+        InputFormat.JSON,
+        {
+            executionContext: ExecutionContext => executionContext
+                .getExecutionConfig()
+                .setFormatAssertionsEnabled(true)
+        }
+    )
+
+    // Print validation messages
     for (validationMessage in validationMessages) {
         println("${validationMessage}") // : does not have a value in the enumeration [1, 2, 3, 4]
     }
