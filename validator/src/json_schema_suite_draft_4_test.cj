@@ -29,7 +29,8 @@ public class JsonSchemaSuiteDraft4Test <: AbstractJsonSchemaSuiteTest {
                     skipTests: ArrayList<SkipFile>([
                         SkipFile("optional/format/date-time.json",
                             [SkipTestCase("validation of date-time strings",
-                                specs: ["a valid date-time with a leap second, UTC",
+                                specs: [
+                                    "a valid date-time with a leap second, UTC",
                                     "a valid date-time with a leap second, with minus offset",
                                     "an invalid offset in date-time string",
                                     "case-insensitive T and Z"])])
