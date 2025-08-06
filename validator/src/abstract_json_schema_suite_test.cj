@@ -49,7 +49,7 @@ public abstract class AbstractJsonSchemaSuiteTest {
 
     private func beforeAll(): Unit {
         let logger = SimpleLogger(getStdOut())
-        logger.level = LogLevel.DEBUG
+        logger.level = LogLevel.ERROR
         setGlobalLogger(logger)
 
         httpServiceSupport.start()
@@ -126,7 +126,7 @@ public abstract class AbstractJsonSchemaSuiteTest {
         } |> collectArray
     }
 
-    //cjlint-ignore -start !G.FUN.01
+    // cjlint-ignore -start !G.FUN.01
     private static func needToSkipTestCase(
         testCaseName: String,
         param: TestSuiteParam,
@@ -175,7 +175,7 @@ public abstract class AbstractJsonSchemaSuiteTest {
 
         return false
     }
-    //cjlint-ignore -end !G.FUN.01
+    // cjlint-ignore -end !G.FUN.01
 
     public static func needToSkipByDescription(description: String, param: TestSuiteParam): Bool {
         for (skipDescription in param.skipByDescriptions) {
@@ -308,7 +308,7 @@ public abstract class AbstractJsonSchemaSuiteTest {
             false
         )
         let base = JsonSchemaFactory.getInstance(specVersion)
-        //cjlint-ignore -start !G.OTH.03
+        // cjlint-ignore -start !G.OTH.03
         JsonSchemaFactory
             .builder(base)
             .schemaLoaders(
@@ -317,6 +317,6 @@ public abstract class AbstractJsonSchemaSuiteTest {
             .schemaMappers(
                 SchemaMappers.builder().mapPrefix("https://", "http://"))
             .build()
-        //cjlint-ignore -end !G.OTH.03
+        // cjlint-ignore -end !G.OTH.03
     }
 }

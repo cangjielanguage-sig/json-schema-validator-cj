@@ -4,7 +4,7 @@ import std.collection.HashMap
 import std.collection.ArrayList
 import std.collection.List
 
-//cjlint-ignore -start !G.ITF.04 - G.ITF.04: The type of parameter '...' is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
+// cjlint-ignore -start !G.ITF.04 - G.ITF.04: The type of parameter '...' is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
 /**
  * Configuration class for JSON Schema validators.
  */
@@ -53,7 +53,7 @@ public class SchemaValidatorsConfig {
     private let itemWalkListenerRunner: WalkListenerRunner
     private let itemWalkListeners: ArrayList<JsonSchemaWalkListener>
 
-    //cjlint-ignore -start !G.FUN.01 - The function 'init' is recommended to have no more than 50 lines of code.
+    // cjlint-ignore -start !G.FUN.01 - The function 'init' is recommended to have no more than 50 lines of code.
     public init(
         errorMessageKeyword: ?String,
         messageSource: MessageSource,
@@ -116,7 +116,7 @@ public class SchemaValidatorsConfig {
         this.keywordWalkListenerRunner = DefaultKeywordWalkListenerRunner(keywordWalkListenersMap)
         this.propertyWalkListenerRunner = DefaultPropertyWalkListenerRunner(propertyWalkListeners)
     }
-    //cjlint-ignore -end !G.FUN.01
+    // cjlint-ignore -end !G.FUN.01
 
     public func getArrayItemWalkListeners(): List<JsonSchemaWalkListener> {
         itemWalkListeners
@@ -339,7 +339,7 @@ public class SchemaValidatorsConfigBuilder {
     private var pathTypeField: PathType = PathType.JSON_POINTER
     private var failFastField: Bool = false
     private var formatAssertionsEnabledField: Bool = true
-    private var nullableKeywordEnabledField: Bool = false
+    private var nullableKeywordEnabledField: Bool = true
     private var itemWalkListenersField: ArrayList<JsonSchemaWalkListener> = ArrayList<JsonSchemaWalkListener>()
     private var propertyWalkListenersField: ArrayList<JsonSchemaWalkListener> = ArrayList<JsonSchemaWalkListener>()
     private var keywordWalkListenersMapField: HashMap<String, List<JsonSchemaWalkListener>> = HashMap<String, List<JsonSchemaWalkListener>>()
@@ -514,8 +514,18 @@ public class SchemaValidatorsConfigBuilder {
         this
     }
 
+    public func propertyWalkListener(listener: JsonSchemaWalkListener): SchemaValidatorsConfigBuilder {
+        propertyWalkListenersField.add(listener)
+        this
+    }
+
     public func keywordWalkListener(keywordWalkListenersMap: HashMap<String, List<JsonSchemaWalkListener>>): SchemaValidatorsConfigBuilder {
         keywordWalkListenersMapField = keywordWalkListenersMap
+        this
+    }
+
+    public func keywordWalkListener(listener: JsonSchemaWalkListener): SchemaValidatorsConfigBuilder {
+        keywordWalkListener(SchemaValidatorsConfig.ALL_KEYWORD, listener)
         this
     }
 
@@ -559,4 +569,4 @@ public class SchemaValidatorsConfigBuilder {
         )
     }
 }
-//cjlint-ignore -end !G.ITF.04
+// cjlint-ignore -end !G.ITF.04

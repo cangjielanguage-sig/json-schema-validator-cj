@@ -42,10 +42,7 @@ public class ItemsValidator202012 <: BaseJsonValidator {
         super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, validatorKeyword,
             validationContext)
 
-        let prefixItemsNode = parentSchema?
-            .getSchemaNode()
-            .asObject()
-            .get("prefixItems")
+        let prefixItemsNode = parentSchema?.getSchemaNode().asObject().get("prefixItems")
         if (let Some(prefixItemsPresent) <- prefixItemsNode && let Some(prefixItems) <- prefixItemsPresent) {
             if (prefixItems.isJsArray()) {
                 prefixCount = prefixItems.asArray().size()
@@ -84,32 +81,29 @@ public class ItemsValidator202012 <: BaseJsonValidator {
                 let path = instanceLocation.append(i.toString())
                 // validate with item schema (the whole array has the same item schema)
                 var results: Set<ValidationMessage> = HashSet<ValidationMessage>()
+                if (let Some(arrayItem) <- nodeArray.get(i)) {
+                    if (additionalItems) {
+                        results = schema.validate(executionContext, arrayItem, rootNode, path)
+                    } else {
+                        // This handles the case where "items": false as the boolean false schema doesn't
+                        // generate a helpful message
+                        let validationMessage = message()
+                            .setInstanceNode(node)
+                            .setInstanceLocation(instanceLocation)
+                            .setFailFast(executionContext.isFailFast())
+                            .setArguments([i.toString()])
+                            .build()
+                        results = HashSet<ValidationMessage>()
+                        results.add(validationMessage)
+                    }
 
-                match (nodeArray.get(i)) {
-                    case Option<JsonValue>.Some(arrayItem) =>
-                        if (additionalItems) {
-                            results = schema.validate(executionContext, arrayItem, rootNode, path)
-                        } else {
-                            // This handles the case where "items": false as the boolean false schema doesn't
-                            // generate a helpful message
-                            let validationMessage = message()
-                                .setInstanceNode(node)
-                                .setInstanceLocation(instanceLocation)
-                                .setFailFast(executionContext.isFailFast())
-                                .setArguments([i.toString()])
-                                .build()
-                            results = HashSet<ValidationMessage>()
-                            results.add(validationMessage)
+                    if (!results.isEmpty()) {
+                        if (errors.isNone()) {
+                            errors = HashSet<ValidationMessage>()
                         }
-
-                        if (!results.isEmpty()) {
-                            if (errors.isNone()) {
-                                errors = HashSet<ValidationMessage>()
-                            }
-                            errors?.add(all: results)
-                        }
-                        evaluated = true
-                    case Option<JsonValue>.None => ()
+                        errors?.add(all: results)
+                    }
+                    evaluated = true
                 }
             }
 
@@ -162,13 +156,13 @@ public class ItemsValidator202012 <: BaseJsonValidator {
                 walkSchema(
                     executionContext,
                     schema,
-                    currentNode,
+                    currentNode ?? NULL_NODE,
                     rootNode,
                     instanceLocation.append(i.toString()),
                     shouldValidateSchema,
                     validationMessages
                 )
-                if (let Some(_) <- currentNode) {
+                if (!refEq(currentNode ?? NULL_NODE, NULL_NODE)) {
                     evaluated = true
                 }
             }
@@ -184,17 +178,10 @@ public class ItemsValidator202012 <: BaseJsonValidator {
                 }
             }
         } else {
-            // If the node is not an Array, e.g. Object or null then the instance is null.
+            // If the node is not an Array, e.g. JsObject or None then the instance is null.
             // The instance location starts at the end of the prefix count.
-            walkSchema(
-                executionContext,
-                schema,
-                JsonValue.fromStr("null"),
-                rootNode,
-                instanceLocation.append(prefixCount.toString()),
-                shouldValidateSchema,
-                validationMessages
-            )
+            walkSchema(executionContext, schema, NULL_NODE, rootNode, instanceLocation.append(prefixCount.toString()),
+                shouldValidateSchema, validationMessages)
         }
 
         return validationMessages
@@ -202,19 +189,19 @@ public class ItemsValidator202012 <: BaseJsonValidator {
     // cjlint-ignore -end !G.ITF.04
 
     private static func getDefaultNode(schema: JsonSchema): ?JsonValue {
-        if (let Some(defaultNode) <- schema.getSchemaNode().tryObjectField("default")) {
-            return defaultNode
+        var result = schema.getSchemaNode().tryNestedField("default")
+        if (refEq(result ?? NULL_NODE, NULL_NODE) && let Some(schemaRef) <- JsonSchemaRefs.from(schema)) {
+            if (let Some(schema) <- schemaRef.getSchema()) {
+                result = getDefaultNode(schema)
+            }
         }
-        if (let Some(schemaRef) <- JsonSchemaRefs.from(schema) && let Some(schema) <- schemaRef.getSchema()) {
-            return getDefaultNode(schema)
-        }
-        return None
+        result
     }
 
     private func walkSchema(
         executionContext: ExecutionContext,
         walkSchema: JsonSchema,
-        node: ?JsonValue,
+        node: JsonValue,
         rootNode: JsonValue,
         instanceLocation: JsonNodePath,
         shouldValidateSchema: Bool,
@@ -235,8 +222,7 @@ public class ItemsValidator202012 <: BaseJsonValidator {
 
         if (executeWalk) {
             validationMessages.add(
-                all: walkSchema.walk(executionContext, node ?? NULL_NODE, rootNode, instanceLocation,
-                    shouldValidateSchema))
+                all: walkSchema.walk(executionContext, node, rootNode, instanceLocation, shouldValidateSchema))
         }
 
         validationContext

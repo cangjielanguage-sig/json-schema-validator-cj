@@ -29,9 +29,6 @@ public class ContentMediaTypeValidatorTest {
         let testNode = JsonString("eyJuYW1lIjogInRlc3QiLCAidmFsdWUiOiAxMjN9") // {"name": "test", "value": 123}
         let executionContext = ExecutionContext()
         let messages = validator.validate(executionContext, testNode, testNode, JsonNodePath.root(PathType.JSON_POINTER))
-        for (message in messages) {
-            println(message.toString())
-        }
 
         @Assert(messages.size, 0) // Should be valid
     }

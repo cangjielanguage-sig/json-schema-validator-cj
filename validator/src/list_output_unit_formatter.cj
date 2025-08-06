@@ -9,8 +9,8 @@ import std.collection.Set
  * ListOutputUnitFormatter.
  */
 public class ListOutputUnitFormatter {
-    //cjlint-ignore -start !G.FUN.01
-    //cjlint-ignore -start !G.VAR.02
+    // cjlint-ignore -start !G.FUN.01
+    // cjlint-ignore -start !G.VAR.02
     public static func format(root: OutputUnit, data: OutputUnitData): OutputUnit {
         let valid = data.getValid()
         let errors = data.getErrors()
@@ -84,6 +84,6 @@ public class ListOutputUnitFormatter {
         root.setValid(validationMessages.isEmpty())
         return format(root, OutputUnitData.from(validationMessages, executionContext, assertionMapper))
     }
-    //cjlint-ignore -end !G.VAR.02
-    //cjlint-ignore -end !G.FUN.01
+    // cjlint-ignore -end !G.VAR.02
+    // cjlint-ignore -end !G.FUN.01
 }

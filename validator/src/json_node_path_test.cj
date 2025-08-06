@@ -843,9 +843,6 @@ public class JsonNodePathTest {
         @Assert(pathPath.contains("baz"), true)
         
         let uriPath = JsonNodePath.fromString("#foo/bar/baz", PathType.URI_REFERENCE)
-        for (segment in uriPath.getSegments()) {
-            println(segment)
-        }
         @Assert(uriPath.contains("foo"), true)
         @Assert(uriPath.contains("bar"), true)
         @Assert(uriPath.contains("baz"), true)

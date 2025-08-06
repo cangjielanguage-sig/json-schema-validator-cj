@@ -378,12 +378,8 @@ public class DefaultKeywordWalkListenerRunnerTest {
         @Assert(testListener1.lastWalkEvent.isSome(), true)
         if (let Some(walkEvent) <- testListener1.lastWalkEvent) {
             @Assert(walkEvent.getKeyword(), keyword)
-            if (let Some(we) <- walkEvent.getInstanceNode()) {
-                @Assert(we.toJsonString(), instanceNode.toJsonString())
-            } else {
-                @Fail("Instance node is None")
-            }
-            @Assert(walkEvent.getRootNode().getOrThrow().toJsonString(), rootNode.toJsonString())
+            @Assert(walkEvent.getInstanceNode().toJsonString(), instanceNode.toJsonString())
+            @Assert(walkEvent.getRootNode().toJsonString(), rootNode.toJsonString())
             @Assert(walkEvent.getInstanceLocation(), instanceLocation)
         }
     }

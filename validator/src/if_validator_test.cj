@@ -1,104 +1,173 @@
 package jsonschemavalidator
 
+import std.unittest.Configuration
+import std.unittest.TestClass
+import std.unittest.TestPackage
+import std.unittest.TestSuite
+import std.unittest.UnitTestCase
+import std.unittest.assertEqual
+import std.unittest.fail
 import std.unittest.testmacro.Test
 import std.unittest.testmacro.Assert
 import std.unittest.testmacro.TestCase
 import std.unittest.testmacro.Fail
 import std.collection.Set
-import std.collection.HashSet
+import std.collection.ArrayList
+import stdx.encoding.json.JsonNull
 import stdx.encoding.json.JsonValue
-import stdx.encoding.json.JsonString
-import stdx.encoding.json.JsonObject
 
 @Test
 public class IfValidatorTest {
-    private static let TEST_SCHEMA_LOCATION = SchemaLocation.of("test.json", "#/if")
-    private static let TEST_EVALUATION_PATH = JsonNodePath.root(PathType.JSON_POINTER)
-    private static let TEST_INSTANCE_LOCATION = JsonNodePath.root(PathType.JSON_POINTER)
-
     @TestCase
-    public func testWalkValidateThen(): Unit {
-        let ifValidator = createIfValidator()
-        let ifConditionMatchesData = JsonString("false")
-        let walkResult = ifValidator.walk(ExecutionContext(), ifConditionMatchesData, ifConditionMatchesData,
-            TEST_INSTANCE_LOCATION, true)
-        @Assert(walkResult.size >= 0, true)
-    }
+    public func walkValidateThen(): Unit {
+        let schemaData = ###"
+{
+  "if": {
+    "const": "false"
+  },
+  "then": {
+    "type": "object"
+  },
+  "else": {
+    "type": "number"
+  }
+}
+"###
+        let factory = JsonSchemaFactory.getInstance(VersionFlag.V202012)
+        let config = SchemaValidatorsConfig
+            .builder()
+            .keywordWalkListener(ValidatorTypeCodeValues.TYPE, ValidatorTestCollectorWalkListener("types"))
+            .build()
+        let schema = factory.getSchema(schemaData, config)
+        let result = schema.walk("\"false\"", InputFormat.JSON, true)
+        @Assert(result.getValidationMessages().isEmpty(), false)
 
-    @TestCase
-    public func testWalkValidateElse(): Unit {
-        let ifValidator = createIfValidator()
-        let result = walkValidator(ifValidator, JsonString("not_false"))
-        @Assert(result.size >= 0, true)
-    }
-
-    @TestCase
-    public func testBasicIfThenElseLogic(): Unit {
-        let ifValidator = createIfValidator()
-
-        let ifConditionMatchesData = JsonString("false")
-        let thenMessages = validate(ifValidator, ifConditionMatchesData)
-        @Assert(thenMessages.size >= 0, true)
-
-        let ifConditionFailsData = JsonString("hello")
-        let elseMessages = validate(ifValidator, ifConditionFailsData)
-        @Assert(elseMessages.size >= 0, true)
-    }
-
-    @TestCase
-    public func testWalkValidateNull(): Unit {
-        let ifValidator = createIfValidator()
-        let nullData = JsonString("")
-        let messages = validate(ifValidator, nullData)
-        @Assert(messages.size >= 0, true)
+        match (result.getExecutionContext().getCollectorContext().get("types").getOrThrow()) {
+            case CollectorMapValue.ArrayListValueOfWalkEvent(types) =>
+                @Assert(types.size, 1)
+                @Assert(types[0].getInstanceLocation().toString(), "")
+                @Assert(types[0].getSchema().getEvaluationPath().toString(), "/then")
+            case _ => @Fail("Unexpected collector map value")
+        }
     }
 
     @TestCase
-    public func testWalkNoValidate(): Unit {
-        let ifValidator = createIfValidator()
-        let testData = JsonString("test")
-        let walkResult = ifValidator.walk(ExecutionContext(), testData, testData, TEST_INSTANCE_LOCATION, false)
-        @Assert(walkResult.size >= 0, true)
+    public func walkValidateElse(): Unit {
+        let schemaData = ###"
+{
+  "if": {
+    "const": "false"
+  },
+  "then": {
+    "type": "object"
+  },
+  "else": {
+    "type": "number"
+  }
+}
+"###
+        let factory = JsonSchemaFactory.getInstance(VersionFlag.V202012)
+        let config = SchemaValidatorsConfig
+            .builder()
+            .keywordWalkListener(ValidatorTypeCodeValues.TYPE, ValidatorTestCollectorWalkListener("types"))
+            .build()
+        let schema = factory.getSchema(schemaData, config)
+        let result = schema.walk("\"hello\"", InputFormat.JSON, true)
+        @Assert(result.getValidationMessages().isEmpty(), false)
+
+        match (result.getExecutionContext().getCollectorContext().get("types").getOrThrow()) {
+            case CollectorMapValue.ArrayListValueOfWalkEvent(types) =>
+                @Assert(types.size, 1)
+                @Assert(types[0].getInstanceLocation().toString(), "")
+                @Assert(types[0].getSchema().getEvaluationPath().toString(), "/else")
+            case _ => @Fail("Unexpected collector map value")
+        }
     }
 
-    private func createIfValidator(): IfValidator {
-        let parentSchemaData = JsonValue.fromStr(
-            "{\"if\":{\"const\":\"false\"},\"then\":{\"type\":\"object\"},\"else\":{\"type\":\"number\"}}")
-        // cjlint-ignore -start !G.OTH.03
-        let metaSchema = JsonMetaSchemaBuilder("https://json-schema.org/draft/2020-12/schema").build()
-        // cjlint-ignore -end !G.OTH.03
-        let jsonSchemaFactory = JsonSchemaFactory.getInstance(VersionFlag.V202012)
-        let config = SchemaValidatorsConfig.builder().build()
-        let validationContext = ValidationContext(metaSchema, jsonSchemaFactory, config)
+    @TestCase
+    public func walkValidateNull(): Unit {
+        let schemaData = ###"
+{
+  "if": {
+    "const": "false"
+  },
+  "then": {
+    "type": "object"
+  },
+  "else": {
+    "type": "number"
+  }
+}
+"###
+        let factory = JsonSchemaFactory.getInstance(VersionFlag.V202012)
+        let config = SchemaValidatorsConfig
+            .builder()
+            .keywordWalkListener(ValidatorTypeCodeValues.TYPE, ValidatorTestCollectorWalkListener("types"))
+            .build()
+        let schema = factory.getSchema(schemaData, config)
+        let result = schema.walk(NULL_NODE, true)
+        @Assert(result.getValidationMessages().isEmpty(), true)
 
-        let parentSchema = JsonSchema(
-            validationContext,
-            TEST_SCHEMA_LOCATION,
-            TEST_EVALUATION_PATH,
-            parentSchemaData,
-            Option<JsonSchema>.None,
-            false
-        )
-
-        let ifSchemaNode = JsonValue.fromStr("{\"const\":\"false\"}")
-
-        return IfValidator(
-            ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.IF),
-            TEST_SCHEMA_LOCATION.append("if"),
-            TEST_EVALUATION_PATH.append("if"),
-            ifSchemaNode,
-            Option.Some(parentSchema),
-            validationContext
-        )
+        match (result.getExecutionContext().getCollectorContext().get("types").getOrThrow()) {
+            case CollectorMapValue.ArrayListValueOfWalkEvent(types) => @Assert(types.size, 2)
+            case _ => @Fail("Unexpected collector map value")
+        }
     }
 
-    private func validate(ifValidator: IfValidator, inputData: JsonValue): Set<ValidationMessage> {
-        return ifValidator.validate(ExecutionContext(), inputData, inputData, TEST_INSTANCE_LOCATION)
+    @TestCase
+    public func walkNoValidate(): Unit {
+        let schemaData = ###"
+{
+  "if": {
+    "const": "false"
+  },
+  "then": {
+    "type": "object"
+  },
+  "else": {
+    "type": "number"
+  }
+}
+"###
+        let factory = JsonSchemaFactory.getInstance(VersionFlag.V202012)
+        let config = SchemaValidatorsConfig
+            .builder()
+            .keywordWalkListener(ValidatorTypeCodeValues.TYPE, ValidatorTestCollectorWalkListener("types"))
+            .build()
+        let schema = factory.getSchema(schemaData, config)
+        let result = schema.walk("\"false\"", InputFormat.JSON, false)
+        @Assert(result.getValidationMessages().isEmpty(), true)
+
+        match (result.getExecutionContext().getCollectorContext().get("types").getOrThrow()) {
+            case CollectorMapValue.ArrayListValueOfWalkEvent(types) => @Assert(types.size, 2)
+            case _ => @Fail("Unexpected collector map value")
+        }
+    }
+}
+
+class ValidatorTestCollectorWalkListener <: JsonSchemaWalkListener {
+    private let key: String
+
+    public init(key: String) {
+        this.key = key
     }
 
-    private func walkValidator(ifValidator: IfValidator, inputData: JsonValue): Set<ValidationMessage> {
-        let mockExecutionContext = ExecutionContext()
-        let rootNode = JsonString("root")
-        return ifValidator.walk(mockExecutionContext, inputData, rootNode, TEST_INSTANCE_LOCATION, true)
+    public func onWalkStart(_: WalkEvent): WalkFlow {
+        WalkFlow.CONTINUE
     }
+
+    // cjlint-ignore -start !G.ITF.04
+    public func onWalkEnd(walkEvent: WalkEvent, _: Set<ValidationMessage>): Unit {
+        let collectorMap = walkEvent.getExecutionContext().getCollectorContext().getCollectorMap()
+        if (let Some(items) <- collectorMap.get(key)) {
+            if (let CollectorMapValue.ArrayListValueOfWalkEvent(items) <- items) {
+                items.add(walkEvent)
+            }
+        } else {
+            let items = ArrayList<WalkEvent>()
+            collectorMap.add(key, CollectorMapValue.ArrayListValueOfWalkEvent(items))
+            items.add(walkEvent)
+        }
+    }
+    // cjlint-ignore -end !G.ITF.04
 }

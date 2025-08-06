@@ -40,8 +40,8 @@ public class DefaultPropertyWalkListenerRunner <: AbstractWalkListenerRunner {
     public override func runPreWalkListeners(
         executionContext: ExecutionContext,
         keyword: String,
-        instanceNode: ?JsonValue,
-        rootNode: ?JsonValue,
+        instanceNode: JsonValue,
+        rootNode: JsonValue,
         instanceLocation: JsonNodePath,
         schema: JsonSchema,
         validator: JsonValidator
@@ -75,8 +75,8 @@ public class DefaultPropertyWalkListenerRunner <: AbstractWalkListenerRunner {
     public override func runPostWalkListeners(
         executionContext: ExecutionContext,
         keyword: String,
-        instanceNode: ?JsonValue,
-        rootNode: ?JsonValue,
+        instanceNode: JsonValue,
+        rootNode: JsonValue,
         instanceLocation: JsonNodePath,
         schema: JsonSchema,
         validator: JsonValidator,

@@ -37,14 +37,6 @@ public class CollectorContext {
     }
 
     /**
-     * Adds a collector with give name. Preserving this method for backward
-     * compatibility.
-     */
-    public func add(name: String, collector: AbstractCollector): Unit {
-        collectorMap[name] = CollectorValue(collector)
-    }
-
-    /**
      * Adds a collector or a simple object with give name.
      */
     public func add(name: String, object: CollectorMapValue): Unit {

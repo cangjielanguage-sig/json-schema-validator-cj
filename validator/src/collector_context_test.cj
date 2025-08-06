@@ -6,7 +6,7 @@ import std.collection.HashSet
 import std.collection.Set
 import std.sort.sort
 import std.sync.AtomicInt32
-import std.sync.ReentrantMutex
+import std.sync.Mutex
 import std.unittest.Configuration
 import std.unittest.DataStrategyProcessor
 import std.unittest.TestClass
@@ -45,7 +45,7 @@ public class CollectorContextTest {
             .build()
     }
 
-    //cjlint-ignore -start !G.OTH.03
+    // cjlint-ignore -start !G.OTH.03
     private func setupSchema() {
         let metaSchema = getJsonMetaSchema("https://github.com/networknt/json-schema-validator/tests/schemas/example01")
 
@@ -107,7 +107,7 @@ public class CollectorContextTest {
             }
         }"##
     }
-    //cjlint-ignore -end !G.OTH.03
+    // cjlint-ignore -end !G.OTH.03
 
     @TestCase
     public func testCollectorContextWithKeyword(): Unit {
@@ -120,10 +120,7 @@ public class CollectorContextTest {
                 sort(contextValues)
                 @Assert(contextValues[0], "actual_value_added_to_context1")
                 @Assert(contextValues[1], "actual_value_added_to_context2")
-            case CollectorMapValue.CollectorValue(collector) => @Fail("CollectorMapValue is CollectorValue")
-            case CollectorMapValue.StringValue(str) => @Fail("CollectorMapValue is StringValue")
-            case CollectorMapValue.AtomicInt32Value(count) => @Fail("CollectorMapValue is AtomicInt32Value")
-            case CollectorMapValue.ArrayListValueOfWalkEvent(list) => @Fail("CollectorMapValue is ArrayListValueOfWalkEvent")
+            case _ => @Fail("CollectorMapValue is not ArrayListValue")
         }
     }
 
@@ -325,7 +322,7 @@ class CustomKeyword <: AbstractKeyword {
     }
 }
 
-// cjlint-ignore -start !G.ITF.04
+// cjlint-ignore -start !G.ITF.04 - The type of parameter '...' is interface, please avoid directly using interface as type parameter
 class CustomValidator <: AbstractJsonValidator {
     public init(schemaLocation: SchemaLocation, evaluationPath: JsonNodePath, schemaNode: JsonValue) {
         super(schemaLocation, evaluationPath, schemaNode, CustomKeyword())
@@ -435,17 +432,18 @@ class CollectKeyword <: AbstractKeyword {
 }
 
 class CollectValidator <: AbstractJsonValidator {
-    private static let lock = ReentrantMutex()
-    
+    private static let LOCK = Mutex()
+
     public init(schemaLocation: SchemaLocation, evaluationPath: JsonNodePath, schemaNode: JsonValue) {
         super(schemaLocation, evaluationPath, schemaNode, CollectKeyword())
     }
 
+    // cjlint-ignore -start !G.VAR.02
     public override func validate(executionContext: ExecutionContext, _: JsonValue, _: JsonValue, _: JsonNodePath): Set<ValidationMessage> {
         let collectorContext = executionContext.getCollectorContext()
         let collectorMap = collectorContext.getCollectorMap()
-        
-        synchronized(CollectValidator.lock) {
+
+        synchronized(CollectValidator.LOCK) {
             if (let Some(existingCount) <- collectorMap.get("collect")) {
                 match (existingCount) {
                     case CollectorMapValue.AtomicInt32Value(count) => count.fetchAdd(1)
@@ -466,8 +464,8 @@ class CollectValidator <: AbstractJsonValidator {
         if (!shouldValidateSchema) {
             let collectorContext = executionContext.getCollectorContext()
             let collectorMap = collectorContext.getCollectorMap()
-            
-            synchronized(CollectValidator.lock) {
+
+            synchronized(CollectValidator.LOCK) {
                 if (let Some(existingCount) <- collectorMap.get("collect")) {
                     match (existingCount) {
                         case CollectorMapValue.AtomicInt32Value(count) => count.fetchAdd(1)
@@ -482,6 +480,7 @@ class CollectValidator <: AbstractJsonValidator {
         }
         super.walk(executionContext, node, rootNode, instanceLocation, shouldValidateSchema)
     }
+    // cjlint-ignore -end !G.VAR.02
 }
 // cjlint-ignore -end !G.ITF.04
 

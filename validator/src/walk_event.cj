@@ -10,8 +10,8 @@ import stdx.encoding.json.JsonValue
 public class WalkEvent {
     private let executionContext: ExecutionContext
     private let keyword: String
-    private let instanceNode: ?JsonValue
-    private let rootNode: ?JsonValue
+    private let instanceNode: JsonValue
+    private let rootNode: JsonValue
     private let instanceLocation: JsonNodePath
     private let schema: JsonSchema
     private let validator: JsonValidator
@@ -30,8 +30,8 @@ public class WalkEvent {
     public init(
         executionContext: ExecutionContext,
         keyword: String,
-        instanceNode: ?JsonValue,
-        rootNode: ?JsonValue,
+        instanceNode: JsonValue,
+        rootNode: JsonValue,
         instanceLocation: JsonNodePath,
         schema: JsonSchema,
         validator: JsonValidator
@@ -68,7 +68,7 @@ public class WalkEvent {
      *
      * @return the instance node
      */
-    public func getInstanceNode(): ?JsonValue {
+    public func getInstanceNode(): JsonValue {
         instanceNode
     }
 
@@ -77,7 +77,7 @@ public class WalkEvent {
      *
      * @return the root node
      */
-    public func getRootNode(): ?JsonValue {
+    public func getRootNode(): JsonValue {
         rootNode
     }
 

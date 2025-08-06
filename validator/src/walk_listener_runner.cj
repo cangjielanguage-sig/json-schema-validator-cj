@@ -25,8 +25,8 @@ public interface WalkListenerRunner {
     func runPreWalkListeners(
         executionContext: ExecutionContext,
         keyword: String,
-        instanceNode: ?JsonValue,
-        rootNode: ?JsonValue,
+        instanceNode: JsonValue,
+        rootNode: JsonValue,
         instanceLocation: JsonNodePath,
         schema: JsonSchema,
         validator: JsonValidator
@@ -47,8 +47,8 @@ public interface WalkListenerRunner {
     func runPostWalkListeners(
         executionContext: ExecutionContext,
         keyword: String,
-        instanceNode: ?JsonValue,
-        rootNode: ?JsonValue,
+        instanceNode: JsonValue,
+        rootNode: JsonValue,
         instanceLocation: JsonNodePath,
         schema: JsonSchema,
         validator: JsonValidator,

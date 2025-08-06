@@ -54,7 +54,7 @@ public class OutputUnitData {
         }
     }
 
-    //cjlint-ignore -start !G.FUN.01
+    // cjlint-ignore -start !G.FUN.01
     public static func from(
         validationMessages: Set<ValidationMessage>,
         executionContext: ExecutionContext,
@@ -138,5 +138,5 @@ public class OutputUnitData {
 
         data
     }
-    //cjlint-ignore -end !G.FUN.01
+    // cjlint-ignore -end !G.FUN.01
 }

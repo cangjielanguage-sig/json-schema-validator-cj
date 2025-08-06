@@ -47,6 +47,11 @@ class CachedJsonSchemaRef <: JsonSchemaRef {
     }
 }
 
+// cjlint-ignore -start !G.ERR.01
+// cjlint-ignore -start !G.FUN.01
+// cjlint-ignore -start !G.FUN.02
+// cjlint-ignore -start !G.ITF.04
+// cjlint-ignore -start !G.VAR.02
 /**
  * Used for creating a schema with validators for validating inputs. This is
  * created using {@link JsonSchemaFactory#getInstance(VersionFlag, Consumer)}
@@ -211,8 +216,8 @@ public class JsonSchema <: BaseJsonValidator & ToString {
         }
 
         if (this.validationContext.getConfig().isDiscriminatorKeywordEnabled()) {
-            if (let Some(discriminator) <- this.schemaNode.tryObjectField("discriminator")
-                && let Some(discriminatorContext) <- executionContext.getCurrentDiscriminatorContext()) {
+            if (let Some(discriminator) <- this.schemaNode.tryObjectField("discriminator") && let Some(discriminatorContext) <- executionContext
+                .getCurrentDiscriminatorContext()) {
                 let discriminatorToUse = if (let Some(discriminatorFromContext) <- discriminatorContext
                     .getDiscriminatorForPath(this.schemaLocation)) {
                     discriminatorFromContext
@@ -240,14 +245,10 @@ public class JsonSchema <: BaseJsonValidator & ToString {
         return errors
     }
 
-    // cjlint-ignore -start !G.ITF.04
-    // cjlint-ignore -start !G.FUN.02
     public func validate(jsonString: String): Set<ValidationMessage> {
         let node = JsonValue.fromStr(jsonString)
         return this.validate(createExecutionContext(), node, node, JsonNodePath.root(PathType.JSON_POINTER))
     }
-    // cjlint-ignore -end !G.FUN.02
-    // cjlint-ignore -end !G.ITF.04
 
     public func validate<T>(
         rootNode: JsonValue,
@@ -347,8 +348,7 @@ public class JsonSchema <: BaseJsonValidator & ToString {
      */
     private func resolve(schemaLocation: SchemaLocation, schemaNode: JsonValue, rootSchema: Bool,
         validationContext: ValidationContext): SchemaLocation {
-        let id = validationContext.resolveSchemaId(schemaNode)
-        if (let Some(idValue) <- id) {
+        if (let Some(idValue) <- validationContext.resolveSchemaId(schemaNode)) {
             var resolve = idValue
             // Check if there is a non-empty fragment
             if (let Some(fragment) <- idValue.indexOf('#') && (fragment + 1 < idValue.size)) {
@@ -386,7 +386,7 @@ public class JsonSchema <: BaseJsonValidator & ToString {
     }
 
     public func getId(): ?String {
-        return this.id
+        id
     }
 
     /**
@@ -454,15 +454,7 @@ public class JsonSchema <: BaseJsonValidator & ToString {
     }
 
     public func getSchemaLocation(): SchemaLocation {
-        return this.schemaLocation
-    }
-
-    public func getKeyword(): String {
-        return "STUB: getKeyword()"
-    }
-
-    public func getParentSchema(): ?JsonSchema {
-        return this.parentSchema
+        schemaLocation
     }
 
     /**
@@ -492,7 +484,6 @@ public class JsonSchema <: BaseJsonValidator & ToString {
      * @param fragment the json pointer fragment
      * @return the schema
      */
-    // cjlint-ignore -start !G.FUN.01
     public func getSubSchema(fragment: JsonNodePath): ?JsonSchema {
         let document = findSchemaResourceRoot()
         var parent = document
@@ -560,45 +551,31 @@ public class JsonSchema <: BaseJsonValidator & ToString {
         }
         return subSchema
     }
-    // cjlint-ignore -end !G.FUN.01
 
     /**
      * Please note that the key in validators map is the evaluation path.
      */
     // parse schema and create validators
     private func read(schemaNode: JsonValue): ArrayList<JsonValidator> {
-        let validators: ArrayList<JsonValidator>
+        let validatorsList: ArrayList<JsonValidator>
 
         if (schemaNode.isJsBool()) {
-            validators = ArrayList<JsonValidator>(1)
-            if (schemaNode.tryAsBool() ?? false) {
-                let path = getEvaluationPath().append("true")
-                let validator = this
-                    .validationContext
-                    .newValidator(
-                        getSchemaLocation().append("true"),
-                        path,
-                        "true",
-                        schemaNode,
-                        this
-                    )
-                validators.add(validator)
-            } else {
-                let path = getEvaluationPath().append("false")
-                let validator = this
-                    .validationContext
-                    .newValidator(
-                        getSchemaLocation().append("false"),
-                        path,
-                        "false",
-                        schemaNode,
-                        this
-                    )
-                validators.add(validator)
+            validatorsList = ArrayList<JsonValidator>(1)
+            let boolValue = schemaNode.tryAsBool() ?? false
+            let path = getEvaluationPath().append(boolValue.toString())
+            let validator = validationContext.newValidator(
+                getSchemaLocation().append(boolValue.toString()),
+                path,
+                boolValue.toString(),
+                schemaNode,
+                this
+            )
+            if (let Some(validator) <- validator) {
+                validatorsList.add(validator)
             }
         } else {
             var refValidator: ?JsonValidator = None
-            validators = ArrayList<JsonValidator>()
+            validatorsList = ArrayList<JsonValidator>()
 
             if (let Some(object) <- schemaNode.tryAsObject()) {
                 let fields = object.getFields()
@@ -606,7 +583,7 @@ public class JsonSchema <: BaseJsonValidator & ToString {
                     let path = getEvaluationPath().append(pname)
                     let schemaPath = getSchemaLocation().append(pname)
 
-                    if ("$recursiveAnchor" == pname) {
+                    if (pname == "$recursiveAnchor") {
                         if (!nodeToUse.isJsBool()) {
                             let validationMessage = message()
                                 .setType("$recursiveAnchor")
@@ -622,14 +599,17 @@ public class JsonSchema <: BaseJsonValidator & ToString {
                         this.recursiveAnchor = nodeToUse.tryAsBool() ?? false
                     }
 
-                    let validator = this.validationContext.newValidator(schemaPath, path, pname, nodeToUse, this)
-                    validators.add(validator)
+                    if (let Some(validator) <- this
+                        .validationContext
+                        .newValidator(schemaPath, path, pname, nodeToUse, this)) {
+                        validatorsList.add(validator)
 
-                    if ("$ref" == pname) {
-                        refValidator = validator
-                    } else if ("type" == pname) {
-                        if (validator is TypeValidator) {
-                            this.typeValidator = validator as TypeValidator
+                        if (pname == "$ref") {
+                            refValidator = validator
+                        } else if (pname == "type") {
+                            if (validator is TypeValidator) {
+                                this.typeValidator = validator as TypeValidator
+                            }
                         }
                     }
                 }
@@ -637,14 +617,14 @@ public class JsonSchema <: BaseJsonValidator & ToString {
 
             // Ignore siblings for older drafts
             if (refValidator.isSome() && activeDialect() < VersionFlag.V201909.getVersionFlagValue()) {
-                validators.clear()
+                validatorsList.clear()
                 if (let Some(refV) <- refValidator) {
-                    validators.add(refV)
+                    validatorsList.add(refV)
                 }
             }
         }
-        sort(validators, by: BaseJsonValidator.COMPARATOR)
-        validators
+        sort(validatorsList, by: BaseJsonValidator.COMPARATOR)
+        validatorsList
     }
 
     /**
@@ -732,8 +712,8 @@ public class JsonSchema <: BaseJsonValidator & ToString {
      */
     public func withConfig(config: SchemaValidatorsConfig): JsonSchema {
         var updatedConfig = config
-        if (this.getValidationContext().getMetaSchema().getKeywords().contains("discriminator")
-            && !config.isDiscriminatorKeywordEnabled()) {
+        if (this.getValidationContext().getMetaSchema().getKeywords().contains("discriminator") &&
+            !config.isDiscriminatorKeywordEnabled()) {
             updatedConfig = SchemaValidatorsConfig
                 .builder(config)
                 .nullableKeywordEnabled(true)
@@ -784,10 +764,13 @@ public class JsonSchema <: BaseJsonValidator & ToString {
      *
      * @return the validation result
      */
-    public func walk(executionContext: ExecutionContext, node: JsonValue, validate: Bool,
-        executionCustomizer: ?((ExecutionContext, ValidationContext) -> Unit)): ValidationResult {
-        return walkAtNodeInternal(executionContext, node, node, atRoot(), validate, OutputFormats.RESULT,
-            executionCustomizer)
+    public func walk(
+        executionContext: ExecutionContext,
+        node: JsonValue,
+        validate: Bool,
+        executionCustomizer: ?((ExecutionContext, ValidationContext) -> Unit)
+    ): ValidationResult {
+        walkAtNodeInternal(executionContext, node, node, atRoot(), validate, OutputFormats.RESULT, executionCustomizer)
     }
 
     /**
@@ -1073,3 +1056,8 @@ public class JsonSchema <: BaseJsonValidator & ToString {
         return typeValidator
     }
 }
+// cjlint-ignore -end !G.VAR.02
+// cjlint-ignore -end !G.ITF.04
+// cjlint-ignore -end !G.FUN.02
+// cjlint-ignore -end !G.FUN.01
+// cjlint-ignore -end !G.ERR.01

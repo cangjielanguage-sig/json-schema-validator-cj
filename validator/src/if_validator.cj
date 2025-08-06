@@ -144,7 +144,7 @@ public class IfValidator <: BaseJsonValidator {
         instanceLocation: JsonNodePath,
         shouldValidateSchema: Bool
     ): Set<ValidationMessage> {
-        let checkCondition = shouldValidateSchema
+        let checkCondition = !refEq(node, NULL_NODE) && shouldValidateSchema
         var ifConditionPassed = false
 
         // Save flag as nested schema evaluation shouldn't trigger fail fast

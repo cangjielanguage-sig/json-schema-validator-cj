@@ -12,10 +12,10 @@ import stdx.encoding.json.JsonNull
 import stdx.log.Logger
 import stdx.log.LogLevel
 import stdx.log.getGlobalLogger
-import std.reflect.ClassTypeInfo
+
+public let NULL_NODE: JsonValue = JsonNull()
 
 abstract class BaseJsonValidator <: ValidationMessageHandler & JsonValidator {
-    public static let NULL_NODE: JsonValue = JsonNull()
 
     public static let COMPARATOR: (JsonValidator, JsonValidator) -> Ordering = {
         current, other =>
@@ -157,18 +157,6 @@ abstract class BaseJsonValidator <: ValidationMessageHandler & JsonValidator {
     }
     // cjlint-ignore -end !G.ITF.04
     // cjlint-ignore -end !G.FUN.02
-
-    /**
-     * Default implementation of walk method that provides schema walking capability.
-     * Subclasses should override this method to handle sub-schema walking.
-     */
-    public open func walk(executionContext: ExecutionContext, node: JsonValue, rootNode: JsonValue,
-        instanceLocation: JsonNodePath, shouldValidateSchema: Bool): Set<ValidationMessage> {
-        if (shouldValidateSchema) {
-            return validate(executionContext, node, rootNode, instanceLocation)
-        }
-        return HashSet<ValidationMessage>()
-    }
 
     /**
      * Preloads multiple JSON schemas from a collection. This method is used to preload schemas
@@ -439,12 +427,11 @@ abstract class BaseJsonValidator <: ValidationMessageHandler & JsonValidator {
         }
     }
 
-    public func logDebug(executionContext: ExecutionContext, node: JsonValue, rootNode: ?JsonValue,
+    public func logDebug(executionContext: ExecutionContext, node: JsonValue, rootNode: JsonValue,
         instanceLocation: JsonNodePath): Unit {
         if (LOGGER.enabled(LogLevel.DEBUG)) {
-            let typeInfo = ClassTypeInfo.of(this)
             LOGGER.debug(
-                "validate<${typeInfo.name}>(${node.toString()}, rootNode=${rootNode?.toString()}, instanceLocation=${instanceLocation.toString()})")
+                "validate<${getKeyword()}>(${node.toString()}, rootNode=${rootNode.toString()}, instanceLocation=${instanceLocation.toString()})")
         }
     }
 
@@ -520,15 +507,15 @@ abstract class BaseJsonValidator <: ValidationMessageHandler & JsonValidator {
 
     /**
      * Checks for circular dependencies in reference validators by traversing up the evaluation parent schema chain.
-     * 
+     *
      * This method detects circular references by walking up the evaluation parent schema hierarchy and checking
      * if any parent schema has the same schema location as the reference schema. If a circular dependency is
      * detected, it can be used to prevent infinite recursion during validation or to provide appropriate error
      * messages.
-     * 
+     *
      * The method is particularly useful for handling $ref and $dynamicRef validators where circular references
      * could cause stack overflow or infinite loops during validation.
-     * 
+     *
      * @param refSchema the reference schema to check for circular dependencies
      * @return true if a circular dependency is detected, false otherwise
      */
