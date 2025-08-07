@@ -222,7 +222,7 @@ public class JsonSchema <: BaseJsonValidator & ToString {
             if (let Some(discriminator) <- this.schemaNode.tryObjectField("discriminator") && let Some(discriminatorContext) <- executionContext
                 .getCurrentDiscriminatorContext()) {
                 let discriminatorToUse = if (let Some(discriminatorFromContext) <- discriminatorContext
-                    .getDiscriminatorForPath(this.schemaLocation)) {
+                    .getDiscriminatorForSchemaLocation(this.schemaLocation)) {
                     discriminatorFromContext
                 } else {
                     // register the current discriminator. This can only happen when the current context discriminator

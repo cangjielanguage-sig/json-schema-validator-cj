@@ -82,7 +82,7 @@ public abstract class BaseNumericValidator <: BaseJsonValidator {
         throw IllegalArgumentException("node is not an string convertible to float")
     }
 
-    protected func getNodeFieldType(): ?String {
+    protected func getNodeFieldTypeOfSchemaNode(): ?String {
         let schemaNodeSome = this.getParentSchema()?.getSchemaNode()
         return if (let Some(schemaNode) <- schemaNodeSome) {
             schemaNode.tryStringField("type")
