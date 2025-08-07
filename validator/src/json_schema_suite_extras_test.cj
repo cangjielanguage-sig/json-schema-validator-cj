@@ -24,33 +24,40 @@ public class JsonSchemaSuiteExtrasTest <: AbstractJsonSchemaSuiteTest {
             var testSuiteParams = Array<TestSuiteParam>()
             testSuiteParams = [
                 TestSuiteParam(
-                    "Test Suite Extras - Draft 2020-12",
-                    VersionFlag.V202012,
-                    "../test/resources/draft2020-12",
+                    "Test Suite Extras - Draft 4",
+                    VersionFlag.V4,
+                    "../test/resources/draft4",
+                    skipTests: ArrayList<SkipFile>([
+                        SkipFile("complex.json", [SkipTestCase("test on complex schema", specs: ["test on complex schema"])]),
+                        SkipFile("relativeRefRemote.json", [
+                            SkipTestCase("remote ref",
+                                specs: [
+                                    "remote ref valid",
+                                    "remote ref invalid"]),
+                            SkipTestCase("fragment within remote ref",
+                                specs: [
+                                    "remote fragment valid",
+                                    "remote fragment invalid"]),
+                            SkipTestCase("ref within remote ref",
+                                specs: [
+                                    "ref within ref valid",
+                                    "ref within ref invalid"]),
+                            SkipTestCase("change resolution scope",
+                                specs: [
+                                    "changed scope ref valid",
+                                    "changed scope ref invalid"]),
+                            SkipTestCase("sub directory reference with ref",
+                                specs: [
+                                    "remote fragment valid",
+                                    "remote fragment invalid"]),
+                            SkipTestCase("domain reference with ref",
+                                specs: [
+                                    "remote ref valid",
+                                    "remote ref invalid"])])
+                    ]),
                     skipByFiles: ArrayList<String>([
-                        // Failed tests
-                        "draft2020-12/issue495.json",
-                        "draft2020-12/issue656.json",
-                        "draft2020-12/invalid-min-max-contains.json",
-                        "prefixItemsException/prefixItemsException.json"
-                    ])
-                ),
-                TestSuiteParam(
-                    "Test Suite Extras - Draft 2019-09",
-                    VersionFlag.V201909,
-                    "../test/resources/draft2019-09",
-                    skipByFiles: ArrayList<String>([
-                        // Failed tests
-                        "draft2019-09/invalid-min-max-contains.json"
-                    ])
-                ),
-                TestSuiteParam(
-                    "Test Suite Extras - Draft 7",
-                    VersionFlag.V7,
-                    "../test/resources/draft7",
-                    skipByFiles: ArrayList<String>([
-                        // Failed tests
-                        "draft7/issue386.json"
+                        "test/resources/draft4/extra/classpath/schema.json", // No support for JAVA classpath in Cangjie
+                        "test/resources/draft4/extra/classpath/sub-schema.json" // No support for JAVA classpath in Cangjie
                     ])
                 ),
                 TestSuiteParam(
@@ -59,15 +66,41 @@ public class JsonSchemaSuiteExtrasTest <: AbstractJsonSchemaSuiteTest {
                     "../test/resources/draft6"
                 ),
                 TestSuiteParam(
-                    "Test Suite Extras - Draft 4",
-                    VersionFlag.V4,
-                    "../test/resources/draft4",
-                    skipByFiles: ArrayList<String>([
-                        "draft4/relativeRefRemote.json",
-                        // Failed tests
-                        "draft4/complex.json",
-                        "classpath/schema.json"
+                    "Test Suite Extras - Draft 7",
+                    VersionFlag.V7,
+                    "../test/resources/draft7",
+                    skipTests: ArrayList<SkipFile>([
+                        SkipFile("issue386.json", [SkipTestCase("issue386", specs: [
+                            "address5",
+                            "invalid through first then"])])
                     ])
+                ),
+                TestSuiteParam(
+                    "Test Suite Extras - Draft 2019-09",
+                    VersionFlag.V201909,
+                    "../test/resources/draft2019-09"
+                ),
+                TestSuiteParam(
+                    "Test Suite Extras - Draft 2020-12",
+                    VersionFlag.V202012,
+                    "../test/resources/draft2020-12",
+                    skipTests: ArrayList<SkipFile>([
+                        SkipFile("issue495.json", [
+                            SkipTestCase("issue495 using ECMA-262", specs: [ // No support in Cangjie regex engine
+                                "embedded newline",
+                                "leading newline"]),
+                            SkipTestCase("issue495 using Java Pattern", specs: [ // No support in Cangjie regex engine
+                                "embedded newline",
+                                "leading newline"])]),
+                        SkipFile("issue656.json", [
+                            SkipTestCase("issue656 - Should be valid to one and only one of schema, but more than one are valid error",
+                                specs: ["Sample 2"])]),
+                        SkipFile("prefixItemsException/prefixItemsException.json", [
+                            SkipTestCase("no prefix items, exception testing",
+                                specs: ["zero elements"])])
+                    ]),
+                    skipByFiles: ArrayList<String>([])
+
                 )
             ]
 
