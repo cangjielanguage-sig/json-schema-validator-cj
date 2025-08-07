@@ -2,6 +2,7 @@ package jsonschemavalidator
 
 import stdx.encoding.json.JsonValue
 import stdx.encoding.json.JsonKind
+import std.convert.Parsable
 import jsonschemavalidator.utils.StringChecker
 
 /**
@@ -152,5 +153,49 @@ public class JsonNodeUtil {
         }
 
         return false
+    }
+
+    /**
+     * Gets the node found at the path.
+     *
+     * @param node the node
+     * @param path the path
+     * @return the node found at the path or None if not found
+     */
+    public static func get(node: JsonValue, path: JsonNodePath): ?JsonValue {
+        let nameCount = path.size()
+        var current = node
+        
+        for (x in 0..nameCount) {
+            let segment = path.getElement(x)
+            if (let Some(result) <- get(current, segment)) {
+                current = result
+            } else {
+                return None
+            }
+        }
+        return Option.Some(current)
+    }
+    
+    /**
+     * Gets the node given the property or index.
+     *
+     * @param node the node
+     * @param propertyOrIndex the property or index (String or Int64)
+     * @return the node given the property or index or None if not found
+     */
+    public static func get(node: JsonValue, propertyOrIndex: String): ?JsonValue {
+        if (let Some(intValue) <- Int64.tryParse(propertyOrIndex) && node.isJsArray()) {
+            // It's a numeric index and the node is an array
+            let array = node.asArray()
+            if (intValue >= 0 && intValue < array.size()) {
+                return array.get(intValue)
+            }
+        } else if (node.isJsObject()) {
+            // It's a property name and the node is an object
+            let obj = node.asObject()
+            return obj.get(propertyOrIndex)
+        }
+        return None
     }
 }

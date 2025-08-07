@@ -274,6 +274,14 @@ public class JsonSchema <: BaseJsonValidator & ToString {
             })
     }
 
+    public func validate<T>(
+        input: String,
+        inputFormat: InputFormat,
+        outputFormat: OutputFormat<T>
+    ): T {
+        validate(createExecutionContext(), deserialize(input, inputFormat), outputFormat, Option.None)
+    }
+
     public func validate(
         input: String,
         inputFormat: InputFormat,

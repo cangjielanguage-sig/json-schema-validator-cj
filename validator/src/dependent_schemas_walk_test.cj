@@ -1,19 +1,14 @@
 package jsonschemavalidator
 
-import std.unittest.AssertIntermediateException
-import std.unittest.AssertException
 import std.unittest.Configuration
 import std.unittest.TestClass
 import std.unittest.TestPackage
 import std.unittest.TestSuite
 import std.unittest.UnitTestCase
-import std.unittest.assertCaughtUnexpectedE
 import std.unittest.assertEqual
 import std.unittest.fail
 import std.unittest.testmacro.Assert
-import std.unittest.testmacro.AssertThrows
 import std.unittest.testmacro.Fail
-import std.unittest.testmacro.Skip
 import std.unittest.testmacro.Test
 import std.unittest.testmacro.TestCase
 import std.collection.Set
@@ -40,7 +35,7 @@ public class DependentSchemasWalkTest {
                 "my_billing_address"
             ]
         )
-        @Assert(stringCollector.strings, expectedStrings)
+        @Assert(expectedStrings, stringCollector.strings)
     }
 
     // cjlint-ignore -start !G.OTH.03
@@ -82,6 +77,7 @@ class StringCollector <: JsonSchemaWalkListener {
         strings = ArrayList<String>()
     }
 
+    // cjlint-ignore -start !G.FUN.01
     public func onWalkStart(walkEvent: WalkEvent): WalkFlow {
         let schemaNode = walkEvent.getSchema().getSchemaNode()
         let instanceNode = walkEvent.getInstanceNode()
@@ -99,6 +95,7 @@ class StringCollector <: JsonSchemaWalkListener {
         }
         WalkFlow.CONTINUE
     }
+    // cjlint-ignore -end !G.FUN.01
 
     // cjlint-ignore -start !G.ITF.04
     public func onWalkEnd(_: WalkEvent, _: Set<ValidationMessage>): Unit {

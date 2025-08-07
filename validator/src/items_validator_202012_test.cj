@@ -33,16 +33,16 @@ public class ItemsValidator202012Test {
         let schema = factory.getSchema(schemaData, config)
         let inputData = "[1, \"x\"]"
         let messages = schema.validate(inputData, InputFormat.JSON)
-        @Assert(messages.isEmpty(), false)
+        @Assert(false, messages.isEmpty())
 
         if (let Some(message) <- messages.iterator().next()) {
-            @Assert(message.getEvaluationPath()?.toString(), "/items/type")
-            @Assert(message.getSchemaLocation()?.toString(), "https://www.example.org/schema#/items/type")
-            @Assert(message.getInstanceLocation()?.toString(), "/1")
-            @Assert(message.getSchemaNode()?.toString(), "\"integer\"")
-            @Assert(message.getInstanceNode()?.toString(), "\"x\"")
-            @Assert(message.getMessage(), "/1: string found, integer expected")
-            @Assert(message.getProperty(), Option<String>.None)
+            @Assert("/items/type", message.getEvaluationPath()?.toString())
+            @Assert("https://www.example.org/schema#/items/type", message.getSchemaLocation()?.toString())
+            @Assert("/1", message.getInstanceLocation()?.toString())
+            @Assert("\"integer\"", message.getSchemaNode()?.toString())
+            @Assert("\"x\"", message.getInstanceNode()?.toString())
+            @Assert("/1: string found, integer expected", message.getMessage())
+            @Assert(Option<String>.None, message.getProperty())
         }
     }
     // cjlint-ignore -end !G.OTH.03
@@ -64,13 +64,12 @@ public class ItemsValidator202012Test {
         let schema = factory.getSchema(schemaData, config)
         let result = schema.walk(NULL_NODE, true)
 
-        // Should match Java behavior with isJsNull() check
-        @Assert(result.getValidationMessages().isEmpty(), true)
+        @Assert(true, result.getValidationMessages().isEmpty())
 
         match (result.getExecutionContext().getCollectorContext().get("items").getOrThrow()) {
             case CollectorMapValue.ArrayListValueOfWalkEvent(items) =>
-                @Assert(items.size, 1)
-                @Assert(items[0].getInstanceLocation().toString(), "/0")
+                @Assert(1, items.size)
+                @Assert("/0", items[0].getInstanceLocation().toString())
             case _ => @Fail("Unexpected collector map value")
         }
     }
@@ -97,16 +96,15 @@ public class ItemsValidator202012Test {
         let schema = factory.getSchema(schemaData, config)
         let result = schema.walk(NULL_NODE, true)
 
-        // Should match Java behavior - no validation errors
-        @Assert(result.getValidationMessages().isEmpty(), true)
+        @Assert(true, result.getValidationMessages().isEmpty())
 
         match (result.getExecutionContext().getCollectorContext().get("items").getOrThrow()) {
             case CollectorMapValue.ArrayListValueOfWalkEvent(items) =>
-                @Assert(items.size, 2)
-                @Assert(items[0].getInstanceLocation().toString(), "/0")
-                @Assert(items[0].getKeyword(), "prefixItems")
-                @Assert(items[1].getInstanceLocation().toString(), "/1")
-                @Assert(items[1].getKeyword(), "items")
+                @Assert(2, items.size)
+                @Assert("/0", items[0].getInstanceLocation().toString())
+                @Assert("prefixItems", items[0].getKeyword())
+                @Assert("/1", items[1].getInstanceLocation().toString())
+                @Assert("items", items[1].getKeyword())
             case _ => @Fail("Unexpected collector map value")
         }
     }
