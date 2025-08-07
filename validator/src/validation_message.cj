@@ -216,17 +216,19 @@ public class ValidationMessage <: ToString & Hashable & Equatable<ValidationMess
     }
 
     public static func deserialize(dataModel: DataModel): ValidationMessage {
-        var dms = match (dataModel) {
-            case data: DataModelStruct => data
-            case _ => throw Exception("this data is not DataModelStruct")
+        match (dataModel) {
+            case data: DataModelStruct =>
+                return ValidationMessageBuilder()
+                    .setType(String.deserialize(data.get("type")))
+                    .setCode(String.deserialize(data.get("code")))
+                    .setMessage(String.deserialize(data.get("message")))
+                    .setMessageKey(String.deserialize(data.get("messageKey")))
+                    .setProperty(String.deserialize(data.get("property")))
+                    .build()
+
+            case _ =>
+                throw Exception("this data is not DataModelStruct")
         }
-        return ValidationMessageBuilder()
-            .setType(String.deserialize(dms.get("type")))
-            .setCode(String.deserialize(dms.get("code")))
-            .setMessage(String.deserialize(dms.get("message")))
-            .setMessageKey(String.deserialize(dms.get("messageKey")))
-            .setProperty(String.deserialize(dms.get("property")))
-            .build()
     }
 }
 

@@ -16,7 +16,6 @@ import stdx.log.getGlobalLogger
 public let NULL_NODE: JsonValue = JsonNull()
 
 abstract class BaseJsonValidator <: ValidationMessageHandler & JsonValidator {
-
     public static let COMPARATOR: (JsonValidator, JsonValidator) -> Ordering = {
         current, other =>
         let lhsName = current.getEvaluationPath().last()
@@ -282,7 +281,7 @@ abstract class BaseJsonValidator <: ValidationMessageHandler & JsonValidator {
      * @param node the JSON node to check
      * @return the type of the field as a string, or "unknown" if not found
      */
-    static protected func getNodeFieldType(node: JsonValue): ?String {
+    protected static func getNodeFieldType(node: JsonValue): ?String {
         match (node.kind()) {
             case JsonKind.JsObject =>
                 let object = node.asObject()
@@ -319,16 +318,16 @@ abstract class BaseJsonValidator <: ValidationMessageHandler & JsonValidator {
             currentDiscriminatorContext.getDiscriminatorForSchemaLocation(schema.schemaLocation).isSome()) {
             if (discriminatorOnSchema.get("propertyName").isSome()) {
                 throw JsonSchemaException(
-                    "${instanceLocation} schema ${schema} attempts redefining the discriminator property")
+                    "\"${instanceLocation.toString()}\" schema \"${schema.toString()}\" attempts redefining the discriminator property")
             }
 
             let mappingOnContextDiscriminatorOpt = discriminator.tryObjectField("mapping")
             let mappingOnCurrentSchemaDiscriminatorOpt = discriminatorOnSchema.tryObjectField("mapping")
 
-            if (mappingOnContextDiscriminatorOpt.isNone() && mappingOnCurrentSchemaDiscriminatorOpt.isSome()) {
+            if (mappingOnContextDiscriminatorOpt.isNone() && let Some(mappingOnCurrentSchemaDiscriminator) <- mappingOnCurrentSchemaDiscriminatorOpt) {
                 // here we have a mapping on a nested discriminator and none on the root discriminator,
                 // so we can simply make it the root's
-                discriminator.put("mapping", discriminatorOnSchema)
+                discriminator.put("mapping", mappingOnCurrentSchemaDiscriminator)
             } else if (let Some(mappingOnContextDiscriminator) <- mappingOnContextDiscriminatorOpt && let Some(mappingOnCurrentSchemaDiscriminator) <- mappingOnCurrentSchemaDiscriminatorOpt) {
                 // here we have to merge. The spec doesn't specify anything on this,
                 // but here we don't accept redefinition of mappings that already exist
@@ -387,8 +386,8 @@ abstract class BaseJsonValidator <: ValidationMessageHandler & JsonValidator {
     // cjlint-ignore -start !G.SEC.01
     static func checkForImplicitDiscriminatorMappingMatch(currentDiscriminatorContext: DiscriminatorContext,
         discriminatorPropertyValueOpt: Option<String>, schema: JsonSchema): Unit {
-        if (let Some(discriminatorPropertyValue) <- discriminatorPropertyValueOpt &&
-            discriminatorPropertyValue == schema.schemaLocation.getJsonPointer().last()) {
+        if (let Some(discriminatorPropertyValue) <- discriminatorPropertyValueOpt && discriminatorPropertyValue ==
+            schema.schemaLocation.getJsonPointer().last()) {
             currentDiscriminatorContext.markMatch()
         }
     }
@@ -399,12 +398,12 @@ abstract class BaseJsonValidator <: ValidationMessageHandler & JsonValidator {
         discriminatorPropertyValueOpt: Option<String>, discriminatorMapping: JsonValue, schema: JsonSchema): Unit {
         let discriminatorPropertyValue = discriminatorPropertyValueOpt.getOrDefault {=> ""}
         let fragmentWithHash = "#" + schema.schemaLocation.getFragment().toString()
-        
+
         discriminatorMapping.tryObjectFields {
-            fieldName: String, fieldValue: JsonValue =>
-                if (fieldName == discriminatorPropertyValue && fragmentWithHash == fieldValue.asString().getValue()) {
-                    currentDiscriminatorContext.markMatch()
-                    return
+            fieldName: String, fieldValue: JsonValue => if (fieldName == discriminatorPropertyValue &&
+                fragmentWithHash == fieldValue.asString().getValue()) {
+                currentDiscriminatorContext.markMatch()
+                return
             }
         }
     }
@@ -424,8 +423,7 @@ abstract class BaseJsonValidator <: ValidationMessageHandler & JsonValidator {
                     }
                 }
                 return true
-            case _ =>
-                return false
+            case _ => return false
         }
     }
 

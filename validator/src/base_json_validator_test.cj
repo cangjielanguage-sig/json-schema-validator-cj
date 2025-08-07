@@ -10,14 +10,15 @@ import stdx.encoding.json.JsonValue
 import stdx.encoding.json.JsonString
 import stdx.encoding.json.JsonObject
 import stdx.encoding.json.JsonArray
+import stdx.encoding.json.JsonKind
 
 
 @Test
 public class BaseJsonValidatorTest {
     
-    private let mockExecutionContext = mock<ExecutionContext>()
-    private let mockValidationContext = mock<ValidationContext>()
-    private let mockSchema = mock<JsonSchema>()
+    private let mockExecutionContext = mock<ExecutionContext>(ReturnsDefaults)
+    private let mockValidationContext = mock<ValidationContext>(ReturnsDefaults)
+    private let mockSchema = mock<JsonSchema>(ReturnsDefaults)
     private let mockDiscriminatorContext = mock<DiscriminatorContext>(ReturnsDefaults)
 
     // Helper method to create JsonObject with fields
@@ -58,64 +59,157 @@ public class BaseJsonValidatorTest {
     // Tests for registerAndMergeDiscriminator
     @TestCase
     public func testRegisterAndMergeDiscriminatorWithPropertyName(): Unit {
-        let discriminator: JsonObject = createJsonObject(HashMap<String, JsonValue>([
+        let discriminatorNode = createJsonObject(HashMap<String, JsonValue>([
             ("propertyName", JsonString("test"))
         ]))
 
-        // // On(mockSchema.schemaNode.tryObjectField("discriminator")).returns(Some(discriminator))
+        let schemaNode = createJsonObject(HashMap<String, JsonValue>([
+            ("discriminator", discriminatorNode)
+        ]))
 
-        // LOGGER.debug("testRegisterAndMergeDiscriminatorWithPropertyName.3")
+        let schemaLocation = SchemaLocation.of("http://example.com/schema#/test")
+        @On(mockSchema.schemaLocation).returns(schemaLocation)
+        @On(mockSchema.schemaNode).returns(schemaNode)
 
-        // 
-        // LOGGER.debug("testRegisterAndMergeDiscriminatorWithPropertyName.4")
-
-        // //On(mockSchema.schemaLocation).returns(schemaLocationMock)
-        // LOGGER.debug("testRegisterAndMergeDiscriminatorWithPropertyName.5")
-
-    //     On(mockDiscriminatorContext.getDiscriminatorForSchemaLocation(schemaLocationMock)).returns(Some(discriminator))
-    
+        @On(mockDiscriminatorContext.getDiscriminatorForSchemaLocation(_)).returns(Some<JsonObject>(JsonObject()))
         
-    //     try {
-    //         BaseJsonValidator.registerAndMergeDiscriminator(
-    //             mockDiscriminatorContext,
-    //             discriminator,
-    //             mockSchema,
-    //             JsonNodePath.root(PathType.JSON_POINTER)
-    //         )
-    //         println("testRegisterAndMergeDiscriminatorWithPropertyName.1")
-    //         @Fail("Expected exception not thrown")
-    //         println("testRegisterAndMergeDiscriminatorWithPropertyName.2")
-    //     } catch (e: JsonSchemaException) {
-    //         println("testRegisterAndMergeDiscriminatorWithPropertyName.3: e = ${e}")
-    //         @Assert(e.message.contains("attempts redefining the discriminator property"), true)
-    //     }
+        try {
+            BaseJsonValidator.registerAndMergeDiscriminator(
+                mockDiscriminatorContext,
+                discriminatorNode,
+                mockSchema,
+                JsonNodePath.root(PathType.JSON_POINTER)
+            )
+            @Fail("Expected \"JsonSchemaException\" is not thrown")
+        } catch (e: JsonSchemaException) {
+            @Assert(e.message.contains("attempts redefining the discriminator property"), true)
+            Verify.that(@Called(mockDiscriminatorContext.registerDiscriminator(_, _)).never())
+        }
     }
 
-    // @TestCase
-    // public func testRegisterAndMergeDiscriminatorWithMapping(): Unit {
-    //     let rootDiscriminator = createJsonObject(HashMap<String, JsonValue>())
+    @TestCase
+    public func testRegisterAndMergeDiscriminatorWithMappingCase1(): Unit {
+        let mappingNode = createJsonObject(HashMap<String, JsonValue>([
+            ("key1", JsonString("value1"))
+        ]))
 
-    //     let nestedDiscriminatorChild = createJsonObject(HashMap<String, JsonValue>([
-    //         ("key1", JsonString("value1"))
-    //     ]))
+        let discriminatorNode = createJsonObject(HashMap<String, JsonValue>([
+            ("mapping", mappingNode)
+        ]))
 
-    //     let nestedDiscriminator = createJsonObject(HashMap<String, JsonValue>([
-    //         ("mapping", nestedDiscriminatorChild)
-    //     ]))
-    //     @On(mockSchema.schemaNode.tryObjectField("discriminator")).returns(Some(nestedDiscriminator))
-    //     //@On(mockDiscriminatorContext.getDiscriminatorForPath(mockSchema.schemaLocation)).returns(Some(rootDiscriminator))
+        let schemaNode = createJsonObject(HashMap<String, JsonValue>([
+            ("discriminator", discriminatorNode)
+        ]))
+
+        let schemaLocation = SchemaLocation.of("http://example.com/schema#/test")
+        @On(mockSchema.schemaLocation).returns(schemaLocation)
+        @On(mockSchema.schemaNode).returns(schemaNode)
+        @On(mockDiscriminatorContext.getDiscriminatorForSchemaLocation(_)).returns(Some<JsonObject>(JsonObject()))
         
-    //     BaseJsonValidator.registerAndMergeDiscriminator(
-    //         mockDiscriminatorContext,
-    //         rootDiscriminator,
-    //         mockSchema,
-    //         JsonNodePath.root(PathType.JSON_POINTER)
-    //     )
+        try {
+            BaseJsonValidator.registerAndMergeDiscriminator(
+                mockDiscriminatorContext,
+                discriminatorNode,
+                mockSchema,
+                JsonNodePath.root(PathType.JSON_POINTER)
+            )
+            @Fail("Expected \"JsonSchemaException\" is not thrown")
+        } catch (e: JsonSchemaException) {
+            @Assert(e.message.contains("discriminator mapping redefinition from"), true)
+            Verify.that(@Called(mockDiscriminatorContext.registerDiscriminator(_, _)).never())
+        }
+    }
+
+    @TestCase
+    public func testRegisterAndMergeDiscriminatorWithMappingCase2(): Unit {
+        let mappingNode = createJsonObject(HashMap<String, JsonValue>([
+            ("key1", JsonString("value1"))
+        ]))
+        let discriminatorNode = createJsonObject(HashMap<String, JsonValue>([
+            ("mapping", mappingNode)
+        ]))
         
-    //     @Assert(rootDiscriminator.get("mapping").isSome(), true)
-    //     let mapping = rootDiscriminator.get("mapping").getOrThrow().asObject()
-    //     @Assert(mapping.get("key1").isSome(), true)
-    // }
+        let schemaMappingNode = createJsonObject(HashMap<String, JsonValue>([
+            ("key2", JsonString("value2"))
+        ]))
+        
+        let schemaDiscriminatorNode = createJsonObject(HashMap<String, JsonValue>([
+            ("mapping", schemaMappingNode)
+        ]))
+
+        let schemaNode = createJsonObject(HashMap<String, JsonValue>([
+            ("discriminator", schemaDiscriminatorNode)
+        ]))
+
+        let schemaLocation = SchemaLocation.of("http://example.com/schema#/test")
+        @On(mockSchema.schemaLocation).returns(schemaLocation)
+        @On(mockSchema.schemaNode).returns(schemaNode)
+        @On(mockDiscriminatorContext.getDiscriminatorForSchemaLocation(_)).returns(Some<JsonObject>(JsonObject()))
+    
+        BaseJsonValidator.registerAndMergeDiscriminator(
+            mockDiscriminatorContext,
+            discriminatorNode,
+            mockSchema,
+            JsonNodePath.root(PathType.JSON_POINTER)
+        )
+
+        let addedJsonNodeOpt = mappingNode.get("key2")
+        if (let Some(addedJsonNode) <- addedJsonNodeOpt) {
+            @Assert(true, addedJsonNode.kind() == JsonKind.JsString)
+            @Assert("value2", addedJsonNode.asString().getValue())
+        } else {
+            @Fail("Expected mapping \"key2\" -> \"value2\" was not added to discriminator node!")
+        }
+        
+        Verify.that(@Called(mockDiscriminatorContext.registerDiscriminator(_, _)).once())
+    }
+
+    @TestCase
+    public func testRegisterAndMergeDiscriminatorWithMappingCase3(): Unit {
+        let discriminatorNode = createJsonObject(HashMap<String, JsonValue>([]))
+        
+        let schemaMappingNode = createJsonObject(HashMap<String, JsonValue>([
+            ("key2", JsonString("value2"))
+        ]))
+        
+        let schemaDiscriminatorNode = createJsonObject(HashMap<String, JsonValue>([
+            ("mapping", schemaMappingNode)
+        ]))
+
+        let schemaNode = createJsonObject(HashMap<String, JsonValue>([
+            ("discriminator", schemaDiscriminatorNode)
+        ]))
+
+        let schemaLocation = SchemaLocation.of("http://example.com/schema#/test")
+        @On(mockSchema.schemaLocation).returns(schemaLocation)
+        @On(mockSchema.schemaNode).returns(schemaNode)
+        @On(mockDiscriminatorContext.getDiscriminatorForSchemaLocation(_)).returns(Some<JsonObject>(JsonObject()))
+    
+        BaseJsonValidator.registerAndMergeDiscriminator(
+            mockDiscriminatorContext,
+            discriminatorNode,
+            mockSchema,
+            JsonNodePath.root(PathType.JSON_POINTER)
+        )
+
+        let addedJsonNodeOpt = discriminatorNode.get("mapping")
+        println("testRegisterAndMergeDiscriminatorWithMappingCase3: addedJsonNodeOpt = ${addedJsonNodeOpt}")
+        if (let Some(addedJsonNode) <- addedJsonNodeOpt) {
+            @Assert(true, addedJsonNode.kind() == JsonKind.JsObject)
+            let addedValueOpt = addedJsonNode.asObject().get("key2")
+            println("testRegisterAndMergeDiscriminatorWithMappingCase4: addedValueOpt = ${addedValueOpt}")
+
+            if (let Some(addedValue) <- addedValueOpt) {
+                @Assert("value2", addedValue.asString().getValue())
+            } else {
+                @Fail("Merged value of discriminator node does not match to schema discriminator mapping! Expected \"value2\", but got ${addedValueOpt}")
+            }
+        } else {
+            @Fail("Expected mapping node { \"key2\" -> \"value2\" } was not added to context discriminator node!")
+        }
+        
+        Verify.that(@Called(mockDiscriminatorContext.registerDiscriminator(_, _)).once())
+    }
 
     // // Tests for checkDiscriminatorMatch
     @TestCase

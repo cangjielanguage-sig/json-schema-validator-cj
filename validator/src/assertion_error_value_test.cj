@@ -23,7 +23,7 @@ import stdx.serialization.serialization.DataModelNull
 
 @Test
 public class AssertionErrorValueTest {
-    // Test data
+    
     private let TEST_STRING = "test value"
     
     private let TEST_LIST = ArrayList<AssertionErrorValue>([
@@ -31,24 +31,12 @@ public class AssertionErrorValueTest {
         AssertionErrorValue.AsString("item2")
     ])
 
-    //private var validationMessageMock: ValidationMessage
-
-    
+    private let TEST_VALIDATION_MESSAGE = ValidationMessageBuilder()
+                    .setMessageSupplier({=> "hello"})
+                    .setSchemaLocation(SchemaLocation.of("https://www.example.com/#defs/definition"))
+                    .build()
 
     public init() {
-        // let validationMessage = ValidationMessageBuilder()
-        //             .setMessageSupplier({=> "hello"})
-        //             .setSchemaLocation(SchemaLocation.of("https://www.example.com/#defs/definition"))
-        //             .build()
-
-        // let validationMessageMock = spy<ValidationMessage>(validationMessage)
-
-
-
-        // private let testValidationMessage = mock<ValidationMessage>()
-        // Configure mock ValidationMessage
-        // @On(TEST_VALIDATION_MESSAGE.toString()).returns("mock message")
-        // @On(TEST_VALIDATION_MESSAGE.hashCode()).returns(12345)
     }
 
     // toString() tests
@@ -64,11 +52,11 @@ public class AssertionErrorValueTest {
         @Assert(value.toString(), TEST_STRING)
     }
 
-    // @TestCase
-    // public func testToStringAsValidationMessage(): Unit {
-    //     let value = AssertionErrorValue.AsValidationMessage(TEST_VALIDATION_MESSAGE)
-    //     @Assert(value.toString(), "mock message")
-    // }
+    @TestCase
+    public func testToStringAsValidationMessage(): Unit {
+        let value = AssertionErrorValue.AsValidationMessage(TEST_VALIDATION_MESSAGE)
+        @Assert("hello", value.toString())
+    }
 
     // Equality tests
     @TestCase
@@ -77,9 +65,9 @@ public class AssertionErrorValueTest {
         let str = AssertionErrorValue.AsString(TEST_STRING)
         @Assert(list == str, false)
         
-    //     let msg = AssertionErrorValue.AsValidationMessage(TEST_VALIDATION_MESSAGE)
-    //     @Assert(list == msg, false)
-    //     @Assert(str == msg, false)
+        let msg = AssertionErrorValue.AsValidationMessage(TEST_VALIDATION_MESSAGE)
+        @Assert(list == msg, false)
+        @Assert(str == msg, false)
     }
 
     @TestCase
@@ -104,8 +92,8 @@ public class AssertionErrorValueTest {
         let str = AssertionErrorValue.AsString(TEST_STRING)
         @Assert(str.hashCode(), str.hashCode())
         
-        // let msg = AssertionErrorValue.AsValidationMessage(TEST_VALIDATION_MESSAGE)
-        // @Assert(msg.hashCode(), 12345)
+        let msg = AssertionErrorValue.AsValidationMessage(TEST_VALIDATION_MESSAGE)
+        @Assert(6137005349892132050, msg.hashCode())
     }
 
     @TestCase
@@ -129,23 +117,9 @@ public class AssertionErrorValueTest {
     public func testSerializeDeserializeList(): Unit {
         let original = AssertionErrorValue.AsList(TEST_LIST)
         let serialized = original.serialize()
-        let deserialized = AssertionErrorValue.deserialize(serialized)
-        
+        let deserialized = AssertionErrorValue.deserialize(serialized)   
         @Assert(deserialized, original)
     }
-
-    // @TestCase
-    // public func testSerializeDeserializeValidationMessage(): Unit {
-    //     let original = AssertionErrorValue.AsValidationMessage(TEST_VALIDATION_MESSAGE)
-    //     let serialized = original.serialize()
-    //     let deserialized = AssertionErrorValue.deserialize(serialized)
-        
-    //     // We can't directly compare because of mock, but check type
-    //     match (deserialized) {
-    //         case AsValidationMessage(_) => @Assert(true)
-    //         case _ => @Assert(false)
-    //     }
-    // }
 
     @TestCase
     public func testDeserializeInvalidDataModel(): Unit {
