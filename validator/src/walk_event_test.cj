@@ -14,6 +14,7 @@ public class WalkEventTest {
     private var rootNode: JsonValue = JsonObject()
     private var instanceLocation: JsonNodePath = JsonNodePath.root(PathType.JSON_POINTER)
     private var schema: JsonSchema = mock<JsonSchema>()
+    private var schemaLocationMock = mock<SchemaLocation>()
 
     @TestCase
     public func testConstructor(): Unit {
