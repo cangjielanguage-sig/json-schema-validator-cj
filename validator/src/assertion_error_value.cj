@@ -5,6 +5,7 @@ import std.collection.collectString
 import std.collection.map
 import stdx.serialization.serialization.DataModel
 import stdx.serialization.serialization.DataModelString
+import stdx.serialization.serialization.DataModelStruct
 import stdx.serialization.serialization.Serializable
 
 public enum AssertionErrorValue <: Hashable & Equatable<AssertionErrorValue> & Serializable<AssertionErrorValue> &
@@ -47,8 +48,12 @@ public enum AssertionErrorValue <: Hashable & Equatable<AssertionErrorValue> & S
 
     public static func deserialize(dataModel: DataModel): AssertionErrorValue {
         match (dataModel) {
-            case stringModel: DataModelString => AsString(String.deserialize(stringModel))
-            case validationMessage: ValidationMessage => AsValidationMessage(validationMessage)
+            case stringModel: DataModelString =>
+                AsString(String.deserialize(stringModel))
+
+            case validationMessageDataModel: DataModelStruct =>
+                AsValidationMessage(ValidationMessage.deserialize(validationMessageDataModel))
+
             case _ => try {
                 AsList(ArrayList<AssertionErrorValue>.deserialize(dataModel))
             } catch (e: Exception) {
