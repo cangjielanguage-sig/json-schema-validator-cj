@@ -38,8 +38,8 @@ public class PropertiesValidatorWalkTest {
         for (path in properties) {
             actualPaths.add(path.toString())
         }
-        @Assert(actualPaths, expectedPaths)
-        @Assert(result.getValidationMessages().size, 1)
+        @Assert(expectedPaths, actualPaths)
+        @Assert(1, result.getValidationMessages().size)
     }
 
     @TestCase
@@ -61,8 +61,8 @@ public class PropertiesValidatorWalkTest {
         for (path in properties) {
             actualPaths.add(path.toString())
         }
-        @Assert(actualPaths, expectedPaths)
-        @Assert(result.getValidationMessages().size, 1)
+        @Assert(expectedPaths, actualPaths)
+        @Assert(1, result.getValidationMessages().size)
     }
 
     @TestCase
@@ -74,7 +74,7 @@ public class PropertiesValidatorWalkTest {
         let schema = FACTORY.getSchema(SCHEMA_DATA_2, config)
         let jsonData = JsonValue.fromStr(TEST_DATA_2)
         let result = schema.walk(jsonData, true)
-        @Assert(result.getValidationMessages().isEmpty(), true)
+        @Assert(true, result.getValidationMessages().isEmpty())
     }
 
     // cjlint-ignore -start !G.OTH.03

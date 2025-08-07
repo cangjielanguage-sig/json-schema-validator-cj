@@ -164,10 +164,9 @@ public class OneOfValidator <: BaseJsonValidator {
                         }
                     }
                     if (let Some(currentDiscriminatorContext) <- executionContext.getCurrentDiscriminatorContext()) {
-                        if (currentDiscriminatorContext.isDiscriminatorMatchFound() && !childErrors.isEmpty()) {
+                        if (currentDiscriminatorContext.isDiscriminatorMatchFound() && childErrors.isEmpty()) {
                             // Note that the match is set if found and not reset so checking if childErrors
-                            // found is null triggers on the correct schema
-                            childErrors.clear()
+                            // found is empty triggers on the correct schema
                             childErrors.add(all: schemaErrors)
                         } else if (currentDiscriminatorContext.isDiscriminatorIgnore() ||
                             !currentDiscriminatorContext.isActive()) {
@@ -185,7 +184,6 @@ public class OneOfValidator <: BaseJsonValidator {
                 .getCurrentDiscriminatorContext() && (discriminatorValidatorOpt.isSome() ||
                 currentDiscriminatorContext.isActive()) && !currentDiscriminatorContext.isDiscriminatorMatchFound() &&
                 !currentDiscriminatorContext.isDiscriminatorIgnore()) {
-                errors.clear()
                 errors.add(
                     ValidationMessageBuilder()
                         .setInstanceNode(node)

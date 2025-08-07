@@ -129,8 +129,8 @@ public class ExecutionContext {
     }
 
     public func enterDiscriminatorContext(ctx: DiscriminatorContext, _: JsonNodePath): Unit {
-        if (let Some(stack) <- discriminatorContexts) {
-            discriminatorContexts = Stack<DiscriminatorContext>()
+        if (discriminatorContexts.isNone()) {
+            discriminatorContexts = Some(Stack<DiscriminatorContext>())
         }
         discriminatorContexts?.add(ctx)
     }

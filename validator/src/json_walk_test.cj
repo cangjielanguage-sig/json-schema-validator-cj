@@ -70,7 +70,7 @@ public class JsonWalkTest {
             .getCollectorContext()
             .get(SAMPLE_WALK_COLLECTOR_TYPE)
             .getOrThrow()) {
-            @Assert(node.toString(), JsonValue.fromStr(
+            @Assert(JsonValue.fromStr(
                 ##"
 {
   "PROPERTY1" : "sample1",
@@ -82,7 +82,7 @@ public class JsonWalkTest {
       "number" : "123456789"
     }
   }
-}"##).toString())
+}"##).toString(), node.toString())
         } else {
             @Fail("Collector not found")
         }
@@ -120,7 +120,7 @@ public class JsonWalkTest {
             .getCollectorContext()
             .get(SAMPLE_WALK_COLLECTOR_TYPE)
             .getOrThrow()) {
-            @Assert(node.toString(), JsonValue.fromStr(
+            @Assert(JsonValue.fromStr(
                 ##"
 {
   "property3" : {
@@ -131,7 +131,7 @@ public class JsonWalkTest {
     }
   }
 }
-"##).toString())
+"##).toString(), node.toString())
         } else {
             @Fail("Collector not found")
         }
