@@ -14,11 +14,11 @@ import jsonschemavalidator.JsonSchemaFactory
 import jsonschemavalidator.ValidationMessage
 
 /*
- * This test demonstrates a workaround for several Cangjie HTTP client critical issues.
+ * This test demonstrates a workaround for Cangjie HTTP client critical issue.
  * The trick is to dowload the scheme to disk and access it locally.
  * See the detailed description of the issue for more details:
- *  - https://gitcode.com/Cangjie-TPC/json-schema-validator-cj/issues/48 - stdx.net.http.Client.send method throws TlsException - sslv3 alert handshake failure (1040)
- *  - https://gitcode.com/Cangjie-TPC/json-schema-validator-cj/issues/62 - stdx.net.http.Client.send method throws HttpException: Unknown HTTP/2 setting
+ * Cangjie: HTTP Client throws TlsException - sslv3 alert handshake failure
+ *   - https://gitcode.com/Cangjie-TPC/json-schema-validator-cj/issues/48
  */
 private func createGeoJsonSchema(): JsonSchema {
     // The file "resources/geojson.org/schema/Feature.json"
