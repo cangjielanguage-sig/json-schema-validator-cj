@@ -1,0 +1,21 @@
+[package]
+  name = "issue_62_unknown_http2_setting"
+  description = "Demo application for the issue 62: Cangjie: HTTP Client throws HttpException: Unknown HTTP/2 setting"
+  output-type = "executable"
+  version = "1.0.0"
+  cjc-version = "1.0.0"
+  compile-option = "-O0 -Woff all --diagnostic-format=noColor"
+  src-dir = "src"
+  target-dir = "target"
+  link-option = ""
+
+[target]
+  [target.x86_64-unknown-linux-gnu]
+    [target.x86_64-unknown-linux-gnu.bin-dependencies]
+      path-option = ["${CANGJIE_STDX_PATH}/linux_x86_64_llvm/dynamic/stdx"]
+  [target.aarch64-apple-darwin]
+    [target.aarch64-apple-darwin.bin-dependencies]
+      path-option = ["${CANGJIE_STDX_PATH}/darwin_aarch64_llvm/dynamic/stdx"]
+  [target.x86_64-w64-mingw32]
+    [target.x86_64-w64-mingw32.bin-dependencies]
+      path-option = ["${CANGJIE_STDX_PATH}\\windows_x86_64_llvm\\dynamic\\stdx"]
