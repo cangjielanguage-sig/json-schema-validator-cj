@@ -46,5 +46,10 @@ public class IriFormatTest {
         @Assert(format.matches(executionContext, Option.Some("about:")), true)
     }
 
+    @TestCase
+    public func testIpv6ShouldPass(): Unit {
+        @Assert(format.matches(executionContext, Option.Some("http://[2001:0db8:85a3:0000:0000:8a2e:0370:7334]")), true)
+    }
+
     // cjlint-ignore -end !G.OTH.03
 }
