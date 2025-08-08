@@ -100,63 +100,71 @@ public class AnyOfValidator <: BaseJsonValidator {
             let failFast = executionContext.isFailFast()
             try {
                 executionContext.setFailFast(false)
-                for (schema in schemas) {
-                    let typeValidatorOpt = schema.getTypeValidator()
-                    if (let Some(typeValidator) <- typeValidatorOpt) {
-                        // If schema has type validator and node type doesn't match with schemaType then ignore it.
-                        // For union type, it is a must to call TypeValidator
-                        if (typeValidator.getSchemaType() != JsonType.UNION && !typeValidator.equalsToSchemaType(node)) {
-                            let results = typeValidator.validate(executionContext, node, rootNode, instanceLocation)
-                            if (!results.isEmpty()) {
-                               allErrors.add(all: results)
-                            }
-
-                            continue
-                        }
-                    }
-                    let walkErrors = HashSet<ValidationMessage>()
-                    if (walk) {
-                        walkErrors.add(all: schema.walk(executionContext, node, rootNode, instanceLocation, true))
-                    } else {
-                        let results = schema.validate(executionContext, node, rootNode, instanceLocation)
-                        if (!results.isEmpty()) {
-                           walkErrors.add(all: results)
-                        }
-                    }
-                    if (walkErrors.isEmpty()) {
-                        numberOfValidSubSchemas++
-                    }
-                    // cjlint-ignore -start !G.EXP.03
-                    if (walkErrors.isEmpty() && !this.validationContext.getConfig().isDiscriminatorKeywordEnabled() &&
-                        canShortCircuit() && canShortCircuit(executionContext)) {
-                        // cjlint-ignore -end !G.EXP.03
-                        // Clear all errors. Note that this is checked in finally.
-                        allErrors.clear()
-                        // return empty errors.
-                        return walkErrors
-                    } else if (this.validationContext.getConfig().isDiscriminatorKeywordEnabled()) {
-                        if (let Some(currentDiscriminatorContext) <- executionContext.getCurrentDiscriminatorContext()) {
-                            if (currentDiscriminatorContext.isDiscriminatorMatchFound() ||
-                                currentDiscriminatorContext.isDiscriminatorIgnore()) {
-                                if (!walkErrors.isEmpty()) {
-                                    // The following is to match the previous logic adding to all errors
-                                    // which is generally discarded as it returns errors but the allErrors
-                                    // is getting processed in finally
-                                    allErrors.add(
-                                        message()
-                                            .setInstanceNode(node)
-                                            .setInstanceLocation(instanceLocation)
-                                            .setFailFast(executionContext.isFailFast())
-                                            .setArguments([DISCRIMINATOR_REMARK])
-                                            .build())
-                                } else {
-                                    allErrors.clear()
+                if (!schemas.isEmpty()) {
+                    for (i in 0..schemas.size) {
+                        let schema = schemas[i]
+                        let typeValidatorOpt = schema.getTypeValidator()
+                        if (let Some(typeValidator) <- typeValidatorOpt) {
+                            // If schema has type validator and node type doesn't match with schemaType then ignore it.
+                            // For union type, it is a must to call TypeValidator
+                            if (typeValidator.getSchemaType() != JsonType.UNION && !typeValidator.equalsToSchemaType(node)) {
+                                let results = typeValidator.validate(executionContext, node, rootNode, instanceLocation)
+                                if (!results.isEmpty()) {
+                                   allErrors.add(all: results)
                                 }
-                                return walkErrors
+
+                                continue
                             }
                         }
+                        let walkErrors = HashSet<ValidationMessage>()
+                        if (walk) {
+                            let results = schema.walk(executionContext, node, rootNode, instanceLocation, true)
+                            if (!results.isEmpty()) {
+                                walkErrors.add(all: results)
+                            }
+                        } else {
+                            let results = schema.validate(executionContext, node, rootNode, instanceLocation)
+                            if (!results.isEmpty()) {
+                               walkErrors.add(all: results)
+                            }
+                        }
+                        if (walkErrors.isEmpty()) {
+                            numberOfValidSubSchemas++
+                        }
+                        // cjlint-ignore -start !G.EXP.03
+                        if (walkErrors.isEmpty() && !this.validationContext.getConfig().isDiscriminatorKeywordEnabled() &&
+                            canShortCircuit() && canShortCircuit(executionContext)) {
+                            // cjlint-ignore -end !G.EXP.03
+                            // Clear all errors. Note that this is checked in finally.
+                            allErrors.clear()
+                            // return empty errors.
+                            return walkErrors
+                        } else if (this.validationContext.getConfig().isDiscriminatorKeywordEnabled()) {
+                            if (let Some(currentDiscriminatorContext) <- executionContext.getCurrentDiscriminatorContext()) {
+                                if (currentDiscriminatorContext.isDiscriminatorMatchFound() ||
+                                    currentDiscriminatorContext.isDiscriminatorIgnore()) {
+                                    if (!walkErrors.isEmpty()) {
+                                        // The following is to match the previous logic adding to all errors
+                                        // which is generally discarded as it returns errors but the allErrors
+                                        // is getting processed in finally
+                                        allErrors.add(
+                                            message()
+                                                .setInstanceNode(node)
+                                                .setInstanceLocation(instanceLocation)
+                                                .setFailFast(executionContext.isFailFast())
+                                                .setArguments([DISCRIMINATOR_REMARK])
+                                                .build())
+                                    } else {
+                                        allErrors.clear()
+                                    }
+                                    return walkErrors
+                                }
+                            }
+                        }
+                        if (!walkErrors.isEmpty()) {
+                            allErrors.add(all: walkErrors)
+                        }
                     }
-                    allErrors.add(all: walkErrors)
                 }
             } finally {
                 // Restore flag

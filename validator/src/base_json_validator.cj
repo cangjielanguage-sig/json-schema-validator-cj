@@ -165,7 +165,10 @@ abstract class BaseJsonValidator <: ValidationMessageHandler & JsonValidator {
      * @param schemas list of schemas to preload
      */
     public open func preloadJsonSchemas(schemas: Collection<JsonSchema>): Unit {
-        for (schema in schemas) {
+        if (schemas.isEmpty()) {
+            return
+        }
+        for(schema in schemas) {
             schema.initializeValidators()
         }
     }
@@ -451,9 +454,12 @@ abstract class BaseJsonValidator <: ValidationMessageHandler & JsonValidator {
     protected func hasAdjacentKeywordInEvaluationPath(keyword: String): Bool {
         var schemaOpt = getEvaluationParentSchema()
         while (let Some(schema) <- schemaOpt) {
-            for (validator in schema.getValidators()) {
-                if (keyword == validator.getKeyword()) {
-                    return true
+            let validators = schema.getValidators()
+            if (!validators.isEmpty()) {
+                for (i in 0..validators.size) {
+                    if (keyword == validators[i].getKeyword()) {
+                        return true
+                    }
                 }
             }
             let evalPath = schema.getEvaluationPath()
