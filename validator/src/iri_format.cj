@@ -32,18 +32,12 @@ public class IriFormat <: AbstractRFC3986Format {
 
     private static func getAuthority(url: URL): String {
         let user = url.userInfo.toString()
-        let host = url.hostName
-        let port = url.port
+        let host = url.host
         let at = if (!user.isEmpty()) {
             "@"
         } else {
             ""
         }
-        let colonPort = if (!port.isEmpty()) {
-            ":" + port
-        } else {
-            ""
-        }
-        return user + at + host + colonPort
+        return user + at + host
     }
 }
