@@ -138,7 +138,7 @@ public class PropertiesValidator <: BaseJsonValidator {
     ): Set<ValidationMessage> {
         var validationMessages = HashSet<ValidationMessage>()
 
-        if (validationContext.getConfig().getApplyDefaultsStrategy().shouldApplyPropertyDefaults() && node.isJsObject()) {
+        if (validationContext.getConfig().getApplyDefaultsStrategy().shouldApplyPropertyDefaults() && !refEq(node, NULL_NODE) && node.isJsObject()) {
             applyPropertyDefaults(node)
         }
 

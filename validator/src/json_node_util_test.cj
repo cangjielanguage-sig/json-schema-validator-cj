@@ -1,7 +1,15 @@
 package jsonschemavalidator
 
-import std.unittest.testmacro.Test
+import std.unittest.Configuration
+import std.unittest.TestClass
+import std.unittest.TestPackage
+import std.unittest.TestSuite
+import std.unittest.UnitTestCase
+import std.unittest.assertEqual
+import std.unittest.fail
 import std.unittest.testmacro.Assert
+import std.unittest.testmacro.Fail
+import std.unittest.testmacro.Test
 import std.unittest.testmacro.TestCase
 import stdx.encoding.json.JsonValue
 import stdx.encoding.json.JsonString
@@ -207,5 +215,184 @@ public class JsonNodeUtilTest {
         let nonNumericString = JsonString("hello")
         @Assert(JsonNodeUtil.isNumber(nonNumericString, strictConfig), false)
         @Assert(JsonNodeUtil.isNumber(nonNumericString, looseConfig), false)
+    }
+
+    // equalsToSchemaType tests
+    @TestCase
+    public func equalsToSchemaTypeSameType(): Unit {
+        let cfg = SchemaValidatorsConfig.builder().build()
+        let vc = ValidationContext(JsonMetaSchema.getV202012(), JsonSchemaFactory.getInstance(VersionFlag.V202012), cfg)
+        let node = JsonString("x")
+        @Assert(true, JsonNodeUtil.equalsToSchemaType(node, JsonType.STRING, Option<JsonSchema>.None, vc))
+    }
+
+    @TestCase
+    public func equalsToSchemaTypeAnyReturnsTrueOnMismatch(): Unit {
+        let cfg = SchemaValidatorsConfig.builder().build()
+        let vc = ValidationContext(JsonMetaSchema.getV202012(), JsonSchemaFactory.getInstance(VersionFlag.V202012), cfg)
+        let node = JsonBool(true)
+        @Assert(true, JsonNodeUtil.equalsToSchemaType(node, JsonType.ANY, Option<JsonSchema>.None, vc))
+    }
+
+    @TestCase
+    public func equalsToSchemaTypeNumberAcceptsInteger(): Unit {
+        let cfg = SchemaValidatorsConfig.builder().build()
+        let vc = ValidationContext(JsonMetaSchema.getV202012(), JsonSchemaFactory.getInstance(VersionFlag.V202012), cfg)
+        let node = JsonInt(5)
+        @Assert(true, JsonNodeUtil.equalsToSchemaType(node, JsonType.NUMBER, Option<JsonSchema>.None, vc))
+    }
+
+    @TestCase
+    public func equalsToSchemaTypeIntegerAcceptsNumberOnlyV6OrLater(): Unit {
+        let cfgNew = SchemaValidatorsConfig.builder().build()
+        let vcNew = ValidationContext(JsonMetaSchema.getV202012(), JsonSchemaFactory.getInstance(VersionFlag.V202012),
+            cfgNew)
+        let node = JsonFloat(3.0)
+        @Assert(true, JsonNodeUtil.equalsToSchemaType(node, JsonType.INTEGER, Option<JsonSchema>.None, vcNew))
+
+        let cfgOld = SchemaValidatorsConfig.builder().build()
+        let vcOld = ValidationContext(JsonMetaSchema.getV4(), JsonSchemaFactory.getInstance(VersionFlag.V4), cfgOld)
+        @Assert(false, JsonNodeUtil.equalsToSchemaType(node, JsonType.INTEGER, Option<JsonSchema>.None, vcOld))
+    }
+
+    @TestCase
+    public func equalsToSchemaTypeNullableParentOrGrandParent(): Unit {
+        // node is null, schema type mismatched, but nullable on parent or grand-parent allows it
+        let node = JsonValue.fromStr("null")
+
+        // Case 1: parent has 'nullable' field present (object) — code path executes but returns false
+        let cfg1 = SchemaValidatorsConfig.builder().nullableKeywordEnabled(true).build()
+        let vc1 = ValidationContext(JsonMetaSchema.getV202012(), JsonSchemaFactory.getInstance(VersionFlag.V202012),
+            cfg1)
+        let parentSchemaNode1 = JsonObject()
+        parentSchemaNode1.put("nullable", JsonObject())
+        let parent1 = JsonSchema(
+            vc1,
+            SchemaLocation.of("parent1"),
+            JsonNodePath.root(PathType.JSON_POINTER),
+            parentSchemaNode1,
+            Option.None,
+            false
+        )
+        @Assert(false, JsonNodeUtil.equalsToSchemaType(node, JsonType.STRING, Option<JsonSchema>.Some(parent1), vc1))
+
+        // Case 2: grand-parent has 'nullable' field present (object) — path executes but returns false
+        let cfg2 = SchemaValidatorsConfig.builder().nullableKeywordEnabled(true).build()
+        let vc2 = ValidationContext(JsonMetaSchema.getV202012(), JsonSchemaFactory.getInstance(VersionFlag.V202012),
+            cfg2)
+        let grandNode = JsonObject()
+        grandNode.put("nullable", JsonObject())
+        let grand = JsonSchema(
+            vc2,
+            SchemaLocation.of("grand"),
+            JsonNodePath.root(PathType.JSON_POINTER),
+            grandNode,
+            Option.None,
+            false
+        )
+        let parentNode = JsonObject() // no nullable on parent
+        let parent2 = JsonSchema(
+            vc2,
+            SchemaLocation.of("parent2"),
+            JsonNodePath.root(PathType.JSON_POINTER),
+            parentNode,
+            Option<JsonSchema>.Some(grand),
+            false
+        )
+        @Assert(false, JsonNodeUtil.equalsToSchemaType(node, JsonType.STRING, parent2, vc2))
+
+        // Case 3: nullable disabled -> false
+        let cfg3 = SchemaValidatorsConfig.builder().nullableKeywordEnabled(false).build()
+        let vc3 = ValidationContext(JsonMetaSchema.getV202012(), JsonSchemaFactory.getInstance(VersionFlag.V202012),
+            cfg3)
+        @Assert(false, JsonNodeUtil.equalsToSchemaType(node, JsonType.STRING, parent1, vc3))
+    }
+
+    @TestCase
+    public func equalsToSchemaTypeEnumObjectSchemaSkipsTypeValidation(): Unit {
+        let cfg = SchemaValidatorsConfig.builder().build()
+        let vc = ValidationContext(JsonMetaSchema.getV202012(), JsonSchemaFactory.getInstance(VersionFlag.V202012), cfg)
+        // parent schema that looks like enum-object schema and is referred from $ref
+        let schemaObj = JsonObject()
+        schemaObj.put("type", JsonString("object"))
+        schemaObj.put("enum", JsonArray())
+        let parent = JsonSchema(
+            vc,
+            SchemaLocation.of("parent"),
+            JsonNodePath.fromString("/$ref", PathType.JSON_POINTER),
+            schemaObj,
+            Option.None,
+            false
+        )
+        let node = JsonString("x")
+        @Assert(true, JsonNodeUtil.equalsToSchemaType(node, JsonType.BOOLEAN, parent, vc))
+    }
+
+    @TestCase
+    public func equalsToSchemaTypeTypeLooseConversions(): Unit {
+        let cfg = SchemaValidatorsConfig.builder().typeLoose(true).build()
+        let vc = ValidationContext(JsonMetaSchema.getV202012(), JsonSchemaFactory.getInstance(VersionFlag.V202012), cfg)
+
+        // array target always true under typeLoose
+        @Assert(true, JsonNodeUtil.equalsToSchemaType(JsonString("anything"), JsonType.ARRAY, Option<JsonSchema>.None, vc))
+
+        // string -> integer
+        @Assert(true, JsonNodeUtil.equalsToSchemaType(JsonString("123"), JsonType.INTEGER, Option<JsonSchema>.None, vc))
+        @Assert(false, JsonNodeUtil.equalsToSchemaType(JsonString("12.3"), JsonType.INTEGER, Option<JsonSchema>.None, vc))
+
+        // string -> boolean
+        @Assert(true, JsonNodeUtil.equalsToSchemaType(JsonString("true"), JsonType.BOOLEAN, Option<JsonSchema>.None, vc))
+        @Assert(false, JsonNodeUtil.equalsToSchemaType(JsonString("notbool"), JsonType.BOOLEAN, Option<JsonSchema>.None, vc))
+
+        // string -> number
+        @Assert(true, JsonNodeUtil.equalsToSchemaType(JsonString("1.23e10"), JsonType.NUMBER, Option<JsonSchema>.None, vc))
+        @Assert(false, JsonNodeUtil.equalsToSchemaType(JsonString("NaN"), JsonType.NUMBER, Option<JsonSchema>.None, vc))
+    }
+
+    // isV6OrLater is indirectly covered above; test explicit isNodeNullable
+    @TestCase
+    public func isNodeNullableBranches(): Unit {
+        let obj1 = JsonObject()
+        // Make the 'nullable' field an object to enter the inner branch; return still false
+        obj1.put("nullable", JsonObject())
+        @Assert(false, JsonNodeUtil.isNodeNullable(obj1))
+
+        let obj2 = JsonObject() // no field
+        @Assert(false, JsonNodeUtil.isNodeNullable(obj2))
+    }
+
+    // get(node, path) and get(node, propertyOrIndex)
+    @TestCase
+    public func getByPathAndPropertyOrIndex(): Unit {
+        // Build {"a":{"b":[10,{"c":20}]}, "0":"zero"}
+        let innerObj = JsonObject()
+        innerObj.put("c", JsonInt(20))
+        let arr = JsonArray()
+        arr.add(JsonInt(10))
+        arr.add(innerObj)
+        let aObj = JsonObject()
+        aObj.put("b", arr)
+        let root = JsonObject()
+        root.put("a", aObj)
+        root.put("0", JsonString("zero"))
+
+        // success path
+        let path = JsonNodePath.fromString("/a/b/1/c", PathType.JSON_POINTER)
+        let got = JsonNodeUtil.get(root, path)
+        @Assert(true, got.isSome())
+        @Assert(20, got.getOrThrow().asInt().getValue())
+
+        // missing path
+        let missing = JsonNodeUtil.get(root, JsonNodePath.fromString("/a/b/5", PathType.JSON_POINTER))
+        @Assert(true, missing.isNone())
+
+        // propertyOrIndex on array
+        @Assert(Option<JsonValue>.Some(JsonInt(10)).toString(), JsonNodeUtil.get(arr, "0").toString())
+        // out of bounds
+        @Assert(true, JsonNodeUtil.get(arr, "3").isNone())
+        // negative index
+        @Assert(true, JsonNodeUtil.get(arr, "-1").isNone())
+        // numeric key on object should be treated as property name
+        @Assert(Option<JsonValue>.Some(JsonString("zero")).toString(), JsonNodeUtil.get(root, "0").toString())
     }
 }

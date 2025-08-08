@@ -408,7 +408,7 @@ public class ItemsValidator <: BaseJsonValidator {
 
             if (let Some(addSchema) <- additionalSchema) {
                 var hasAdditionalItem = false
-                let additionalItems = max(0, if (node.isJsArray()) {
+                let additionalItems = max(1, if (node.isJsArray()) {
                     node.asArray().size()
                 } else {
                     0

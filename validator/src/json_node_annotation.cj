@@ -40,8 +40,13 @@ public enum JsonNodeAnnotationValue <: Hashable & Equatable<JsonNodeAnnotationVa
             case BoolValue(value) => value.toString()
             case StringValue(value) => value
             case IntValue(value) => value.toString()
-            case ArrayListOfIntValue(value) => value |> map {v => v.toString()} |> collectString(delimiter: ", ")
-            case SetValue(value) => value |> collectString(delimiter: ", ")
+            case ArrayListOfIntValue(value) => value |> map {v => v.toString()} |> collectString(
+                delimiter: ", ") |> {
+                s => "[${s}]"
+            }
+            case SetValue(value) => value |> map {v => "\"${v.toString()}\""} |> collectString(delimiter: ", ") |> {
+                s => "[${s}]"
+            }
             case Null => "Null"
         }
     }

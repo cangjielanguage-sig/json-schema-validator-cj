@@ -13,7 +13,6 @@ import std.unittest.fail
 import std.unittest.testmacro.Assert
 import std.unittest.testmacro.AssertThrows
 import std.unittest.testmacro.Fail
-import std.unittest.testmacro.Skip
 import std.unittest.testmacro.Test
 import std.unittest.testmacro.TestCase
 import std.collection.ArrayList
@@ -116,7 +115,6 @@ public class PrefixItemsValidatorTest {
         }
     }
 
-    // @Skip
     @TestCase
     public func walkNull(): Unit {
         let schemaData = ###"

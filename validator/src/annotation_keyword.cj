@@ -22,36 +22,43 @@ public class AnnotationKeyword <: AbstractKeyword {
 }
 
 public class AnnotationKeywordValidator <: AbstractJsonValidator {
-    public init(schemaLocation: SchemaLocation, evaluationPath: JsonNodePath, schemaNode: JsonValue,
-        parentSchema: ?JsonSchema, validationContext: ValidationContext,
-            // cjlint-ignore -start !G.ITF.04
-            keyword: Keyword) {
-        // cjlint-ignore -end !G.ITF.04
+    // cjlint-ignore -start !G.ITF.04
+    public init(
+        schemaLocation: SchemaLocation,
+        evaluationPath: JsonNodePath,
+        schemaNode: JsonValue,
+        _: ?JsonSchema,
+        _: ValidationContext,
+        keyword: Keyword
+    ) {
         super(schemaLocation, evaluationPath, schemaNode, keyword)
     }
 
-    // cjlint-ignore -start !G.ITF.04
-    public func validate(executionContext: ExecutionContext, _: JsonValue, _: JsonValue, instanceLocation: JsonNodePath): Set<ValidationMessage> {
-        // cjlint-ignore -end !G.ITF.04
+    public func validate(
+        executionContext: ExecutionContext,
+        _: JsonValue,
+        _: JsonValue,
+        instanceLocation: JsonNodePath
+    ): Set<ValidationMessage> {
         if (collectAnnotations(executionContext)) {
-            let annotation = JsonNodeAnnotation(
-                instanceLocation,
-                getSchemaLocation(),
-                getEvaluationPath(),
-                getKeyword(),
-                getAnnotationValue(getSchemaNode())
-            )
-            executionContext.getAnnotations().add(annotation)
+            let value = getAnnotationValue(getSchemaNode())
+            match (value) {
+                case JsonNodeAnnotationValue.Null => ()
+                case _ => putAnnotation(executionContext,
+                    {
+                        builder => builder.setInstanceLocation(instanceLocation).setValue(value)
+                    })
+            }
         }
         return HashSet<ValidationMessage>()
     }
+    // cjlint-ignore -end !G.ITF.04
 
     private func getAnnotationValue(schemaNode: JsonValue): JsonNodeAnnotationValue {
-        JsonNodeAnnotationValue.Value(
-            if (schemaNode.isJsObject() || schemaNode.isJsString() || schemaNode.isJsInt()) {
-                schemaNode
-            } else {
-                JsonNull()
-            })
+        if (schemaNode.isJsObject() || schemaNode.isJsString() || schemaNode.isJsInt()) {
+            JsonNodeAnnotationValue.Value(schemaNode)
+        } else {
+            JsonNodeAnnotationValue.Null
+        }
     }
 }

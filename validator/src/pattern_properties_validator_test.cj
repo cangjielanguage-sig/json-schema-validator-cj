@@ -1,7 +1,20 @@
 package jsonschemavalidator
 
-import std.unittest.*
-import std.unittest.testmacro.*
+import std.unittest.AssertIntermediateException
+import std.unittest.AssertException
+import std.unittest.Configuration
+import std.unittest.TestClass
+import std.unittest.TestPackage
+import std.unittest.TestSuite
+import std.unittest.UnitTestCase
+import std.unittest.assertCaughtUnexpectedE
+import std.unittest.assertEqual
+import std.unittest.fail
+import std.unittest.testmacro.Assert
+import std.unittest.testmacro.AssertThrows
+import std.unittest.testmacro.Fail
+import std.unittest.testmacro.Test
+import std.unittest.testmacro.TestCase
 import stdx.encoding.json.JsonString
 import stdx.encoding.json.JsonInt
 import stdx.encoding.json.JsonBool
@@ -12,6 +25,7 @@ import std.collection.Set
 import std.collection.HashSet
 import std.regex.RegexException
 
+// cjlint-ignore -start !G.OTH.03
 @Test
 public class PatternPropertiesValidatorTest {
     private static let TEST_SCHEMA_LOCATION = SchemaLocation.of("urn:test:schema", "/patternProperties")
@@ -25,7 +39,7 @@ public class PatternPropertiesValidatorTest {
         let validationContext = ValidationContext(metaSchema, jsonSchemaFactory, config)
 
         return PatternPropertiesValidator(
-            ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.PATTERN_PROPERTIES) ,
+            ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.PATTERN_PROPERTIES),
             TEST_SCHEMA_LOCATION,
             TEST_EVALUATION_PATH,
             schemaNode,
@@ -437,3 +451,4 @@ public class PatternPropertiesValidatorTest {
         @Assert(invalidResult.isEmpty(), false)
     }
 }
+// cjlint-ignore -end !G.OTH.03

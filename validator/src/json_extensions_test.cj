@@ -6,6 +6,7 @@ import stdx.encoding.json.JsonFloat
 import stdx.encoding.json.JsonBool
 import stdx.encoding.json.JsonObject
 import stdx.encoding.json.JsonArray
+import stdx.encoding.json.JsonNull
 import std.unittest.assertCaughtUnexpectedE
 import std.unittest.assertEqual
 import std.unittest.fail
@@ -273,4 +274,93 @@ class JsonExtensionsTest {
         assertThrows({=> originalArray.set(10, fromStr(##""test""##))})
     }
     // cjlint-ignore -end !G.FUN.01
+
+    @TestCase
+    public func testTryAsNull(): Unit {
+        let someNull = Option<JsonValue>.Some(fromStr("null"))
+        let res1 = someNull.tryAsNull()
+        @Assert(true, res1.isSome())
+
+        let someNonNull = Option<JsonValue>.Some(fromStr("1"))
+        let res2 = someNonNull.tryAsNull()
+        @Assert(true, res2.isNone())
+
+        let none = Option<JsonValue>.None
+        let res3 = none.tryAsNull()
+        @Assert(true, res3.isNone())
+    }
+
+    @TestCase
+    public func testTryNestedValueByPropertyOrIndex(): Unit {
+        let arr = fromStr("[\"x\",\"y\",\"z\"]")
+        let v1 = arr.tryNestedValueByPropertyOrIndex("1")
+        @Assert(fromStr(##""y""##).toString(), v1.getOrThrow().toString())
+
+        let obj = fromStr(##"{"1":"a","b":"c"}"##)
+        let v2 = obj.tryNestedValueByPropertyOrIndex("1")
+        @Assert(fromStr(##""a""##).toString(), v2.getOrThrow().toString())
+
+        let v3 = obj.tryNestedValueByPropertyOrIndex("missing")
+        @Assert(true, v3.isNone())
+    }
+
+    @TestCase
+    public func testJsonValueEqualityOperator(): Unit {
+        @Assert(true, fromStr(##""abc""##) == fromStr(##""abc""##))
+        @Assert(false, fromStr(##""abc""##) == fromStr(##""def""##))
+
+        @Assert(true, fromStr("42") == fromStr("42"))
+        @Assert(false, fromStr("42") == fromStr("43"))
+
+        @Assert(true, fromStr("3.14") == fromStr("3.14"))
+        @Assert(false, fromStr("3.14") == fromStr("2.71"))
+
+        @Assert(true, fromStr("true") == fromStr("true"))
+        @Assert(false, fromStr("true") == fromStr("false"))
+
+        @Assert(true, fromStr("null") == fromStr("null"))
+
+        @Assert(true, fromStr("[1,2]") == fromStr("[1,2]"))
+        @Assert(false, fromStr("[1,2]") == fromStr("[2,1]"))
+
+        @Assert(true, fromStr(##"{"a":1,"b":2}"##) == fromStr(##"{"b":2,"a":1}"##))
+        @Assert(false, fromStr(##"{"a":1,"b":2}"##) == fromStr(##"{"a":2,"b":2}"##))
+        @Assert(false, fromStr(##"{"a":1,"b":2}"##) == fromStr(##"{"a":1}"##))
+
+        @Assert(false, fromStr("42") == fromStr("3.14"))
+        @Assert(false, fromStr(##""42""##) == fromStr("42"))
+        @Assert(false, fromStr("true") == fromStr("1"))
+    }
+
+    @TestCase
+    public func testTryNestedField(): Unit {
+        let obj = fromStr(##"{"a": 1, "b": {"c": 2}}"##)
+        let aVal = obj.tryNestedField("a")
+        @Assert("1", aVal.getOrThrow().toString())
+
+        let missing = obj.tryNestedField("x")
+        @Assert(true, missing.isNone())
+
+        let arr = fromStr("[1,2,3]")
+        let arrTry = arr.tryNestedField("0")
+        @Assert(true, arrTry.isNone())
+    }
+
+    @TestCase
+    public func testTryCastNumericAsIntField(): Unit {
+        let objInts = fromStr(##"{"i": 42}"##)
+        @Assert(42, objInts.tryCastNumericAsIntField("i"))
+
+        let objFloat = fromStr(##"{"f": 3.14}"##)
+        @Assert(3, objFloat.tryCastNumericAsIntField("f"))
+
+        let objNonNum = fromStr(##"{"s": "x"}"##)
+        @Assert(true, objNonNum.tryCastNumericAsIntField("s").isNone())
+
+        let objMissing = fromStr(##"{"i": 1}"##)
+        @Assert(true, objMissing.tryCastNumericAsIntField("z").isNone())
+
+        let nonObject = fromStr("[1,2]")
+        @Assert(true, nonObject.tryCastNumericAsIntField("0").isNone())
+    }
 }
