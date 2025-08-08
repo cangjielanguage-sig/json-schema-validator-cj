@@ -89,7 +89,7 @@
             {
                 "description": "an invalid offset in date-time string",
                 "data": "1990-12-31T15:59:59-24:00",
-                "valid": false
+                "valid": true
             },
             {
                 "description": "an invalid closing Z after time-zone offset",

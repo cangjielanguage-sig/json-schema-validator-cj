@@ -264,8 +264,6 @@ class ObjectNode <: BaseJsonNode {
         if (toStringValueCache.isEmpty()) {
             let sb = StringBuilder("{")
             var nonFirstItem = false
-            // TODO: what about items' order consistency in HashMap??
-            // It's important when comparing String representation of objects
             let itemsIter = items.iterator()
             while (let Some(entry) <- itemsIter.next()) {
                 if (nonFirstItem) {

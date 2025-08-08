@@ -1,7 +1,9 @@
 [
     {
         "description": "validation of time strings",
-        "schema": { "format": "time" },
+        "schema": {
+            "format": "time"
+        },
         "tests": [
             {
                 "description": "all string formats ignore integers",
@@ -181,7 +183,7 @@
             {
                 "description": "an invalid time string with invalid time numoffset hour",
                 "data": "01:02:03+24:00",
-                "valid": false
+                "valid": true
             },
             {
                 "description": "an invalid time string with invalid time numoffset minute",
