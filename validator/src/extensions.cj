@@ -59,7 +59,7 @@ extend File {
                 return StringReader(file).readToEnd()
             }
         } catch (e: Exception) {
-            e.printStackTrace()
+            println("Error reading file ${path}: ${e.message}")
         }
         None
     }
