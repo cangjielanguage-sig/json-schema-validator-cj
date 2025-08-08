@@ -28,12 +28,7 @@ public class JsonSchemaSuiteExtrasTest <: AbstractJsonSchemaSuiteTest {
                     VersionFlag.V4,
                     "../test/resources/draft4",
                     skipTests: ArrayList<SkipFile>([
-                        SkipFile("complex.json", [SkipTestCase("test on complex schema", specs: ["test on complex schema"])]),
-                        SkipFile("relativeRefRemote.json", []) // This test rely on classpath. No support for JAVA classpath in Cangjie
-                    ]),
-                    skipByFiles: ArrayList<String>([
-                        "test/resources/draft4/extra/classpath/schema.json", // No support for JAVA classpath in Cangjie
-                        "test/resources/draft4/extra/classpath/sub-schema.json" // No support for JAVA classpath in Cangjie
+                        SkipFile("complex.json", [SkipTestCase("test on complex schema", specs: ["test on complex schema"])])
                     ])
                 ),
                 TestSuiteParam(

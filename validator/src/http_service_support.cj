@@ -59,6 +59,10 @@ private class JsonFilesHandler <: HttpRequestHandler {
                 httpContext.responseBuilder.header("content-type", "application/json").status(200).body(body)
                 return ()
             }
+            if (let Some(body) <- File.readAllText("../test/resources/${path}")) {
+                httpContext.responseBuilder.header("content-type", "application/json").status(200).body(body)
+                return ()
+            }
         }
         httpContext.responseBuilder.status(404).body("Not found: ${path}")
     }
