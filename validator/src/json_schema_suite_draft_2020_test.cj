@@ -85,10 +85,6 @@ public class JsonSchemaSuiteTest <: AbstractJsonSchemaSuiteTest {
                                     "a valid date-time with a leap second, with minus offset", // No support for leap second in Cangjie datetime parser
                                     // "an invalid offset in date-time string", // Cangjie datetime parser supports wider range of offsets, the test spec "date-time.json" was modified to reflect this
                                     "case-insensitive T and Z"])]), // Cangjie datetime parser has no support for lower-case T and Z
-                        SkipFile("optional/format/iri.json", [
-                            SkipTestCase("validation of IRIs",
-                                specs: [
-                                    "a valid IRI based on IPv6"])]),
                         SkipFile("optional/format-assertion.json", [
                             SkipTestCase("schema that uses custom metaschema with format-assertion: false",
                                 specs: [
