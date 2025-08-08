@@ -32,8 +32,7 @@ public class DomainValidatorTest {
             ("apache.rog", false),
             ("http://www.apache.org", false),
             (" ", false),
-            // TODO: investigate with Damir why "www.\u{FFFD}.ch" is incorrectly encoded via IDN.cj
-            //("www.\u{FFFD}.ch", false),
+            ("www.\u{FFFD}.ch", false),
             (Option<String>.None, false)
         ]
 
