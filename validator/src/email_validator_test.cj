@@ -201,12 +201,12 @@ public class EmailValidatorTest {
 
     @TestCase
     public static func testValidator235(): Unit {
-        // TODO: currently test: ("someone@www.\u{FFFD}.ch", false) fails because of domain part validation
         testEmails([
             ("someone@xn--d1abbgf6aiiy.xn--p1ai", true),
             ("someone@президент.рф", true),
             ("someone@www.bücher.ch", true),
-            ("someone@www.b\u{00fc}cher.ch", true)
+            ("someone@www.b\u{00fc}cher.ch", true),
+            ("someone@www.\u{FFFD}.ch", false)
         ])
     }
 
