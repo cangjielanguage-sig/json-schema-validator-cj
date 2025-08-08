@@ -17,7 +17,6 @@ public class MetaSchemaMapper <: SchemaMapper {
         let uriString = uri.toString()
 
         // Map common meta-schema URIs to their canonical locations
-        // TODO map internal path resource
         match (uriString) {
             case "http://json-schema.org/draft-04/schema" => return AbsoluteIri.of(
                 "https://json-schema.org/draft-04/schema")

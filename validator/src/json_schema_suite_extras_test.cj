@@ -29,31 +29,7 @@ public class JsonSchemaSuiteExtrasTest <: AbstractJsonSchemaSuiteTest {
                     "../test/resources/draft4",
                     skipTests: ArrayList<SkipFile>([
                         SkipFile("complex.json", [SkipTestCase("test on complex schema", specs: ["test on complex schema"])]),
-                        SkipFile("relativeRefRemote.json", [
-                            SkipTestCase("remote ref",
-                                specs: [
-                                    "remote ref valid",
-                                    "remote ref invalid"]),
-                            SkipTestCase("fragment within remote ref",
-                                specs: [
-                                    "remote fragment valid",
-                                    "remote fragment invalid"]),
-                            SkipTestCase("ref within remote ref",
-                                specs: [
-                                    "ref within ref valid",
-                                    "ref within ref invalid"]),
-                            SkipTestCase("change resolution scope",
-                                specs: [
-                                    "changed scope ref valid",
-                                    "changed scope ref invalid"]),
-                            SkipTestCase("sub directory reference with ref",
-                                specs: [
-                                    "remote fragment valid",
-                                    "remote fragment invalid"]),
-                            SkipTestCase("domain reference with ref",
-                                specs: [
-                                    "remote ref valid",
-                                    "remote ref invalid"])])
+                        SkipFile("relativeRefRemote.json", []) // This test rely on classpath. No support for JAVA classpath in Cangjie
                     ]),
                     skipByFiles: ArrayList<String>([
                         "test/resources/draft4/extra/classpath/schema.json", // No support for JAVA classpath in Cangjie

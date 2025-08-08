@@ -39,7 +39,9 @@ public class DomainValidator {
     static private var IN_USE = false
     
     /**
-     * TODO: Investigate performance of Array<String>.contains() vs. binarySearch
+     * TODO: Possible performance improvement
+     * Investigate performance of Array<String>.contains() vs. binarySearch
+     * on the sorted array
      */
     static private func arrayContains(sortedArray: Array<String>, key: String): Bool {
         return sortedArray.contains(key)

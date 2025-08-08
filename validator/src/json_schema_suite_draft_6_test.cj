@@ -30,18 +30,13 @@ public class JsonSchemaSuiteDraft6Test <: AbstractJsonSchemaSuiteTest {
                         SkipFile("optional/format/date-time.json", [
                             SkipTestCase("validation of date-time strings",
                                 specs: [
-                                    "a valid date-time with a leap second, UTC",
-                                    "a valid date-time with a leap second, with minus offset",
-                                    "an invalid offset in date-time string",
-                                    "case-insensitive T and Z"])])
+                                    "a valid date-time with a leap second, UTC", // No support for leap second in Cangjie datetime parser
+                                    "a valid date-time with a leap second, with minus offset", // No support for leap second in Cangjie datetime parser
+                                    // "an invalid offset in date-time string", // Cangjie datetime parser supports wider range of offsets, the test spec "date-time.json" was modified to reflect this
+                                    "case-insensitive T and Z"])]) // Cangjie datetime parser has no support for lower-case T and Z
                     ])
                 )
             ]
-
-            // TODO: Uncomment this to enable all tests
-            // for (i in 0..testSuiteParams.size) {
-            //     testSuiteParams[i].skipTests.clear()
-            // }
 
             for (i in 0..testSuiteParams.size) {
                 // "bignum.json" is skipped because native Cangjie JSON parser does not support such a big numbers

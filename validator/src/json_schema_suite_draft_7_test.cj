@@ -30,6 +30,7 @@ public class JsonSchemaSuiteDraft7Test <: AbstractJsonSchemaSuiteTest {
                         SkipFile("optional/format/idn-hostname.json", [
                             SkipTestCase("validation of internationalized host names",
                                 specs: [
+                                    // There is no full Unicode support in Cangjie
                                     "illegal first char U+302E Hangul single dot tone mark",
                                     "contains illegal char U+302E Hangul single dot tone mark",
                                     "invalid Punycode",
@@ -57,25 +58,26 @@ public class JsonSchemaSuiteDraft7Test <: AbstractJsonSchemaSuiteTest {
                         SkipFile("optional/format/time.json", [
                             SkipTestCase("validation of time strings",
                                 specs: [
-                                    "a valid time string with leap second, Zulu",
-                                    "valid leap second, zero time-offset",
-                                    "valid leap second, positive time-offset",
-                                    "valid leap second, large positive time-offset",
-                                    "valid leap second, negative time-offset",
-                                    "valid leap second, large negative time-offset",
-                                    "a valid time string with case-insensitive Z",
-                                    "an invalid time string with invalid time numoffset hour"])]),
+                                    "a valid time string with leap second, Zulu", // No support for leap second in Cangjie datetime parser
+                                    "valid leap second, zero time-offset", // No support for leap second in Cangjie datetime parser
+                                    "valid leap second, positive time-offset", // No support for leap second in Cangjie datetime parser
+                                    "valid leap second, large positive time-offset", // No support for leap second in Cangjie datetime parser
+                                    "valid leap second, negative time-offset", // No support for leap second in Cangjie datetime parser
+                                    "valid leap second, large negative time-offset", // No support for leap second in Cangjie datetime parser
+                                    "a valid time string with case-insensitive Z" // Cangjie datetime parser has no support for lower-case T and Z
+                                    // "an invalid time string with invalid time numoffset hour" // Cangjie datetime parser supports wider range of offsets, the test spec "date-time.json" was modified to reflect this
+                                ])]), 
                         SkipFile("optional/format/idn-email.json", [
                             SkipTestCase("validation of an internationalized e-mail addresses",
                                 specs: [
-                                    "a valid idn e-mail (example@example.test in Hangul)"])]),
+                                    "a valid idn e-mail (example@example.test in Hangul)"])]), // There is no full Unicode support in Cangjie
                         SkipFile("optional/format/date-time.json", [
                             SkipTestCase("validation of date-time strings",
                                 specs: [
-                                    "a valid date-time with a leap second, UTC",
-                                    "a valid date-time with a leap second, with minus offset",
-                                    "an invalid offset in date-time string",
-                                    "case-insensitive T and Z"])]),
+                                    "a valid date-time with a leap second, UTC", // No support for leap second in Cangjie datetime parser
+                                    "a valid date-time with a leap second, with minus offset", // No support for leap second in Cangjie datetime parser
+                                    // "an invalid offset in date-time string", // Cangjie datetime parser supports wider range of offsets, the test spec "date-time.json" was modified to reflect this
+                                    "case-insensitive T and Z"])]), // Cangjie datetime parser has no support for lower-case T and Z
                         SkipFile("optional/format/iri.json", [
                             SkipTestCase("validation of IRIs",
                                 specs: [

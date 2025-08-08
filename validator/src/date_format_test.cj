@@ -29,7 +29,7 @@ public class DateFormatTest {
     @TestCase
     public func testInvalidDates(): Unit {
         let dateFormat = DateFormat()
-        let executionContext = ExecutionContext() // TODO: Replace with proper mock when available
+        let executionContext = ExecutionContext()
 
         // Invalid formats
         @Assert(dateFormat.matches(executionContext, "2024/01/01"), false) // wrong separator
@@ -55,7 +55,7 @@ public class DateFormatTest {
     @TestCase
     public func testYearBoundaries(): Unit {
         let dateFormat = DateFormat()
-        let executionContext = ExecutionContext() // TODO: Replace with proper mock when available
+        let executionContext = ExecutionContext()
 
         // Valid year boundaries
         @Assert(dateFormat.matches(executionContext, "0000-01-01"), true)
@@ -90,7 +90,7 @@ public class DateFormatTest {
     @TestCase
     public func testEdgeCases(): Unit {
         let dateFormat = DateFormat()
-        let executionContext = ExecutionContext() // TODO: Replace with proper mock when available
+        let executionContext = ExecutionContext()
 
         // Special dates
         @Assert(dateFormat.matches(executionContext, "2000-02-29"), true) // leap year 2000

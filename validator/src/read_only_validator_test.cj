@@ -10,7 +10,6 @@ import stdx.encoding.json.JsonValue
 import stdx.encoding.json.JsonString
 import stdx.encoding.json.JsonObject
 
-//TODO: this test checks the readOnly validator itself directly without creation through the schema factory
 @Test
 public class ReadOnlyValidatorTest {
     @TestCase
