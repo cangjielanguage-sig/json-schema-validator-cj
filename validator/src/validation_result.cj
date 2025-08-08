@@ -15,11 +15,6 @@ public class ValidationResult {
         this.executionContext = executionContext
     }
 
-    public init() {
-        this.validationMessages = HashSet<ValidationMessage>()
-        this.executionContext = ExecutionContext()
-    }
-
     public func getValidationMessages(): Set<ValidationMessage> {
         return this.validationMessages
     }
