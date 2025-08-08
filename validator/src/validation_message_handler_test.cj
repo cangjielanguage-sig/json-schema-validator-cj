@@ -1,8 +1,9 @@
 package jsonschemavalidator
 
-import std.unittest.testmacro.Test
-import std.unittest.testmacro.Assert
-import std.unittest.testmacro.Fail
+import std.unittest.*
+import std.unittest.mock.*
+import std.unittest.testmacro.*
+import std.unittest.mock.mockmacro.*
 import std.collection.HashMap
 import std.collection.HashSet
 import std.collection.Map
@@ -59,8 +60,72 @@ class TestValidator <: JsonValidator {
     }
 }
 
+class TestValidationMessageHandler <: ValidationMessageHandler {
+    public init(errorMessageType: ErrorMessageType,
+            errorMessageKeyword: ?String,
+            keyword: ?Keyword,
+            parentSchema: ?JsonSchema,
+            schemaLocation: SchemaLocation,
+            evaluationPath: JsonNodePath) {
+        super(
+            errorMessageType,
+            errorMessageKeyword,
+            keyword,
+            parentSchema,
+            schemaLocation,
+            evaluationPath
+        )
+    }
+
+    public func getCalculatedErrorMessage(): ?Map<String, String> {
+        return errorMessage
+    }
+}
+
 @Test
 public class ValidationMessageHandlerTest {
+
+    private func createHandler(
+            errorMessageKeyword: ?String,
+            parentSchema: ?JsonSchema,
+            keyword: ?Keyword
+    ): TestValidationMessageHandler {
+        TestValidationMessageHandler(
+                    DefaultErrorMessageType.of("testErrorType"),
+                    errorMessageKeyword,
+                    keyword,
+                    parentSchema,
+                    SchemaLocation.of("test.json"),
+                    JsonNodePath.root(PathType.JSON_POINTER)
+        )
+    }
+
+     @TestCase
+    public func testMessageNodeIsObjectWithMultipleFields(): Unit {
+        let messageContent = JsonObject()
+        messageContent.put("field1", JsonString("value1"))
+        messageContent.put("field2", JsonString("value2"))
+        
+        let messagesNode = JsonObject()
+        messagesNode.put("test", messageContent)
+        
+        let schemaNode = JsonObject()
+        schemaNode.put("messages", messagesNode)
+
+        let parentSchema = mock<JsonSchema>(ReturnsDefaults)
+        @On(parentSchema.getSchemaNode()).returns(schemaNode)
+
+        let handler = createHandler(
+            Option.Some("messages"),
+            Option.Some(parentSchema),
+            Option.Some(AnnotationKeyword("test"))
+        )
+        
+        let resultOpt = handler.getCalculatedErrorMessage()
+        if (let Some(result) <- resultOpt) {
+            @Assert(0, result.size)
+        }
+    }
     
     @TestCase
     public func testJsonObjectPutMethod(): Unit {
