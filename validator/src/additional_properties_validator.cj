@@ -188,7 +188,7 @@ public class AdditionalPropertiesValidator <: BaseJsonValidator {
         instanceLocation: JsonNodePath,
         shouldValidateSchema: Bool
     ): Set<ValidationMessage> {
-        if (shouldValidateSchema && !node.isJsNull()) {
+        if (shouldValidateSchema && !refEq(node, NULL_NODE)) {
             return validate(executionContext, node, rootNode, instanceLocation, true)
         }
 

@@ -1,9 +1,19 @@
 package jsonschemavalidator
 
-import std.unittest.testmacro.Test
+import std.unittest.AssertException
+import std.unittest.AssertIntermediateException
+import std.unittest.Configuration
+import std.unittest.TestClass
+import std.unittest.TestPackage
+import std.unittest.TestSuite
+import std.unittest.UnitTestCase
+import std.unittest.assertEqual
+import std.unittest.assertCaughtUnexpectedE
 import std.unittest.testmacro.Assert
+import std.unittest.testmacro.AssertThrows
+import std.unittest.testmacro.Test
 import std.unittest.testmacro.TestCase
-import std.unittest.testmacro.Fail
+import std.unittest.testmacro.Skip
 import std.collection.Set
 import std.collection.HashSet
 import std.collection.HashMap
@@ -202,7 +212,6 @@ public class PropertyNamesValidatorTest {
     }
 
     @TestCase
-    @Skip[true]
     public func testPropertyNamesWithEnum(): Unit {
         // Test with enum schema that restricts property names to specific values
         let schemaNode = JsonValue.fromStr(
@@ -230,8 +239,8 @@ public class PropertyNamesValidatorTest {
         @Assert(result.size, 2) // Two invalid property names
     }
 
+    @Skip
     @TestCase
-    @Skip[true]
     public func testPropertyNamesWithFormat(): Unit {
         // Test with format validation
         let schemaNode = JsonValue.fromStr(
@@ -257,7 +266,6 @@ public class PropertyNamesValidatorTest {
     }
 
     @TestCase
-    @Skip[true]
     public func testPropertyNamesWithMultipleConstraints(): Unit {
         // Test with multiple constraints on property names
         let schemaNode = JsonValue.fromStr(

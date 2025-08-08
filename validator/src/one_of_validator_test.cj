@@ -1,6 +1,7 @@
 package jsonschemavalidator
 
 import std.unittest.Configuration
+import std.unittest.KeySkip
 import std.unittest.TestClass
 import std.unittest.TestPackage
 import std.unittest.TestSuite
@@ -539,7 +540,6 @@ public class OneOfValidatorTest {
         @Assert(3, messages3.size)
     }
 
-    @Skip
     @TestCase
     public func walkValidationWithNullNodeShouldNotValidate(): Unit {
         let schemaContents = ##"

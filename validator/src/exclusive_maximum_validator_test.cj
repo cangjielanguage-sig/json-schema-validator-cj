@@ -1,8 +1,20 @@
 package jsonschemavalidator
 
-import std.unittest.testmacro.Test
+import std.unittest.AssertException
+import std.unittest.AssertIntermediateException
+import std.unittest.Configuration
+import std.unittest.TestClass
+import std.unittest.TestPackage
+import std.unittest.TestSuite
+import std.unittest.UnitTestCase
+import std.unittest.assertEqual
+import std.unittest.assertCaughtUnexpectedE
+import std.unittest.fail
 import std.unittest.testmacro.Assert
+import std.unittest.testmacro.AssertThrows
 import std.unittest.testmacro.Fail
+import std.unittest.testmacro.Test
+import std.unittest.testmacro.TestCase
 import stdx.encoding.json.JsonValue
 import stdx.encoding.json.JsonInt
 import stdx.encoding.json.JsonFloat
@@ -213,7 +225,7 @@ public class ExclusiveMaximumValidatorTest {
         let jsonSchemaFactory = JsonSchemaFactory.getInstance(VersionFlag.V202012)
         let config = SchemaValidatorsConfig.builder().build()
         let validationContext = ValidationContext(metaSchema, jsonSchemaFactory, config)
-        @AssertThrows[JsonSchemaException]({
+        @AssertThrows[IllegalArgumentException]({
             let validator = ExclusiveMaximumValidator(
                 ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.EXCLUSIVE_MAXIMUM),
                 TEST_SCHEMA_LOCATION,

@@ -27,7 +27,7 @@ public abstract class BaseNumericValidator <: BaseJsonValidator {
     ) {
         super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, keyword, validationContext)
         // Extract threshold values from schema node
-        if (!schemaNode.isJsNumber()) {
+        if (!schemaNode.isJsNumber() && !schemaNode.isJsString()) {
             this.schemaThresholdInt = 0
             this.schemaThresholdFloat = 0.0
         } else {
@@ -52,7 +52,7 @@ public abstract class BaseNumericValidator <: BaseJsonValidator {
             case JsonKind.JsString =>
                 let stringValue = node.asString().getValue()
                 (Int64.parse(stringValue), Float64.parse(stringValue))
-            case _ => throw JsonSchemaException("A number value expected in schema")
+            case _ => throw JsonSchemaException("A number value expected in schema: ${node.toString()}")
         }
     }
 
@@ -64,14 +64,14 @@ public abstract class BaseNumericValidator <: BaseJsonValidator {
             }
             return (intCompareResult, nodeIntValue)
         }
-        throw IllegalArgumentException("node is not an integer")
+        throw IllegalArgumentException("node is not an integer: ${node.toString()}")
     }
 
     protected func compareFloatThreshold(node: JsonValue): (Ordering, Float64) {
         if (let Some(nodeFloatValue) <- node.tryAsFloat()) {
             return (nodeFloatValue.compare(this.schemaThresholdFloat), nodeFloatValue)
         }
-        throw IllegalArgumentException("node is not an float")
+        throw IllegalArgumentException("node is not an float: ${node.toString()}")
     }
 
     protected func compareStringThreshold(node: JsonValue): (Ordering, Float64) {
@@ -79,7 +79,7 @@ public abstract class BaseNumericValidator <: BaseJsonValidator {
             let nodeFloatValue = Float64.parse(nodeStringValue)
             return (nodeFloatValue.compare(this.schemaThresholdFloat), nodeFloatValue)
         }
-        throw IllegalArgumentException("node is not an string convertible to float")
+        throw IllegalArgumentException("node is not an string convertible to float: ${node.toString()}")
     }
 
     protected func getNodeFieldTypeOfSchemaNode(): ?String {

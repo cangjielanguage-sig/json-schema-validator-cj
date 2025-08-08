@@ -98,15 +98,16 @@ public class AllOfValidator <: BaseJsonValidator {
                         if (let Some(jsonObject) <- jsonObjectValueOpt) {
                             if (let Some(currentDiscriminatorContext) <- executionContext
                                 .getCurrentDiscriminatorContext() && let Some(refNode) <- jsonObject.get("$ref")) {
+                                let refPath = refNode.asString().getValue()
                                 if (let Some(discriminatorObjectNode) <- currentDiscriminatorContext
-                                    .getDiscriminatorForPath(refNode.toJsonString()) && let Some(parentSchemaNonNull) <- this
+                                    .getDiscriminatorForPath(refPath) && let Some(parentSchemaNonNull) <- this
                                     .parentSchema) {
                                     BaseJsonValidator.registerAndMergeDiscriminator(currentDiscriminatorContext,
                                         discriminatorObjectNode, parentSchemaNonNull, instanceLocation)
                                     // now we have to check whether we have hit the right target
                                     if (let Some(discriminatorProperty) <- discriminatorObjectNode.get("propertyName") &&
                                         let Some(jsonSchema) <- this.parentSchema) {
-                                        let discriminatorPropertyName = discriminatorProperty.toJsonString()
+                                        let discriminatorPropertyName = discriminatorProperty.asString().getValue()
                                         let discriminatorPropertyValueOpt = node.tryStringField(
                                             discriminatorPropertyName)
                                         BaseJsonValidator.checkDiscriminatorMatch(currentDiscriminatorContext,
@@ -126,7 +127,7 @@ public class AllOfValidator <: BaseJsonValidator {
 
     public func walk(executionContext: ExecutionContext, node: JsonValue, rootNode: JsonValue,
         instanceLocation: JsonNodePath, shouldValidateSchema: Bool): Set<ValidationMessage> {
-        if (shouldValidateSchema) {
+        if (shouldValidateSchema && !refEq(node, NULL_NODE)) {
             return validate(executionContext, node, rootNode, instanceLocation, true)
         }
         for (schema in this.schemas) {

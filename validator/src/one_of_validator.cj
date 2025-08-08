@@ -261,7 +261,7 @@ public class OneOfValidator <: BaseJsonValidator {
     // cjlint-ignore -start !G.ITF.04
     public func walk(executionContext: ExecutionContext, node: JsonValue, rootNode: JsonValue,
         instanceLocation: JsonNodePath, shouldValidateSchema: Bool): Set<ValidationMessage> {
-        if (shouldValidateSchema) {
+        if (shouldValidateSchema && !refEq(node, NULL_NODE)) {
             return validate(executionContext, node, rootNode, instanceLocation, true)
         }
         for (schema in this.schemas) {
