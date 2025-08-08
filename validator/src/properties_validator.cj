@@ -82,32 +82,34 @@ public class PropertiesValidator <: BaseJsonValidator {
         var errors: Set<ValidationMessage> = HashSet<ValidationMessage>()
         var matchedInstancePropertyNames: Set<String> = HashSet<String>()
         let collectAnnotations = collectAnnotations() || collectAnnotations(executionContext)
-        for ((propertyName, propertySchema) in schemas) {
-            if (let Some(propertyNode) <- node.tryNestedField(propertyName)) {
-                let path = instanceLocation.append(propertyName)
-                if (collectAnnotations) {
-                    matchedInstancePropertyNames.add(propertyName)
-                }
-                if (!walk) {
-                    // Validate the child element(s)
-                    let results = propertySchema.validate(executionContext, propertyNode, rootNode, path)
-                    if (!results.isEmpty()) {
-                        errors.add(all: results)
+        if (!schemas.isEmpty()) {
+            for ((propertyName, propertySchema) in schemas) {
+                if (let Some(propertyNode) <- node.tryNestedField(propertyName)) {
+                    let path = instanceLocation.append(propertyName)
+                    if (collectAnnotations) {
+                        matchedInstancePropertyNames.add(propertyName)
+                    }
+                    if (!walk) {
+                        // Validate the child element(s)
+                        let results = propertySchema.validate(executionContext, propertyNode, rootNode, path)
+                        if (!results.isEmpty()) {
+                            errors.add(all: results)
+                        }
+                    } else {
+                        // Check if walker is enabled. If it is enabled it is up to the walker implementation to decide about the validation.
+                        walkSchema(executionContext, propertyName, propertySchema, node, rootNode, instanceLocation, true,
+                            errors, validationContext.getConfig().getPropertyWalkListenerRunner())
                     }
                 } else {
-                    // Check if walker is enabled. If it is enabled it is up to the walker implementation to decide about the validation.
-                    walkSchema(executionContext, propertyName, propertySchema, node, rootNode, instanceLocation, true,
-                        errors, validationContext.getConfig().getPropertyWalkListenerRunner())
-                }
-            } else {
-                if (walk) {
-                    // This tries to make the walk listener consistent between when validation is
-                    // enabled or disabled as when validation is disabled it will walk where node is
-                    // null.
-                    // The actual walk needs to be skipped as the validators assume that node is not
-                    // null.
-                    walkSchema(executionContext, propertyName, propertySchema, node, rootNode, instanceLocation, true,
-                        errors, validationContext.getConfig().getPropertyWalkListenerRunner())
+                    if (walk) {
+                        // This tries to make the walk listener consistent between when validation is
+                        // enabled or disabled as when validation is disabled it will walk where node is
+                        // null.
+                        // The actual walk needs to be skipped as the validators assume that node is not
+                        // null.
+                        walkSchema(executionContext, propertyName, propertySchema, node, rootNode, instanceLocation, true,
+                            errors, validationContext.getConfig().getPropertyWalkListenerRunner())
+                    }
                 }
             }
         }
@@ -142,9 +144,13 @@ public class PropertiesValidator <: BaseJsonValidator {
 
         if (shouldValidateSchema) {
             validationMessages.add(
+                // TODO: performance optimizaton - check for non empty result
                 all: validate(executionContext, node, rootNode, instanceLocation, true))
         } else {
             let propertyWalkListenerRunner = validationContext.getConfig().getPropertyWalkListenerRunner()
+            if (schemas.isEmpty()) {
+                return validationMessages
+            }
             for ((propertyName, propertySchema) in schemas) {
                 walkSchema(executionContext, propertyName, propertySchema, node, rootNode, instanceLocation,
                     shouldValidateSchema, validationMessages, propertyWalkListenerRunner)
@@ -165,6 +171,10 @@ public class PropertiesValidator <: BaseJsonValidator {
     }
 
     private func applyPropertyDefaults(node: JsonValue): Unit {
+        if (schemas.isEmpty()) {
+            return
+        }
+
         for ((propertyName, propertySchema) in schemas) {
             let propertyNode = node.tryObjectField(propertyName)
             let defaultNode = getDefaultNode(propertySchema)

@@ -3,7 +3,6 @@ package jsonschemavalidator
 import stdx.encoding.json.{JsonArray, JsonBool, JsonFloat, JsonInt, JsonKind, JsonNull, JsonObject, JsonString, JsonValue}
 import std.collection.map
 import std.collection.HashMap
-import std.collection.forEach
 import std.convert.Parsable
 import std.math.numeric.Decimal
 import std.math.floor
@@ -116,8 +115,14 @@ extend Option<JsonValue> {
 extend JsonValue {
     public func tryObjectFields(block: (String, JsonValue) -> Unit): Unit {
         match (kind()) {
-            case JsonKind.JsObject => asObject().getFields() |>
-                forEach {entry: (String, JsonValue) => block(entry[0], entry[1])}
+            case JsonKind.JsObject => 
+                let fields = asObject().getFields()
+                if (fields.isEmpty()) {
+                    return
+                }
+                for ((fieldName, fieldValue) in fields) {
+                    block(fieldName, fieldValue)
+                }
             case _ => ()
         }
     }
@@ -384,7 +389,11 @@ extend JsonValue {
         if (leftValue.size() != rightValue.size()) {
             return false
         }
-        for ((fieldName, leftField) in leftValue.getFields()) {
+        let fields = leftValue.getFields()
+        if (fields.isEmpty()) {
+            return true
+        }
+        for ((fieldName, leftField) in fields) {
             if (let Some(rightField) <- rightValue.get(fieldName)) {
                 if (leftField != rightField) {
                     return false
@@ -425,9 +434,11 @@ extend JsonValue {
 
             case JsonKind.JsObject =>
                 let clonedObj = JsonObject()
-                this.asObject().getFields().iterator() |>
-                    forEach {
-                    entry: (String, JsonValue) => clonedObj.put(entry[0], entry[1].deepCopy())
+                let fields = this.asObject().getFields()
+                if (!fields.isEmpty()) {
+                    for((fieldName, fieldValue) in fields) {
+                        clonedObj.put(fieldName, fieldValue.deepCopy())
+                    }
                 }
                 clonedObj
         }
