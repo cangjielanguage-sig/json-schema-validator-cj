@@ -49,15 +49,14 @@ public class PropertiesValidator <: BaseJsonValidator {
 
         // Parse schema node to extract property schemas
         schemaNode.tryObjectFields {
-            pname, pvalue => if (pvalue.isJsObject() || pvalue.isJsBool()) {
-                let propertySchema = validationContext.newSchema(
-                    schemaLocation.append(pname),
-                    evaluationPath.append(pname),
-                    pvalue,
-                    parentSchema
-                )
-                schemas.add(pname, propertySchema)
-            }
+            pname, pvalue =>
+            let propertySchema = validationContext.newSchema(
+                schemaLocation.append(pname),
+                evaluationPath.append(pname),
+                pvalue,
+                parentSchema
+            )
+            schemas.add(pname, propertySchema)
         }
     }
 
