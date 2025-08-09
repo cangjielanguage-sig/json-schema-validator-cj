@@ -315,6 +315,6 @@ class ObjectNode <: BaseJsonNode {
     }
 }
 
-private func getDecimalWithStrippedZeroes(jsonFloat: JsonFloat): Decimal {
+func getDecimalWithStrippedZeroes(jsonFloat: JsonFloat): Decimal {
     Decimal.parse(jsonFloat.toJsonString().trimEnd("0")).removeTrailingZeros()
 }

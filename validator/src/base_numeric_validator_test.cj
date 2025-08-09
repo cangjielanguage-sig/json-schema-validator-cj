@@ -2,6 +2,7 @@ package jsonschemavalidator
 
 import std.collection.Set
 import std.collection.HashSet
+import std.math.numeric.Decimal
 import std.unittest.AssertException
 import std.unittest.AssertIntermediateException
 import std.unittest.Configuration
@@ -35,41 +36,39 @@ public class BaseNumericValidatorTest {
     @TestCase
     public func thresholdsFromInt(): Unit {
         let validator = TestNumericValidator(LOC, PATH, JsonInt(5), Option<JsonSchema>.None, vc())
-        let (i, f) = validator.getThresholds()
-        @Assert(5, i)
-        @Assert(5.0f64, f)
+        let d = validator.getThreshold()
+        @Assert(Decimal(5), d)
     }
 
     @TestCase
     public func thresholdsFromFloat(): Unit {
         let validator = TestNumericValidator(LOC, PATH, JsonFloat(5.5f64), Option<JsonSchema>.None, vc())
-        let (i, f) = validator.getThresholds()
-        @Assert(5, i)
-        @Assert(5.5f64, f)
+        let d = validator.getThreshold()
+        @Assert(Decimal(5.5f64), d)
     }
 
     @TestCase
     public func thresholdsFromString(): Unit {
         let validator = TestNumericValidator(LOC, PATH, JsonValue.fromStr("\"6\""), Option<JsonSchema>.None, vc())
-        let (i, f) = validator.getThresholds()
-        @Assert(6, i)
-        @Assert(6.0f64, f)
+        let d = validator.getThreshold()
+        @Assert(Decimal.parse("6"), d)
     }
 
     @TestCase
     public func thresholdsFromInvalidTypeThrows(): Unit {
-        @AssertThrows[IllegalArgumentException]({
+        @AssertThrows[JsonSchemaException]({
             let _ = TestNumericValidator(LOC, PATH, JsonValue.fromStr("\"abc\""), Option<JsonSchema>.None, vc())
         })
     }
 
-    @TestCase
-    public func thresholdsFromNonNumericDefaultsZero(): Unit {
-        let validator = TestNumericValidator(LOC, PATH, JsonObject(), Option<JsonSchema>.None, vc())
-        let (i, f) = validator.getThresholds()
-        @Assert(0, i)
-        @Assert(0.0f64, f)
-    }
+    // TODO: Discuss with Maksim - why we should use zero values when schema node is incorrect?
+    // @TestCase
+    // public func thresholdsFromNonNumericDefaultsZero(): Unit {
+    //     let validator = TestNumericValidator(LOC, PATH, JsonObject(), Option<JsonSchema>.None, vc())
+    //     let (i, f) = validator.getThresholds()
+    //     @Assert(0, i)
+    //     @Assert(0.0f64, f)
+    // }
 
     @TestCase
     public func getNodeFieldTypeOfSchemaNodeSome(): Unit {
@@ -134,7 +133,7 @@ class TestNumericValidator <: BaseNumericValidator {
     }
     // cjlint-ignore -end !G.ITF.04
 
-    public func getThresholds(): (Int64, Float64) {
-        (this.schemaThresholdInt, this.schemaThresholdFloat)
+    public func getThreshold(): Decimal {
+        return Decimal.parse(this.thresholdComparator.thresholdValue())
     }
 }

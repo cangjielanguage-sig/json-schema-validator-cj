@@ -225,7 +225,7 @@ public class MaximumValidatorTest {
         let jsonSchemaFactory = JsonSchemaFactory.getInstance(VersionFlag.V202012)
         let config = SchemaValidatorsConfig.builder().build()
         let validationContext = ValidationContext(metaSchema, jsonSchemaFactory, config)
-        @AssertThrows[IllegalArgumentException]({
+        @AssertThrows[JsonSchemaException]({
             let validator = MaximumValidator(
                 ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.MAXIMUM),
                 TEST_SCHEMA_LOCATION,

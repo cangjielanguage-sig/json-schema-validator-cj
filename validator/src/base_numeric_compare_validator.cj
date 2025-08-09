@@ -1,7 +1,6 @@
 package jsonschemavalidator
 
 import stdx.encoding.json.JsonValue
-import stdx.encoding.json.JsonKind
 import std.collection.Set
 import std.collection.HashSet
 import std.core.Ordering
@@ -20,11 +19,9 @@ abstract class BaseNumericCompareValidator <: BaseNumericValidator {
     ) {
         super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, keyword, validationContext)
     }
+    
     // cjlint-ignore -start !G.FUN.01
     // cjlint-ignore -start !G.ITF.04
-
-    protected func thresholdPredicate(ordering: Ordering): Bool
-
     public func validate(
         executionContext: ExecutionContext,
         node: JsonValue,
@@ -34,47 +31,22 @@ abstract class BaseNumericCompareValidator <: BaseNumericValidator {
         if (!JsonNodeUtil.isNumber(node, getValidationContext().getConfig())) {
             return HashSet<ValidationMessage>()
         }
-        if (node.isJsNumber()) {
-            if (node.isJsInt()) {
-                let (compare, nodeIntValue) = compareIntThreshold(node)
-                if (thresholdPredicate(compare)) {
-                    return HashSet<ValidationMessage>(
-                        [message()
-                            .setInstanceLocation(instanceLocation)
-                            .setInstanceNode(node)
-                            .setSchemaNode(getSchemaNode())
-                            .setArguments([schemaThresholdInt.toString()])
-                            .build()])
-                }
-            }
-            if (node.isJsFloat()) {
-                let (compare, nodeFloatValue) = compareFloatThreshold(node)
-                if (thresholdPredicate(compare)) {
-                    return HashSet<ValidationMessage>(
-                        [message()
-                            .setInstanceLocation(instanceLocation)
-                            .setInstanceNode(node)
-                            .setSchemaNode(getSchemaNode())
-                            .setArguments([schemaThresholdFloat.toString()])
-                            .build()])
-                }
-            }
-        }
-        if (node.isJsString()) {
-            let (compare, nodeFloatValue) = compareStringThreshold(node)
-            if (thresholdPredicate(compare)) {
-                return HashSet<ValidationMessage>(
-                    [message()
-                        .setInstanceLocation(instanceLocation)
-                        .setInstanceNode(node)
-                        .setSchemaNode(getSchemaNode())
-                        .setArguments([this.schemaThresholdFloat.toString(), nodeFloatValue.toString()])
-                        .build()])
-            }
+
+        let compareResult = thresholdComparator.compareThreshold(node, getValidationContext().getConfig().isTypeLoose())
+
+        if (thresholdPredicate(compareResult)) {
+            return HashSet<ValidationMessage>([
+                    message()
+                    .setInstanceLocation(instanceLocation)
+                    .setInstanceNode(node)
+                    .setSchemaNode(getSchemaNode())
+                    .setArguments([ thresholdComparator.thresholdValue() ])
+                    .build() ])
         }
         return HashSet<ValidationMessage>()
     }
-
     // cjlint-ignore -end !G.ITF.04
     // cjlint-ignore -end !G.FUN.01`
+
+    protected func thresholdPredicate(ordering: Ordering): Bool
 }

@@ -38,7 +38,7 @@ public enum VersionFlag {
             return match {
                 case id == SchemaId.V4 => Option<VersionFlag>.Some(VersionFlag.V4)
                 case id == SchemaId.V6 => Option<VersionFlag>.Some(VersionFlag.V6)
-                case id == SchemaId.V7 => Option<VersionFlag>.Some(VersionFlag.V4)
+                case id == SchemaId.V7 => Option<VersionFlag>.Some(VersionFlag.V7)
                 case id == SchemaId.V201909 => Option<VersionFlag>.Some(VersionFlag.V201909)
                 case id == SchemaId.V202012 => Option<VersionFlag>.Some(VersionFlag.V202012)
                 case _ => Option.None
