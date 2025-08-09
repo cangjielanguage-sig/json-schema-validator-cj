@@ -24,7 +24,7 @@ public class DurationFormat <: Format {
     ): Bool {
         if (let Some(duration) <- value) {
             if (duration.endsWith("P") || duration.endsWith("T")) {
-                false
+                return false
             }
 
             if (isStrictValidation(validationContext)) {
