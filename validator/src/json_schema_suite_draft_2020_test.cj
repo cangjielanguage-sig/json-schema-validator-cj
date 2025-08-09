@@ -18,6 +18,7 @@ public class JsonSchemaSuiteTest <: AbstractJsonSchemaSuiteTest {
         }
     }
 
+    // cjlint-ignore -start !G.FUN.01
     protected prop testParams: Array<TestSuiteParam> {
         get() {
             var testSuiteParams = Array<TestSuiteParam>()
@@ -56,12 +57,6 @@ public class JsonSchemaSuiteTest <: AbstractJsonSchemaSuiteTest {
                                     "ZERO WIDTH JOINER not preceded by Virama",
                                     "ZERO WIDTH JOINER not preceded by anything",
                                     "single label starting with digit"])]),
-                        SkipFile("optional/format/duration.json", [
-                            SkipTestCase("validation of duration strings",
-                                specs: [
-                                    "no elements present",
-                                    "no time elements present",
-                                    "no date or time elements present"])]),
                         SkipFile("optional/format/time.json", [
                             SkipTestCase("validation of time strings",
                                 specs: [
@@ -111,4 +106,5 @@ public class JsonSchemaSuiteTest <: AbstractJsonSchemaSuiteTest {
             return testSuiteParams
         }
     }
+    // cjlint-ignore -end !G.FUN.01
 }
