@@ -26,10 +26,7 @@ public class JsonSchemaSuiteExtrasTest <: AbstractJsonSchemaSuiteTest {
                 TestSuiteParam(
                     "Test Suite Extras - Draft 4",
                     VersionFlag.V4,
-                    "../test/resources/draft4",
-                    skipTests: ArrayList<SkipFile>([
-                        SkipFile("complex.json", [SkipTestCase("test on complex schema", specs: ["test on complex schema"])])
-                    ])
+                    "../test/resources/draft4"
                 ),
                 TestSuiteParam(
                     "Test Suite Extras - Draft 6",
@@ -39,12 +36,7 @@ public class JsonSchemaSuiteExtrasTest <: AbstractJsonSchemaSuiteTest {
                 TestSuiteParam(
                     "Test Suite Extras - Draft 7",
                     VersionFlag.V7,
-                    "../test/resources/draft7",
-                    skipTests: ArrayList<SkipFile>([
-                        SkipFile("issue386.json", [SkipTestCase("issue386", specs: [
-                            "address5",
-                            "invalid through first then"])])
-                    ])
+                    "../test/resources/draft7"
                 ),
                 TestSuiteParam(
                     "Test Suite Extras - Draft 2019-09",

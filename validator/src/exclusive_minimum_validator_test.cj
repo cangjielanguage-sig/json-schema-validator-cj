@@ -230,7 +230,7 @@ public class ExclusiveMinimumValidatorTest {
         // cjlint-ignore -end !G.OTH.03
         let config = SchemaValidatorsConfig.builder().build()
         let validationContext = ValidationContext(metaSchema, jsonSchemaFactory, config)
-        @AssertThrows[IllegalArgumentException]({
+        @AssertThrows[JsonSchemaException]({
             let validator = ExclusiveMinimumValidator(
                 ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.EXCLUSIVE_MINIMUM),
                 TEST_SCHEMA_LOCATION,

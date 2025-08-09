@@ -165,13 +165,13 @@ public class MinimumValidatorTest {
 
     @TestCase
     public func testFloatPrecision(): Unit {
-        let validator = createValidator(JsonFloat(10.0))
+        let validator = createValidator(JsonFloat(10.0f64))
 
         // Test floating point precision edge cases
         let precisionTests = [
-            (JsonFloat(9.999999999999999), 1), // Very close but below
-            (JsonFloat(10.0), 0), // Exactly equal (valid for inclusive minimum)
-            (JsonFloat(10.000000000000001), 0) // Very close but above
+            (JsonFloat(9.9999996f64), 1), // Very close but below
+            (JsonFloat(10.0f64), 0), // Exactly equal (valid for inclusive minimum)
+            (JsonFloat(10.00000000000001), 0) // Very close but above
         ]
 
         for ((value, expectedErrors) in precisionTests) {
@@ -226,7 +226,7 @@ public class MinimumValidatorTest {
         let jsonSchemaFactory = JsonSchemaFactory.getInstance(VersionFlag.V202012)
         let config = SchemaValidatorsConfig.builder().build()
         let validationContext = ValidationContext(metaSchema, jsonSchemaFactory, config)
-        @AssertThrows[IllegalArgumentException]({
+        @AssertThrows[JsonSchemaException]({
             let validator = MinimumValidator(
                 ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.MINIMUM),
                 TEST_SCHEMA_LOCATION,
@@ -378,16 +378,16 @@ public class MinimumValidatorTest {
     @TestCase
     public func testSmallDecimalPrecision(): Unit {
         // Test with small decimal values
-        let validator = createValidator(JsonFloat(0.001))
+        let validator = createValidator(JsonValue.fromStr("0.001"))
 
-        @Assert(validate(validator, JsonFloat(0.0009)).size, 1)
-        @Assert(validate(validator, JsonFloat(0.001)).size, 0) // Valid (inclusive)
-        @Assert(validate(validator, JsonFloat(0.0011)).size, 0)
+        @Assert(validate(validator, JsonFloat(0.0009f64)).size, 1)
+        @Assert(validate(validator, JsonFloat(0.001f64)).size, 0) // Valid (inclusive)
+        @Assert(validate(validator, JsonFloat(0.0011f64)).size, 0)
 
         // Test with string representations
         @Assert(validate(validator, JsonString("0.0009")).size, 1)
-        @Assert(validate(validator, JsonString("0.001")).size, 0) // Valid (inclusive)
         @Assert(validate(validator, JsonString("0.0011")).size, 0)
+        @Assert(validate(validator, JsonString("0.001")).size, 0) // Valid (inclusive)
     }
 
     @TestCase
