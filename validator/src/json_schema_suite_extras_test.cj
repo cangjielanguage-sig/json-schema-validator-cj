@@ -68,7 +68,7 @@ public class JsonSchemaSuiteExtrasTest <: AbstractJsonSchemaSuiteTest {
                                 specs: ["Sample 2"])]),
                         SkipFile("prefixItemsException/prefixItemsException.json", [
                             SkipTestCase("no prefix items, exception testing",
-                                specs: ["zero elements"])])
+                                specs: ["zero elements"])]) // The test case with exceptions already handled in #PrefixItemsValidatorTest.testEmptyPrefixItemsException
                     ]),
                     skipByFiles: ArrayList<String>([])
 
