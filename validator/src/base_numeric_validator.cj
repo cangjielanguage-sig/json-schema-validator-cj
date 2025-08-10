@@ -101,7 +101,6 @@ private class Float64ThresholdComparator <: ThresholdComparator {
 
     Float64ThresholdComparator(schemaNode: JsonValue) {
         float64Threshold = schemaNode.asFloat().getValue()
-        println("Float64ThresholdComparator: float64Threshold = ${float64Threshold}, schemaNode = ${schemaNode.toJsonString()}")
     }
 
     public func compareThreshold(node: JsonValue, isTypeLoose: Bool): Ordering {
@@ -115,16 +114,12 @@ private class Float64ThresholdComparator <: ThresholdComparator {
                 return float64NodeValue.compare(float64Threshold)
 
             case JsonKind.JsString =>
-                //println("Float64ThresholdComparator: JsonKind.JsString, node = ${node}, str value = ${node.asString().getValue()}")
                 if (!isTypeLoose) {
                     throw JsonSchemaException("Property value is not a number: ${node.toString()}")
                 }
                 try {
                     let decimalNodeValue = Decimal.parse(node.asString().getValue())
-                    //println("Float64ThresholdComparator: decimalNodeValue = ${decimalNodeValue}, schemaDecimalValue = ${Decimal(float64Threshold)}")
-                    let eq = decimalNodeValue.compare(Decimal.parse(float64Threshold.toString()))
-                    //println("Float64ThresholdComparator: eq = ${eq}")
-                    return eq
+                    return decimalNodeValue.compare(Decimal.parse(float64Threshold.toString()))
                 } catch (e: IllegalArgumentException) {
                     throw JsonSchemaException("Property value is not a number: ${node.toString()}")
                 }

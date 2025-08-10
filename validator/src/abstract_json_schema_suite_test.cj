@@ -278,8 +278,8 @@ public abstract class AbstractJsonSchemaSuiteTest {
             }
         }
         let validatorFactory = buildValidatorFactory(param.versionFlag, testCase)
-        let testCaseFileUri = SchemaLocation.of("classpath:" + Path("/${testCase.getSource().getShortPathString()}").normalize().toString());
-        validatorFactory.getSchema(testCaseFileUri, testCase.getSchema(), configBuilder.build())
+        let testCaseFileUri = SchemaLocation.of("classpath:/" + Path("${testCase.getSource().getShortPathString()}").normalize().toString().replace("\\", "/"))
+        return validatorFactory.getSchema(testCaseFileUri, testCase.getSchema(), configBuilder.build())
     }
 
     private static func findJsonFilesRecursively(basePath: String): Array<String> {
