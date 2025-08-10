@@ -233,8 +233,7 @@ public class JsonSchema <: BaseJsonValidator & ToString {
                 }
 
                 let discriminatorPropertyName = discriminatorToUse.tryStringField("propertyName") ?? ""
-                let discriminatorNode = jsonNode.tryObjectField(discriminatorPropertyName)
-                let discriminatorPropertyValue = discriminatorNode?.tryAsString() ?? None
+                let discriminatorPropertyValue = jsonNode.tryStringField(discriminatorPropertyName)
                 checkDiscriminatorMatch(discriminatorContext, discriminatorToUse, discriminatorPropertyValue, this)
             }
         }

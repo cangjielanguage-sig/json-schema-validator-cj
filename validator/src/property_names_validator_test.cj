@@ -57,10 +57,13 @@ public class PropertyNamesValidatorTest {
     }
 
     private func validate(validator: JsonValidator, value: JsonValue): Set<ValidationMessage> {
-        let executionContext = ExecutionContext(ExecutionConfig(), CollectorContext())
+        let execCfg = ExecutionConfig()
+        execCfg.setFormatAssertionsEnabled(true)
+        let executionContext = ExecutionContext(execCfg, CollectorContext())
         return validator.validate(executionContext, value, value, TEST_INSTANCE_LOCATION)
     }
 
+    // cjlint-ignore -start !G.OTH.03
     @TestCase
     public func testValidPropertyNames(): Unit {
         // Test with a simple string pattern schema
@@ -239,7 +242,6 @@ public class PropertyNamesValidatorTest {
         @Assert(result.size, 2) // Two invalid property names
     }
 
-    @Skip
     @TestCase
     public func testPropertyNamesWithFormat(): Unit {
         // Test with format validation
@@ -592,4 +594,33 @@ public class PropertyNamesValidatorTest {
         @Assert(result.isEmpty(), false)
         @Assert(result.size, 5) // All property names should be invalid
     }
+
+    @TestCase
+    public func messageInvalid(): Unit {
+        let schemaData = ##"{
+  "$id": "https://www.example.org/schema",
+  "propertyNames": {"maxLength": 3}
+}"##
+
+        let factory = JsonSchemaFactory.getInstance(VersionFlag.V202012)
+        let config = SchemaValidatorsConfig.builder().build()
+        let schema = factory.getSchema(schemaData, config)
+
+        let inputData = ##"{
+  "foo": {},
+  "foobar": {}
+}"##
+        let messages = schema.validate(inputData, InputFormat.JSON)
+        @Assert(false, messages.isEmpty())
+
+        let message = messages.iterator().next().getOrThrow()
+        @Assert("/propertyNames", message.getEvaluationPath().getOrThrow().toString())
+        @Assert("https://www.example.org/schema#/propertyNames", message.getSchemaLocation().getOrThrow().toString())
+        @Assert("", message.getInstanceLocation().getOrThrow().toString())
+        @Assert("{\"maxLength\":3}", message.getSchemaNode().getOrThrow().toString())
+        @Assert("{\"foo\":{},\"foobar\":{}}", message.getInstanceNode().getOrThrow().toString())
+        @Assert(": property 'foobar' name is not valid: must be at most 3 characters long", message.getMessage())
+        @Assert("foobar", message.getProperty().getOrThrow())
+    }
+    // cjlint-ignore -end !G.OTH.03
 }

@@ -14,7 +14,6 @@ import std.fs.FileInfo
 import std.fs.OpenMode
 import std.io.StringReader
 import std.unittest.testmacro.TestCase
-import std.unittest.testmacro.TestTemplate
 import std.unittest.assertEqual
 import std.unittest.fail
 import std.unittest.Configuration

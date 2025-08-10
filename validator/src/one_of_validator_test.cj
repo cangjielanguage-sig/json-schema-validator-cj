@@ -1,7 +1,6 @@
 package jsonschemavalidator
 
 import std.unittest.Configuration
-import std.unittest.KeySkip
 import std.unittest.TestClass
 import std.unittest.TestPackage
 import std.unittest.TestSuite
@@ -12,7 +11,6 @@ import std.unittest.testmacro.Test
 import std.unittest.testmacro.Assert
 import std.unittest.testmacro.TestCase
 import std.unittest.testmacro.Fail
-import std.unittest.testmacro.Skip
 import std.collection.ArrayList
 import std.collection.HashMap
 
@@ -68,7 +66,7 @@ public class OneOfValidatorTest {
         @Assert("oneOf", messagesList[0].getType())
         @Assert("", messagesList[0].getInstanceLocation().getOrThrow().toString())
         @Assert("/oneOf", messagesList[0].getEvaluationPath().getOrThrow().toString())
-        @Assert(": must be valid to one and only one schema, but 2 are valid", messagesList[0].getMessage())
+        @Assert(": must be valid to one and only one schema, but 2 are valid with indexes '1, 2'", messagesList[0].getMessage())
     }
 
     // cjlint-ignore -start !G.FUN.01
@@ -451,86 +449,81 @@ public class OneOfValidatorTest {
         @Assert(3, messages3.size)
     }
 
-    @Skip
     @TestCase
     public func oneOfDiscriminatorEnabledWithDiscriminatorInSubclass(): Unit {
         let schemaData = ##"
 {
-  "oneOf": [
-    {
-      "$ref": "#/$defs/string"
-    },
-    {
-      "$ref": "#/$defs/number"
-    }
-  ],
-  "$defs": {
-    "typed": {
-      "discriminator": {
-        "propertyName": "type",
-        "mapping": {
-          "string": "#/$defs/string",
-          "number": "#/$defs/number"
+  "oneOf" : [ {
+    "$ref" : "#/$defs/string"
+  }, {
+    "$ref" : "#/$defs/number"
+  } ],
+  "$defs" : {
+    "typed" : {
+      "discriminator" : {
+        "propertyName" : "type",
+        "mapping" : {
+          "string" : "#/$defs/string",
+          "number" : "#/$defs/number"
         }
       }
     },
-    "string": {
-      "allOf": [
-        {
-          "$ref": "#/$defs/typed"
-        },
-        {
-          "properties": {
-            "type": {
-              "type": "string"
-            },
-            "value": {
-              "type": "string"
-            }
+    "string" : {
+      "allOf" : [ {
+        "$ref" : "#/$defs/typed"
+      }, {
+        "properties" : {
+          "type" : {
+            "type" : "string"
+          },
+          "value" : {
+            "type" : "string"
           }
         }
-      ]
+      } ]
     },
-    "number": {
-      "allOf": [
-        {
-          "$ref": "#/$defs/typed"
-        },
-        {
-          "properties": {
-            "type": {
-              "type": "string"
-            },
-            "value": {
-              "type": "number"
-            }
+    "number" : {
+      "allOf" : [ {
+        "$ref" : "#/$defs/typed"
+      }, {
+        "properties" : {
+          "type" : {
+            "type" : "string"
+          },
+          "value" : {
+            "type" : "number"
           }
         }
-      ]
+      } ]
     }
   }
-}
-"##
+}"##
         let schema = JsonSchemaFactory
             .getInstance(VersionFlag.V202012)
             .getSchema(schemaData, SchemaValidatorsConfig.builder().discriminatorKeywordEnabled(true).build())
 
         let inputData = ##"
 {
-  "type": "number",
-  "value": 1
-}
-"##
+  "type" : "number",
+  "value" : 1
+}"##
         let messages = schema.validate(inputData, InputFormat.JSON)
         @Assert(0, messages.size)
 
         let inputData2 = ##"
 {
-  "type": "number",
-  "value": {}
+  "type" : "number",
+  "value" : { }
 }
 "##
         let messages2 = schema.validate(inputData2, InputFormat.JSON)
+        for (m in messages2) {
+            println("DBG_ONEOF_SUBCLASS_MESSAGE")
+            println(m.getType())
+            println(m.getMessage())
+            println(m.getEvaluationPath().getOrThrow().toString())
+            println(m.getInstanceLocation().getOrThrow().toString())
+        }
         @Assert(2, messages2.size)
 
         let schema2 = JsonSchemaFactory

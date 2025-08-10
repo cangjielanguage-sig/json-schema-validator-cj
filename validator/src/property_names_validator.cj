@@ -57,12 +57,15 @@ public class PropertyNamesValidator <: BaseJsonValidator {
             let schemaErrors = innerSchema.validate(executionContext, pnameText, node, instanceLocation.append(pname))
 
             for (schemaError in schemaErrors) {
-                let path = schemaError.getInstanceLocation().toString()
+                let path = match (schemaError.getInstanceLocation()) {
+                    case Option<JsonNodePath>.Some(p) => p.toString()
+                    case _ => ""
+                }
                 var msg = schemaError.getMessage()
 
-                if (msg.startsWith(path)) {
+                if (path != "" && msg.startsWith(path)) {
                     msg = msg[path.size..]
-                    let pattern = Regex("^\\s*", [RegexFlag.Unicode, RegexFlag.MultiLine])
+                    let pattern = Regex("^:\\s*", [RegexFlag.Unicode, RegexFlag.MultiLine])
                     msg = pattern.replace(msg, "")
                 }
 

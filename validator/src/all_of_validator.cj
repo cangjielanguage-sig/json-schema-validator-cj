@@ -75,6 +75,7 @@ public class AllOfValidator <: BaseJsonValidator {
      * @throw JsonSchemaException
      */
     // cjlint-ignore -start !G.FUN.01
+    // cjlint-ignore -start !G.ITF.04
     protected func validate(
         executionContext: ExecutionContext,
         node: JsonValue,
@@ -82,36 +83,35 @@ public class AllOfValidator <: BaseJsonValidator {
         instanceLocation: JsonNodePath,
         walk: Bool
     ): Set<ValidationMessage> {
-        let childSchemaErrors = HashSet<ValidationMessage>()
+        var childSchemaErrors: ?Set<ValidationMessage> = Option<Set<ValidationMessage>>.None
         for (schema in schemas) {
+            var localErrors: ?Set<ValidationMessage> = Option<Set<ValidationMessage>>.None
             if (walk) {
-                childSchemaErrors.add(all: schema.walk(executionContext, node, rootNode, instanceLocation, true))
+                localErrors = schema.walk(executionContext, node, rootNode, instanceLocation, true)
             } else {
-                childSchemaErrors.add(all: schema.validate(executionContext, node, rootNode, instanceLocation))
+                localErrors = schema.validate(executionContext, node, rootNode, instanceLocation)
+            }
+            if (let Some(localErrors) <- localErrors && localErrors.size > 0) {
+                if (childSchemaErrors.isNone()) {
+                    childSchemaErrors = HashSet<ValidationMessage>()
+                }
+                childSchemaErrors?.add(all: localErrors)
             }
 
             if (this.validationContext.getConfig().isDiscriminatorKeywordEnabled()) {
                 for (i in 0..jsonArray.size()) {
                     let jsonValueOpt = jsonArray.get(i)
                     if (let Some(jsonValue) <- jsonValueOpt && jsonValue.isJsObject()) {
-                        let jsonObjectValueOpt = jsonValue as JsonObject
-                        if (let Some(jsonObject) <- jsonObjectValueOpt) {
-                            if (let Some(currentDiscriminatorContext) <- executionContext
-                                .getCurrentDiscriminatorContext() && let Some(refNode) <- jsonObject.get("$ref")) {
+                        if (let Some(jsonObject) <- (jsonValue as JsonObject)) {
+                            if (let Some(currentDiscriminatorContext) <- executionContext.getCurrentDiscriminatorContext() && let Some(refNode) <- jsonObject.get("$ref")) {
                                 let refPath = refNode.asString().getValue()
-                                if (let Some(discriminatorObjectNode) <- currentDiscriminatorContext
-                                    .getDiscriminatorForPath(refPath) && let Some(parentSchemaNonNull) <- this
-                                    .parentSchema) {
-                                    BaseJsonValidator.registerAndMergeDiscriminator(currentDiscriminatorContext,
-                                        discriminatorObjectNode, parentSchemaNonNull, instanceLocation)
+                                if (let Some(discriminatorObjectNode) <- currentDiscriminatorContext.getDiscriminatorForPath(refPath) && let Some(parentSchemaNonNull) <- parentSchema) {
+                                    BaseJsonValidator.registerAndMergeDiscriminator(currentDiscriminatorContext, discriminatorObjectNode, parentSchemaNonNull, instanceLocation)
                                     // now we have to check whether we have hit the right target
-                                    if (let Some(discriminatorProperty) <- discriminatorObjectNode.get("propertyName") &&
-                                        let Some(jsonSchema) <- this.parentSchema) {
+                                    if (let Some(discriminatorProperty) <- discriminatorObjectNode.get("propertyName") && let Some(jsonSchema) <- this.parentSchema) {
                                         let discriminatorPropertyName = discriminatorProperty.asString().getValue()
-                                        let discriminatorPropertyValueOpt = node.tryStringField(
-                                            discriminatorPropertyName)
-                                        BaseJsonValidator.checkDiscriminatorMatch(currentDiscriminatorContext,
-                                            discriminatorObjectNode, discriminatorPropertyValueOpt, jsonSchema)
+                                        let discriminatorPropertyValueOpt = node.tryStringField(discriminatorPropertyName)
+                                        BaseJsonValidator.checkDiscriminatorMatch(currentDiscriminatorContext, discriminatorObjectNode, discriminatorPropertyValueOpt, jsonSchema)
                                     }
                                 }
                             }
@@ -121,8 +121,9 @@ public class AllOfValidator <: BaseJsonValidator {
             }
         }
 
-        return childSchemaErrors
+        childSchemaErrors.getOrDefault({=> HashSet<ValidationMessage>()})
     }
+    // cjlint-ignore -end !G.ITF.04
     // cjlint-ignore -end !G.FUN.01
 
     public func walk(executionContext: ExecutionContext, node: JsonValue, rootNode: JsonValue,
