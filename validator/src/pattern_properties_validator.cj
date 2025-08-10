@@ -55,7 +55,7 @@ public class PatternPropertiesValidator <: BaseJsonValidator {
         let fields = object.getFields()
 
         for ((name, node) in fields) {
-            let pattern = Regex(name, [RegexFlag.Unicode, RegexFlag.MultiLine])
+            let pattern = Regex(name, [RegexFlag.Unicode])
             let schema = validationContext.newSchema(
                 schemaLocation.append(name),
                 evaluationPath.append(name),
