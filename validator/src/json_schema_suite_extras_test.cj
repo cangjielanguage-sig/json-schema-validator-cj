@@ -48,16 +48,6 @@ public class JsonSchemaSuiteExtrasTest <: AbstractJsonSchemaSuiteTest {
                     VersionFlag.V202012,
                     "../test/resources/draft2020-12",
                     skipTests: ArrayList<SkipFile>([
-                        SkipFile("issue495.json", [
-                            SkipTestCase("issue495 using ECMA-262", specs: [ // No support in Cangjie regex engine
-                                "embedded newline",
-                                "leading newline"]),
-                            SkipTestCase("issue495 using Java Pattern", specs: [ // No support in Cangjie regex engine
-                                "embedded newline",
-                                "leading newline"])]),
-                        SkipFile("issue656.json", [
-                            SkipTestCase("issue656 - Should be valid to one and only one of schema, but more than one are valid error",
-                                specs: ["Sample 2"])]),
                         SkipFile("prefixItemsException/prefixItemsException.json", [
                             SkipTestCase("no prefix items, exception testing",
                                 specs: ["zero elements"])]) // The test case with exceptions already handled in #PrefixItemsValidatorTest.testEmptyPrefixItemsException
