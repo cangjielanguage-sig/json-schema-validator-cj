@@ -1,8 +1,25 @@
 package jsonschemavalidator
 
-import std.unittest.*
-import std.unittest.mock.*
-import std.unittest.testmacro.*
+import std.unittest.AssertIntermediateException
+import std.unittest.AssertException
+import std.unittest.Configuration
+import std.unittest.TestClass
+import std.unittest.TestPackage
+import std.unittest.TestSuite
+import std.unittest.UnitTestCase
+import std.unittest.assertEqual
+import std.unittest.assertCaughtUnexpectedE
+import std.unittest.expectCaughtUnexpectedE
+import std.unittest.fail
+import std.unittest.failExpect
+import std.unittest.testmacro.Assert
+import std.unittest.testmacro.ExpectThrows
+import std.unittest.testmacro.AssertThrows
+import std.unittest.testmacro.Fail
+import std.unittest.testmacro.Test
+import std.unittest.testmacro.TestCase
+import std.unittest.mock.ConfigureMock
+import std.unittest.mock.mock
 import std.unittest.mock.mockmacro.*
 import std.collection.HashMap
 import std.collection.HashSet
@@ -12,22 +29,253 @@ import stdx.encoding.json.JsonValue
 import stdx.encoding.json.JsonString
 import stdx.encoding.json.JsonObject
 
+@Test
+public class ValidationMessageHandlerTest {
+    private func createHandler(
+        errorMessageKeyword: ?String,
+        parentSchema: ?JsonSchema,
+        keyword: ?Keyword
+    ): TestValidationMessageHandler {
+        TestValidationMessageHandler(
+            DefaultErrorMessageType.of("testErrorType"),
+            errorMessageKeyword,
+            keyword,
+            parentSchema,
+            SchemaLocation.of("test.json"),
+            JsonNodePath.root(PathType.JSON_POINTER)
+        )
+    }
+
+    @TestCase
+    public func testMessageNodeIsObjectWithMultipleFields(): Unit {
+        let messageContent = JsonObject()
+        messageContent.put("field1", JsonString("value1"))
+        messageContent.put("field2", JsonString("value2"))
+
+        let messagesNode = JsonObject()
+        messagesNode.put("test", messageContent)
+
+        let schemaNode = JsonObject()
+        schemaNode.put("messages", messagesNode)
+
+        let parentSchema = mock<JsonSchema>(ReturnsDefaults)
+        @On(parentSchema.getSchemaNode()).returns(schemaNode)
+
+        let handler = createHandler(
+            Option.Some("messages"),
+            Option.Some(parentSchema),
+            Option.Some(AnnotationKeyword("test"))
+        )
+
+        let resultOpt = handler.getCalculatedErrorMessage()
+        if (let Some(result) <- resultOpt) {
+            @Assert(0, result.size)
+        }
+    }
+
+    @TestCase
+    public func testJsonObjectPutMethod(): Unit {
+        let jsonObject = JsonObject()
+        jsonObject.put("key1", JsonString("value1"))
+        jsonObject.put("key2", JsonString("value2"))
+
+        // Test that we can retrieve values
+        if (let Some(value1) <- jsonObject.get("key1")) {
+            @Assert(value1.toJsonString(), "\"value1\"")
+        } else {
+            @Fail("Expected value1")
+        }
+
+        if (let Some(value2) <- jsonObject.get("key2")) {
+            @Assert(value2.toJsonString(), "\"value2\"")
+        } else {
+            @Fail("Expected value2")
+        }
+    }
+
+    @TestCase
+    public func testJsonObjectNestedStructure(): Unit {
+        let outerObject = JsonObject()
+        let innerObject = JsonObject()
+
+        innerObject.put("nestedKey", JsonString("nestedValue"))
+        outerObject.put("outerKey", innerObject)
+
+        // Test nested object retrieval
+        if (let Some(inner) <- outerObject.get("outerKey")) {
+            let innerObj = inner.asObject()
+            if (let Some(nestedValue) <- innerObj.get("nestedKey")) {
+                @Assert(nestedValue.toJsonString(), "\"nestedValue\"")
+            } else {
+                @Fail("Expected nested value")
+            }
+        } else {
+            @Fail("Expected inner object")
+        }
+    }
+
+    @TestCase
+    public func testJsonObjectWithErrorMessages(): Unit {
+        let schemaNode = JsonObject()
+        let messageObject = JsonObject()
+
+        messageObject.put("required", JsonString("Field is required"))
+        messageObject.put("type", JsonString("Invalid type"))
+        messageObject.put("minLength", JsonString("String too short"))
+
+        schemaNode.put("errorMessage", messageObject)
+
+        // Test that the structure is created correctly
+        if (let Some(errorMessage) <- schemaNode.get("errorMessage")) {
+            let errorObj = errorMessage.asObject()
+            if (let Some(requiredMsg) <- errorObj.get("required")) {
+                @Assert(requiredMsg.toJsonString(), "\"Field is required\"")
+            } else {
+                @Fail("Expected required message")
+            }
+
+            if (let Some(typeMsg) <- errorObj.get("type")) {
+                @Assert(typeMsg.toJsonString(), "\"Invalid type\"")
+            } else {
+                @Fail("Expected type message")
+            }
+        } else {
+            @Fail("Expected error message object")
+        }
+    }
+
+    @TestCase
+    public func testCustomErrorMessageType(): Unit {
+        let errorCode = "CUSTOM_ERROR_001"
+        let errorMessageType = CustomErrorMessageType.of(errorCode)
+
+        @Assert(errorMessageType.getErrorCode(), errorCode)
+        @Assert(errorMessageType.getErrorCodeValue(), errorCode)
+    }
+
+    @TestCase
+    public func testTestKeyword(): Unit {
+        let keywordValue = "testKeyword"
+        let keyword = TestKeyword(keywordValue)
+
+        @Assert(keyword.getValue(), keywordValue)
+    }
+
+    @TestCase
+    public func testTestValidator(): Unit {
+        let validator = TestValidator()
+
+        @Assert(validator.getKeyword(), "test")
+        @Assert(validator.getSchemaLocation().toString(), SchemaLocation.of("", "").toString())
+        @Assert(validator.getEvaluationPath().toString(), JsonNodePath.root(PathType.JSON_POINTER).toString())
+    }
+
+    @TestCase
+    public func testSchemaLocationCreation(): Unit {
+        let location = SchemaLocation.of("test.json", "#/test")
+        @Assert(location.toString().contains("test.json"), true)
+    }
+
+    @TestCase
+    public func testJsonNodePathCreation(): Unit {
+        let path = JsonNodePath.root(PathType.JSON_POINTER)
+        @Assert(path.toString(), String.empty)
+    }
+
+    @TestCase
+    public func testHashMapOperations(): Unit {
+        let map = HashMap<String, String>()
+        map.add("key1", "value1")
+        map.add("key2", "value2")
+
+        @Assert(map.size, 2)
+        if (let Some(value1) <- map.get("key1")) {
+            @Assert(value1, "value1")
+        } else {
+            @Fail("Expected value1")
+        }
+        if (let Some(value2) <- map.get("key2")) {
+            @Assert(value2, "value2")
+        } else {
+            @Fail("Expected value2")
+        }
+    }
+
+    @TestCase
+    public func testJsonStringCreation(): Unit {
+        let jsonString = JsonString("test value")
+
+        @Assert(jsonString.toJsonString(), "\"test value\"")
+    }
+
+    @TestCase
+    public func testJsonObjectEmptyCreation(): Unit {
+        let emptyObject = JsonObject()
+
+        // Test that empty object behaves correctly
+        @Assert(emptyObject.get("nonExistentKey").isNone(), true)
+    }
+
+    @TestCase
+    public func testJsonObjectMultipleValues(): Unit {
+        let jsonObject = JsonObject()
+
+        jsonObject.put("string", JsonString("hello"))
+        jsonObject.put("number", JsonString("123"))
+        jsonObject.put("boolean", JsonString("true"))
+
+        @Assert(jsonObject.get("string").isSome(), true)
+        @Assert(jsonObject.get("number").isSome(), true)
+        @Assert(jsonObject.get("boolean").isSome(), true)
+        @Assert(jsonObject.get("missing").isNone(), true)
+    }
+
+    @TestCase
+    public func testFailFastAssertionExceptionIsThrown(): Unit {
+        let schemaNode = JsonObject()
+        let errorMessage = JsonObject()
+        let nested = JsonObject()
+        nested.put("test", JsonString("Test message"))
+        errorMessage.put("test", nested)
+        schemaNode.put("errorMessage", errorMessage)
+
+        let parentSchema = mock<JsonSchema>(ReturnsDefaults)
+        @On(parentSchema.getSchemaNode()).returns(schemaNode)
+
+        let handler = createHandler(
+            Option.Some("errorMessage"),
+            Option.Some(parentSchema),
+            Option.Some(AnnotationKeyword("test"))
+        )
+
+        let ex = @ExpectThrows[FailFastAssertionException]({ handler.buildWithFailFast() })
+        @Assert(true, ex?.getValidationMessages().size == 1)
+        @Assert("testErrorType", ex?.getValidationMessage().getCode().getOrThrow())
+
+        let messages = ex?.getValidationMessages()
+        @Assert(1, messages?.size)
+        let msg = messages?.iterator().next().getOrThrow()
+        @Assert("testErrorType", msg?.getCode().getOrThrow())
+
+        @Assert(true, msg == ex?.getValidationMessage())
+    }
+}
+
 /**
  * Test implementation of Keyword interface
  */
 class TestKeyword <: Keyword {
     private let value: String
-    
+
     public init(value: String) {
         this.value = value
     }
-    
+
     public func getValue(): String {
         return value
     }
-    
-    public func newValidator(schemaLocation: SchemaLocation, evaluationPath: JsonNodePath, schemaNode: JsonValue,
-            parentSchema: ?JsonSchema, validationContext: ValidationContext): ?JsonValidator {
+
+    public func newValidator(_: SchemaLocation, _: JsonNodePath, _: JsonValue, _: ?JsonSchema, _: ValidationContext): ?JsonValidator {
         // Return a simple stub validator for testing
         return TestValidator()
     }
@@ -36,37 +284,38 @@ class TestKeyword <: Keyword {
 /**
  * Simple test validator implementation
  */
+// cjlint-ignore -start !G.ITF.04
 class TestValidator <: JsonValidator {
-    public func validate(executionContext: ExecutionContext, node: JsonValue, rootNode: JsonValue,
-            instanceLocation: JsonNodePath): Set<ValidationMessage> {
-        return HashSet<ValidationMessage>()
+    public func validate(_: ExecutionContext, _: JsonValue, _: JsonValue, _: JsonNodePath): Set<ValidationMessage> {
+        HashSet<ValidationMessage>()
     }
-    
-    public func walk(executionContext: ExecutionContext, node: JsonValue, rootNode: JsonValue, 
-                    instanceLocation: JsonNodePath, shouldValidateSchema: Bool): Set<ValidationMessage> {
-        return HashSet<ValidationMessage>()
+
+    public func walk(_: ExecutionContext, _: JsonValue, _: JsonValue, _: JsonNodePath, _: Bool): Set<ValidationMessage> {
+        HashSet<ValidationMessage>()
     }
-    
+
     public func getSchemaLocation(): SchemaLocation {
-        return SchemaLocation.of("", "")
+        SchemaLocation.of("", "")
     }
-    
+
     public func getEvaluationPath(): JsonNodePath {
-        return JsonNodePath.root(PathType.JSON_POINTER)
+        JsonNodePath.root(PathType.JSON_POINTER)
     }
-    
+
     public func getKeyword(): String {
-        return "test"
+        "test"
     }
 }
 
 class TestValidationMessageHandler <: ValidationMessageHandler {
-    public init(errorMessageType: ErrorMessageType,
-            errorMessageKeyword: ?String,
-            keyword: ?Keyword,
-            parentSchema: ?JsonSchema,
-            schemaLocation: SchemaLocation,
-            evaluationPath: JsonNodePath) {
+    public init(
+        errorMessageType: ErrorMessageType,
+        errorMessageKeyword: ?String,
+        keyword: ?Keyword,
+        parentSchema: ?JsonSchema,
+        schemaLocation: SchemaLocation,
+        evaluationPath: JsonNodePath
+    ) {
         super(
             errorMessageType,
             errorMessageKeyword,
@@ -80,207 +329,9 @@ class TestValidationMessageHandler <: ValidationMessageHandler {
     public func getCalculatedErrorMessage(): ?Map<String, String> {
         return errorMessage
     }
+
+    public func buildWithFailFast(): ValidationMessage {
+        return this.message().setFailFast(true).build()
+    }
 }
-
-@Test
-public class ValidationMessageHandlerTest {
-
-    private func createHandler(
-            errorMessageKeyword: ?String,
-            parentSchema: ?JsonSchema,
-            keyword: ?Keyword
-    ): TestValidationMessageHandler {
-        TestValidationMessageHandler(
-                    DefaultErrorMessageType.of("testErrorType"),
-                    errorMessageKeyword,
-                    keyword,
-                    parentSchema,
-                    SchemaLocation.of("test.json"),
-                    JsonNodePath.root(PathType.JSON_POINTER)
-        )
-    }
-
-     @TestCase
-    public func testMessageNodeIsObjectWithMultipleFields(): Unit {
-        let messageContent = JsonObject()
-        messageContent.put("field1", JsonString("value1"))
-        messageContent.put("field2", JsonString("value2"))
-        
-        let messagesNode = JsonObject()
-        messagesNode.put("test", messageContent)
-        
-        let schemaNode = JsonObject()
-        schemaNode.put("messages", messagesNode)
-
-        let parentSchema = mock<JsonSchema>(ReturnsDefaults)
-        @On(parentSchema.getSchemaNode()).returns(schemaNode)
-
-        let handler = createHandler(
-            Option.Some("messages"),
-            Option.Some(parentSchema),
-            Option.Some(AnnotationKeyword("test"))
-        )
-        
-        let resultOpt = handler.getCalculatedErrorMessage()
-        if (let Some(result) <- resultOpt) {
-            @Assert(0, result.size)
-        }
-    }
-    
-    @TestCase
-    public func testJsonObjectPutMethod(): Unit {
-        let jsonObject = JsonObject()
-        jsonObject.put("key1", JsonString("value1"))
-        jsonObject.put("key2", JsonString("value2"))
-        
-        // Test that we can retrieve values
-        if (let Some(value1) <- jsonObject.get("key1")) {
-            @Assert(value1.toJsonString(), "\"value1\"")
-        } else {
-            @Fail("Expected value1")
-        }
-        
-        if (let Some(value2) <- jsonObject.get("key2")) {
-            @Assert(value2.toJsonString(), "\"value2\"")
-        } else {
-            @Fail("Expected value2")
-        }
-    }
-    
-    @TestCase
-    public func testJsonObjectNestedStructure(): Unit {
-        let outerObject = JsonObject()
-        let innerObject = JsonObject()
-        
-        innerObject.put("nestedKey", JsonString("nestedValue"))
-        outerObject.put("outerKey", innerObject)
-        
-        // Test nested object retrieval
-        if (let Some(inner) <- outerObject.get("outerKey")) {
-            let innerObj = inner.asObject()
-            if (let Some(nestedValue) <- innerObj.get("nestedKey")) {
-                @Assert(nestedValue.toJsonString(), "\"nestedValue\"")
-            } else {
-                @Fail("Expected nested value")
-            }
-        } else {
-            @Fail("Expected inner object")
-        }
-    }
-    
-    @TestCase
-    public func testJsonObjectWithErrorMessages(): Unit {
-        let schemaNode = JsonObject()
-        let messageObject = JsonObject()
-        
-        messageObject.put("required", JsonString("Field is required"))
-        messageObject.put("type", JsonString("Invalid type"))
-        messageObject.put("minLength", JsonString("String too short"))
-        
-        schemaNode.put("errorMessage", messageObject)
-        
-        // Test that the structure is created correctly
-        if (let Some(errorMessage) <- schemaNode.get("errorMessage")) {
-            let errorObj = errorMessage.asObject()
-            if (let Some(requiredMsg) <- errorObj.get("required")) {
-                @Assert(requiredMsg.toJsonString(), "\"Field is required\"")
-            } else {
-                @Fail("Expected required message")
-            }
-            
-            if (let Some(typeMsg) <- errorObj.get("type")) {
-                @Assert(typeMsg.toJsonString(), "\"Invalid type\"")
-            } else {
-                @Fail("Expected type message")
-            }
-        } else {
-            @Fail("Expected error message object")
-        }
-    }
-    
-    @TestCase
-    public func testCustomErrorMessageType(): Unit {
-        let errorCode = "CUSTOM_ERROR_001"
-        let errorMessageType = CustomErrorMessageType.of(errorCode)
-        
-        @Assert(errorMessageType.getErrorCode(), errorCode)
-        @Assert(errorMessageType.getErrorCodeValue(), errorCode)
-    }
-    
-    @TestCase
-    public func testTestKeyword(): Unit {
-        let keywordValue = "testKeyword"
-        let keyword = TestKeyword(keywordValue)
-        
-        @Assert(keyword.getValue(), keywordValue)
-    }
-    
-    @TestCase
-    public func testTestValidator(): Unit {
-        let validator = TestValidator()
-        
-        @Assert(validator.getKeyword(), "test")
-        @Assert(validator.getSchemaLocation().toString(), SchemaLocation.of("", "").toString())
-        @Assert(validator.getEvaluationPath().toString(), JsonNodePath.root(PathType.JSON_POINTER).toString())
-    }
-    
-    @TestCase
-    public func testSchemaLocationCreation(): Unit {
-        let location = SchemaLocation.of("test.json", "#/test")
-        @Assert(location.toString().contains("test.json"), true)
-    }
-    
-    @TestCase
-    public func testJsonNodePathCreation(): Unit {
-        let path = JsonNodePath.root(PathType.JSON_POINTER)
-        @Assert(path.toString(), String.empty)
-    }
-    
-    @TestCase
-    public func testHashMapOperations(): Unit {
-        let map = HashMap<String, String>()
-        map.add("key1", "value1")
-        map.add("key2", "value2")
-        
-        @Assert(map.size, 2)
-        if (let Some(value1) <- map.get("key1")) {
-            @Assert(value1, "value1")
-        } else {
-            @Fail("Expected value1")
-        }
-        if (let Some(value2) <- map.get("key2")) {
-            @Assert(value2, "value2")
-        } else {
-            @Fail("Expected value2")
-        }
-    }
-    
-    @TestCase
-    public func testJsonStringCreation(): Unit {
-        let jsonString = JsonString("test value")
-        
-        @Assert(jsonString.toJsonString(), "\"test value\"")
-    }
-    
-    @TestCase
-    public func testJsonObjectEmptyCreation(): Unit {
-        let emptyObject = JsonObject()
-        
-        // Test that empty object behaves correctly
-        @Assert(emptyObject.get("nonExistentKey").isNone(), true)
-    }
-    
-    @TestCase
-    public func testJsonObjectMultipleValues(): Unit {
-        let jsonObject = JsonObject()
-        
-        jsonObject.put("string", JsonString("hello"))
-        jsonObject.put("number", JsonString("123"))
-        jsonObject.put("boolean", JsonString("true"))
-        
-        @Assert(jsonObject.get("string").isSome(), true)
-        @Assert(jsonObject.get("number").isSome(), true)
-        @Assert(jsonObject.get("boolean").isSome(), true)
-        @Assert(jsonObject.get("missing").isNone(), true)
-    }
-} 
+// cjlint-ignore -end !G.ITF.04

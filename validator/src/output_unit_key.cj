@@ -59,10 +59,6 @@ public class OutputUnitKey <: ToString & Hashable & Equatable<OutputUnitKey> {
     }
 
     public override func toString(): String {
-        try {
-            serialize().toJson().toJsonString()
-        } catch (e: Exception) {
-            "OutputUnitKey [evaluationPath=${evaluationPath}, schemaLocation=${schemaLocation}, instanceLocation=${instanceLocation}]"
-        }
+        serialize().toJson().toJsonString()
     }
 }

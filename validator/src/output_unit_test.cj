@@ -1,21 +1,25 @@
 package jsonschemavalidator
 
 import std.collection.HashMap
+import std.collection.ArrayList
 import std.collection.map
 import std.env.getStdOut
-import std.unittest.testmacro.Assert
-import std.unittest.testmacro.Fail
-import std.unittest.testmacro.Test
-import std.unittest.testmacro.TestCase
-import std.unittest.testmacro.Skip
-import std.unittest.assertEqual
-import std.unittest.fail
+import std.unittest.AssertException
+import std.unittest.AssertIntermediateException
 import std.unittest.Configuration
 import std.unittest.DataStrategyProcessor
 import std.unittest.TestClass
 import std.unittest.TestPackage
 import std.unittest.TestSuite
 import std.unittest.UnitTestCase
+import std.unittest.assertEqual
+import std.unittest.assertCaughtUnexpectedE
+import std.unittest.fail
+import std.unittest.testmacro.Assert
+import std.unittest.testmacro.AssertThrows
+import std.unittest.testmacro.Fail
+import std.unittest.testmacro.Test
+import std.unittest.testmacro.TestCase
 import stdx.encoding.json.JsonValue
 import stdx.encoding.json.ToJson
 import stdx.log.LogLevel
@@ -380,4 +384,152 @@ public class OutputUnitTest {
     }
     // cjlint-ignore -end !G.OTH.03
     // cjlint-ignore -end !G.FUN.01
+
+    @TestCase
+    public func outputUnitEqualsAndHashCode(): Unit {
+        let unit1 = OutputUnit()
+        unit1.setValid(false)
+        unit1.setEvaluationPath("/path")
+        unit1.setSchemaLocation("#/loc")
+        unit1.setInstanceLocation("/inst")
+
+        let errs1 = HashMap<String, AssertionErrorValue>([("type", AssertionErrorValue.AsString("bad"))])
+        unit1.setErrors(errs1)
+
+        let ann1 = HashMap<String, JsonNodeAnnotationValue>([("k", JsonNodeAnnotationValue.StringValue("v"))])
+        unit1.setAnnotations(ann1)
+
+        let dropped1 = HashMap<String, JsonNodeAnnotationValue>([("dk", JsonNodeAnnotationValue.StringValue("dv"))])
+        unit1.setDroppedAnnotations(dropped1)
+
+        let child = OutputUnit()
+        child.setValid(false)
+        child.setEvaluationPath("/child")
+        child.setSchemaLocation("#/child")
+        child.setInstanceLocation(Option.Some("/childInst"))
+        let details = ArrayList<OutputUnit>([child])
+        unit1.setDetails(details)
+
+        let unit2 = OutputUnit()
+        unit2.setValid(false)
+        unit2.setEvaluationPath("/path")
+        unit2.setSchemaLocation("#/loc")
+        unit2.setInstanceLocation("/inst")
+        unit2.setErrors(errs1)
+        unit2.setAnnotations(ann1)
+        unit2.setDroppedAnnotations(dropped1)
+        unit2.setDetails(details)
+
+        @Assert(true, unit1 == unit2)
+        @Assert(unit1.hashCode(), unit2.hashCode())
+
+        unit2.setInstanceLocation("/inst2")
+        @Assert(false, unit1 == unit2)
+    }
+
+    @TestCase
+    public func outputUnitSerialize(): Unit {
+        @Assert(##"{"valid":false}"##, OutputUnit().toString())
+
+        let unit = OutputUnit()
+        unit.setValid(false)
+        unit.setEvaluationPath("/p")
+        unit.setSchemaLocation("#")
+        unit.setInstanceLocation(Option.Some("/i"))
+
+        @Assert(##"{
+  "valid": false,
+  "evaluationPath": "/p",
+  "schemaLocation": "#",
+  "instanceLocation": "/i"
+}"##, unit.serialize().toJson().toJsonString())
+    }
+
+    // cjlint-ignore -start !G.FUN.01
+    // cjlint-ignore -start !G.OTH.03
+    @TestCase
+    public func outputUnitDeserializeSerialize(): Unit {
+        let json = JsonValue.fromStr(
+            ##"
+{
+  "valid": false,
+  "evaluationPath": "",
+  "schemaLocation": "https://json-schema.org/schemas/example#",
+  "instanceLocation": "",
+  "annotations": {
+    "properties": [
+      "foo",
+      "bar"
+    ],
+    "title": "root"
+  },
+  "droppedAnnotations": {
+    "properties": [
+      "foo",
+      "bar"
+    ],
+    "title": "root"
+  },
+  "errors": {
+    "required": "required property 'unspecified-prop' not found"
+  },
+  "details": [
+    {
+      "valid": false,
+      "evaluationPath": "/properties/foo/allOf/0",
+      "schemaLocation": "https://json-schema.org/schemas/example#/properties/foo/allOf/0",
+      "instanceLocation": "/foo",
+      "errors": {
+        "required": "required property 'unspecified-prop' not found"
+      }
+    },
+    {
+      "valid": false,
+      "evaluationPath": "/properties/bar/$ref",
+      "schemaLocation": "https://json-schema.org/schemas/example#/$defs/bar",
+      "instanceLocation": "/bar",
+      "droppedAnnotations": {
+        "properties": [
+          "bar-prop"
+        ],
+        "title": "bar-title"
+      },
+      "details": [
+        {
+          "valid": false,
+          "evaluationPath": "/properties/bar/$ref/properties/bar-prop",
+          "schemaLocation": "https://json-schema.org/schemas/example#/$defs/bar/properties/bar-prop",
+          "instanceLocation": "/bar/bar-prop",
+          "errors": {
+            "minimum": "must have a minimum value of 10"
+          },
+          "droppedAnnotations": {
+            "title": "bar-prop-title"
+          }
+        }
+      ]
+    }
+  ]
+}
+"##)
+        let dm = DataModel.fromJson(json)
+        let deserialized = OutputUnit.deserialize(dm)
+        let serialized = deserialized.serialize().toJson().toString()
+        println(">>>> serialized = ${serialized}")
+        let expected = ##"{"valid":false,"evaluationPath":"","schemaLocation":"https://json-schema.org/schemas/example#","instanceLocation":"","errors":{"required":"required property 'unspecified-prop' not found"},"annotations":{"properties":["foo","bar"],"title":"root"},"droppedAnnotations":{"properties":["foo","bar"],"title":"root"},"details":[{"valid":false,"evaluationPath":"/properties/foo/allOf/0","schemaLocation":"https://json-schema.org/schemas/example#/properties/foo/allOf/0","instanceLocation":"/foo","errors":{"required":"required property 'unspecified-prop' not found"}},{"valid":false,"evaluationPath":"/properties/bar/$ref","schemaLocation":"https://json-schema.org/schemas/example#/$defs/bar","instanceLocation":"/bar","droppedAnnotations":{"properties":["bar-prop"],"title":"bar-title"},"details":[{"valid":false,"evaluationPath":"/properties/bar/$ref/properties/bar-prop","schemaLocation":"https://json-schema.org/schemas/example#/$defs/bar/properties/bar-prop","instanceLocation":"/bar/bar-prop","errors":{"minimum":"must have a minimum value of 10"},"droppedAnnotations":{"title":"bar-prop-title"}}]}]}"##
+        @Assert(expected, serialized)
+    }
+    // cjlint-ignore -end !G.OTH.03
+    // cjlint-ignore -end !G.FUN.01
+
+    @TestCase
+    public func outputUnitDeserializeInvalidShouldThrow(): Unit {
+        @AssertThrows[Exception]({
+          OutputUnit.deserialize(DataModel.fromJson(JsonValue.fromStr(##""bad""##)))
+        })
+
+        @AssertThrows[Exception]({
+          OutputUnit.deserialize(DataModel.fromJson(JsonValue.fromStr(##"{"badField": "value""##)))
+        })
+    }
 }

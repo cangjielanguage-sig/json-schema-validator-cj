@@ -14,7 +14,7 @@ import stdx.serialization.serialization.field
  * Output Unit for hierarchical validation results.
  */
 public class OutputUnit <: ToString & Hashable & Equatable<OutputUnit> & Serializable<OutputUnit> {
-    private var valid: Bool = true
+    private var valid: Bool = false
     private var instanceLocation: ?String = None
     private var evaluationPath: ?String = None
     private var schemaLocation: ?String = None
@@ -148,27 +148,32 @@ public class OutputUnit <: ToString & Hashable & Equatable<OutputUnit> & Seriali
     }
 
     public static func deserialize(dataModel: DataModel): OutputUnit {
-        let dms = dataModel as DataModelStruct
-        if (let Some(dm) <- dms) {
-            let outputUnit = OutputUnit()
-            outputUnit.setValid(Bool.deserialize(dm.get("valid")))
-            outputUnit.setEvaluationPath(String.deserialize(dm.get("evaluationPath")))
-            outputUnit.setSchemaLocation(String.deserialize(dm.get("schemaLocation")))
-            outputUnit.setInstanceLocation(String.deserialize(dm.get("instanceLocation")))
-            outputUnit.setErrors(HashMap.deserialize(dm.get("errors")))
-            outputUnit.setAnnotations(HashMap.deserialize(dm.get("annotations")))
-            outputUnit.setDroppedAnnotations(HashMap.deserialize(dm.get("droppedAnnotations")))
-            outputUnit.setDetails(ArrayList.deserialize(dm.get("details")))
-            outputUnit
+        let dms = match (dataModel) {
+            case data: DataModelStruct => data
+            case _ => throw Exception("Invalid data model")
         }
-        throw Exception("Invalid data model")
+        let outputUnit = OutputUnit()
+        let fields = dms.getFields()
+        if (fields.size == 0) {
+            return outputUnit
+        }
+        for (i in fields) {
+            match (i.getName()) {
+                case "valid" => outputUnit.setValid(Bool.deserialize(i.getData()))
+                case "evaluationPath" => outputUnit.setEvaluationPath(String.deserialize(i.getData()))
+                case "schemaLocation" => outputUnit.setSchemaLocation(String.deserialize(i.getData()))
+                case "instanceLocation" => outputUnit.setInstanceLocation(String.deserialize(i.getData()))
+                case "errors" => outputUnit.setErrors(HashMap.deserialize(i.getData()))
+                case "annotations" => outputUnit.setAnnotations(HashMap.deserialize(i.getData()))
+                case "droppedAnnotations" => outputUnit.setDroppedAnnotations(HashMap.deserialize(i.getData()))
+                case "details" => outputUnit.setDetails(ArrayList.deserialize(i.getData()))
+                case _ => throw Exception("Invalid data model")
+            }
+        }
+        outputUnit
     }
 
     public func toString(): String {
-        try {
-            serialize().toJson().toString()
-        } catch (e: Exception) {
-            "OutputUnit [valid=${valid}, evaluationPath=${evaluationPath}, schemaLocation=${schemaLocation}, instanceLocation=${instanceLocation}, errors=${errors?.toString()}, annotations=${annotations?.toString()}, droppedAnnotations=${droppedAnnotations?.toString()}, details=${details?.toString()}]"
-        }
+        serialize().toJson().toString()
     }
 }
