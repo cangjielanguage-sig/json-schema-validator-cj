@@ -2,10 +2,21 @@ package jsonschemavalidator
 
 import std.unittest.*
 import std.unittest.testmacro.*
+import std.unicode.UnicodeRuneExtension
 
 
 @Test
 public class DomainValidatorTest {
+
+    @TestCase
+    public func testLowerCase(): Unit {
+        let russianUpperCasedText = "бумЙтрЁ"
+        @Assert("бумйтрё", russianUpperCasedText.toLowerCase())
+
+        let germanUpperCasedText = "\u{00c4}\u{00d6}\u{00dc}"
+        @Assert("äöü", germanUpperCasedText.toLowerCase())
+    }
+
     // cjlint-ignore -start !G.OTH.03
     @TestCase
     public static func testValidDomains(): Unit {
