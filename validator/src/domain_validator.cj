@@ -156,7 +156,6 @@ public class DomainValidator {
     }
 
     /**
-     * TODO: replace toAsciiLower to somthing more universal
      * @throws IllegalStateException
      * @throws IllegalArgumentException
      */
@@ -165,7 +164,7 @@ public class DomainValidator {
             throw IllegalStateException("Can only invoke this method before calling getInstance");
         }
 
-        let updatedTLDs: Array<String> = tlds.map<String>({ tld => tld.toAsciiLower() })
+        let updatedTLDs: Array<String> = tlds.map<String>({ tld => tld.toLowerCase() })
         sort(updatedTLDs)
 
         match (table) {
