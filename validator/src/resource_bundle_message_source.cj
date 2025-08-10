@@ -71,7 +71,7 @@ public class ResourceBundleMessageSource <: MessageSource {
             (ValidatorTypeCodeValues.PATTERN_PROPERTIES, "{0}: has some error with 'pattern properties'"),
             (ValidatorTypeCodeValues.PREFIX_ITEMS, "{0}: no validator found at this index"),
             (ValidatorTypeCodeValues.PROPERTIES, "{0}: has an error with properties'"),
-            (ValidatorTypeCodeValues.PROPERTY_NAMES, "{0}: property {1}' name is not valid: {2}"),
+            (ValidatorTypeCodeValues.PROPERTY_NAMES, "{0}: property '{1}' name is not valid: {2}"),
             (ValidatorTypeCodeValues.READ_ONLY, "{0}: is a readonly field, it cannot be changed"),
             (ValidatorTypeCodeValues.REQUIRED, "{0}: required property '{1}' not found"),
             (ValidatorTypeCodeValues.TYPE, "{0}: {1} found, {2} expected"),
@@ -87,19 +87,33 @@ public class ResourceBundleMessageSource <: MessageSource {
         ]
     )
 
+    public func getMessage(pattern: String, args: ?Array<ToString>): String {
+        args ?? return String.empty
+        var message = pattern
+
+        if (let Some(args) <- args) {
+            for (idx in 0..args.size) {
+                message = message.replace("{${idx}}", args[idx].toString())
+            }
+        }
+        message
+    }
+
     // cjlint-ignore -start !G.FUN.02
     public func getMessage(key: ?String, defaultMessage: ?() -> String, args: ?Array<ToString>): String {
         // cjlint-ignore -end !G.FUN.02
 
         if (let Some(key) <- key) {
             var message = resourceBundleMap[key]
-            var idx = 0
-            for (arg in args ?? Array<ToString>()) {
-                message = message.replace("{${idx}}", arg.toString())
-                idx++
+            args ?? return message
+
+            if (let Some(args) <- args) {
+                for (idx in 0..args.size) {
+                    message = message.replace("{${idx}}", args[idx].toString())
+                }
             }
             return message
         }
-        return defaultMessage?() ?? String.empty
+        defaultMessage?() ?? String.empty
     }
 }

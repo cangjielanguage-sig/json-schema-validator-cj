@@ -33,7 +33,7 @@ public class JsonMetaSchema <: ToString {
             throw IllegalArgumentException("iri must not be null or blank")
         }
         if (idKeyword.isBlank()) {
-            throw IllegalArgumentException("idKeyword must not be null or blank");
+            throw IllegalArgumentException("idKeyword must not be null or blank")
         }
 
         this.iri = iri
@@ -70,14 +70,14 @@ public class JsonMetaSchema <: ToString {
      * Use {@link #getV4()} for the Draft 4 Metaschema, or if you need a builder based on Draft4, use
      *
      * <code>
-     * JsonMetaSchema.builder("http://your-metaschema-iri", JsonMetaSchema.getV4()).build();
+     * JsonMetaSchema.builder("http://your-metaschema-iri", JsonMetaSchema.getV4()).build()
      * </code>
      *
      * @param iri the IRI of the metaschema that will be defined via this builder.
      * @return a builder instance without any keywords or formats - usually not what one needs.
      */
     public static func builder(iri: String): JsonMetaSchemaBuilder {
-        return JsonMetaSchemaBuilder(iri);
+        return JsonMetaSchemaBuilder(iri)
     }
 
     /**
@@ -115,15 +115,15 @@ public class JsonMetaSchema <: ToString {
     }
 
     public func getIdKeyword(): String {
-        return this.idKeyword
+        idKeyword
     }
 
     public func readId(schemaNode: JsonValue): Option<String> {
-        return readText(schemaNode, this.idKeyword)
+        return readText(schemaNode, idKeyword)
     }
 
     public func readAnchor(schemaNode: JsonValue): Option<String> {
-        let supportsAnchor: Bool = this.keywords.contains("$anchor")
+        let supportsAnchor: Bool = keywords.contains("$anchor")
         if (supportsAnchor) {
             return readText(schemaNode, "$anchor")
         }
@@ -131,7 +131,7 @@ public class JsonMetaSchema <: ToString {
     }
 
     public func readDynamicAnchor(schemaNode: JsonValue): Option<String> {
-        let supportsDynamicAnchor: Bool = this.keywords.contains("$dynamicAnchor")
+        let supportsDynamicAnchor: Bool = keywords.contains("$dynamicAnchor")
         if (supportsDynamicAnchor) {
             return readText(schemaNode, "$dynamicAnchor")
         }
@@ -143,19 +143,19 @@ public class JsonMetaSchema <: ToString {
     }
 
     public func getIri(): String {
-        return this.iri
+        iri
     }
 
     public func getKeywords(): HashMap<String, Keyword> {
-        return this.keywords
+        keywords
     }
 
     public func getVocabularies(): HashMap<String, Bool> {
-        return this.vocabularies
+        vocabularies
     }
 
     public func getSpecification(): ?VersionFlag {
-        return this.specification
+        specification
     }
 
     /**
@@ -172,7 +172,7 @@ public class JsonMetaSchema <: ToString {
     public func newValidator(validationContext: ValidationContext, schemaLocation: SchemaLocation,
         evaluationPath: JsonNodePath, keywordStr: String, schemaNode: JsonValue, parentSchema: ?JsonSchema): ?JsonValidator {
         try {
-            var keyword = this.keywords.get(keywordStr)
+            var keyword = keywords.get(keywordStr)
 
             if (keyword.isNone()) {
                 if (let Some(errorMessageKeyword) <- validationContext.getConfig().getErrorMessageKeyword()) {
@@ -194,7 +194,7 @@ public class JsonMetaSchema <: ToString {
                     )
                 }
 
-                keyword = if (let Some(factory) <- this._builder._unknownKeywordFactory) {
+                keyword = if (let Some(factory) <- _builder._unknownKeywordFactory) {
                     factory.getKeyword(keywordStr, validationContext)
                 } else {
                     UnknownKeywordFactory.INSTANCE.getKeyword(keywordStr, validationContext)
@@ -217,7 +217,7 @@ public class JsonMetaSchema <: ToString {
     }
 
     public func toString(): String {
-        return this.iri
+        iri
     }
 
     public func hashCode(): Int64 {
@@ -225,7 +225,7 @@ public class JsonMetaSchema <: ToString {
     }
 
     public operator func ==(another: JsonMetaSchema): Bool {
-        return this.iri == another.iri
+        iri == another.iri
     }
 }
 
@@ -260,7 +260,7 @@ public class JsonMetaSchemaBuilder {
         }
 
         if (formatKeywordPresent) {
-            let formatKeyword = if (let Some(factory) <- this._formatKeywordFactory) {
+            let formatKeyword = if (let Some(factory) <- _formatKeywordFactory) {
                 factory.newInstance(formats)
             } else {
                 FormatKeyword(formats)
@@ -278,8 +278,8 @@ public class JsonMetaSchemaBuilder {
      * @return the builder
      */
     public func formatKeywordFactory(aformatKeywordFactory: ?FormatKeywordFactory): JsonMetaSchemaBuilder {
-        this._formatKeywordFactory = aformatKeywordFactory
-        return this;
+        _formatKeywordFactory = aformatKeywordFactory
+        this
     }
 
     /**
@@ -289,8 +289,8 @@ public class JsonMetaSchemaBuilder {
      * @return the builder
      */
     public func vocabularyFactory(avocabularyFactory: ?VocabularyFactory): JsonMetaSchemaBuilder {
-        this._vocabularyFactory = avocabularyFactory
-        return this;
+        _vocabularyFactory = avocabularyFactory
+        this
     }
 
     /**
@@ -300,8 +300,8 @@ public class JsonMetaSchemaBuilder {
      * @return the builder
      */
     public func unknownKeywordFactory(aunknownKeywordFactory: ?KeywordFactory): JsonMetaSchemaBuilder {
-        this._unknownKeywordFactory = aunknownKeywordFactory
-        return this;
+        _unknownKeywordFactory = aunknownKeywordFactory
+        this
     }
 
     /**
@@ -311,8 +311,8 @@ public class JsonMetaSchemaBuilder {
      * @return the builder
      */
     public func formats(customizer: (Map<String, Format>) -> Unit): JsonMetaSchemaBuilder {
-        customizer(this._formats);
-        return this;
+        customizer(_formats)
+        this
     }
 
     /**
@@ -322,8 +322,8 @@ public class JsonMetaSchemaBuilder {
      * @return the builder
      */
     public func keywords(customizer: (Map<String, Keyword>) -> Unit): JsonMetaSchemaBuilder {
-        customizer(this._keywords);
-        return this;
+        customizer(_keywords)
+        this
     }
 
     /**
@@ -333,8 +333,8 @@ public class JsonMetaSchemaBuilder {
      * @return the builder
      */
     public func keyword(akeyword: Keyword): JsonMetaSchemaBuilder {
-        this._keywords.add(akeyword.getValue(), akeyword);
-        return this;
+        _keywords.add(akeyword.getValue(), akeyword)
+        this
     }
 
     /**
@@ -345,9 +345,9 @@ public class JsonMetaSchemaBuilder {
      */
     public func keywords<K>(akeywords: Collection<K>): JsonMetaSchemaBuilder where K <: Keyword {
         for (k in akeywords) {
-            this._keywords.add(k.getValue(), k);
+            _keywords.add(k.getValue(), k)
         }
-        return this;
+        this
     }
 
     /**
@@ -357,8 +357,8 @@ public class JsonMetaSchemaBuilder {
      * @return the builder
      */
     public func format(aformat: Format): JsonMetaSchemaBuilder {
-        this._formats.add(aformat.getName(), aformat);
-        return this;
+        _formats.add(aformat.getName(), aformat)
+        this
     }
 
     /**
@@ -369,9 +369,9 @@ public class JsonMetaSchemaBuilder {
      */
     public func formats<T>(aformats: Collection<T>): JsonMetaSchemaBuilder where T <: Format {
         for (f in aformats) {
-            format(f);
+            format(f)
         }
-        return this;
+        this
     }
 
     /**
@@ -383,7 +383,7 @@ public class JsonMetaSchemaBuilder {
      * @return the builder
      */
     public func vocabulary(avocabulary: String): JsonMetaSchemaBuilder {
-        return vocabulary(avocabulary, true);
+        return vocabulary(avocabulary, true)
     }
 
     /**
@@ -395,8 +395,8 @@ public class JsonMetaSchemaBuilder {
      * @return the builder
      */
     public func vocabulary(vocabulary: String, required: Bool): JsonMetaSchemaBuilder {
-        this._vocabularies.add(vocabulary, required);
-        return this;
+        _vocabularies.add(vocabulary, required)
+        this
     }
 
     /**
@@ -406,8 +406,8 @@ public class JsonMetaSchemaBuilder {
      * @return the builder
      */
     public func vocabularies(vocabularies: Map<String, Bool>): JsonMetaSchemaBuilder {
-        this._vocabularies.add(all: vocabularies)
-        return this
+        _vocabularies.add(all: vocabularies)
+        this
     }
 
     /**
@@ -417,8 +417,8 @@ public class JsonMetaSchemaBuilder {
      * @return the builder
      */
     public func vocabularies(acustomizer: (Map<String, Bool>) -> Unit): JsonMetaSchemaBuilder {
-        acustomizer(this._vocabularies);
-        return this;
+        acustomizer(_vocabularies)
+        this
     }
 
     /**
@@ -428,8 +428,8 @@ public class JsonMetaSchemaBuilder {
      * @return the builder
      */
     public func specification(aspecification: ?VersionFlag): JsonMetaSchemaBuilder {
-        this._specification = aspecification
-        return this;
+        _specification = aspecification
+        this
     }
 
     /**
@@ -439,20 +439,20 @@ public class JsonMetaSchemaBuilder {
      * @return the builder
      */
     public func idKeyword(aidKeyword: String): JsonMetaSchemaBuilder {
-        this._idKeyword = aidKeyword
-        return this;
+        _idKeyword = aidKeyword
+        this
     }
 
     public func build(): JsonMetaSchema {
         // create builtin keywords with (custom) formats.
-        var keywords: HashMap<String, Keyword> = this._keywords;
+        var keywords: HashMap<String, Keyword> = _keywords
 
-        if (let Some(specification) <- this._specification) {
+        if (let Some(specification) <- _specification) {
             if (specification.getVersionFlagValue() >= SpecVersion.V201909.getVersionFlagValue()) {
-                keywords = HashMap<String, Keyword>(this._keywords)
-                for ((id, required) in this._vocabularies) {
-                    var vocabulary: ?Vocabulary = Option.None;
-                    if (let Some(vocabularyFactory) <- this._vocabularyFactory) {
+                keywords = HashMap<String, Keyword>(_keywords)
+                for ((id, required) in _vocabularies) {
+                    var vocabulary: ?Vocabulary = Option.None
+                    if (let Some(vocabularyFactory) <- _vocabularyFactory) {
                         vocabulary = vocabularyFactory.getVocabulary(id)
                     }
                     if (vocabulary.isNone()) {
@@ -460,21 +460,21 @@ public class JsonMetaSchemaBuilder {
                     }
                     if (let Some(vocab) <- vocabulary) {
                         for (keyword in vocab.getKeywords()) {
-                            keywords.add(keyword.getValue(), keyword);
+                            keywords.add(keyword.getValue(), keyword)
                         }
                     } else if (required) {
                         let validationMessage = ValidationMessageBuilder()
                             .setMessage("Meta-schema '{1}' has unknown required vocabulary '{2}'")
-                            .setArguments([this.iri, id])
-                            .build();
-                        throw InvalidSchemaException(validationMessage);
+                            .setArguments([iri, id])
+                            .build()
+                        throw InvalidSchemaException(validationMessage)
                     }
                 }
             }
         }
 
-        let result: HashMap<String, Keyword> = createKeywordsMap(keywords, this._formats);
-        return JsonMetaSchema(this.iri, this._idKeyword, result, this._vocabularies, this._specification, this)
+        let result: HashMap<String, Keyword> = createKeywordsMap(keywords, _formats)
+        return JsonMetaSchema(iri, _idKeyword, result, _vocabularies, _specification, this)
     }
 
     public func addKeyword(akeyword: Keyword): JsonMetaSchemaBuilder {

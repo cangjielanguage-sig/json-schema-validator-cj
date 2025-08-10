@@ -21,11 +21,12 @@ import std.fs.File
 
 @Test
 public class HttpServiceSupportTest {
-    private let service = HttpServiceSupport()
+    private let service = HttpServiceSupport(port: 1235)
 
     @BeforeAll
     public func startService(): Unit {
         service.start()
+        sleep(50 * Duration.millisecond)
     }
 
     @AfterAll
@@ -33,21 +34,19 @@ public class HttpServiceSupportTest {
         service.stop()
     }
 
-    @Skip
     @TestCase
     public func returns200ForExistingJsonUnderDraft(): Unit {
         let path = "/draft7/detached-ref.json"
-        let url = "http://127.0.0.1:1234${path}"
+        let url = "http://127.0.0.1:1235${path}"
         let body = HttpServiceSupport.test(url)
         let expected = File.readAllText("../test/suite/remotes/${path}").getOrThrow()
         @Assert(expected, body)
     }
 
-    @Skip
     @TestCase
     public func returns200ForExistingJsonNotUnderDraft(): Unit {
         let path = "/unknownKeyword/my_identifier.json"
-        let url = "http://127.0.0.1:1234${path}"
+        let url = "http://127.0.0.1:1235${path}"
         let body = HttpServiceSupport.test(url)
         let expected = File.readAllText("../test/suite/remotes/${path}").getOrThrow()
         @Assert(expected, body)
@@ -56,7 +55,7 @@ public class HttpServiceSupportTest {
     @TestCase
     public func returns404BodyForMissingJson(): Unit {
         let path = "/draft7/not_found.json"
-        let url = "http://127.0.0.1:1234${path}"
+        let url = "http://127.0.0.1:1235${path}"
         let body = HttpServiceSupport.test(url)
         @Assert("Not found: ${path}", body)
     }
@@ -64,23 +63,8 @@ public class HttpServiceSupportTest {
     @TestCase
     public func returns404BodyForSchemaDir(): Unit {
         let path = "/id_schema/schema"
-        let url = "http://127.0.0.1:1234${path}"
+        let url = "http://127.0.0.1:1235${path}"
         let body = HttpServiceSupport.test(url)
         @Assert("Not found: ${path}", body)
-    }
-
-    @Skip
-    @TestCase
-    public func startAndStopOnCustomPort(): Unit {
-        let svc = HttpServiceSupport(port: 1235)
-        try {
-            svc.start()
-            let url = "http://127.0.0.1:1235/unknownKeyword/my_identifier.json"
-            let body = HttpServiceSupport.test(url)
-            let expected = File.readAllText("../test/suite/remotes/unknownKeyword/my_identifier.json").getOrThrow()
-            @Assert(expected, body)
-        } finally {
-            svc.stop()
-        }
     }
 }

@@ -46,6 +46,8 @@ public class ItemsValidator202012 <: BaseJsonValidator {
         if (let Some(prefixItemsPresent) <- prefixItemsNode && let Some(prefixItems) <- prefixItemsPresent) {
             if (prefixItems.isJsArray()) {
                 prefixCount = prefixItems.asArray().size()
+            } else if (refEq(prefixItems, NULL_NODE)) {
+                prefixCount = 0
             } else {
                 throw IllegalArgumentException("The value of 'prefixItems' must be an array of JSON Schema.")
             }
@@ -147,22 +149,22 @@ public class ItemsValidator202012 <: BaseJsonValidator {
 
             var evaluated = false
             for (i in prefixCount..nodeArray.size()) {
-                var currentNode: ?JsonValue = nodeArray.get(i)
-                if (let Some(n) <- currentNode && n.isJsNull() && let Some(defNode) <- defaultNode) {
-                    nodeArray.set(i, defNode)
-                    currentNode = defNode
+                var n: ?JsonValue = nodeArray.get(i)
+                if (let Some(cn) <- n && cn.isJsNull() && let Some(defaultNode) <- defaultNode) {
+                    nodeArray.set(i, defaultNode)
+                    n = defaultNode
                 }
                 // Walk the schema.
                 walkSchema(
                     executionContext,
                     schema,
-                    currentNode ?? NULL_NODE,
+                    n ?? NULL_NODE,
                     rootNode,
                     instanceLocation.append(i.toString()),
                     shouldValidateSchema,
                     validationMessages
                 )
-                if (!refEq(currentNode ?? NULL_NODE, NULL_NODE)) {
+                if (!refEq(n ?? NULL_NODE, NULL_NODE)) {
                     evaluated = true
                 }
             }

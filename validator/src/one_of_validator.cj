@@ -56,12 +56,11 @@ public class OneOfValidator <: BaseJsonValidator {
         let size = jsonArray.size()
         schemas = ArrayList<JsonSchema>(size)
         for (i in 0..size) {
-            let jsonValueOpt = jsonArray.get(i)
-            match (jsonValueOpt) {
-                case Option<JsonValue>.None => throw JsonSchemaException(
-                    "Required JsonValue for index ${i} does not exits")
-                case Option<JsonValue>.Some(jv: JsonValue) => schemas.add(
-                    validationContext.newSchema(schemaLocation.append(i), evaluationPath.append(i), jv, parentSchema))
+            match (jsonArray.get(i)) {
+                case Option<JsonValue>.Some(childNode: JsonValue) => schemas.add(
+                    validationContext.newSchema(schemaLocation.append(i), evaluationPath.append(i), childNode,
+                        parentSchema))
+                case _ => throw JsonSchemaException("Required JsonValue for index ${i} does not exits")
             }
         }
     }
@@ -88,21 +87,21 @@ public class OneOfValidator <: BaseJsonValidator {
     ): Set<ValidationMessage> {
         var numberOfValidSchema: Int64 = 0
         var index: Int64 = 0
-        let errors = HashSet<ValidationMessage>()
-        let childErrors = HashSet<ValidationMessage>()
-        let indexes = ArrayList<String>()
+        var errors: ?HashSet<ValidationMessage> = Option<HashSet<ValidationMessage>>.None
+        var childErrors: ?HashSet<ValidationMessage> = Option<HashSet<ValidationMessage>>.None
+        var indexes: ?ArrayList<String> = Option<ArrayList<String>>.None
 
         // Save flag as nested schema evaluation shouldn't trigger fail fast
         var failFast = executionContext.isFailFast()
 
         try {
             var discriminatorValidatorOpt = Option<DiscriminatorValidator>.None
-            if (this.validationContext.getConfig().isDiscriminatorKeywordEnabled()) {
+            if (validationContext.getConfig().isDiscriminatorKeywordEnabled()) {
                 let discriminatorContext = DiscriminatorContext()
                 executionContext.enterDiscriminatorContext(discriminatorContext, instanceLocation)
 
                 // check if discriminator present
-                if (let Some(ps) <- this.getParentSchema()) {
+                if (let Some(ps) <- getParentSchema()) {
                     let jvOpt: Option<JsonValidator> = ps
                         .getValidators()
                         .iterator()
@@ -119,18 +118,21 @@ public class OneOfValidator <: BaseJsonValidator {
                 }
             }
             executionContext.setFailFast(false)
-            for (schema in this.schemas) {
-                let schemaErrors = HashSet<ValidationMessage>()
+            for (schema in schemas) {
+                var schemaErrors: Set<ValidationMessage> = HashSet<ValidationMessage>()
                 if (walk) {
-                    schemaErrors.add(all: schema.walk(executionContext, node, rootNode, instanceLocation, true))
+                    schemaErrors = schema.walk(executionContext, node, rootNode, instanceLocation, true)
                 } else {
-                    schemaErrors.add(all: schema.validate(executionContext, node, rootNode, instanceLocation))
+                    schemaErrors = schema.validate(executionContext, node, rootNode, instanceLocation)
                 }
 
                 // check if any validation errors have occurred
                 if (schemaErrors.isEmpty()) {
                     numberOfValidSchema++
-                    indexes.add(index.toString())
+                    if (indexes.isNone()) {
+                        indexes = ArrayList<String>()
+                    }
+                    indexes?.add(index.toString())
                 }
 
                 // cjlint-ignore -start !G.EXP.03
@@ -141,7 +143,7 @@ public class OneOfValidator <: BaseJsonValidator {
                     break
                 }
 
-                if (this.validationContext.getConfig().isDiscriminatorKeywordEnabled()) {
+                if (validationContext.getConfig().isDiscriminatorKeywordEnabled()) {
                     // The discriminator will cause all messages other than the one with the
                     // matching discriminator to be discarded. Note that the discriminator cannot
                     // affect the actual validation result.
@@ -150,53 +152,63 @@ public class OneOfValidator <: BaseJsonValidator {
                         if (let Some(dpv) <- node.tryStringField(discriminator.getPropertyName())) {
                             let discriminatorPropertyValue: String = discriminator.getMapping().get(dpv) ?? dpv
                             if (let Some(refNodeValue) <- schema.getSchemaNode().tryStringField("$ref")) {
-                                if ((refNodeValue == discriminatorPropertyValue || refNodeValue.endsWith(
-                                    "/" + discriminatorPropertyValue)) && let Some(currentDiscriminatorContext) <- executionContext
-                                    .getCurrentDiscriminatorContext()) {
+                                if ((refNodeValue == discriminatorPropertyValue || refNodeValue.endsWith("/" + discriminatorPropertyValue)) && let Some(currentDiscriminatorContext) <- executionContext.getCurrentDiscriminatorContext()) {
                                     currentDiscriminatorContext.markMatch()
                                 }
                             }
-                        } else if (let Some(currentDiscriminatorContext) <- executionContext
-                            .getCurrentDiscriminatorContext()) {
+                        } else if (let Some(currentDiscriminatorContext) <- executionContext.getCurrentDiscriminatorContext()) {
                             // Condition was relaxed to not cause an assertion due to missing discriminator property value.
                             // Also see BaseJsonValidator#checkDiscriminatorMatch
                             currentDiscriminatorContext.markIgnore()
                         }
                     }
                     if (let Some(currentDiscriminatorContext) <- executionContext.getCurrentDiscriminatorContext()) {
-                        if (currentDiscriminatorContext.isDiscriminatorMatchFound() && childErrors.isEmpty()) {
+                        if (currentDiscriminatorContext.isDiscriminatorMatchFound() && childErrors.isNone()) {
                             // Note that the match is set if found and not reset so checking if childErrors
                             // found is empty triggers on the correct schema
-                            childErrors.add(all: schemaErrors)
+                            childErrors = HashSet<ValidationMessage>()
+                            if (schemaErrors.size > 0) {
+                                childErrors?.add(all: schemaErrors)
+                            }
                         } else if (currentDiscriminatorContext.isDiscriminatorIgnore() ||
                             !currentDiscriminatorContext.isActive()) {
                             // This is the normal handling when discriminators aren't enabled
-                            childErrors.add(all: schemaErrors)
+                            if (childErrors.isNone()) {
+                                childErrors = HashSet<ValidationMessage>()
+                            }
+                            if (schemaErrors.size > 0) {
+                                childErrors?.add(all: schemaErrors)
+                            }
                         }
                     }
                 } else if (!schemaErrors.isEmpty() && reportChildErrors(executionContext)) {
                     // This is the normal handling when discriminators aren't enabled
-                    childErrors.add(all: schemaErrors)
+                    if (childErrors.isNone()) {
+                        childErrors = HashSet<ValidationMessage>()
+                    }
+                    if (schemaErrors.size > 0) {
+                        childErrors?.add(all: schemaErrors)
+                    }
                 }
                 index++
             }
-            if (this.validationContext.getConfig().isDiscriminatorKeywordEnabled() && let Some(currentDiscriminatorContext) <- executionContext
+            if (validationContext.getConfig().isDiscriminatorKeywordEnabled() && let Some(currentDiscriminatorContext) <- executionContext
                 .getCurrentDiscriminatorContext() && (discriminatorValidatorOpt.isSome() ||
                 currentDiscriminatorContext.isActive()) && !currentDiscriminatorContext.isDiscriminatorMatchFound() &&
                 !currentDiscriminatorContext.isDiscriminatorIgnore()) {
-                errors.add(
-                    ValidationMessageBuilder()
+                errors = HashSet<ValidationMessage>(
+                    [ValidationMessageBuilder()
                         .setInstanceNode(node)
                         .setInstanceLocation(instanceLocation)
                         .setArguments(
                             ["based on the provided discriminator. No alternative could be chosen based on the discriminator property"])
-                        .build())
+                        .build()])
             }
         } finally {
             // Restore flag
             executionContext.setFailFast(failFast)
 
-            if (this.validationContext.getConfig().isDiscriminatorKeywordEnabled()) {
+            if (validationContext.getConfig().isDiscriminatorKeywordEnabled()) {
                 executionContext.leaveDiscriminatorContextImmediately(instanceLocation)
             }
         }
@@ -204,25 +216,34 @@ public class OneOfValidator <: BaseJsonValidator {
         // ensure there is always an "OneOf" error reported if number of valid schemas
         // is not equal to 1.
         // errors will only not be null in the discriminator case where no match is found
-        if (numberOfValidSchema != 1 && errors.isEmpty()) {
-            let secondArg = if (numberOfValidSchema > 1) {
-                String.join(indexes.toArray(), delimiter: ", ")
-            } else {
-                ""
-            }
+        if (numberOfValidSchema != 1 && errors.isNone()) {
             let validationMessage = message()
                 .setInstanceNode(node)
                 .setInstanceLocation(instanceLocation)
                 .setFailFast(executionContext.isFailFast())
-                .setArguments([numberOfValidSchema.toString(), secondArg])
+                .setMessageKey(if (numberOfValidSchema > 1) {
+                    "oneOf.indexes"
+                } else {
+                    "oneOf"
+                })
+                .setArguments(
+                    [numberOfValidSchema.toString(),
+                        if (numberOfValidSchema > 1 && let Some(indexes) <- indexes) {
+                        String.join(indexes.toArray(), delimiter: ", ")
+                    } else {
+                        ""
+                    }])
                 .build()
-            errors.add(validationMessage)
-            if (!childErrors.isEmpty()) {
-                errors.add(all: childErrors)
+
+            errors = HashSet<ValidationMessage>([validationMessage])
+            if (let Some(childErrors) <- childErrors) {
+                if (childErrors.size > 0) {
+                    errors?.add(all: childErrors)
+                }
             }
         }
 
-        return errors
+        return errors.getOrDefault({=> HashSet<ValidationMessage>()})
     }
     // cjlint-ignore -end !G.FUN.01
     // cjlint-ignore -end !G.ITF.04
@@ -240,22 +261,20 @@ public class OneOfValidator <: BaseJsonValidator {
     }
 
     protected func canShortCircuit(): Bool {
-        match (this.m_canShortCircuit) {
+        match (m_canShortCircuit) {
             case None =>
-                var _canShortCircuit = true
+                var can = true
                 if (let Some(evaluationParentSchema) <- getEvaluationParentSchema()) {
                     for (validator in evaluationParentSchema.getValidators()) {
-                        if (validator.getKeyword() == "unevaluatedProperties" || validator.getKeyword() ==
-                            "unevaluatedItems") {
-                            _canShortCircuit = false
+                        if (validator.getKeyword() == "unevaluatedProperties" || validator.getKeyword() == "unevaluatedItems") {
+                            can = false
                         }
                     }
                 }
-                this.m_canShortCircuit = Some(_canShortCircuit)
-                return _canShortCircuit
-
-            case Some(canShortCircuitValue) => return canShortCircuitValue
+                m_canShortCircuit = Some(can)
+            case _ => ()
         }
+        m_canShortCircuit.getOrDefault({=> true})
     }
 
     // cjlint-ignore -start !G.ITF.04
@@ -264,7 +283,7 @@ public class OneOfValidator <: BaseJsonValidator {
         if (shouldValidateSchema && !refEq(node, NULL_NODE)) {
             return validate(executionContext, node, rootNode, instanceLocation, true)
         }
-        for (schema in this.schemas) {
+        for (schema in schemas) {
             // Walk through the schema
             schema.walk(executionContext, node, rootNode, instanceLocation, false);
         }
@@ -273,7 +292,7 @@ public class OneOfValidator <: BaseJsonValidator {
     // cjlint-ignore -end !G.ITF.04
 
     public override func preloadJsonSchema(): Unit {
-        preloadJsonSchemas(this.schemas)
+        preloadJsonSchemas(schemas)
         canShortCircuit()
     }
 }

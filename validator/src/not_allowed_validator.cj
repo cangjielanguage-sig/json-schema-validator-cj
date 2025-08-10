@@ -56,8 +56,11 @@ public class NotAllowedValidator <: BaseJsonValidator {
     ): Set<ValidationMessage> {
         logDebug(executionContext, node, rootNode, instanceLocation)
 
-        var errors: ?Set<ValidationMessage> = None
+        if (fieldNames.isEmpty()) {
+            return HashSet<ValidationMessage>()
+        }
 
+        var errors: ?Set<ValidationMessage> = None
         for (fieldName in fieldNames) {
             if (node.isJsObject()) {
                 let nodeObject = node.asObject()
@@ -77,7 +80,7 @@ public class NotAllowedValidator <: BaseJsonValidator {
             }
         }
 
-        return errors.getOrDefault({=> HashSet<ValidationMessage>()})
+        errors.getOrDefault({=> HashSet<ValidationMessage>()})
     }
     // cjlint-ignore -end !G.ITF.04
     // cjlint-ignore -end !G.FUN.02

@@ -133,17 +133,22 @@ public class ContainsValidator <: BaseJsonValidator {
             if (let Some(minValue) <- min) {
                 m = minValue
             }
-            let validatorType = if (isMinV201909) {
-                ValidatorTypeCodeValues.MIN_CONTAINS
-            } else {
-                ValidatorTypeCodeValues.CONTAINS
-            }
             if (actual < m) {
-                results = boundsViolated(validatorType, executionContext.isFailFast(), node, instanceLocation, m)
+                results = boundsViolated(
+                    if (isMinV201909) {
+                        ValidatorTypeCodeValues.MIN_CONTAINS
+                    } else {
+                        ValidatorTypeCodeValues.CONTAINS
+                    }, executionContext.isFailFast(), node, instanceLocation, m)
             }
 
             if (let Some(maxValue) <- max && actual > maxValue) {
-                results = boundsViolated(validatorType, executionContext.isFailFast(), node, instanceLocation, maxValue)
+                results = boundsViolated(
+                    if (isMinV201909) {
+                        ValidatorTypeCodeValues.MAX_CONTAINS
+                    } else {
+                        ValidatorTypeCodeValues.CONTAINS
+                    }, executionContext.isFailFast(), node, instanceLocation, maxValue)
             }
         }
 
@@ -224,9 +229,15 @@ public class ContainsValidator <: BaseJsonValidator {
         bounds: Int64
     ): Set<ValidationMessage> {
         let errorMessageType = ValidatorTypeCodeValues.getErrorMessageType(validatorType)
-        let messageKey = errorMessageType.getErrorCodeValue()
+        var messageKey = ValidatorTypeCodeValues.CONTAINS
+        if (validatorType == ValidatorTypeCodeValues.MIN_CONTAINS) {
+            messageKey = CONTAINS_MIN
+        }
+        if (validatorType == ValidatorTypeCodeValues.MAX_CONTAINS) {
+            messageKey = CONTAINS_MAX
+        }
 
-        return HashSet<ValidationMessage>(
+        HashSet<ValidationMessage>(
             message()
                 .setInstanceNode(instanceNode)
                 .setInstanceLocation(instanceLocation)
@@ -234,7 +245,7 @@ public class ContainsValidator <: BaseJsonValidator {
                 .setFailFast(failFast)
                 .setArguments([bounds.toString(), schema?.getSchemaNode().toString()])
                 .setCode(errorMessageType.getErrorCode())
-                .setType(messageKey)
+                .setType(validatorType)
                 .build())
     }
 

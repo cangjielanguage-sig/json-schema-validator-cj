@@ -192,7 +192,7 @@ public class AdditionalPropertiesValidator <: BaseJsonValidator {
             return validate(executionContext, node, rootNode, instanceLocation, true)
         }
 
-        if (node.isJsNull() || !node.isJsObject()) {
+        if (refEq(node, NULL_NODE) || node.isJsNull() || !node.isJsObject()) {
             // ignore no object
             return HashSet<ValidationMessage>()
         }
