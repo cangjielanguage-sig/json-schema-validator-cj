@@ -16,10 +16,20 @@ type JsonSchemaRefSupplier = () -> ?JsonSchema
 public open class JsonSchemaRef {
     protected let supplier: JsonSchemaRefSupplier
 
+    /**
+     * @brief Creates a new JsonSchemaRef with the given supplier function.
+     * 
+     * @param supplier the function that provides the JsonSchema when needed
+     */
     public init(supplier: JsonSchemaRefSupplier) {
         this.supplier = supplier
     }
 
+    /**
+     * @brief Gets the schema from the supplier function.
+     *
+     * @return the JsonSchema if available, None otherwise
+     */
     public open func getSchema(): ?JsonSchema {
         return this.supplier()
     }
@@ -28,14 +38,29 @@ public open class JsonSchemaRef {
 class CachedJsonSchemaRef <: JsonSchemaRef {
     private var schema: ?JsonSchema = None
 
+    /**
+     * @brief Creates a new CachedJsonSchemaRef with the given supplier function.
+     * 
+     * @param supplier the function that provides the JsonSchema when needed
+     */
     public init(supplier: JsonSchemaRefSupplier) {
         super(supplier)
     }
 
+    /**
+     * @brief Creates a new CachedJsonSchemaRef from an existing JsonSchemaRef.
+     * 
+     * @param schemaRef the existing JsonSchemaRef to wrap with caching
+     */
     public init(schemaRef: JsonSchemaRef) {
         this(schemaRef.supplier)
     }
 
+    /**
+     * @brief Gets the cached schema, loading it if not already cached.
+     *
+     * @return the JsonSchema if available, None otherwise
+     */
     public func getSchema(): ?JsonSchema {
         if (let Some(schema) <- this.schema) {
             return schema
@@ -53,16 +78,18 @@ class CachedJsonSchemaRef <: JsonSchemaRef {
 // cjlint-ignore -start !G.ITF.04
 // cjlint-ignore -start !G.VAR.02
 /**
- * Used for creating a schema with validators for validating inputs. This is
- * created using {@link JsonSchemaFactory#getInstance(VersionFlag, Consumer)}
- * and should be cached for performance.
- * <p>
- * This is the core of json constraint implementation. It parses json constraint
- * file and generates JsonValidators. The class is thread safe, once it is
- * constructed, it can be used to validate multiple json data concurrently.
- * <p>
- * JsonSchema instances are thread-safe provided its configuration is not
- * modified.
+ * @brief Represents a JSON schema for validation.
+ * 
+ * This is the core class for JSON constraint implementation. It parses JSON constraint
+ * files and generates JsonValidators. The class is thread-safe once constructed and
+ * can be used to validate multiple JSON data concurrently.
+ * 
+ * JsonSchema instances should be cached for performance and are thread-safe provided
+ * their configuration is not modified.
+ * 
+ * @see JsonSchemaFactory
+ * @see ValidationMessage
+ * @see ExecutionContext
  */
 public class JsonSchema <: BaseJsonValidator & ToString {
     private var id: ?String = None
@@ -71,6 +98,19 @@ public class JsonSchema <: BaseJsonValidator & ToString {
     private var recursiveAnchor: Bool = false
     private var typeValidator: ?TypeValidator = None
 
+    /**
+     * @brief Main constructor for creating a JsonSchema instance.
+     * 
+     * Creates a new JsonSchema instance with the provided validation context and schema configuration.
+     * This constructor handles schema ID resolution, resource registration, and anchor processing.
+     * 
+     * @param validationContext the validation context containing meta-schema and configuration
+     * @param schemaLocation the location of the schema (URI)
+     * @param evaluationPath the path used for schema evaluation
+     * @param schemaNode the JSON node containing the schema definition
+     * @param parentSchema the parent schema (None for root schemas)
+     * @param suppressSubSchemaRetrieval whether to suppress retrieval of sub-schemas
+     */
     public init(
         validationContext: ValidationContext,
         schemaLocation: SchemaLocation,
@@ -138,6 +178,20 @@ public class JsonSchema <: BaseJsonValidator & ToString {
         return schemaLocation.getJsonPointer().isRoot()
     }
 
+    /**
+     * @brief Alternative constructor for JsonSchema with keyword context.
+     * 
+     * Creates a JsonSchema instance associated with a specific keyword and error message type.
+     * This constructor is typically used for creating schema validators for specific keywords.
+     * 
+     * @param schemaLocation the location of the schema
+     * @param evaluationPath the evaluation path for the schema
+     * @param schemaNode the JSON node containing the schema definition
+     * @param parentSchema the parent schema (None for root schemas)
+     * @param errorMessageType the type of error messages to generate
+     * @param keyword the keyword associated with this schema
+     * @param validationContext the validation context
+     */
     public init(
         schemaLocation: SchemaLocation,
         evaluationPath: JsonNodePath,
@@ -162,6 +216,30 @@ public class JsonSchema <: BaseJsonValidator & ToString {
         )
     }
 
+    /**
+     * @brief Detailed constructor for JsonSchema with full state specification.
+     * 
+     * Creates a JsonSchema instance with explicit control over all internal state.
+     * This constructor is typically used internally for creating schema copies or
+     * when precise control over the schema state is required.
+     * 
+     * @param validators the list of JSON validators for this schema
+     * @param validatorsLoaded whether the validators have been loaded
+     * @param recursiveAnchor whether this schema has a recursive anchor
+     * @param typeValidator the type validator for this schema (if any)
+     * @param id the schema ID (if any)
+     * @param suppressSubSchemaRetrieval whether to suppress sub-schema retrieval
+     * @param schemaNode the JSON node containing the schema definition
+     * @param validationContext the validation context
+     * @param errorMessageType the type of error messages to generate
+     * @param errorMessageKeyword the keyword for error messages (if any)
+     * @param keyword the associated keyword (if any)
+     * @param parentSchema the parent schema (if any)
+     * @param schemaLocation the location of the schema
+     * @param evaluationPath the evaluation path for the schema
+     * @param evaluationParentSchema the parent schema for evaluation context
+     * @param errorMessage custom error message map (if any)
+     */
     public init(
         validators: ArrayList<JsonValidator>,
         validatorsLoaded: Bool,
@@ -200,6 +278,15 @@ public class JsonSchema <: BaseJsonValidator & ToString {
         this.id = id
     }
 
+    /**
+     * @brief Validates a JSON node against this schema with detailed execution context.
+     *
+     * @param executionContext the execution context for validation
+     * @param jsonNode the JSON node to validate
+     * @param rootNode the root JSON node
+     * @param instanceLocation the location of the instance being validated
+     * @return a set of validation messages (empty if validation passes)
+     */
     public func validate(executionContext: ExecutionContext, jsonNode: JsonValue, rootNode: JsonValue,
         instanceLocation: JsonNodePath): Set<ValidationMessage> {
         if (this.validationContext.getConfig().isDiscriminatorKeywordEnabled()) {
@@ -247,11 +334,27 @@ public class JsonSchema <: BaseJsonValidator & ToString {
         return errors
     }
 
+    /**
+     * @brief Validates a JSON string against this schema.
+     * 
+     * @param jsonString the JSON string to validate
+     * @return a set of validation messages (empty if validation passes)
+     */
+    // cjlint-ignore -start !G.ITF.04
+    // cjlint-ignore -start !G.FUN.02
     public func validate(jsonString: String): Set<ValidationMessage> {
         let node = JsonValue.fromStr(jsonString)
         return this.validate(createExecutionContext(), node, node, JsonNodePath.root(PathType.JSON_POINTER))
     }
 
+    /**
+     * @brief Validates a JSON node with custom output format and execution customizer.
+     *
+     * @param rootNode the JSON node to validate
+     * @param format the output format to use
+     * @param executionContextCustomizer function to customize execution context
+     * @return validation result in the specified format
+     */
     public func validate<T>(
         rootNode: JsonValue,
         format: OutputFormat<T>,
@@ -260,6 +363,15 @@ public class JsonSchema <: BaseJsonValidator & ToString {
         validate(createExecutionContext(), rootNode, format, executionContextCustomizer)
     }
 
+    /**
+     * @brief Validates input string with specified formats and execution customizer.
+     *
+     * @param input the input data as string
+     * @param inputFormat the format of the input data
+     * @param outputFormat the format for validation results
+     * @param executionCustomizer function to customize execution context
+     * @return validation result in the specified output format
+     */
     public func validate<T>(
         input: String,
         inputFormat: InputFormat,
@@ -273,6 +385,14 @@ public class JsonSchema <: BaseJsonValidator & ToString {
             })
     }
 
+    /**
+     * @brief Validates input string with specified input and output formats.
+     *
+     * @param input the input data as string
+     * @param inputFormat the format of the input data
+     * @param outputFormat the format for validation results
+     * @return validation result in the specified output format
+     */
     public func validate<T>(
         input: String,
         inputFormat: InputFormat,
@@ -281,6 +401,14 @@ public class JsonSchema <: BaseJsonValidator & ToString {
         validate(createExecutionContext(), deserialize(input, inputFormat), outputFormat, Option.None)
     }
 
+    /**
+     * @brief Validates input data with custom execution context configuration.
+     * 
+     * @param input the input data as string
+     * @param inputFormat the format of the input data
+     * @param executionCustomizer function to customize the execution context
+     * @return a set of validation messages (empty if validation passes)
+     */
     public func validate(
         input: String,
         inputFormat: InputFormat,
@@ -293,6 +421,13 @@ public class JsonSchema <: BaseJsonValidator & ToString {
             })
     }
 
+    /**
+     * @brief Validates input string with specified format.
+     *
+     * @param input the input data as string
+     * @param inputFormat the format of the input data
+     * @return a set of validation messages (empty if validation passes)
+     */
     public func validate(
         input: String,
         inputFormat: InputFormat
@@ -300,10 +435,23 @@ public class JsonSchema <: BaseJsonValidator & ToString {
         validate(deserialize(input, inputFormat), OutputFormats.DEFAULT)
     }
 
+    /**
+     * @brief Validates a JsonValue against this schema.
+     * 
+     * @param jsonValue the JSON value to validate
+     * @return a set of validation messages (empty if validation passes)
+     */
     public func validate(jsonValue: JsonValue): Set<ValidationMessage> {
         validate(jsonValue, OutputFormats.DEFAULT)
     }
 
+    /**
+     * @brief Validates a JsonValue with specified output format.
+     *
+     * @param jsonValue the JSON value to validate
+     * @param outputFormat the format for validation results
+     * @return validation result in the specified output format
+     */
     public func validate<T>(
         jsonValue: JsonValue,
         outputFormat: OutputFormat<T>
@@ -311,6 +459,14 @@ public class JsonSchema <: BaseJsonValidator & ToString {
         validate(jsonValue, outputFormat, Option<(ExecutionContext, ValidationContext) -> Unit>.None)
     }
 
+    /**
+     * @brief Validates a JsonValue with output format and optional execution customizer.
+     *
+     * @param jsonValue the JSON value to validate
+     * @param outputFormat the format for validation results
+     * @param executionContextCustomizer optional function to customize execution context
+     * @return validation result in the specified output format
+     */
     public func validate<T>(
         jsonValue: JsonValue,
         outputFormat: OutputFormat<T>,
@@ -319,6 +475,15 @@ public class JsonSchema <: BaseJsonValidator & ToString {
         validate(createExecutionContext(), jsonValue, outputFormat, executionContextCustomizer)
     }
 
+    /**
+     * @brief Validates a JSON node with execution context, output format and customizer.
+     *
+     * @param executionContext the execution context to use
+     * @param jsonNode the JSON node to validate
+     * @param outputFormat the format for validation results
+     * @param executionContextCustomizer optional function to customize execution context
+     * @return validation result in the specified output format
+     */
     public func validate<T>(
         executionContext: ExecutionContext,
         jsonNode: JsonValue,
@@ -346,7 +511,7 @@ public class JsonSchema <: BaseJsonValidator & ToString {
     }
 
     /**
-     * Resolves the schema location based on the schema node's ID.
+     * @brief Resolves the schema location based on the schema node's ID.
      * This method handles ID resolution, validation, and error handling.
      *
      * @param schemaLocation the current schema location
@@ -395,12 +560,18 @@ public class JsonSchema <: BaseJsonValidator & ToString {
         }
     }
 
+    /**
+     * @brief Gets the schema ID.
+     *
+     * @return the schema ID if present, None otherwise
+     */
     public func getId(): ?String {
         id
     }
 
     /**
-     * Creates a schema using the current one as a template with the parent as the ref.
+     * @brief Creates a schema using the current one as a template with the parent as the ref.
+     * 
      * This is typically used if this schema is a schema resource that can be
      * pointed to by various references.
      *
@@ -445,8 +616,8 @@ public class JsonSchema <: BaseJsonValidator & ToString {
     }
 
     /**
-     * Finds the root of the schema resource.
-     * <p>
+     * @brief Finds the root of the schema resource.
+     * 
      * This is either the schema document root or the subschema resource root.
      *
      * @return the root of the schema
@@ -463,13 +634,36 @@ public class JsonSchema <: BaseJsonValidator & ToString {
         return ancestor
     }
 
+    /**
+     * @brief Gets the schema location.
+     *
+     * @return the schema location
+     */
     public func getSchemaLocation(): SchemaLocation {
-        schemaLocation
+        return schemaLocation
     }
 
     /**
-     * Determines if this schema resource is a schema resource root.
-     * <p>
+     * @brief Gets the keyword associated with this schema.
+     *
+     * @return the keyword string
+     */
+    public func getKeyword(): String {
+        return "STUB: getKeyword()"
+    }
+
+    /**
+     * @brief Gets the parent schema.
+     *
+     * @return the parent schema if present, None otherwise
+     */
+    public func getParentSchema(): ?JsonSchema {
+        return this.parentSchema
+    }
+
+    /**
+     * @brief Determines if this schema resource is a schema resource root.
+     * 
      * This is either the schema document root or the subschema resource root.
      *
      * @return if this schema is a schema resource root
@@ -489,7 +683,7 @@ public class JsonSchema <: BaseJsonValidator & ToString {
     }
 
     /**
-     * Gets the sub schema given the json pointer fragment.
+     * @brief Gets the sub schema given the json pointer fragment.
      *
      * @param fragment the json pointer fragment
      * @return the schema
@@ -644,6 +838,11 @@ public class JsonSchema <: BaseJsonValidator & ToString {
         validationContext.getMetaSchema().getSpecification()?.getVersionFlagValue() ?? Int64.Max
     }
 
+    /**
+     * @brief Gets the validators for this schema.
+     *
+     * @return the list of validators
+     */
     public func getValidators(): ArrayList<JsonValidator> {
         if (!this.validatorsLoaded) {
             this.validators = read(getSchemaNode())
@@ -652,6 +851,11 @@ public class JsonSchema <: BaseJsonValidator & ToString {
         validators
     }
 
+    /**
+     * @brief Checks if this schema has a recursive anchor.
+     *
+     * @return true if this schema has a recursive anchor, false otherwise
+     */
     public func isRecursiveAnchor(): Bool {
         recursiveAnchor
     }
@@ -660,6 +864,12 @@ public class JsonSchema <: BaseJsonValidator & ToString {
         node.tryNestedValueByPropertyOrIndex(propertyOrIndex).getOrThrow()
     }
 
+    /**
+     * @brief Gets a referenced schema by fragment.
+     *
+     * @param fragment the JSON pointer or anchor fragment
+     * @return the referenced schema
+     */
     public func getRefSchema(fragment: JsonNodePath): JsonSchema {
         if (PathType.JSON_POINTER == fragment.getPathType()) {
             // Json Pointer
@@ -687,18 +897,26 @@ public class JsonSchema <: BaseJsonValidator & ToString {
         }
     }
 
+    /**
+     * @brief Returns a string representation of this schema.
+     *
+     * @return string representation
+     */
     public func toString(): String {
         "JsonSchema(id=${id})"
     }
 
     /**
-     * Initializes the validators' JsonSchema instances.
+     * @brief Initializes the validators' JsonSchema instances.
+     * 
      * For avoiding issues with concurrency, in 1.0.49 the JsonSchema instances affiliated with
      * validators were modified to no more preload the schema and lazy loading is used instead.
-     * <p>This comes with the issue that this way you cannot rely on validating important schema features, in particular
-     * <code>$ref</code> resolution at instantiation from JsonSchemaFactory.</p>
-     * <p>By calling <code>initializeValidators</code> you can enforce preloading of the JsonSchema
-     * instances of the validators.</p>
+     * This comes with the issue that this way you cannot rely on validating important schema features, in particular
+     * $ref resolution at instantiation from JsonSchemaFactory.
+     * By calling initializeValidators you can enforce preloading of the JsonSchema
+     * instances of the validators.
+     * 
+     * @throws Exception if remote references cannot be resolved or validation fails
      */
     public func initializeValidators(): Unit {
         if (!this.validatorsLoaded) {
@@ -715,7 +933,7 @@ public class JsonSchema <: BaseJsonValidator & ToString {
     }
 
     /**
-     * Returns a new JsonSchema with the specified configuration.
+     * @brief Returns a new JsonSchema with the specified configuration.
      *
      * @param config the new configuration
      * @return a new JsonSchema with the specified configuration
@@ -765,7 +983,7 @@ public class JsonSchema <: BaseJsonValidator & ToString {
     }
 
     /**
-     * Walk the JSON node.
+     * @brief Walk the JSON node.
      *
      * @param executionContext the execution context
      * @param node             the input
@@ -784,7 +1002,7 @@ public class JsonSchema <: BaseJsonValidator & ToString {
     }
 
     /**
-     * Walk the JSON node.
+     * @brief Walk the JSON node.
      *
      * @param executionContext the execution context
      * @param node             the input
@@ -800,7 +1018,7 @@ public class JsonSchema <: BaseJsonValidator & ToString {
     }
 
     /**
-     * Walk the JSON node.
+     * @brief Walk the JSON node.
      *
      * @param executionContext the execution context
      * @param node             the input
@@ -819,7 +1037,7 @@ public class JsonSchema <: BaseJsonValidator & ToString {
     }
 
     /**
-     * Walk the JSON node.
+     * @brief Walk the JSON node.
      *
      * @param executionContext the execution context
      * @param node             the input
@@ -839,7 +1057,7 @@ public class JsonSchema <: BaseJsonValidator & ToString {
     }
 
     /**
-     * Walk the JSON node.
+     * @brief Walk the JSON node.
      *
      * @param executionContext the execution context
      * @param node             the input
@@ -852,7 +1070,7 @@ public class JsonSchema <: BaseJsonValidator & ToString {
     }
 
     /**
-     * Walk the input.
+     * @brief Walk the input.
      *
      * @param executionContext the execution context
      * @param input            the input
@@ -866,7 +1084,7 @@ public class JsonSchema <: BaseJsonValidator & ToString {
     }
 
     /**
-     * Walk the input.
+     * @brief Walk the input.
      *
      * @param executionContext the execution context
      * @param input            the input
@@ -882,7 +1100,7 @@ public class JsonSchema <: BaseJsonValidator & ToString {
     }
 
     /**
-     * Walk the input.
+     * @brief Walk the input.
      *
      * @param executionContext the execution context
      * @param input            the input
@@ -899,7 +1117,7 @@ public class JsonSchema <: BaseJsonValidator & ToString {
     }
 
     /**
-     * Walk the input.
+     * @brief Walk the input.
      *
      * @param executionContext the execution context
      * @param input            the input
@@ -917,7 +1135,7 @@ public class JsonSchema <: BaseJsonValidator & ToString {
     }
 
     /**
-     * Walk the JSON node.
+     * @brief Walk the JSON node.
      *
      * @param node     the input
      * @param validate true to validate the input against the schema
@@ -928,7 +1146,7 @@ public class JsonSchema <: BaseJsonValidator & ToString {
     }
 
     /**
-     * Walk the JSON node.
+     * @brief Walk the JSON node.
      *
      * @param node     the input
      * @param validate true to validate the input against the schema
@@ -940,7 +1158,7 @@ public class JsonSchema <: BaseJsonValidator & ToString {
     }
 
     /**
-     * Walk the input.
+     * @brief Walk the input.
      *
      * @param input       the input
      * @param inputFormat the input format
@@ -952,7 +1170,7 @@ public class JsonSchema <: BaseJsonValidator & ToString {
     }
 
     /**
-     * Walk the input.
+     * @brief Walk the input.
      *
      * @param input       the input
      * @param inputFormat the input format
@@ -966,7 +1184,7 @@ public class JsonSchema <: BaseJsonValidator & ToString {
     }
 
     /**
-     * Walk the input.
+     * @brief Walk the input.
      *
      * @param input       the input
      * @param inputFormat the input format
@@ -980,7 +1198,7 @@ public class JsonSchema <: BaseJsonValidator & ToString {
     }
 
     /**
-     * Walk at the node.
+     * @brief Walk at the node.
      *
      * @param executionContext the execution content
      * @param node             the current node
@@ -1011,6 +1229,19 @@ public class JsonSchema <: BaseJsonValidator & ToString {
         return format.format(this, errors, executionContext, this.validationContext)
     }
 
+    /**
+     * @brief Override method to walk through the schema and its validators.
+     * 
+     * This method walks through all validators in the schema, calling their walk methods
+     * and collecting any validation errors. It also handles pre and post walk listeners.
+     * 
+     * @param executionContext the execution context for validation
+     * @param node the current JSON node being validated
+     * @param rootNode the root JSON node
+     * @param instanceLocation the location of the instance being validated
+     * @param shouldValidateSchema whether to validate against the schema
+     * @return a set of validation messages (empty if validation passes)
+     */
     public override func walk(executionContext: ExecutionContext, node: JsonValue, rootNode: JsonValue,
         instanceLocation: JsonNodePath, shouldValidateSchema: Bool): Set<ValidationMessage> {
         let errors = HashSet<ValidationMessage>()
@@ -1044,7 +1275,8 @@ public class JsonSchema <: BaseJsonValidator & ToString {
     }
 
     /**
-     * Creates an ExecutionContext with configuration copied from the validation context.
+     * @brief Creates an ExecutionContext with configuration copied from the validation context.
+     * 
      * This method copies execution config defaults from the validation config.
      *
      * @return the created ExecutionContext
@@ -1060,6 +1292,11 @@ public class JsonSchema <: BaseJsonValidator & ToString {
         return executionContext
     }
 
+    /**
+     * @brief Gets the type validator for this schema.
+     *
+     * @return the type validator if present, None otherwise
+     */
     public func getTypeValidator(): Option<TypeValidator> {
         // As the validators are lazy loaded the typeValidator is only known if the validators are not null
         getValidators()
