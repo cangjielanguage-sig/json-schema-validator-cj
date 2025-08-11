@@ -37,7 +37,7 @@ The components interact in a pipeline: schemas are created by the factory using 
 ### Versioning and Meta-Schema
 
 - VersionFlag enumerates supported drafts. Selecting a VersionFlag configures a default dialect for schema creation when a schema does not explicitly declare $schema.
-- JsonMetaSchema encodes the meta-schema: its IRI, id keyword (e.g., $id), the supported keyword set, vocabularies, and optional specification (VersionFlag). It is responsible for creating keyword validators and reading dialect-specific fields (e.g., id, $anchor, $dynamicAnchor).
+- JsonMetaSchema encodes the meta-schema: its IRI, id keyword (e.g., \$id), the supported keyword set, vocabularies, and optional specification (VersionFlag). It is responsible for creating keyword validators and reading dialect-specific fields (e.g., id, \$anchor, \$dynamicAnchor).
 - JsonMetaSchemaBuilder builds meta-schema instances, supporting:
   - Vocabulary composition (e.g., core, applicator, validation, unevaluated, format)
   - Custom keyword and format factories
@@ -79,7 +79,7 @@ The components interact in a pipeline: schemas are created by the factory using 
 
 - Keyword validators are created via the meta-schema and ValidationContext. The set of validators depends on the active dialect and configured vocabularies.
 - Execution proceeds by iterating validators, collecting validation messages, and recording annotations and results via the ExecutionContext.
-- For older drafts, $ref may inhibit sibling keyword evaluation (spec behavior). The implementation accounts for that by pruning the validator list in those dialects.
+- For older drafts, \$ref may inhibit sibling keyword evaluation (spec behavior). The implementation accounts for that by pruning the validator list in those dialects.
 - The library supports both “validate” (assertions only) and “walk” (schema traversal with listeners and optional validation), with pluggable OutputFormat for results.
 
 ### Reference Resolution
