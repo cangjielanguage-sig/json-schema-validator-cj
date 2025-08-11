@@ -59,8 +59,8 @@ public class AllOfValidator <: BaseJsonValidator {
             match (jsonValueOpt) {
                 case Option<JsonValue>.None => throw JsonSchemaException(
                     "Required JsonValue for index ${i} does not exits")
-                case Option<JsonValue>.Some(jv: JsonValue) => 
-                    schemas.add(validationContext.newSchema(schemaLocation.append(i), evaluationPath.append(i), jv, parentSchema))
+                case Option<JsonValue>.Some(jv: JsonValue) => schemas.add(
+                    validationContext.newSchema(schemaLocation.append(i), evaluationPath.append(i), jv, parentSchema))
             }
         }
     }
@@ -103,15 +103,21 @@ public class AllOfValidator <: BaseJsonValidator {
                     let jsonValueOpt = jsonArray.get(i)
                     if (let Some(jsonValue) <- jsonValueOpt && jsonValue.isJsObject()) {
                         if (let Some(jsonObject) <- (jsonValue as JsonObject)) {
-                            if (let Some(currentDiscriminatorContext) <- executionContext.getCurrentDiscriminatorContext() && let Some(refNode) <- jsonObject.get("$ref")) {
+                            if (let Some(currentDiscriminatorContext) <- executionContext
+                                .getCurrentDiscriminatorContext() && let Some(refNode) <- jsonObject.get("$ref")) {
                                 let refPath = refNode.asString().getValue()
-                                if (let Some(discriminatorObjectNode) <- currentDiscriminatorContext.getDiscriminatorForPath(refPath) && let Some(parentSchemaNonNull) <- parentSchema) {
-                                    BaseJsonValidator.registerAndMergeDiscriminator(currentDiscriminatorContext, discriminatorObjectNode, parentSchemaNonNull, instanceLocation)
+                                if (let Some(discriminatorObjectNode) <- currentDiscriminatorContext
+                                    .getDiscriminatorForPath(refPath) && let Some(parentSchemaNonNull) <- parentSchema) {
+                                    BaseJsonValidator.registerAndMergeDiscriminator(currentDiscriminatorContext,
+                                        discriminatorObjectNode, parentSchemaNonNull, instanceLocation)
                                     // now we have to check whether we have hit the right target
-                                    if (let Some(discriminatorProperty) <- discriminatorObjectNode.get("propertyName") && let Some(jsonSchema) <- this.parentSchema) {
+                                    if (let Some(discriminatorProperty) <- discriminatorObjectNode.get("propertyName") &&
+                                        let Some(jsonSchema) <- this.parentSchema) {
                                         let discriminatorPropertyName = discriminatorProperty.asString().getValue()
-                                        let discriminatorPropertyValueOpt = node.tryStringField(discriminatorPropertyName)
-                                        BaseJsonValidator.checkDiscriminatorMatch(currentDiscriminatorContext, discriminatorObjectNode, discriminatorPropertyValueOpt, jsonSchema)
+                                        let discriminatorPropertyValueOpt = node.tryStringField(
+                                            discriminatorPropertyName)
+                                        BaseJsonValidator.checkDiscriminatorMatch(currentDiscriminatorContext,
+                                            discriminatorObjectNode, discriminatorPropertyValueOpt, jsonSchema)
                                     }
                                 }
                             }

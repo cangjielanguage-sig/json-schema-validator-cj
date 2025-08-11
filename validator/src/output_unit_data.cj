@@ -82,8 +82,7 @@ public class OutputUnitData {
             if (let Some(assertionType) <- assertion.getType()) {
                 if (let Some(value) <- errorMap.get(assertionType)) {
                     match (value) {
-                        case AsList(value) =>
-                            value.add(assertionMapper(assertion))
+                        case AsList(value) => value.add(assertionMapper(assertion))
                         case _ =>
                             let values = ArrayList<AssertionErrorValue>()
                             values.add(value)

@@ -96,8 +96,8 @@ public class PropertiesValidator <: BaseJsonValidator {
                         }
                     } else {
                         // Check if walker is enabled. If it is enabled it is up to the walker implementation to decide about the validation.
-                        walkSchema(executionContext, propertyName, propertySchema, node, rootNode, instanceLocation, true,
-                            errors, validationContext.getConfig().getPropertyWalkListenerRunner())
+                        walkSchema(executionContext, propertyName, propertySchema, node, rootNode, instanceLocation,
+                            true, errors, validationContext.getConfig().getPropertyWalkListenerRunner())
                     }
                 } else {
                     if (walk) {
@@ -106,8 +106,8 @@ public class PropertiesValidator <: BaseJsonValidator {
                         // null.
                         // The actual walk needs to be skipped as the validators assume that node is not
                         // null.
-                        walkSchema(executionContext, propertyName, propertySchema, node, rootNode, instanceLocation, true,
-                            errors, validationContext.getConfig().getPropertyWalkListenerRunner())
+                        walkSchema(executionContext, propertyName, propertySchema, node, rootNode, instanceLocation,
+                            true, errors, validationContext.getConfig().getPropertyWalkListenerRunner())
                     }
                 }
             }
@@ -137,7 +137,8 @@ public class PropertiesValidator <: BaseJsonValidator {
     ): Set<ValidationMessage> {
         var validationMessages = HashSet<ValidationMessage>()
 
-        if (validationContext.getConfig().getApplyDefaultsStrategy().shouldApplyPropertyDefaults() && !refEq(node, NULL_NODE) && node.isJsObject()) {
+        if (validationContext.getConfig().getApplyDefaultsStrategy().shouldApplyPropertyDefaults() &&
+            !refEq(node, NULL_NODE) && node.isJsObject()) {
             applyPropertyDefaults(node)
         }
 
@@ -228,7 +229,8 @@ public class PropertiesValidator <: BaseJsonValidator {
 
         if (executeWalk) {
             validationMessages.add(
-                all: propertySchema.walk(executionContext, propertyNode ?? NULL_NODE, rootNode, path, shouldValidateSchema))
+                all: propertySchema.walk(executionContext, propertyNode ?? NULL_NODE, rootNode, path,
+                    shouldValidateSchema))
         }
 
         propertyWalkListenerRunner.runPostWalkListeners(

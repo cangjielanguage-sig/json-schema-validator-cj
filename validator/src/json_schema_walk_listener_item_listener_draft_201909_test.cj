@@ -51,21 +51,20 @@ public class JsonSchemaWalkListenerItemListenerDraft201909Test {
             .getExecutionContext()
             .getCollectorContext()
             .get("items")) {
-
             @Assert(4, items.size)
-            
+
             @Assert("/name", items[0].getInstanceLocation().toString())
             @Assert("properties", items[0].getKeyword())
             @Assert("#/properties/name", items[0].getSchema().getSchemaLocation().toString())
-            
+
             @Assert("/children/0/name", items[1].getInstanceLocation().toString())
             @Assert("properties", items[1].getKeyword())
             @Assert("#/properties/children/items/properties/name", items[1].getSchema().getSchemaLocation().toString())
-            
+
             @Assert("/children/0", items[2].getInstanceLocation().toString())
             @Assert("items", items[2].getKeyword())
             @Assert("#/properties/children/items", items[2].getSchema().getSchemaLocation().toString())
-            
+
             @Assert("/children", items[3].getInstanceLocation().toString())
             @Assert("properties", items[3].getKeyword())
             @Assert("#/properties/children", items[3].getSchema().getSchemaLocation().toString())

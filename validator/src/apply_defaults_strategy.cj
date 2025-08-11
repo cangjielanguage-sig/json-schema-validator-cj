@@ -32,7 +32,8 @@ public class ApplyDefaultsStrategy {
      */
     public init(applyPropertyDefaults: Bool, applyPropertyDefaultsIfNull: Bool, applyArrayDefaults: Bool) {
         if (!applyPropertyDefaults && applyPropertyDefaultsIfNull) {
-            throw IllegalArgumentException("applyPropertyDefaultsIfNull cannot be true when applyPropertyDefaults is false")
+            throw IllegalArgumentException(
+                "applyPropertyDefaultsIfNull cannot be true when applyPropertyDefaults is false")
         }
 
         this.applyPropertyDefaults = applyPropertyDefaults

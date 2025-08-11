@@ -16,18 +16,16 @@ private var LOCAL_TLDS_PLUS: Array<String> = EMPTY_STRING_ARRAY
 // cjlint-ignore -end !G.VAR.02
 
 public class DomainValidator {
-    
-    static private let DOMAIN_VALIDATOR_INSTANCE = DomainValidator(false)
-    static private let DOMAIN_VALIDATOR_WITH_LOCAL_INSTANCE = DomainValidator(true)
-    
-    static private const MAX_DOMAIN_LENGTH = 253
-    
+    private static let DOMAIN_VALIDATOR_INSTANCE = DomainValidator(false)
+    private static let DOMAIN_VALIDATOR_WITH_LOCAL_INSTANCE = DomainValidator(true)
+
+    private static const MAX_DOMAIN_LENGTH = 253
+
     private let DOMAIN_LABEL_REGEX = "[[:alnum:]](?:[[:alnum:]-]{0,61}[[:alnum:]])?"
     private let TOP_LABEL_REGEX = "[[:alpha:]][[:alnum:]-]{0,61}[[:alnum:]]"
     private let DOMAIN_NAME_REGEX = "^(?:" + DOMAIN_LABEL_REGEX + "\\.)+" + "(" + TOP_LABEL_REGEX + ")\\.?$"
 
-    static private const UNEXPECTED_ENUM_VALUE = "Unexpected enum value: "
-
+    private static const UNEXPECTED_ENUM_VALUE = "Unexpected enum value: "
 
     private static let IDN_TOASCII_PRESERVES_TRAILING_DOTS: Bool = keepsTrailingDot()
 
@@ -36,34 +34,34 @@ public class DomainValidator {
         return input == IDN.toASCII(input)
     }
 
-    static private var IN_USE = false
-    
+    private static var IN_USE = false
+
     /**
      * TODO: Possible performance improvement
      * Investigate performance of Array<String>.contains() vs. binarySearch
      * on the sorted array
      */
-    static private func arrayContains(sortedArray: Array<String>, key: String): Bool {
+    private static func arrayContains(sortedArray: Array<String>, key: String): Bool {
         return sortedArray.contains(key)
     }
-    
+
     /**
      * Returns the singleton instance of this validator. It
      *  will not consider local addresses as valid.
      * @return the singleton instance of this validator
      */
-    static public func getInstance(): DomainValidator {
+    public static func getInstance(): DomainValidator {
         IN_USE = true
         return DOMAIN_VALIDATOR_INSTANCE
     }
-    
+
     /**
      * Returns the singleton instance of this validator,
      *  with local validation as required.
      * @param allowLocal Should local addresses be considered valid?
      * @return the singleton instance of this validator
      */
-    static public func getInstance(allowLocal: Bool): DomainValidator {
+    public static func getInstance(allowLocal: Bool): DomainValidator {
         IN_USE = true
         return if (allowLocal) {
             DOMAIN_VALIDATOR_WITH_LOCAL_INSTANCE
@@ -71,7 +69,7 @@ public class DomainValidator {
             DOMAIN_VALIDATOR_INSTANCE
         }
     }
-    
+
     /**
      * Returns a new instance of this validator.
      * The user can provide a list of {@link DomainValidatorItem} entries which can
@@ -86,14 +84,14 @@ public class DomainValidator {
      * @return an instance of this validator
      * @throws IllegalArgumentException
      */
-     // cjlint-ignore -start !G.ITF.04
-    static public func getInstance(allowLocal: Bool, items: List<DomainValidatorItem>): DomainValidator {
+    // cjlint-ignore -start !G.ITF.04
+    public static func getInstance(allowLocal: Bool, items: List<DomainValidatorItem>): DomainValidator {
         IN_USE = true
         return DomainValidator(allowLocal, items)
     }
     // cjlint-ignore -end !G.ITF.04
-    
-    static public func getTLDEntries(table: DomainValidatorArrayType): Array<String> {
+
+    public static func getTLDEntries(table: DomainValidatorArrayType): Array<String> {
         return match (table) {
             case DomainValidatorArrayType.CountryCodeMinus => COUNTRY_CODE_TLDS_MINUS.clone()
             case DomainValidatorArrayType.CountryCodePlus => COUNTRY_CODE_TLDS_PLUS.clone()
@@ -112,7 +110,7 @@ public class DomainValidator {
      * Check if input contains only ASCII
      * Treats null as all ASCII
      */
-    static private func isOnlyASCII(input: Option<String>): Bool {
+    private static func isOnlyASCII(input: Option<String>): Bool {
         match (input) {
             case Option<String>.None => return true
             case Option<String>.Some(str: String) => return str.isAscii()
@@ -121,37 +119,36 @@ public class DomainValidator {
 
     static func unicodeToASCII(input: Option<String>): Option<String> {
         if (isOnlyASCII(input)) {
-                return input
+            return input
         }
 
         try {
-                match (input) {
-                        case Option<String>.None => return input
-                        case Option<String>.Some(str: String) =>
-                                let ascii: String = IDN.toASCII(str)
-                                if (IDN_TOASCII_PRESERVES_TRAILING_DOTS) {
-                                        return Option<String>.Some(ascii)
-                                }
-                                if (str.size == 0) {
-                                        return input
-                                }
+            match (input) {
+                case Option<String>.None => return input
+                case Option<String>.Some(str: String) =>
+                    let ascii: String = IDN.toASCII(str)
+                    if (IDN_TOASCII_PRESERVES_TRAILING_DOTS) {
+                        return Option<String>.Some(ascii)
+                    }
+                    if (str.size == 0) {
+                        return input
+                    }
 
-                                // RFC3490 3.1. 1)
-                                // Whenever dots are used as label separators, the following
-                                // characters MUST be recognized as dots: U+002E (full stop), U+3002
-                                // (ideographic full stop), U+FF0E (fullwidth full stop), U+FF61
-                                // (halfwidth ideographic full stop).
-                                let lastChar = str.toRuneArray()[str.size - 1]
-                                match (lastChar) {
-                                        case r'\u{002E}' | r'\u{3002}' | r'\u{FF0E}' | r'\u{FF61}' =>  
-                                                return Option<String>.Some(ascii + ".") // restore the missing stop
-                                        
-                                        case _ =>
-                                                return Option<String>.Some(ascii)
-                                }
-                }
+                    // RFC3490 3.1. 1)
+                    // Whenever dots are used as label separators, the following
+                    // characters MUST be recognized as dots: U+002E (full stop), U+3002
+                    // (ideographic full stop), U+FF0E (fullwidth full stop), U+FF61
+                    // (halfwidth ideographic full stop).
+                    let lastChar = str.toRuneArray()[str.size - 1]
+                    match (lastChar) {
+                        case r'\u{002E}' | r'\u{3002}' | r'\u{FF0E}' | r'\u{FF61}' => return Option<String>.Some(
+                            ascii + ".") // restore the missing stop
+
+                        case _ => return Option<String>.Some(ascii)
+                    }
+            }
         } catch (e: IllegalArgumentException) {
-                return input
+            return input
         }
     }
 
@@ -159,12 +156,12 @@ public class DomainValidator {
      * @throws IllegalStateException
      * @throws IllegalArgumentException
      */
-    static public func updateTLDOverride(table: DomainValidatorArrayType, tlds: Array<String>): Unit {
+    public static func updateTLDOverride(table: DomainValidatorArrayType, tlds: Array<String>): Unit {
         if (IN_USE) {
             throw IllegalStateException("Can only invoke this method before calling getInstance");
         }
 
-        let updatedTLDs: Array<String> = tlds.map<String>({ tld => tld.toLowerCase() })
+        let updatedTLDs: Array<String> = tlds.map<String>({tld => tld.toLowerCase()})
         sort(updatedTLDs)
 
         match (table) {
@@ -174,14 +171,13 @@ public class DomainValidator {
             case DomainValidatorArrayType.GenericPlus => GENERIC_TLDS_PLUS = updatedTLDs
             case DomainValidatorArrayType.LocalMinus => LOCAL_TLDS_MINUS = updatedTLDs
             case DomainValidatorArrayType.LocalPlus => LOCAL_TLDS_PLUS = updatedTLDs
-            
-            case DomainValidatorArrayType.GenericRo
-                | DomainValidatorArrayType.CountryCodeRo
-                | DomainValidatorArrayType.InfrastructureRo
-                | DomainValidatorArrayType.LocalRo => throw IllegalArgumentException("Cannot update the table: ${table}")
+
+            case DomainValidatorArrayType.GenericRo | DomainValidatorArrayType.CountryCodeRo
+                | DomainValidatorArrayType.InfrastructureRo | DomainValidatorArrayType.LocalRo => throw IllegalArgumentException(
+                "Cannot update the table: ${table}")
         }
     }
-        
+
     private let allowLocal: Bool
 
     // ---------------------------------------------
@@ -209,7 +205,7 @@ public class DomainValidator {
      */
     // RFC1123 sec 2.1 allows hostnames to start with a digit
     private let hostnameRegex = RegexValidator("^" + DOMAIN_LABEL_REGEX + "$")
-    
+
     /** Local override. */
     let myCountryCodeTLDsMinus: Array<String>
 
@@ -233,7 +229,7 @@ public class DomainValidator {
 
     private init(allowLocal: Bool) {
         this.allowLocal = allowLocal
-        
+
         myCountryCodeTLDsMinus = COUNTRY_CODE_TLDS_MINUS
         myCountryCodeTLDsPlus = COUNTRY_CODE_TLDS_PLUS
         myGenericTLDsPlus = GENERIC_TLDS_PLUS
@@ -257,19 +253,18 @@ public class DomainValidator {
         var localPlus = LOCAL_TLDS_PLUS
 
         for (item in items) {
-                let updatedTLDs: Array<String> = item.values.map<String>({ tld => tld.toAsciiLower() })
-                sort(updatedTLDs)
-                match (item.itemType) {
-                        case DomainValidatorArrayType.CountryCodeMinus => ccMinus = updatedTLDs
-                        case DomainValidatorArrayType.CountryCodePlus => ccPlus = updatedTLDs
-                        case DomainValidatorArrayType.GenericMinus => genMinus = updatedTLDs
-                        case DomainValidatorArrayType.GenericPlus => genPlus = updatedTLDs
-                        case DomainValidatorArrayType.LocalMinus => localMinus = updatedTLDs
-                        case DomainValidatorArrayType.LocalPlus => localPlus = updatedTLDs
-                        case _ => ()
-                }
+            let updatedTLDs: Array<String> = item.values.map<String>({tld => tld.toAsciiLower()})
+            sort(updatedTLDs)
+            match (item.itemType) {
+                case DomainValidatorArrayType.CountryCodeMinus => ccMinus = updatedTLDs
+                case DomainValidatorArrayType.CountryCodePlus => ccPlus = updatedTLDs
+                case DomainValidatorArrayType.GenericMinus => genMinus = updatedTLDs
+                case DomainValidatorArrayType.GenericPlus => genPlus = updatedTLDs
+                case DomainValidatorArrayType.LocalMinus => localMinus = updatedTLDs
+                case DomainValidatorArrayType.LocalPlus => localPlus = updatedTLDs
+                case _ => ()
+            }
         }
-
 
         // init the instance overrides
         myCountryCodeTLDsMinus = ccMinus
@@ -295,19 +290,19 @@ public class DomainValidator {
      */
     public func getOverrides(table: DomainValidatorArrayType): Array<String> {
         let copy = match (table) {
-                case DomainValidatorArrayType.CountryCodeMinus => myCountryCodeTLDsMinus
-                
-                case DomainValidatorArrayType.CountryCodePlus => myCountryCodeTLDsPlus
-                
-                case DomainValidatorArrayType.GenericMinus => myGenericTLDsMinus
-                
-                case DomainValidatorArrayType.GenericPlus => myGenericTLDsPlus
-                
-                case DomainValidatorArrayType.LocalMinus => myLocalTLDsMinus
-                
-                case DomainValidatorArrayType.LocalPlus => myLocalTLDsPlus
-                
-                case _ => throw IllegalArgumentException(UNEXPECTED_ENUM_VALUE + table.toString())
+            case DomainValidatorArrayType.CountryCodeMinus => myCountryCodeTLDsMinus
+
+            case DomainValidatorArrayType.CountryCodePlus => myCountryCodeTLDsPlus
+
+            case DomainValidatorArrayType.GenericMinus => myGenericTLDsMinus
+
+            case DomainValidatorArrayType.GenericPlus => myGenericTLDsPlus
+
+            case DomainValidatorArrayType.LocalMinus => myLocalTLDsMinus
+
+            case DomainValidatorArrayType.LocalPlus => myLocalTLDsPlus
+
+            case _ => throw IllegalArgumentException(UNEXPECTED_ENUM_VALUE + table.toString())
         }
         return copy.clone()
     }
@@ -321,7 +316,7 @@ public class DomainValidator {
         return this.allowLocal
     }
 
-   /**
+    /**
      * Returns true if the specified <code>String</code> parses
      * as a valid domain name with a recognized top-level domain.
      * The parsing is case-insensitive.
@@ -332,40 +327,38 @@ public class DomainValidator {
         let asciiDomain = unicodeToASCII(domain)
 
         func defaultAnswer() {
-                let validHostname = hostnameRegex.isValid(asciiDomain)
-                return allowLocal && validHostname
+            let validHostname = hostnameRegex.isValid(asciiDomain)
+            return allowLocal && validHostname
         }
 
         var groups: Option<Array<String>> = Option<Array<String>>.None
         match (asciiDomain) {
-                case Option<String>.None =>
-                        return false
+            case Option<String>.None => return false
 
-                case Option<String>.Some(d: String) =>
-                        // hosts must be equally reachable via punycode and Unicode
-                        // Unicode is never shorter than punycode, so check punycode
-                        // if domain did not convert, then it will be caught by ASCII
-                        // checks in the regexes below
-                        if (d.size > MAX_DOMAIN_LENGTH) {
-                                return false
-                        }
-                        groups = domainRegex.matchCj(asciiDomain)
+            case Option<String>.Some(d: String) =>
+                // hosts must be equally reachable via punycode and Unicode
+                // Unicode is never shorter than punycode, so check punycode
+                // if domain did not convert, then it will be caught by ASCII
+                // checks in the regexes below
+                if (d.size > MAX_DOMAIN_LENGTH) {
+                    return false
+                }
+                groups = domainRegex.matchCj(asciiDomain)
         }
 
         match (groups) {
-                case Option<Array<String>>.None =>
-                        return defaultAnswer()
+            case Option<Array<String>>.None => return defaultAnswer()
 
-                case Option<Array<String>>.Some(g: Array<String>) =>
-                        if (g.size > 0) {
-                                return isValidTld(g[0])
-                        } else {
-                                return defaultAnswer()
-                        }
+            case Option<Array<String>>.Some(g: Array<String>) =>
+                if (g.size > 0) {
+                    return isValidTld(g[0])
+                } else {
+                    return defaultAnswer()
+                }
         }
     }
 
-   /**
+    /**
      * Returns true if the specified <code>String</code> matches any
      * IANA-defined country code top-level domain. Leading dots are
      * ignored if present. The search is case-insensitive.
@@ -375,10 +368,10 @@ public class DomainValidator {
     public func isValidCountryCodeTld(ccTld: String): Bool {
         let key: String = chompLeadingDot(unicodeToASCII(ccTld) ?? ccTld).toAsciiLower()
         return (arrayContains(DomainValidatorData.COUNTRY_CODE_TLDS, key) || arrayContains(myCountryCodeTLDsPlus, key)) &&
-                !arrayContains(myCountryCodeTLDsMinus, key)
+            !arrayContains(myCountryCodeTLDsMinus, key)
     }
 
-   /**
+    /**
      * Returns true if the specified <code>String</code> matches any
      * IANA-defined generic top-level domain. Leading dots are ignored
      * if present. The search is case-insensitive.
@@ -388,7 +381,7 @@ public class DomainValidator {
     public func isValidGenericTld(gTld: String): Bool {
         let key: String = chompLeadingDot(unicodeToASCII(gTld) ?? gTld).toAsciiLower()
         return (arrayContains(DomainValidatorData.GENERIC_TLDS, key) || arrayContains(myGenericTLDsPlus, key)) &&
-                !arrayContains(myGenericTLDsMinus, key)
+            !arrayContains(myGenericTLDsMinus, key)
     }
 
     /**
@@ -403,7 +396,7 @@ public class DomainValidator {
         return arrayContains(DomainValidatorData.INFRASTRUCTURE_TLDS, key)
     }
 
-   /**
+    /**
      * Returns true if the specified <code>String</code> matches any
      * widely used "local" domains (localhost or localdomain). Leading dots are
      * ignored if present. The search is case-insensitive.
@@ -413,7 +406,7 @@ public class DomainValidator {
     public func isValidLocalTld(lTld: String): Bool {
         let key: String = chompLeadingDot(unicodeToASCII(lTld) ?? lTld).toAsciiLower()
         return (arrayContains(DomainValidatorData.LOCAL_TLDS, key) || arrayContains(myLocalTLDsPlus, key)) &&
-                !arrayContains(myLocalTLDsMinus, key)
+            !arrayContains(myLocalTLDsMinus, key)
     }
 
     /**
@@ -432,13 +425,13 @@ public class DomainValidator {
             return true
         }
         if (isValidInfrastructureTld(tld)) {
-                return true
+            return true
         }
         if (isValidGenericTld(tld)) {
-                return true
+            return true
         }
         if (isValidCountryCodeTld(tld)) {
-                return true
+            return true
         }
 
         return false
@@ -464,14 +457,14 @@ public enum DomainValidatorArrayType {
     /** Gets a copy of the local table */
     | LocalRo
     /**
-        * Update (or get a copy of) the LOCAL_TLDS_PLUS table containing additional local TLDs
-        * @since 1.7
-        */
+     * Update (or get a copy of) the LOCAL_TLDS_PLUS table containing additional local TLDs
+     * @since 1.7
+     */
     | LocalPlus
     /**
-        * Update (or get a copy of) the LOCAL_TLDS_MINUS table containing deleted local TLDs
-        * @since 1.7
-        */
+     * Update (or get a copy of) the LOCAL_TLDS_MINUS table containing deleted local TLDs
+     * @since 1.7
+     */
     | LocalMinus
 }
 

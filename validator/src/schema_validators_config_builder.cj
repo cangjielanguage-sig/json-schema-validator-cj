@@ -7,11 +7,11 @@ import std.collection.List
 // cjlint-ignore -start !G.ITF.04 - G.ITF.04: The type of parameter '...' is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
 /**
  * @brief Builder class for creating SchemaValidatorsConfig instances with fluent API.
- * 
+ *
  * SchemaValidatorsConfigBuilder provides a comprehensive fluent API for configuring
  * schema validators with various validation options, walk listeners, strictness
  * settings, and execution parameters.
- * 
+ *
  * @see SchemaValidatorsConfig
  * @see JsonSchemaFactory
  * @see ExecutionConfig

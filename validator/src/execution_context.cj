@@ -4,11 +4,11 @@ import std.collection.ArrayStack as Stack
 
 /**
  * @brief Context for validation execution, provides configuration options.
- * 
+ *
  * This class stores the execution context for validation runs including
  * configuration settings, collector context, and validation results.
  * It provides access to execution configuration and manages validation state.
- * 
+ *
  * @see JsonSchema
  * @see ExecutionConfig
  * @see CollectorContext

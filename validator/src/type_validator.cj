@@ -37,7 +37,8 @@ public class TypeValidator <: BaseJsonValidator {
         schemaType = TypeFactory.getSchemaNodeType(schemaNode)
 
         if (schemaType == JsonType.UNION) {
-            unionTypeValidator = UnionTypeValidator.newInstance(schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext)
+            unionTypeValidator = UnionTypeValidator.newInstance(schemaLocation, evaluationPath, schemaNode, parentSchema,
+                validationContext)
         } else {
             unionTypeValidator = None
         }

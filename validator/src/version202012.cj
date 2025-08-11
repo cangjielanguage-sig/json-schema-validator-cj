@@ -31,9 +31,7 @@ public class Version202012 <: JsonSchemaVersion {
             .formats(Formats.DEFAULT)
             .keywords(ValidatorTypeCode.getKeywords(SpecVersion.V202012))
             // keywords that may validly exist, but have no validation aspect to them
-            .keywords(ArrayList<Keyword>([
-                NonValidationKeyword("definitions")
-            ]))
+            .keywords(ArrayList<Keyword>([NonValidationKeyword("definitions")]))
             .vocabularies(VOCABULARY)
             .build()
     }

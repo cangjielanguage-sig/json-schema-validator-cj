@@ -1,7 +1,6 @@
 package jsonschemavalidator
 
 public class IPv6AwareEmailValidator <: EmailValidator {
-    
     public init(allowLocal: Bool, allowTld: Bool) {
         super(allowLocal, allowTld)
     }

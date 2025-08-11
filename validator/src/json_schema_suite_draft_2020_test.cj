@@ -27,67 +27,64 @@ public class JsonSchemaSuiteTest <: AbstractJsonSchemaSuiteTest {
                     "Test Suite: Draft 2020-12",
                     VersionFlag.V202012,
                     "../test/suite/tests/draft2020-12",
-                    skipTests: ArrayList<SkipFile>([
-                        SkipFile("optional/format/idn-hostname.json", [
-                            SkipTestCase("validation of internationalized host names",
-                                specs: [
-                                    // There is no full Unicode support in Cangjie
-                                    "illegal first char U+302E Hangul single dot tone mark",
-                                    "contains illegal char U+302E Hangul single dot tone mark",
-                                    "invalid Punycode",
-                                    "U-label contains \"--\" in the 3rd and 4th position",
-                                    "Begins with a Spacing Combining Mark",
-                                    "Begins with a Nonspacing Mark",
-                                    "Begins with an Enclosing Mark",
-                                    "Exceptions that are DISALLOWED, right-to-left chars",
-                                    "Exceptions that are DISALLOWED, left-to-right chars",
-                                    "MIDDLE DOT with no preceding 'l'",
-                                    "MIDDLE DOT with nothing preceding",
-                                    "MIDDLE DOT with no following 'l'",
-                                    "MIDDLE DOT with nothing following",
-                                    "Greek KERAIA not followed by Greek",
-                                    "Greek KERAIA not followed by anything",
-                                    "Hebrew GERESH not preceded by Hebrew",
-                                    "Hebrew GERESH not preceded by anything",
-                                    "Hebrew GERSHAYIM not preceded by Hebrew",
-                                    "Hebrew GERSHAYIM not preceded by anything",
-                                    "KATAKANA MIDDLE DOT with no Hiragana, Katakana, or Han",
-                                    "KATAKANA MIDDLE DOT with no other characters",
-                                    "Arabic-Indic digits mixed with Extended Arabic-Indic digits",
-                                    "ZERO WIDTH JOINER not preceded by Virama",
-                                    "ZERO WIDTH JOINER not preceded by anything",
-                                    "single label starting with digit"])]),
-                        SkipFile("optional/format/time.json", [
-                            SkipTestCase("validation of time strings",
-                                specs: [
-                                    "a valid time string with leap second, Zulu", // No support for leap second in Cangjie datetime parser
-                                    "valid leap second, zero time-offset", // No support for leap second in Cangjie datetime parser
-                                    "valid leap second, positive time-offset", // No support for leap second in Cangjie datetime parser
-                                    "valid leap second, large positive time-offset", // No support for leap second in Cangjie datetime parser
-                                    "valid leap second, negative time-offset", // No support for leap second in Cangjie datetime parser
-                                    "valid leap second, large negative time-offset", // No support for leap second in Cangjie datetime parser
-                                    "a valid time string with case-insensitive Z" // Cangjie datetime parser has no support for lower-case T and Z
-                                    // "an invalid time string with invalid time numoffset hour" // Cangjie datetime parser supports wider range of offsets, the test spec "date-time.json" was modified to reflect this
-                                ])]),
-                        SkipFile("optional/format/idn-email.json", [
-                            SkipTestCase("validation of an internationalized e-mail addresses",
-                                specs: [
-                                    "a valid idn e-mail (example@example.test in Hangul)"])]), // There is no full Unicode support in Cangjie
-                        SkipFile("optional/format/date-time.json", [
-                            SkipTestCase("validation of date-time strings",
-                                specs: [
-                                    "a valid date-time with a leap second, UTC", // No support for leap second in Cangjie datetime parser
-                                    "a valid date-time with a leap second, with minus offset", // No support for leap second in Cangjie datetime parser
-                                    // "an invalid offset in date-time string", // Cangjie datetime parser supports wider range of offsets, the test spec "date-time.json" was modified to reflect this
-                                    "case-insensitive T and Z"])]), // Cangjie datetime parser has no support for lower-case T and Z
-                        SkipFile("optional/format-assertion.json", [
-                            SkipTestCase("schema that uses custom metaschema with format-assertion: false",
-                                specs: [
-                                    "format-assertion: false: invalid string"]),
-                            SkipTestCase("schema that uses custom metaschema with format-assertion: true",
-                                specs: [
-                                    "format-assertion: true: invalid string"])])
-                    ])
+                    skipTests: ArrayList<SkipFile>(
+                        [
+                            SkipFile("optional/format/idn-hostname.json",
+                                [SkipTestCase("validation of internationalized host names",
+                                    specs: [
+                                        // There is no full Unicode support in Cangjie
+                                        "illegal first char U+302E Hangul single dot tone mark",
+                                        "contains illegal char U+302E Hangul single dot tone mark", "invalid Punycode",
+                                        "U-label contains \"--\" in the 3rd and 4th position",
+                                        "Begins with a Spacing Combining Mark", "Begins with a Nonspacing Mark",
+                                        "Begins with an Enclosing Mark",
+                                        "Exceptions that are DISALLOWED, right-to-left chars",
+                                        "Exceptions that are DISALLOWED, left-to-right chars",
+                                        "MIDDLE DOT with no preceding 'l'", "MIDDLE DOT with nothing preceding",
+                                        "MIDDLE DOT with no following 'l'", "MIDDLE DOT with nothing following",
+                                        "Greek KERAIA not followed by Greek", "Greek KERAIA not followed by anything",
+                                        "Hebrew GERESH not preceded by Hebrew", "Hebrew GERESH not preceded by anything",
+                                        "Hebrew GERSHAYIM not preceded by Hebrew",
+                                        "Hebrew GERSHAYIM not preceded by anything",
+                                        "KATAKANA MIDDLE DOT with no Hiragana, Katakana, or Han",
+                                        "KATAKANA MIDDLE DOT with no other characters",
+                                        "Arabic-Indic digits mixed with Extended Arabic-Indic digits",
+                                        "ZERO WIDTH JOINER not preceded by Virama",
+                                        "ZERO WIDTH JOINER not preceded by anything", "single label starting with digit"])]),
+                            SkipFile(
+                                "optional/format/time.json",
+                                [
+                                    SkipTestCase(
+                                        "validation of time strings",
+                                        specs: [
+                                            "a valid time string with leap second, Zulu", // No support for leap second in Cangjie datetime parser
+                                            "valid leap second, zero time-offset", // No support for leap second in Cangjie datetime parser
+                                            "valid leap second, positive time-offset", // No support for leap second in Cangjie datetime parser
+                                            "valid leap second, large positive time-offset", // No support for leap second in Cangjie datetime parser
+                                            "valid leap second, negative time-offset", // No support for leap second in Cangjie datetime parser
+                                            "valid leap second, large negative time-offset", // No support for leap second in Cangjie datetime parser
+                                            "a valid time string with case-insensitive Z" // Cangjie datetime parser has no support for lower-case T and Z
+                                            // "an invalid time string with invalid time numoffset hour" // Cangjie datetime parser supports wider range of offsets, the test spec "date-time.json" was modified to reflect this
+                                        ]
+                                    )
+                                ]
+                            ),
+                            SkipFile("optional/format/idn-email.json",
+                                [SkipTestCase("validation of an internationalized e-mail addresses",
+                                    specs: ["a valid idn e-mail (example@example.test in Hangul)"])]), // There is no full Unicode support in Cangjie
+                            SkipFile("optional/format/date-time.json",
+                                [SkipTestCase("validation of date-time strings",
+                                    specs: ["a valid date-time with a leap second, UTC", // No support for leap second in Cangjie datetime parser
+                                        "a valid date-time with a leap second, with minus offset", // No support for leap second in Cangjie datetime parser
+                                        // "an invalid offset in date-time string", // Cangjie datetime parser supports wider range of offsets, the test spec "date-time.json" was modified to reflect this
+                                        "case-insensitive T and Z"])]), // Cangjie datetime parser has no support for lower-case T and Z
+                            SkipFile("optional/format-assertion.json",
+                                [SkipTestCase("schema that uses custom metaschema with format-assertion: false",
+                                    specs: ["format-assertion: false: invalid string"]),
+                                    SkipTestCase("schema that uses custom metaschema with format-assertion: true",
+                                    specs: ["format-assertion: true: invalid string"])])
+                        ]
+                    )
                 )
             ]
 

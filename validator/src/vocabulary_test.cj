@@ -5,10 +5,8 @@ import std.unittest.mock.*
 import std.unittest.testmacro.*
 import std.unittest.mock.mockmacro.*
 
-
 @Test
 public class VocabularyTest {
-
     @TestCase
     public func testEquality(): Unit {
         let voc = Vocabulary("voc1", [AnnotationKeyword("example1")])

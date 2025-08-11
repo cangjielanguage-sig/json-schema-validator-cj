@@ -6,7 +6,6 @@ import std.unittest.testmacro.Test
 
 @Test
 public class StringCheckerTest {
-    
     @TestCase
     public func testIsInteger(): Unit {
         @Assert(StringChecker.isInteger(Option<String>.None), false)
@@ -24,7 +23,7 @@ public class StringCheckerTest {
         @Assert(StringChecker.isInteger(" + "), false)
         @Assert(StringChecker.isInteger(" - "), false)
     }
-    
+
     @TestCase
     public func testIsBoolean(): Unit {
         @Assert(StringChecker.isBoolean(Option<String>.None), false)
@@ -40,7 +39,7 @@ public class StringCheckerTest {
         @Assert(StringChecker.isBoolean("1"), false)
         @Assert(StringChecker.isBoolean("0"), false)
     }
-    
+
     @TestCase
     public func testIsNumeric(): Unit {
         @Assert(StringChecker.isNumeric(Option<String>.None), false)
@@ -67,7 +66,7 @@ public class StringCheckerTest {
         @Assert(StringChecker.isNumeric(" -. "), false)
         @Assert(StringChecker.isNumeric("."), false)
         @Assert(StringChecker.isNumeric(" . "), false)
-        
+
         // Scientific notation tests
         @Assert(StringChecker.isNumeric("1.23E10"), true)
         @Assert(StringChecker.isNumeric("1.23e10"), true)
@@ -80,7 +79,7 @@ public class StringCheckerTest {
         @Assert(StringChecker.isNumeric("123E10"), true)
         @Assert(StringChecker.isNumeric("123e-10"), true)
         @Assert(StringChecker.isNumeric(" 1.23E10 "), true)
-        
+
         // Invalid scientific notation
         @Assert(StringChecker.isNumeric("1.23E"), false) // Missing exponent
         @Assert(StringChecker.isNumeric("1.23e"), false) // Missing exponent
@@ -95,4 +94,4 @@ public class StringCheckerTest {
         @Assert(StringChecker.isNumeric("1.23Eabc"), false) // Non-numeric exponent
         @Assert(StringChecker.isNumeric("1.23eabc"), false) // Non-numeric exponent
     }
-} 
+}

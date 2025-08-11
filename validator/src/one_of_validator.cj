@@ -152,11 +152,14 @@ public class OneOfValidator <: BaseJsonValidator {
                         if (let Some(dpv) <- node.tryStringField(discriminator.getPropertyName())) {
                             let discriminatorPropertyValue: String = discriminator.getMapping().get(dpv) ?? dpv
                             if (let Some(refNodeValue) <- schema.getSchemaNode().tryStringField("$ref")) {
-                                if ((refNodeValue == discriminatorPropertyValue || refNodeValue.endsWith("/" + discriminatorPropertyValue)) && let Some(currentDiscriminatorContext) <- executionContext.getCurrentDiscriminatorContext()) {
+                                if ((refNodeValue == discriminatorPropertyValue || refNodeValue.endsWith(
+                                    "/" + discriminatorPropertyValue)) && let Some(currentDiscriminatorContext) <- executionContext
+                                    .getCurrentDiscriminatorContext()) {
                                     currentDiscriminatorContext.markMatch()
                                 }
                             }
-                        } else if (let Some(currentDiscriminatorContext) <- executionContext.getCurrentDiscriminatorContext()) {
+                        } else if (let Some(currentDiscriminatorContext) <- executionContext
+                            .getCurrentDiscriminatorContext()) {
                             // Condition was relaxed to not cause an assertion due to missing discriminator property value.
                             // Also see BaseJsonValidator#checkDiscriminatorMatch
                             currentDiscriminatorContext.markIgnore()
@@ -266,7 +269,8 @@ public class OneOfValidator <: BaseJsonValidator {
                 var can = true
                 if (let Some(evaluationParentSchema) <- getEvaluationParentSchema()) {
                     for (validator in evaluationParentSchema.getValidators()) {
-                        if (validator.getKeyword() == "unevaluatedProperties" || validator.getKeyword() == "unevaluatedItems") {
+                        if (validator.getKeyword() == "unevaluatedProperties" || validator.getKeyword() ==
+                            "unevaluatedItems") {
                             can = false
                         }
                     }

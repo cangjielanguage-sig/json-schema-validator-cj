@@ -56,7 +56,7 @@ public class UniqueItemsValidator <: BaseJsonValidator & JsonValidator {
             // cjlint-ignore -end !G.VAR.02
             for (i in 0..nodeArray.size()) {
                 if (let Some(element) <- nodeArray.get(i)) {
-                    let duplicate = seenElements |> any { seenElement => seenElement == element }
+                    let duplicate = seenElements |> any {seenElement => seenElement == element}
                     if (duplicate) {
                         // Element already exists, return validation error
                         return HashSet<ValidationMessage>(

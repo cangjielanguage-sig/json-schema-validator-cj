@@ -27,7 +27,7 @@ public class PathUtils {
                 result.append(segment)
                 if (pathType == PathType.JSON_PATH) {
                     result.append(pathType.getArrayEnd())
-                } 
+                }
             } else {
                 if (idx == 0 && pathType != PathType.JSON_PATH) {
                     result.append(pathType.getPrefix())

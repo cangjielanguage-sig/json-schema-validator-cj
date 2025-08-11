@@ -7,7 +7,6 @@ import std.collection.forEach
 
 @Test
 public class PatternFormatUuidTest {
-
     private static let UUID_FORMAT_NAME = "uuid"
 
     /**
@@ -167,7 +166,7 @@ public class PatternFormatUuidTest {
     public func testUuidFormatMetadata(): Unit {
         let uuidFormat = findUuidFormat()
         @Assert(uuidFormat.isSome(), true)
-        
+
         if (let Some(format) <- uuidFormat) {
             // Test format name
             @Assert(format.getName(), UUID_FORMAT_NAME)
@@ -188,7 +187,7 @@ public class PatternFormatUuidTest {
     public func testUuidVersions(): Unit {
         let uuidFormat = findUuidFormat()
         @Assert(uuidFormat.isSome(), true)
-        
+
         if (let Some(format) <- uuidFormat) {
             let executionContext = ExecutionContext()
 
@@ -221,7 +220,7 @@ public class PatternFormatUuidTest {
     @TestCase
     public func testEdgeCases(): Unit {
         let uuidFormat = findUuidFormat()
-        
+
         if (let Some(format) <- uuidFormat) {
             let executionContext = ExecutionContext()
 
@@ -246,4 +245,4 @@ public class PatternFormatUuidTest {
             @Assert(format.matches(executionContext, "a5a5a5a5-a5a5-a5a5-a5a5-a5a5a5a5a5a5"), true)
         }
     }
-} 
+}

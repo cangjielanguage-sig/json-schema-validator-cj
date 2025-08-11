@@ -4,10 +4,8 @@ import std.unittest.*
 import std.unittest.testmacro.*
 import std.unicode.UnicodeRuneExtension
 
-
 @Test
 public class DomainValidatorTest {
-
     @TestCase
     public func testLowerCase(): Unit {
         let russianUpperCasedText = "бумЙтрЁ"
@@ -30,7 +28,6 @@ public class DomainValidatorTest {
             ("xn--d1abbgf6aiiy.xn--p1ai", true),
             ("президент.рф", true),
             ("www.xn--bcher-kva.ch", true),
-
             ("91-.ch", false),
             ("-.ch", false),
             (".org", false),

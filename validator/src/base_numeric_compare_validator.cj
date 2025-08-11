@@ -19,7 +19,7 @@ abstract class BaseNumericCompareValidator <: BaseNumericValidator {
     ) {
         super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, keyword, validationContext)
     }
-    
+
     // cjlint-ignore -start !G.FUN.01
     // cjlint-ignore -start !G.ITF.04
     public func validate(
@@ -35,13 +35,13 @@ abstract class BaseNumericCompareValidator <: BaseNumericValidator {
         let compareResult = thresholdComparator.compareThreshold(node, getValidationContext().getConfig().isTypeLoose())
 
         if (thresholdPredicate(compareResult)) {
-            return HashSet<ValidationMessage>([
-                    message()
+            return HashSet<ValidationMessage>(
+                [message()
                     .setInstanceLocation(instanceLocation)
                     .setInstanceNode(node)
                     .setSchemaNode(getSchemaNode())
-                    .setArguments([ thresholdComparator.thresholdValue() ])
-                    .build() ])
+                    .setArguments([thresholdComparator.thresholdValue()])
+                    .build()])
         }
         return HashSet<ValidationMessage>()
     }

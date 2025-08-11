@@ -25,4 +25,4 @@ public class UriReferenceFormat <: AbstractRFC3986Format {
     public override func getMessageKey(): String {
         return "format.uri-reference"
     }
-} 
+}

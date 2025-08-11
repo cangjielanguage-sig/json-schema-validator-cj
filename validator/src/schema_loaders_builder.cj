@@ -4,11 +4,11 @@ import std.collection.Map
 
 /**
  * @brief Builder class for creating SchemaLoaders instances.
- * 
+ *
  * SchemaLoadersBuilder provides a fluent API for constructing SchemaLoaders
  * with various schema loading configurations including map-based loaders
  * and custom loader implementations.
- * 
+ *
  * @see SchemaLoaders
  * @see SchemaLoader
  */
@@ -79,10 +79,10 @@ public class SchemaLoadersBuilder {
 
     /**
      * @brief Sets the schema data by using two mapping functions.
-     * 
+     *
      * Firstly to map the IRI to an object. If the object is null no mapping is
      * performed. Next to map the object to the schema data.
-     * 
+     *
      * @param mapIriToObject the mapping of IRI to object
      * @param mapObjectToData the mapping of object to schema data
      * @return this builder instance for method chaining

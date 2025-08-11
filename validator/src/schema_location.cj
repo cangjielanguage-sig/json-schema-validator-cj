@@ -2,12 +2,12 @@ package jsonschemavalidator
 
 /**
  * @brief Represents the location/URI of a schema.
- * 
+ *
  * The schema location is the canonical IRI of the schema object plus a JSON
  * Pointer fragment indicating the subschema that produced a result. In contrast
  * with the evaluation path, the schema location MUST NOT include by-reference
  * applicators such as $ref or $dynamicRef.
- * 
+ *
  * @see JsonSchema
  * @see AbsoluteIri
  * @see JsonNodePath
@@ -21,7 +21,8 @@ public class SchemaLocation <: Hashable & Equatable<SchemaLocation> & ToString {
     /**
      * Document schema location constant.
      */
-    public static let DOCUMENT: SchemaLocation = SchemaLocation(AbsoluteIri.of(String.empty), JsonNodePath.NULL_POINTER_ROOT)
+    public static let DOCUMENT: SchemaLocation = SchemaLocation(AbsoluteIri.of(String.empty),
+        JsonNodePath.NULL_POINTER_ROOT)
 
     /**
      * @brief Creates a new SchemaLocation with the given absolute IRI and JSON pointer.
@@ -156,7 +157,7 @@ public class SchemaLocation <: Hashable & Equatable<SchemaLocation> & ToString {
 
     /**
      * @brief Resolves a reference string (IRI and/or fragment) against this SchemaLocation.
-     * 
+     *
      * If the reference contains a '#', splits into IRI and fragment.
      * If the IRI is relative, resolves it against the current absolute IRI.
      * If the fragment is missing, uses the current fragment.
@@ -169,7 +170,8 @@ public class SchemaLocation <: Hashable & Equatable<SchemaLocation> & ToString {
         }
         let hashIdxOpt = absoluteIriReferenceOrFragment.indexOf('#')
         let (refIri, refFragment) = match (hashIdxOpt) {
-            case Option<Int64>.Some(idx) => (absoluteIriReferenceOrFragment[0..idx], absoluteIriReferenceOrFragment[idx + 1..absoluteIriReferenceOrFragment.size])
+            case Option<Int64>.Some(idx) => (absoluteIriReferenceOrFragment[0..idx], absoluteIriReferenceOrFragment[idx +
+                        1..absoluteIriReferenceOrFragment.size])
             case Option<Int64>.None => (absoluteIriReferenceOrFragment, String.empty)
         }
         let resolvedIri = if (refIri.isEmpty()) {

@@ -23,18 +23,19 @@ import stdx.serialization.serialization.DataModelNull
 
 @Test
 public class AssertionErrorValueTest {
-    
     private let TEST_STRING = "test value"
-    
-    private let TEST_LIST = ArrayList<AssertionErrorValue>([
-        AssertionErrorValue.AsString("item1"),
-        AssertionErrorValue.AsString("item2")
-    ])
+
+    private let TEST_LIST = ArrayList<AssertionErrorValue>(
+        [
+            AssertionErrorValue.AsString("item1"),
+            AssertionErrorValue.AsString("item2")
+        ]
+    )
 
     private let TEST_VALIDATION_MESSAGE = ValidationMessageBuilder()
-                    .setMessageSupplier({=> "hello"})
-                    .setSchemaLocation(SchemaLocation.of("https://www.example.com/#defs/definition"))
-                    .build()
+        .setMessageSupplier({=> "hello"})
+        .setSchemaLocation(SchemaLocation.of("https://www.example.com/#defs/definition"))
+        .build()
 
     public init() {
     }
@@ -64,7 +65,7 @@ public class AssertionErrorValueTest {
         let list = AssertionErrorValue.AsList(TEST_LIST)
         let str = AssertionErrorValue.AsString(TEST_STRING)
         @Assert(list == str, false)
-        
+
         let msg = AssertionErrorValue.AsValidationMessage(TEST_VALIDATION_MESSAGE)
         @Assert(list == msg, false)
         @Assert(str == msg, false)
@@ -73,9 +74,7 @@ public class AssertionErrorValueTest {
     @TestCase
     public func testEqualityDifferentValues(): Unit {
         let list1 = AssertionErrorValue.AsList(TEST_LIST)
-        let differentList = ArrayList<AssertionErrorValue>([
-            AssertionErrorValue.AsString("different")
-        ])
+        let differentList = ArrayList<AssertionErrorValue>([AssertionErrorValue.AsString("different")])
         let list2 = AssertionErrorValue.AsList(differentList)
         @Assert(list1 == list2, false)
 
@@ -91,7 +90,7 @@ public class AssertionErrorValueTest {
 
         let str = AssertionErrorValue.AsString(TEST_STRING)
         @Assert(str.hashCode(), str.hashCode())
-        
+
         let msg = AssertionErrorValue.AsValidationMessage(TEST_VALIDATION_MESSAGE)
         @Assert(6137005349892132050, msg.hashCode())
     }
@@ -109,7 +108,7 @@ public class AssertionErrorValueTest {
         let original = AssertionErrorValue.AsString(TEST_STRING)
         let serialized = original.serialize()
         let deserialized = AssertionErrorValue.deserialize(serialized)
-        
+
         @Assert(deserialized, original)
     }
 
@@ -117,14 +116,14 @@ public class AssertionErrorValueTest {
     public func testSerializeDeserializeList(): Unit {
         let original = AssertionErrorValue.AsList(TEST_LIST)
         let serialized = original.serialize()
-        let deserialized = AssertionErrorValue.deserialize(serialized)   
+        let deserialized = AssertionErrorValue.deserialize(serialized)
         @Assert(deserialized, original)
     }
 
     @TestCase
     public func testDeserializeInvalidDataModel(): Unit {
         let invalidModel = DataModelNull() // Invalid DataModel type
-        
+
         try {
             AssertionErrorValue.deserialize(invalidModel)
             @Fail("Expected exception not thrown")

@@ -7,7 +7,6 @@ import stdx.encoding.json.JsonString
 
 @Test
 public class JsonNodeAnnotationTest {
-
     private func makeJsonValuePlaceholder(val: String): JsonNodeAnnotationValue {
         return JsonNodeAnnotationValue.Value(JsonString(val))
     }
@@ -42,7 +41,8 @@ public class JsonNodeAnnotationTest {
         @Assert(annotation1.hashCode() == annotation2.hashCode(), true)
 
         // Different value
-        let annotation3 = JsonNodeAnnotation(instanceLoc, schemaLoc, evalPath, keyword, makeJsonValuePlaceholder("otherValue"))
+        let annotation3 = JsonNodeAnnotation(instanceLoc, schemaLoc, evalPath, keyword,
+            makeJsonValuePlaceholder("otherValue"))
         @Assert(annotation1 == annotation3, false)
     }
 

@@ -5,181 +5,202 @@ import std.collection.HashSet
 
 // cjlint-ignore -start !G.OTH.03
 public class Vocabulary <: Hashable & Equatable<Vocabulary> {
-    
-    public static let V201909_CORE: Vocabulary = Vocabulary("https://json-schema.org/draft/2019-09/vocab/core", [
-        NonValidationKeyword("$id"),
-        NonValidationKeyword("$schema"),
-        NonValidationKeyword("$anchor"),
-        RefValidator.validatorKeyword, 
-        RecursiveRefValidator.validatorKeyword,
-        NonValidationKeyword("$recursiveAnchor"),
-        NonValidationKeyword("$vocabulary"),
-        NonValidationKeyword("$comment"),
-        NonValidationKeyword("$defs")
-    ])
+    public static let V201909_CORE: Vocabulary = Vocabulary(
+        "https://json-schema.org/draft/2019-09/vocab/core",
+        [
+            NonValidationKeyword("$id"),
+            NonValidationKeyword("$schema"),
+            NonValidationKeyword("$anchor"),
+            RefValidator.validatorKeyword,
+            RecursiveRefValidator.validatorKeyword,
+            NonValidationKeyword("$recursiveAnchor"),
+            NonValidationKeyword("$vocabulary"),
+            NonValidationKeyword("$comment"),
+            NonValidationKeyword("$defs")
+        ]
+    )
 
     public static let V201909_APPLICATOR: Vocabulary = Vocabulary(
-        "https://json-schema.org/draft/2019-09/vocab/applicator", [
-        NonValidationKeyword("additionalItems"),
-        UnevaluatedItemsValidator.validatorKeyword,
-        ItemsValidator.validatorKeyword,
-        ContainsValidator.validatorKeyword,
-        AdditionalPropertiesValidator.validatorKeyword,
-        UnevaluatedPropertiesValidator.validatorKeyword,
-        PropertiesValidator.validatorKeyword,
-        PatternPropertiesValidator.validatorKeyword,
-        DependentSchemas.validatorKeyword,
-        PropertyNamesValidator.validatorKeyword,
-        IfValidator.validatorKeyword,
-        NonValidationKeyword("then"),
-        NonValidationKeyword("else"),
-        AllOfValidator.validatorKeyword,
-        AnyOfValidator.validatorKeyword,
-        OneOfValidator.validatorKeyword,
-        NotValidator.validatorKeyword
-    ])
+        "https://json-schema.org/draft/2019-09/vocab/applicator",
+        [
+            NonValidationKeyword("additionalItems"),
+            UnevaluatedItemsValidator.validatorKeyword,
+            ItemsValidator.validatorKeyword,
+            ContainsValidator.validatorKeyword,
+            AdditionalPropertiesValidator.validatorKeyword,
+            UnevaluatedPropertiesValidator.validatorKeyword,
+            PropertiesValidator.validatorKeyword,
+            PatternPropertiesValidator.validatorKeyword,
+            DependentSchemas.validatorKeyword,
+            PropertyNamesValidator.validatorKeyword,
+            IfValidator.validatorKeyword,
+            NonValidationKeyword("then"),
+            NonValidationKeyword("else"),
+            AllOfValidator.validatorKeyword,
+            AnyOfValidator.validatorKeyword,
+            OneOfValidator.validatorKeyword,
+            NotValidator.validatorKeyword
+        ]
+    )
 
     public static let V201909_VALIDATION: Vocabulary = Vocabulary(
-        "https://json-schema.org/draft/2019-09/vocab/validation", [
-        MultipleOfValidator.validatorKeyword,
-        MaximumValidator.validatorKeyword,
-        ExclusiveMaximumValidator.validatorKeyword,
-        MinimumValidator.validatorKeyword,
-        ExclusiveMinimumValidator.validatorKeyword,
-        MaxLengthValidator.validatorKeyword,
-        MinLengthValidator.validatorKeyword,
-        PatternValidator.validatorKeyword,
-        MaxItemsValidator.validatorKeyword,
-        MinItemsValidator.validatorKeyword,
-        UniqueItemsValidator.validatorKeyword,
-        MinMaxContainsValidator.validatorKeyword,
-        MinContainsValidator.validatorKeywordMinContains,
-        MaxPropertiesValidator.validatorKeyword,
-        MinPropertiesValidator.validatorKeyword,
-        RequiredValidator.validatorKeyword,
-        DependentRequired.validatorKeyword,
-        ConstValidator.validatorKeyword,
-        EnumValidator.validatorKeyword,
-        TypeValidator.validatorKeyword
-    ])
+        "https://json-schema.org/draft/2019-09/vocab/validation",
+        [
+            MultipleOfValidator.validatorKeyword,
+            MaximumValidator.validatorKeyword,
+            ExclusiveMaximumValidator.validatorKeyword,
+            MinimumValidator.validatorKeyword,
+            ExclusiveMinimumValidator.validatorKeyword,
+            MaxLengthValidator.validatorKeyword,
+            MinLengthValidator.validatorKeyword,
+            PatternValidator.validatorKeyword,
+            MaxItemsValidator.validatorKeyword,
+            MinItemsValidator.validatorKeyword,
+            UniqueItemsValidator.validatorKeyword,
+            MinMaxContainsValidator.validatorKeyword,
+            MinContainsValidator.validatorKeywordMinContains,
+            MaxPropertiesValidator.validatorKeyword,
+            MinPropertiesValidator.validatorKeyword,
+            RequiredValidator.validatorKeyword,
+            DependentRequired.validatorKeyword,
+            ConstValidator.validatorKeyword,
+            EnumValidator.validatorKeyword,
+            TypeValidator.validatorKeyword
+        ]
+    )
 
     public static let V201909_META_DATA: Vocabulary = Vocabulary(
-        "https://json-schema.org/draft/2019-09/vocab/meta-data", [
-        AnnotationKeyword("title"),
-        AnnotationKeyword("description"),
-        AnnotationKeyword("default"),
-        AnnotationKeyword("deprecated"),
-        ReadOnlyValidator.validatorKeyword,
-        WriteOnlyValidator.validatorKeyword,
-        AnnotationKeyword("examples")
-    ])
+        "https://json-schema.org/draft/2019-09/vocab/meta-data",
+        [
+            AnnotationKeyword("title"),
+            AnnotationKeyword("description"),
+            AnnotationKeyword("default"),
+            AnnotationKeyword("deprecated"),
+            ReadOnlyValidator.validatorKeyword,
+            WriteOnlyValidator.validatorKeyword,
+            AnnotationKeyword("examples")
+        ]
+    )
 
-    public static let V201909_FORMAT: Vocabulary = Vocabulary("https://json-schema.org/draft/2019-09/vocab/format", [
-        NonValidationFormatKeyword.INSTANCE
-    ])
+    public static let V201909_FORMAT: Vocabulary = Vocabulary("https://json-schema.org/draft/2019-09/vocab/format",
+        [NonValidationFormatKeyword.INSTANCE])
 
     public static let V201909_CONTENT: Vocabulary = Vocabulary(
-        "https://json-schema.org/draft/2019-09/vocab/content", [
-        AnnotationKeyword("contentMediaType"),
-        AnnotationKeyword("contentEncoding"),
-        AnnotationKeyword("contentSchema")
-    ])
+        "https://json-schema.org/draft/2019-09/vocab/content",
+        [
+            AnnotationKeyword("contentMediaType"),
+            AnnotationKeyword("contentEncoding"),
+            AnnotationKeyword("contentSchema")
+        ]
+    )
 
-    public static let V202012_CORE: Vocabulary = Vocabulary("https://json-schema.org/draft/2020-12/vocab/core", [
-        NonValidationKeyword("$id"),
-        NonValidationKeyword("$schema"),
-        RefValidator.validatorKeyword,
-        NonValidationKeyword("$anchor"),
-        DynamicRefValidator.validatorKeyword,
-        NonValidationKeyword("$dynamicAnchor"),
-        NonValidationKeyword("$vocabulary"),
-        NonValidationKeyword("$comment"),
-        NonValidationKeyword("$defs")
-    ])
+    public static let V202012_CORE: Vocabulary = Vocabulary(
+        "https://json-schema.org/draft/2020-12/vocab/core",
+        [
+            NonValidationKeyword("$id"),
+            NonValidationKeyword("$schema"),
+            RefValidator.validatorKeyword,
+            NonValidationKeyword("$anchor"),
+            DynamicRefValidator.validatorKeyword,
+            NonValidationKeyword("$dynamicAnchor"),
+            NonValidationKeyword("$vocabulary"),
+            NonValidationKeyword("$comment"),
+            NonValidationKeyword("$defs")
+        ]
+    )
 
     public static let V202012_APPLICATOR: Vocabulary = Vocabulary(
-        "https://json-schema.org/draft/2020-12/vocab/applicator", [
-        PrefixItemsValidator.validatorKeyword,
-        ItemsValidator202012.validatorKeyword,
-        ContainsValidator.validatorKeyword,
-        AdditionalPropertiesValidator.validatorKeyword,
-        PropertiesValidator.validatorKeyword,
-        PatternPropertiesValidator.validatorKeyword,
-        DependentSchemas.validatorKeyword,
-        PropertyNamesValidator.validatorKeyword,
-        IfValidator.validatorKeyword,
-        NonValidationKeyword("then"),
-        NonValidationKeyword("else"),
-        AllOfValidator.validatorKeyword,
-        AnyOfValidator.validatorKeyword,
-        OneOfValidator.validatorKeyword,
-        NotValidator.validatorKeyword
-    ])
+        "https://json-schema.org/draft/2020-12/vocab/applicator",
+        [
+            PrefixItemsValidator.validatorKeyword,
+            ItemsValidator202012.validatorKeyword,
+            ContainsValidator.validatorKeyword,
+            AdditionalPropertiesValidator.validatorKeyword,
+            PropertiesValidator.validatorKeyword,
+            PatternPropertiesValidator.validatorKeyword,
+            DependentSchemas.validatorKeyword,
+            PropertyNamesValidator.validatorKeyword,
+            IfValidator.validatorKeyword,
+            NonValidationKeyword("then"),
+            NonValidationKeyword("else"),
+            AllOfValidator.validatorKeyword,
+            AnyOfValidator.validatorKeyword,
+            OneOfValidator.validatorKeyword,
+            NotValidator.validatorKeyword
+        ]
+    )
 
     public static let V202012_UNEVALUATED: Vocabulary = Vocabulary(
-        "https://json-schema.org/draft/2020-12/vocab/unevaluated", [
-        UnevaluatedItemsValidator.validatorKeyword,
-        UnevaluatedPropertiesValidator.validatorKeyword
-    ])
+        "https://json-schema.org/draft/2020-12/vocab/unevaluated",
+        [
+            UnevaluatedItemsValidator.validatorKeyword,
+            UnevaluatedPropertiesValidator.validatorKeyword
+        ]
+    )
 
     public static let V202012_VALIDATION: Vocabulary = Vocabulary(
-        "https://json-schema.org/draft/2020-12/vocab/validation", [
-        TypeValidator.validatorKeyword,
-        ConstValidator.validatorKeyword,
-        EnumValidator.validatorKeyword,
-        MultipleOfValidator.validatorKeyword,
-        MaximumValidator.validatorKeyword,
-        ExclusiveMaximumValidator.validatorKeyword,
-        MinimumValidator.validatorKeyword,
-        ExclusiveMinimumValidator.validatorKeyword,
-        MaxLengthValidator.validatorKeyword,
-        MinLengthValidator.validatorKeyword,
-        PatternValidator.validatorKeyword,
-        MaxItemsValidator.validatorKeyword,
-        MinItemsValidator.validatorKeyword,
-        UniqueItemsValidator.validatorKeyword,
-        MinMaxContainsValidator.validatorKeyword,
-        MinContainsValidator.validatorKeywordMinContains,
-        MaxPropertiesValidator.validatorKeyword,
-        MinPropertiesValidator.validatorKeyword,
-        RequiredValidator.validatorKeyword,
-        DependentRequired.validatorKeyword
-    ])
+        "https://json-schema.org/draft/2020-12/vocab/validation",
+        [
+            TypeValidator.validatorKeyword,
+            ConstValidator.validatorKeyword,
+            EnumValidator.validatorKeyword,
+            MultipleOfValidator.validatorKeyword,
+            MaximumValidator.validatorKeyword,
+            ExclusiveMaximumValidator.validatorKeyword,
+            MinimumValidator.validatorKeyword,
+            ExclusiveMinimumValidator.validatorKeyword,
+            MaxLengthValidator.validatorKeyword,
+            MinLengthValidator.validatorKeyword,
+            PatternValidator.validatorKeyword,
+            MaxItemsValidator.validatorKeyword,
+            MinItemsValidator.validatorKeyword,
+            UniqueItemsValidator.validatorKeyword,
+            MinMaxContainsValidator.validatorKeyword,
+            MinContainsValidator.validatorKeywordMinContains,
+            MaxPropertiesValidator.validatorKeyword,
+            MinPropertiesValidator.validatorKeyword,
+            RequiredValidator.validatorKeyword,
+            DependentRequired.validatorKeyword
+        ]
+    )
 
     public static let V202012_META_DATA: Vocabulary = Vocabulary(
-        "https://json-schema.org/draft/2020-12/vocab/meta-data", [
-        AnnotationKeyword("title"),
-        AnnotationKeyword("description"),
-        AnnotationKeyword("default"),
-        AnnotationKeyword("deprecated"),
-        ReadOnlyValidator.validatorKeyword,
-        WriteOnlyValidator.validatorKeyword,
-        AnnotationKeyword("examples")
-    ])
+        "https://json-schema.org/draft/2020-12/vocab/meta-data",
+        [
+            AnnotationKeyword("title"),
+            AnnotationKeyword("description"),
+            AnnotationKeyword("default"),
+            AnnotationKeyword("deprecated"),
+            ReadOnlyValidator.validatorKeyword,
+            WriteOnlyValidator.validatorKeyword,
+            AnnotationKeyword("examples")
+        ]
+    )
 
     public static let V202012_FORMAT_ANNOTATION: Vocabulary = Vocabulary(
-        "https://json-schema.org/draft/2020-12/vocab/format-annotation", [
-        NonValidationFormatKeyword.INSTANCE
-    ])
+        "https://json-schema.org/draft/2020-12/vocab/format-annotation", [NonValidationFormatKeyword.INSTANCE])
 
     public static let V202012_FORMAT_ASSERTION: Vocabulary = Vocabulary(
-        "https://json-schema.org/draft/2020-12/vocab/format-assertion", [
-        NonValidationFormatKeyword.INSTANCE
-    ])
+        "https://json-schema.org/draft/2020-12/vocab/format-assertion", [NonValidationFormatKeyword.INSTANCE])
 
     public static let V202012_CONTENT: Vocabulary = Vocabulary(
-        "https://json-schema.org/draft/2020-12/vocab/content", [
-        AnnotationKeyword("contentEncoding"),
-        AnnotationKeyword("contentMediaType"),
-        AnnotationKeyword("contentSchema")
-    ])
+        "https://json-schema.org/draft/2020-12/vocab/content",
+        [
+            AnnotationKeyword("contentEncoding"),
+            AnnotationKeyword("contentMediaType"),
+            AnnotationKeyword("contentSchema")
+        ]
+    )
 
-    public static let OPENAPI_3_1_BASE: Vocabulary = Vocabulary("https://spec.openapis.org/oas/3.1/vocab/base", [
-        AnnotationKeyword("example"),
-        DiscriminatorValidator.validatorKeyword,
-        AnnotationKeyword("externalDocs"),
-        AnnotationKeyword("xml")
-    ])
+    public static let OPENAPI_3_1_BASE: Vocabulary = Vocabulary(
+        "https://spec.openapis.org/oas/3.1/vocab/base",
+        [
+            AnnotationKeyword("example"),
+            DiscriminatorValidator.validatorKeyword,
+            AnnotationKeyword("externalDocs"),
+            AnnotationKeyword("xml")
+        ]
+    )
 
     private let iri: String
     private let keywords: Set<Keyword>

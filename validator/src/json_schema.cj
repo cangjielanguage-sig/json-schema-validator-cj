@@ -18,7 +18,7 @@ public open class JsonSchemaRef {
 
     /**
      * @brief Creates a new JsonSchemaRef with the given supplier function.
-     * 
+     *
      * @param supplier the function that provides the JsonSchema when needed
      */
     public init(supplier: JsonSchemaRefSupplier) {
@@ -40,7 +40,7 @@ class CachedJsonSchemaRef <: JsonSchemaRef {
 
     /**
      * @brief Creates a new CachedJsonSchemaRef with the given supplier function.
-     * 
+     *
      * @param supplier the function that provides the JsonSchema when needed
      */
     public init(supplier: JsonSchemaRefSupplier) {
@@ -49,7 +49,7 @@ class CachedJsonSchemaRef <: JsonSchemaRef {
 
     /**
      * @brief Creates a new CachedJsonSchemaRef from an existing JsonSchemaRef.
-     * 
+     *
      * @param schemaRef the existing JsonSchemaRef to wrap with caching
      */
     public init(schemaRef: JsonSchemaRef) {
@@ -79,14 +79,14 @@ class CachedJsonSchemaRef <: JsonSchemaRef {
 // cjlint-ignore -start !G.VAR.02
 /**
  * @brief Represents a JSON schema for validation.
- * 
+ *
  * This is the core class for JSON constraint implementation. It parses JSON constraint
  * files and generates JsonValidators. The class is thread-safe once constructed and
  * can be used to validate multiple JSON data concurrently.
- * 
+ *
  * JsonSchema instances should be cached for performance and are thread-safe provided
  * their configuration is not modified.
- * 
+ *
  * @see JsonSchemaFactory
  * @see ValidationMessage
  * @see ExecutionContext
@@ -100,10 +100,10 @@ public class JsonSchema <: BaseJsonValidator & ToString {
 
     /**
      * @brief Main constructor for creating a JsonSchema instance.
-     * 
+     *
      * Creates a new JsonSchema instance with the provided validation context and schema configuration.
      * This constructor handles schema ID resolution, resource registration, and anchor processing.
-     * 
+     *
      * @param validationContext the validation context containing meta-schema and configuration
      * @param schemaLocation the location of the schema (URI)
      * @param evaluationPath the path used for schema evaluation
@@ -180,10 +180,10 @@ public class JsonSchema <: BaseJsonValidator & ToString {
 
     /**
      * @brief Alternative constructor for JsonSchema with keyword context.
-     * 
+     *
      * Creates a JsonSchema instance associated with a specific keyword and error message type.
      * This constructor is typically used for creating schema validators for specific keywords.
-     * 
+     *
      * @param schemaLocation the location of the schema
      * @param evaluationPath the evaluation path for the schema
      * @param schemaNode the JSON node containing the schema definition
@@ -218,11 +218,11 @@ public class JsonSchema <: BaseJsonValidator & ToString {
 
     /**
      * @brief Detailed constructor for JsonSchema with full state specification.
-     * 
+     *
      * Creates a JsonSchema instance with explicit control over all internal state.
      * This constructor is typically used internally for creating schema copies or
      * when precise control over the schema state is required.
-     * 
+     *
      * @param validators the list of JSON validators for this schema
      * @param validatorsLoaded whether the validators have been loaded
      * @param recursiveAnchor whether this schema has a recursive anchor
@@ -336,7 +336,7 @@ public class JsonSchema <: BaseJsonValidator & ToString {
 
     /**
      * @brief Validates a JSON string against this schema.
-     * 
+     *
      * @param jsonString the JSON string to validate
      * @return a set of validation messages (empty if validation passes)
      */
@@ -403,7 +403,7 @@ public class JsonSchema <: BaseJsonValidator & ToString {
 
     /**
      * @brief Validates input data with custom execution context configuration.
-     * 
+     *
      * @param input the input data as string
      * @param inputFormat the format of the input data
      * @param executionCustomizer function to customize the execution context
@@ -437,7 +437,7 @@ public class JsonSchema <: BaseJsonValidator & ToString {
 
     /**
      * @brief Validates a JsonValue against this schema.
-     * 
+     *
      * @param jsonValue the JSON value to validate
      * @return a set of validation messages (empty if validation passes)
      */
@@ -571,7 +571,7 @@ public class JsonSchema <: BaseJsonValidator & ToString {
 
     /**
      * @brief Creates a schema using the current one as a template with the parent as the ref.
-     * 
+     *
      * This is typically used if this schema is a schema resource that can be
      * pointed to by various references.
      *
@@ -617,7 +617,7 @@ public class JsonSchema <: BaseJsonValidator & ToString {
 
     /**
      * @brief Finds the root of the schema resource.
-     * 
+     *
      * This is either the schema document root or the subschema resource root.
      *
      * @return the root of the schema
@@ -663,7 +663,7 @@ public class JsonSchema <: BaseJsonValidator & ToString {
 
     /**
      * @brief Determines if this schema resource is a schema resource root.
-     * 
+     *
      * This is either the schema document root or the subschema resource root.
      *
      * @return if this schema is a schema resource root
@@ -908,14 +908,14 @@ public class JsonSchema <: BaseJsonValidator & ToString {
 
     /**
      * @brief Initializes the validators' JsonSchema instances.
-     * 
+     *
      * For avoiding issues with concurrency, in 1.0.49 the JsonSchema instances affiliated with
      * validators were modified to no more preload the schema and lazy loading is used instead.
      * This comes with the issue that this way you cannot rely on validating important schema features, in particular
      * $ref resolution at instantiation from JsonSchemaFactory.
      * By calling initializeValidators you can enforce preloading of the JsonSchema
      * instances of the validators.
-     * 
+     *
      * @throws Exception if remote references cannot be resolved or validation fails
      */
     public func initializeValidators(): Unit {
@@ -1231,10 +1231,10 @@ public class JsonSchema <: BaseJsonValidator & ToString {
 
     /**
      * @brief Override method to walk through the schema and its validators.
-     * 
+     *
      * This method walks through all validators in the schema, calling their walk methods
      * and collecting any validation errors. It also handles pre and post walk listeners.
-     * 
+     *
      * @param executionContext the execution context for validation
      * @param node the current JSON node being validated
      * @param rootNode the root JSON node
@@ -1276,7 +1276,7 @@ public class JsonSchema <: BaseJsonValidator & ToString {
 
     /**
      * @brief Creates an ExecutionContext with configuration copied from the validation context.
-     * 
+     *
      * This method copies execution config defaults from the validation config.
      *
      * @return the created ExecutionContext

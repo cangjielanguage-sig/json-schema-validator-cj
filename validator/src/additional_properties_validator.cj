@@ -161,7 +161,7 @@ public class AdditionalPropertiesValidator <: BaseJsonValidator {
                                 true)
                         }
                         if (!results.isEmpty()) {
-                           errors.add(all: results)
+                            errors.add(all: results)
                         }
                     }
                 }
@@ -224,7 +224,7 @@ public class AdditionalPropertiesValidator <: BaseJsonValidator {
 
     private func handledByPatternProperties(pname: String): Bool {
         if (patternProperties.isEmpty()) {
-          return false
+            return false
         }
         for (i in 0..patternProperties.size) {
             if (patternProperties[i].matches(pname)) {

@@ -15,7 +15,6 @@ import stdx.encoding.json.JsonString
  * from schema nodes and instance nodes.
  */
 public abstract class BaseNumericValidator <: BaseJsonValidator {
-    
     protected let thresholdComparator: ThresholdComparator
 
     /**
@@ -31,7 +30,7 @@ public abstract class BaseNumericValidator <: BaseJsonValidator {
         validationContext: ValidationContext
     ) {
         super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, keyword, validationContext)
-        
+
         match (schemaNode.kind()) {
             case JsonKind.JsInt => this.thresholdComparator = Int64ThresholdComparator(schemaNode)
             case JsonKind.JsFloat => this.thresholdComparator = Float64ThresholdComparator(schemaNode)
@@ -51,14 +50,12 @@ public abstract class BaseNumericValidator <: BaseJsonValidator {
 }
 
 public abstract class ThresholdComparator {
-    
     protected func compareThreshold(node: JsonValue, isTypeLoose: Bool): Ordering
-    
+
     protected func thresholdValue(): String
 }
 
 private class Int64ThresholdComparator <: ThresholdComparator {
-
     private let int64Threshold: Int64
 
     Int64ThresholdComparator(schemaNode: JsonValue) {
@@ -96,7 +93,6 @@ private class Int64ThresholdComparator <: ThresholdComparator {
 }
 
 private class Float64ThresholdComparator <: ThresholdComparator {
-
     private let float64Threshold: Float64
 
     Float64ThresholdComparator(schemaNode: JsonValue) {
@@ -134,7 +130,6 @@ private class Float64ThresholdComparator <: ThresholdComparator {
 }
 
 private class NumericAsTextThresholdComparator <: ThresholdComparator {
-
     private let decimalThreshold: Decimal
 
     NumericAsTextThresholdComparator(schemaNode: JsonValue) {
@@ -153,7 +148,7 @@ private class NumericAsTextThresholdComparator <: ThresholdComparator {
     /**
      * throw JsonSchemaException if property value is not a number value
      */
-    static private func getDecimalFromJsonValue(node: JsonValue, isTypeLoose: Bool): Decimal {
+    private static func getDecimalFromJsonValue(node: JsonValue, isTypeLoose: Bool): Decimal {
         match (node.kind()) {
             case JsonKind.JsInt => return Decimal(node.asInt().getValue())
             case JsonKind.JsFloat => return Decimal(node.asFloat().getValue())

@@ -59,8 +59,8 @@ public class JsonNodeUtil {
                 return true
             }
 
-            if (schemaType == JsonType.INTEGER && nodeType == JsonType.NUMBER &&
-                node.isNumericIntValue() && isV6OrLater(validationContext)) {
+            if (schemaType == JsonType.INTEGER && nodeType == JsonType.NUMBER && node.isNumericIntValue() &&
+                isV6OrLater(validationContext)) {
                 return true
             }
 
@@ -165,7 +165,7 @@ public class JsonNodeUtil {
     public static func get(node: JsonValue, path: JsonNodePath): ?JsonValue {
         let nameCount = path.size()
         var current = node
-        
+
         for (x in 0..nameCount) {
             let segment = path.getElement(x)
             if (let Some(result) <- get(current, segment)) {
@@ -176,7 +176,7 @@ public class JsonNodeUtil {
         }
         return Option.Some(current)
     }
-    
+
     /**
      * Gets the node given the property or index.
      *

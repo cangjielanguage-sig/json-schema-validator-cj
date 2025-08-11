@@ -5,10 +5,8 @@ import std.unittest.mock.*
 import std.unittest.testmacro.*
 import std.unittest.mock.mockmacro.*
 
-
 @Test
 public class DefaultJsonSchemaIdValidatorTest {
-
     @TestCase
     public func testValidateCase1(): Unit {
         let schemaIdValidator: JsonSchemaIdValidator = DefaultJsonSchemaIdValidator()
@@ -17,7 +15,8 @@ public class DefaultJsonSchemaIdValidatorTest {
         let resolvedSchemaLocation = SchemaLocation.of("https://wwww.example.com#/test1")
 
         let validationContext = mock<ValidationContext>(ReturnsDefaults)
-        let isValid = schemaIdValidator.validate("testId", true, schemaLocation, resolvedSchemaLocation, validationContext)
+        let isValid = schemaIdValidator.validate("testId", true, schemaLocation, resolvedSchemaLocation,
+            validationContext)
         @Assert(true, isValid)
     }
 
@@ -29,7 +28,8 @@ public class DefaultJsonSchemaIdValidatorTest {
         let resolvedSchemaLocation = SchemaLocation.of("#/test2")
 
         let validationContext = mock<ValidationContext>(ReturnsDefaults)
-        let isValid = schemaIdValidator.validate("testId", true, schemaLocation, resolvedSchemaLocation, validationContext)
+        let isValid = schemaIdValidator.validate("testId", true, schemaLocation, resolvedSchemaLocation,
+            validationContext)
         @Assert(false, isValid)
     }
 
@@ -41,8 +41,9 @@ public class DefaultJsonSchemaIdValidatorTest {
         var resolvedSchemaLocation = SchemaLocation.of("/test3")
 
         let validationContext = mock<ValidationContext>(ReturnsDefaults)
-        
-        var isValid = schemaIdValidator.validate("/testId", true, schemaLocation, resolvedSchemaLocation, validationContext)
+
+        var isValid = schemaIdValidator.validate("/testId", true, schemaLocation, resolvedSchemaLocation,
+            validationContext)
         @Assert(true, isValid)
 
         isValid = schemaIdValidator.validate("#testId", true, schemaLocation, resolvedSchemaLocation, validationContext)

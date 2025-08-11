@@ -168,7 +168,7 @@ abstract class BaseJsonValidator <: ValidationMessageHandler & JsonValidator {
         if (schemas.isEmpty()) {
             return
         }
-        for(schema in schemas) {
+        for (schema in schemas) {
             schema.initializeValidators()
         }
     }

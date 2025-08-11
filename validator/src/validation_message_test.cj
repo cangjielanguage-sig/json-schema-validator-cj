@@ -74,196 +74,90 @@ public class ValidationMessageTest {
         @Assert("world ", validationMessage.getError())
     }
 
-    private let testData = [
-        ()
-    ]
+    private let testData = [()]
 
     @TestCase
     public func testEqualityOpeator(): Unit {
         let schemaNode = JsonObject()
         schemaNode.put("key1", JsonString("value1"))
 
-        let vm = ValidationMessage("mType1",
-            "code1",
-            JsonNodePath.fromString("jnp1"),
-            SchemaLocation.of("https://www.example1.com"),
-            JsonNodePath.fromString("instanceLocation1"),
-            "property1",
-            ["arg1", "arg2"],
-            "messageKey1",
-            {=> "msg1"},
-            JsonString("JsonStringValue1"),
-            schemaNode)
+        let vm = ValidationMessage("mType1", "code1", JsonNodePath.fromString("jnp1"),
+            SchemaLocation.of("https://www.example1.com"), JsonNodePath.fromString("instanceLocation1"), "property1",
+            ["arg1", "arg2"], "messageKey1", {=> "msg1"}, JsonString("JsonStringValue1"), schemaNode)
 
         /// false eqiality cases
 
-        var vmAnother = ValidationMessage("mType2",
-            "code1",
-            JsonNodePath.fromString("jnp1"),
-            SchemaLocation.of("https://www.example1.com"),
-            JsonNodePath.fromString("instanceLocation1"),
-            "property1",
-            ["arg1", "arg2"],
-            "messageKey1",
-            {=> "msg1"},
-            JsonString("JsonStringValue1"),
-            schemaNode)
+        var vmAnother = ValidationMessage("mType2", "code1", JsonNodePath.fromString("jnp1"),
+            SchemaLocation.of("https://www.example1.com"), JsonNodePath.fromString("instanceLocation1"), "property1",
+            ["arg1", "arg2"], "messageKey1", {=> "msg1"}, JsonString("JsonStringValue1"), schemaNode)
 
         @Assert(false, vm == vmAnother)
 
-        vmAnother = ValidationMessage("mType1",
-            "code2",
-            JsonNodePath.fromString("jnp1"),
-            SchemaLocation.of("https://www.example1.com"),
-            JsonNodePath.fromString("instanceLocation1"),
-            "property1",
-            ["arg1", "arg2"],
-            "messageKey1",
-            {=> "msg1"},
-            JsonString("JsonStringValue1"),
-            schemaNode)
+        vmAnother = ValidationMessage("mType1", "code2", JsonNodePath.fromString("jnp1"),
+            SchemaLocation.of("https://www.example1.com"), JsonNodePath.fromString("instanceLocation1"), "property1",
+            ["arg1", "arg2"], "messageKey1", {=> "msg1"}, JsonString("JsonStringValue1"), schemaNode)
 
         @Assert(false, vm == vmAnother)
 
-        vmAnother = ValidationMessage("mType1",
-            "code1",
-            JsonNodePath.fromString("jnp2"),
-            SchemaLocation.of("https://www.example1.com"),
-            JsonNodePath.fromString("instanceLocation1"),
-            "property1",
-            ["arg1", "arg2"],
-            "messageKey1",
-            {=> "msg1"},
-            JsonString("JsonStringValue1"),
-            schemaNode)
+        vmAnother = ValidationMessage("mType1", "code1", JsonNodePath.fromString("jnp2"),
+            SchemaLocation.of("https://www.example1.com"), JsonNodePath.fromString("instanceLocation1"), "property1",
+            ["arg1", "arg2"], "messageKey1", {=> "msg1"}, JsonString("JsonStringValue1"), schemaNode)
 
         @Assert(false, vm == vmAnother)
 
-        vmAnother = ValidationMessage("mType1",
-            "code1",
-            JsonNodePath.fromString("jnp1"),
-            SchemaLocation.of("https://www.example1.com"),
-            JsonNodePath.fromString("instanceLocation2"),
-            "property1",
-            ["arg1", "arg2"],
-            "messageKey1",
-            {=> "msg1"},
-            JsonString("JsonStringValue1"),
-            schemaNode)
+        vmAnother = ValidationMessage("mType1", "code1", JsonNodePath.fromString("jnp1"),
+            SchemaLocation.of("https://www.example1.com"), JsonNodePath.fromString("instanceLocation2"), "property1",
+            ["arg1", "arg2"], "messageKey1", {=> "msg1"}, JsonString("JsonStringValue1"), schemaNode)
 
         @Assert(false, vm == vmAnother)
 
-        vmAnother = ValidationMessage("mType1",
-            "code1",
-            JsonNodePath.fromString("jnp1"),
-            SchemaLocation.of("https://www.example1.com"),
-            JsonNodePath.fromString("instanceLocation1"),
-            "property1",
-            ["arg1"],
-            "messageKey1",
-            {=> "msg1"},
-            JsonString("JsonStringValue1"),
-            schemaNode)
+        vmAnother = ValidationMessage("mType1", "code1", JsonNodePath.fromString("jnp1"),
+            SchemaLocation.of("https://www.example1.com"), JsonNodePath.fromString("instanceLocation1"), "property1",
+            ["arg1"], "messageKey1", {=> "msg1"}, JsonString("JsonStringValue1"), schemaNode)
 
         @Assert(false, vm == vmAnother)
 
-        vmAnother = ValidationMessage("mType1",
-            "code1",
-            JsonNodePath.fromString("jnp1"),
-            SchemaLocation.of("https://www.example1.com"),
-            JsonNodePath.fromString("instanceLocation1"),
-            "property1",
-            ["arg1", "arg3"],
-            "messageKey1",
-            {=> "msg1"},
-            JsonString("JsonStringValue1"),
-            schemaNode)
+        vmAnother = ValidationMessage("mType1", "code1", JsonNodePath.fromString("jnp1"),
+            SchemaLocation.of("https://www.example1.com"), JsonNodePath.fromString("instanceLocation1"), "property1",
+            ["arg1", "arg3"], "messageKey1", {=> "msg1"}, JsonString("JsonStringValue1"), schemaNode)
 
         @Assert(false, vm == vmAnother)
 
-        vmAnother = ValidationMessage("mType1",
-            "code1",
-            JsonNodePath.fromString("jnp1"),
-            SchemaLocation.of("https://www.example1.com"),
-            JsonNodePath.fromString("instanceLocation1"),
-            "property1",
-            ["arg1", "arg2"],
-            "messageKey2",
-            {=> "msg1"},
-            JsonString("JsonStringValue1"),
-            schemaNode)
+        vmAnother = ValidationMessage("mType1", "code1", JsonNodePath.fromString("jnp1"),
+            SchemaLocation.of("https://www.example1.com"), JsonNodePath.fromString("instanceLocation1"), "property1",
+            ["arg1", "arg2"], "messageKey2", {=> "msg1"}, JsonString("JsonStringValue1"), schemaNode)
 
         @Assert(false, vm == vmAnother)
 
         /// true equality cases
 
-        vmAnother = ValidationMessage("mType1",
-            "code1",
-            JsonNodePath.fromString("jnp1"),
-            SchemaLocation.of("https://www.example1.com"),
-            JsonNodePath.fromString("instanceLocation1"),
-            "property1",
-            ["arg1", "arg2"],
-            "messageKey1",
-            {=> "msg1"},
-            JsonString("JsonStringValue1"),
-            schemaNode)
+        vmAnother = ValidationMessage("mType1", "code1", JsonNodePath.fromString("jnp1"),
+            SchemaLocation.of("https://www.example1.com"), JsonNodePath.fromString("instanceLocation1"), "property1",
+            ["arg1", "arg2"], "messageKey1", {=> "msg1"}, JsonString("JsonStringValue1"), schemaNode)
 
         @Assert(true, vm == vmAnother)
 
-        vmAnother = ValidationMessage("mType1",
-            "code1",
-            JsonNodePath.fromString("jnp1"),
-            SchemaLocation.of("https://www.example2.com"),
-            JsonNodePath.fromString("instanceLocation1"),
-            "property1",
-            ["arg1", "arg2"],
-            "messageKey1",
-            {=> "msg1"},
-            JsonString("JsonStringValue1"),
-            schemaNode)
+        vmAnother = ValidationMessage("mType1", "code1", JsonNodePath.fromString("jnp1"),
+            SchemaLocation.of("https://www.example2.com"), JsonNodePath.fromString("instanceLocation1"), "property1",
+            ["arg1", "arg2"], "messageKey1", {=> "msg1"}, JsonString("JsonStringValue1"), schemaNode)
 
         @Assert(true, vm == vmAnother)
 
-        vmAnother = ValidationMessage("mType1",
-            "code1",
-            JsonNodePath.fromString("jnp1"),
-            SchemaLocation.of("https://www.example1.com"),
-            JsonNodePath.fromString("instanceLocation1"),
-            "property2",
-            ["arg1", "arg2"],
-            "messageKey1",
-            {=> "msg1"},
-            JsonString("JsonStringValue1"),
-            schemaNode)
+        vmAnother = ValidationMessage("mType1", "code1", JsonNodePath.fromString("jnp1"),
+            SchemaLocation.of("https://www.example1.com"), JsonNodePath.fromString("instanceLocation1"), "property2",
+            ["arg1", "arg2"], "messageKey1", {=> "msg1"}, JsonString("JsonStringValue1"), schemaNode)
 
         @Assert(true, vm == vmAnother)
 
-        vmAnother = ValidationMessage("mType1",
-            "code1",
-            JsonNodePath.fromString("jnp1"),
-            SchemaLocation.of("https://www.example1.com"),
-            JsonNodePath.fromString("instanceLocation1"),
-            "property1",
-            ["arg1", "arg2"],
-            "messageKey1",
-            {=> "msg2"},
-            JsonString("JsonStringValue1"),
-            schemaNode)
+        vmAnother = ValidationMessage("mType1", "code1", JsonNodePath.fromString("jnp1"),
+            SchemaLocation.of("https://www.example1.com"), JsonNodePath.fromString("instanceLocation1"), "property1",
+            ["arg1", "arg2"], "messageKey1", {=> "msg2"}, JsonString("JsonStringValue1"), schemaNode)
 
         @Assert(true, vm == vmAnother)
 
-        vmAnother = ValidationMessage("mType1",
-            "code1",
-            JsonNodePath.fromString("jnp1"),
-            SchemaLocation.of("https://www.example1.com"),
-            JsonNodePath.fromString("instanceLocation1"),
-            "property1",
-            ["arg1", "arg2"],
-            "messageKey1",
-            {=> "msg1"},
-            JsonString("JsonStringValue2"),
-            schemaNode)
+        vmAnother = ValidationMessage("mType1", "code1", JsonNodePath.fromString("jnp1"),
+            SchemaLocation.of("https://www.example1.com"), JsonNodePath.fromString("instanceLocation1"), "property1",
+            ["arg1", "arg2"], "messageKey1", {=> "msg1"}, JsonString("JsonStringValue2"), schemaNode)
 
         @Assert(true, vm == vmAnother)
     }

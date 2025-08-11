@@ -36,7 +36,11 @@ public class NonValidationKeywordValidator <: AbstractJsonValidator {
             schemaNode.tryObjectFields {
                 fieldName: String, value: JsonValue =>
                 let location = schemaLocation.append(fieldName)
-                let schema = validationContext.newSchema(location, evaluationPath.append(fieldName), value, parentSchema
+                let schema = validationContext.newSchema(
+                    location,
+                    evaluationPath.append(fieldName),
+                    value,
+                    parentSchema
                 )
                 validationContext.getSchemaReferences().add(location.toString(), schema)
             }

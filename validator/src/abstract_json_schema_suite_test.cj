@@ -222,13 +222,11 @@ public abstract class AbstractJsonSchemaSuiteTest {
      */
     public static func runTestCase(schema: JsonSchema, testCase: TestCaseJson, testSpec: TestSpecJson): Unit {
         try {
-
             let errors = schema.validate(
                 testSpec.getData(),
                 OutputFormats.DEFAULT,
                 {
-                    executionContext: ExecutionContext, validationContext: ValidationContext =>
-                    executionContext
+                    executionContext: ExecutionContext, validationContext: ValidationContext => executionContext
                         .getExecutionConfig()
                         .setFormatAssertionsEnabled(isAssertionsEnabled(testCase))
                 }
@@ -278,7 +276,11 @@ public abstract class AbstractJsonSchemaSuiteTest {
             }
         }
         let validatorFactory = buildValidatorFactory(param.versionFlag, testCase)
-        let testCaseFileUri = SchemaLocation.of("classpath:/" + Path("${testCase.getSource().getShortPathString()}").normalize().toString().replace("\\", "/"))
+        let testCaseFileUri = SchemaLocation.of(
+            "classpath:/" + Path("${testCase.getSource().getShortPathString()}")
+                .normalize()
+                .toString()
+                .replace("\\", "/"))
         return validatorFactory.getSchema(testCaseFileUri, testCase.getSchema(), configBuilder.build())
     }
 
@@ -312,11 +314,8 @@ public abstract class AbstractJsonSchemaSuiteTest {
         // cjlint-ignore -start !G.OTH.03
         JsonSchemaFactory
             .builder(base)
-            .schemaLoaders(
-                SchemaLoaders.builder().add(LocalhostUriSchemaLoader())
-            )
-            .schemaMappers(
-                SchemaMappers.builder().mapPrefix("https://", "http://"))
+            .schemaLoaders(SchemaLoaders.builder().add(LocalhostUriSchemaLoader()))
+            .schemaMappers(SchemaMappers.builder().mapPrefix("https://", "http://"))
             .build()
         // cjlint-ignore -end !G.OTH.03
     }

@@ -1,6 +1,7 @@
 package jsonschemavalidator
 
-import stdx.encoding.json.{JsonArray, JsonBool, JsonFloat, JsonInt, JsonKind, JsonNull, JsonObject, JsonString, JsonValue}
+import stdx.encoding.json.{JsonArray, JsonBool, JsonFloat, JsonInt, JsonKind, JsonNull, JsonObject, JsonString, 
+    JsonValue}
 import std.collection.map
 import std.collection.HashMap
 import std.convert.Parsable
@@ -115,7 +116,7 @@ extend Option<JsonValue> {
 extend JsonValue {
     public func tryObjectFields(block: (String, JsonValue) -> Unit): Unit {
         match (kind()) {
-            case JsonKind.JsObject => 
+            case JsonKind.JsObject =>
                 let fields = asObject().getFields()
                 if (fields.isEmpty()) {
                     return
@@ -436,7 +437,7 @@ extend JsonValue {
                 let clonedObj = JsonObject()
                 let fields = this.asObject().getFields()
                 if (!fields.isEmpty()) {
-                    for((fieldName, fieldValue) in fields) {
+                    for ((fieldName, fieldValue) in fields) {
                         clonedObj.put(fieldName, fieldValue.deepCopy())
                     }
                 }
