@@ -72,12 +72,13 @@ public class ValidatorTypeCode {
         (VersionCode.None, UnevaluatedPropertiesValidator.validatorKeyword),
         (VersionCode.None, UnionTypeValidator.validatorKeyword),
         (VersionCode.MaxV7, UniqueItemsValidator.validatorKeyword),
-        (VersionCode.V7, WriteOnlyValidator.validatorKeyword),    
-        (VersionCode.AllVersions, NonValidationKeyword(ValidatorTypeCodeValues.ID))    
+        (VersionCode.V7, WriteOnlyValidator.validatorKeyword),
+        (VersionCode.AllVersions, NonValidationKeyword(ValidatorTypeCodeValues.ID))
     ]
 
     public static func getKeywords(versionFlag: VersionFlag): List<Keyword> {
-        return ALL_VALUES |> filter {x => x[0].getVersions().contains(versionFlag)} |> map{tuple => tuple[1]} |> collectArrayList       
+        return ALL_VALUES |> filter {x => x[0].getVersions().contains(versionFlag)} |> map {tuple => tuple[1]} |>
+            collectArrayList
     }
 }
 // cjlint-ignore -end !G.ERR.01

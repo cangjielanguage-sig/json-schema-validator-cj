@@ -12,7 +12,7 @@ try {
     Set-Location "$PSScriptRoot/.."
 
     # Define coverage directory paths
-    $coverageReportDir          = Join-PathMultiple $PSScriptRoot ".." "reports" "coverage"
+    $coverageReportDir = Join-PathMultiple $PSScriptRoot ".." "reports" "coverage"
     $coverageWithTestsReportDir = Join-PathMultiple $PSScriptRoot ".." "reports" "coverage_with_tests"
 
     # Remove and create coverage directories
@@ -23,6 +23,10 @@ try {
 
     Write-Host "Cleaning $projectName..."
     Invoke-Process -cmd "cjpm" -cmdArgs "clean"
+    Write-Host "[OK] $projectName clean succeeded" -ForegroundColor Green
+
+    Write-Host "Cleaning $projectName..."
+    Invoke-Process -cmd "cjfmt" -cmdArgs "-d src"
     Write-Host "[OK] $projectName clean succeeded" -ForegroundColor Green
 
     Write-Host "Building $projectName..."
@@ -53,7 +57,8 @@ try {
     Write-Host "[STATUS] $projectName build and tests succeeded" -ForegroundColor Green
     Write-Host ""
     
-} catch {
+}
+catch {
     Write-Host ""
     Write-Host "[ERROR] $($_.Exception.Message)" -ForegroundColor Red
     Write-Host ""

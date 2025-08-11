@@ -139,8 +139,8 @@ public class RefValidator <: BaseJsonValidator & ReferenceValidator {
                         schemaResource = validationContext.getDynamicAnchors().get(absoluteIri)
                     }
                     if (schemaResource.isNone()) {
-                        schemaResource = getJsonSchema(parentSchema, validationContext, refValue,
-                                refValueOriginal, evaluationPath)
+                        schemaResource = getJsonSchema(parentSchema, validationContext, refValue, refValueOriginal,
+                            evaluationPath)
                     }
                     if (let Some(schemaResource) <- schemaResource) {
                         return schemaResource.fromRef(parentSchema, evaluationPath)

@@ -54,7 +54,6 @@ public class FormatKeyword <: Keyword {
 }
 
 public class NonValidationFormatKeyword <: Keyword {
-
     public static let INSTANCE: Keyword = NonValidationFormatKeyword()
 
     public func getValue(): String {

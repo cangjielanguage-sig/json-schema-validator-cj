@@ -11,7 +11,6 @@ import std.unittest.testmacro.Assert
 import std.unittest.testmacro.Fail
 import std.unittest.testmacro.Test
 import std.unittest.testmacro.TestCase
-
 import stdx.encoding.json.JsonValue
 import stdx.encoding.json.JsonString
 import stdx.encoding.json.JsonInt

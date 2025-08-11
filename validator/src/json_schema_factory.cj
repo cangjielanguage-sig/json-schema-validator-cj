@@ -9,11 +9,11 @@ import std.io.InputStream
 
 /**
  * @brief Main entry point for creating JSON schemas.
- * 
+ *
  * This factory provides methods to create JsonSchema instances from various sources
  * such as strings, input streams, and schema locations. It manages schema caching,
  * meta-schema resolution, and validation context creation.
- * 
+ *
  * @see JsonSchema
  * @see SchemaLocation
  * @see VersionFlag
@@ -31,7 +31,7 @@ public class JsonSchemaFactory {
 
     /**
      * @brief Constructor for JsonSchemaFactory with all configuration options.
-     * 
+     *
      * @param jsonNodeReader the JSON node reader for parsing JSON content
      * @param defaultMetaSchemaIri the default meta-schema IRI to use when no $schema is specified
      * @param schemaLoadersBuilder builder for configuring schema loaders
@@ -70,7 +70,7 @@ public class JsonSchemaFactory {
 
     /**
      * @brief Normalizes the standard JSON schema dialects.
-     * 
+     *
      * This should not normalize any other unrecognized dialects.
      *
      * @param id the $schema identifier
@@ -161,7 +161,7 @@ public class JsonSchemaFactory {
 
     /**
      * @brief Internal method to create a JsonSchema instance.
-     * 
+     *
      * @param validationContext the validation context
      * @param schemaLocation the schema location
      * @param evaluationPath the evaluation path
@@ -198,7 +198,7 @@ public class JsonSchemaFactory {
 
     /**
      * @brief Creates a validation context for the given schema node and configuration.
-     * 
+     *
      * @param schemaNode the schema node to create context for
      * @param config the schema validators configuration
      * @return the created ValidationContext instance
@@ -218,7 +218,7 @@ public class JsonSchemaFactory {
 
     /**
      * @brief Gets the meta-schema from the schema node's $schema field.
-     * 
+     *
      * @param schemaNode the schema node to extract meta-schema from
      * @param config the schema validators configuration
      * @return the meta-schema if found, None otherwise
@@ -233,7 +233,7 @@ public class JsonSchemaFactory {
 
     /**
      * @brief Gets the meta-schema from the schema node or returns the default meta-schema.
-     * 
+     *
      * @param schemaNode the schema node to extract meta-schema from
      * @param config the schema validators configuration
      * @return the meta-schema (either from node or default)
@@ -283,7 +283,7 @@ public class JsonSchemaFactory {
 
     /**
      * @brief Reads and parses content from a string into a JsonValue.
-     * 
+     *
      * @param content the string content to parse
      * @param inputFormat the input format (defaults to JSON)
      * @return the parsed JsonValue
@@ -294,7 +294,7 @@ public class JsonSchemaFactory {
 
     /**
      * @brief Reads and parses content from an input stream into a JsonValue.
-     * 
+     *
      * @param content the input stream to read from
      * @param inputFormat the input format (defaults to JSON)
      * @return the parsed JsonValue
@@ -305,7 +305,7 @@ public class JsonSchemaFactory {
 
     /**
      * @brief Creates a JSON schema from a string with configuration.
-     * 
+     *
      * @warning Using this is not recommended as there is potentially no base IRI for
      * resolving references to the absolute IRI.
      *
@@ -319,7 +319,7 @@ public class JsonSchemaFactory {
 
     /**
      * @brief Creates a JSON schema from a string with specified format and configuration.
-     * 
+     *
      * @warning Using this is not recommended as there is potentially no base IRI for
      * resolving references to the absolute IRI.
      *
@@ -335,7 +335,7 @@ public class JsonSchemaFactory {
 
     /**
      * @brief Creates a JSON schema from a string representation.
-     * 
+     *
      * @warning Using this method is not recommended as there is potentially no base IRI for
      * resolving references to the absolute IRI. Consider using getSchema(SchemaLocation) instead.
      *
@@ -348,7 +348,7 @@ public class JsonSchemaFactory {
 
     /**
      * @brief Creates a JSON schema from a string with specified format.
-     * 
+     *
      * @warning Using this is not recommended as there is potentially no base IRI for
      * resolving references to the absolute IRI.
      *
@@ -362,7 +362,7 @@ public class JsonSchemaFactory {
 
     /**
      * @brief Creates a JSON schema from an input stream with configuration.
-     * 
+     *
      * @warning Using this is not recommended as there is potentially no base IRI for
      * resolving references to the absolute IRI.
      *
@@ -376,7 +376,7 @@ public class JsonSchemaFactory {
 
     /**
      * @brief Creates a JSON schema from an input stream with specified format and configuration.
-     * 
+     *
      * @warning Using this is not recommended as there is potentially no base IRI for
      * resolving references to the absolute IRI.
      *
@@ -392,7 +392,7 @@ public class JsonSchemaFactory {
 
     /**
      * @brief Creates a JSON schema from an input stream.
-     * 
+     *
      * @warning Using this is not recommended as there is potentially no base IRI for
      * resolving references to the absolute IRI.
      *
@@ -452,10 +452,10 @@ public class JsonSchemaFactory {
 
     /**
      * @brief Gets the mapped schema from the given schema URI.
-     * 
+     *
      * This method loads the schema from the specified URI, handles schema fragments,
      * and creates the appropriate JsonSchema instance.
-     * 
+     *
      * @param schemaUri the schema location URI
      * @param config the schema validators configuration
      * @return the mapped JsonSchema instance
@@ -525,7 +525,7 @@ public class JsonSchemaFactory {
 
     /**
      * @brief Creates a JSON schema from a JsonValue node with configuration.
-     * 
+     *
      * @warning Using this is not recommended as there is potentially no base IRI for
      * resolving references to the absolute IRI. Consider using getSchema(SchemaLocation, JsonValue, SchemaValidatorsConfig) instead.
      *
@@ -539,7 +539,7 @@ public class JsonSchemaFactory {
 
     /**
      * Creates a JSON schema from a JsonValue node.
-     * 
+     *
      * @warning Using this method is not recommended as there is potentially no base IRI for
      * resolving references to the absolute IRI. Consider using getSchema(SchemaLocation, JsonValue) instead.
      *
@@ -561,7 +561,7 @@ public class JsonSchemaFactory {
 
     /**
      * @brief Creates a factory instance with a default schema dialect.
-     * 
+     *
      * The schema dialect will only be used if the input does not specify a $schema.
      *
      * @param versionFlag the default schema version flag
@@ -573,7 +573,7 @@ public class JsonSchemaFactory {
 
     /**
      * @brief Creates a factory instance with a default schema dialect and custom builder configuration.
-     * 
+     *
      * The schema dialect will only be used if the input does not specify a $schema.
      *
      * @param versionFlag the default schema version flag
@@ -684,7 +684,7 @@ public class JsonSchemaFactory {
 
 /**
  * @brief Builder class for creating JsonSchemaFactory instances.
- * 
+ *
  * This class provides a fluent API for configuring and building JsonSchemaFactory instances
  * with custom settings such as meta-schemas, loaders, mappers, and caching options.
  */
@@ -706,7 +706,7 @@ public class JsonSchemaFactoryBuilder {
 
     /**
      * @brief Sets the json node reader to read the data.
-     * 
+     *
      * If set this takes precedence over the configured json mapper and yaml mapper.
      * A location aware object reader can be created using JsonNodeReader.builder().locationAware().build().
      *

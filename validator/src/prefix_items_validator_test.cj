@@ -133,7 +133,10 @@ public class PrefixItemsValidatorTest {
 }
 "###
         let factory = JsonSchemaFactory.getInstance(VersionFlag.V202012)
-        let config = SchemaValidatorsConfig.builder().itemWalkListener(ValidatorTestCollectorWalkListener("items")).build()
+        let config = SchemaValidatorsConfig
+            .builder()
+            .itemWalkListener(ValidatorTestCollectorWalkListener("items"))
+            .build()
         let schema = factory.getSchema(schemaData, config)
         let result = schema.walk(NULL_NODE, true)
         @Assert(result.getValidationMessages().isEmpty(), true)
@@ -199,5 +202,5 @@ public class PrefixItemsValidatorTest {
                 @Assert(value[2].getSchema().getSchemaLocation().toString(), "#/prefixItems/2")
             case _ => @Fail("Unexpected collector map value")
         }
-    }    // cjlint-ignore -end !G.OTH.03
+    } // cjlint-ignore -end !G.OTH.03
 }

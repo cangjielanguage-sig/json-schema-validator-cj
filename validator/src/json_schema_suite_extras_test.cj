@@ -47,13 +47,11 @@ public class JsonSchemaSuiteExtrasTest <: AbstractJsonSchemaSuiteTest {
                     "Test Suite Extras - Draft 2020-12",
                     VersionFlag.V202012,
                     "../test/resources/draft2020-12",
-                    skipTests: ArrayList<SkipFile>([
-                        SkipFile("prefixItemsException/prefixItemsException.json", [
-                            SkipTestCase("no prefix items, exception testing",
-                                specs: ["zero elements"])]) // The test case with exceptions already handled in #PrefixItemsValidatorTest.testEmptyPrefixItemsException
-                    ]),
+                    skipTests: ArrayList<SkipFile>(
+                        [SkipFile("prefixItemsException/prefixItemsException.json",
+                            [SkipTestCase("no prefix items, exception testing", specs: ["zero elements"])]) // The test case with exceptions already handled in #PrefixItemsValidatorTest.testEmptyPrefixItemsException
+                                ]),
                     skipByFiles: ArrayList<String>([])
-
                 )
             ]
 
@@ -63,7 +61,6 @@ public class JsonSchemaSuiteExtrasTest <: AbstractJsonSchemaSuiteTest {
             // }
 
             return testSuiteParams
-
         }
         // cjlint-ignore -end !G.FUN.01
     }

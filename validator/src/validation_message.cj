@@ -14,11 +14,11 @@ import stdx.serialization.serialization.Serializable
 
 /**
  * @brief Represents validation error messages returned by the validator.
- * 
+ *
  * This class contains detailed information about validation failures including
  * error codes, locations, and custom messages. It implements serialization
  * for output formatting and provides access to validation context information.
- * 
+ *
  * @see JsonSchema
  * @see ValidationContext
  */
@@ -47,7 +47,7 @@ public class ValidationMessage <: ToString & Hashable & Equatable<ValidationMess
 
     /**
      * @brief Creates a new ValidationMessage with all validation error details.
-     * 
+     *
      * @param messageType the validation error type (e.g., "required", "type", etc.)
      * @param code the specific error code for categorization
      * @param evaluationPath the evaluation path in the schema where the error occurred
@@ -88,7 +88,7 @@ public class ValidationMessage <: ToString & Hashable & Equatable<ValidationMess
 
     /**
      * @brief Gets the validation message type.
-     * 
+     *
      * @return the validation message type (e.g., "required", "type", etc.)
      */
     public func getType(): ?String {
@@ -97,7 +97,7 @@ public class ValidationMessage <: ToString & Hashable & Equatable<ValidationMess
 
     /**
      * @brief Gets the specific error code for categorization.
-     * 
+     *
      * @return the error code
      */
     public func getCode(): ?String {
@@ -106,7 +106,7 @@ public class ValidationMessage <: ToString & Hashable & Equatable<ValidationMess
 
     /**
      * @brief Gets the evaluation path in the schema where the error occurred.
-     * 
+     *
      * @return the evaluation path
      */
     public func getEvaluationPath(): ?JsonNodePath {
@@ -115,7 +115,7 @@ public class ValidationMessage <: ToString & Hashable & Equatable<ValidationMess
 
     /**
      * @brief Gets the location of the schema that caused the error.
-     * 
+     *
      * @return the schema location
      */
     public func getSchemaLocation(): ?SchemaLocation {
@@ -124,7 +124,7 @@ public class ValidationMessage <: ToString & Hashable & Equatable<ValidationMess
 
     /**
      * @brief Gets the location in the instance data where the error occurred.
-     * 
+     *
      * @return the instance location
      */
     public func getInstanceLocation(): ?JsonNodePath {
@@ -133,7 +133,7 @@ public class ValidationMessage <: ToString & Hashable & Equatable<ValidationMess
 
     /**
      * @brief Gets the property name associated with the error.
-     * 
+     *
      * @return the property name if applicable
      */
     public func getProperty(): ?String {
@@ -142,7 +142,7 @@ public class ValidationMessage <: ToString & Hashable & Equatable<ValidationMess
 
     /**
      * @brief Gets additional arguments for message formatting.
-     * 
+     *
      * @return the arguments array
      */
     public func getArguments(): ?Array<ToString> {
@@ -151,7 +151,7 @@ public class ValidationMessage <: ToString & Hashable & Equatable<ValidationMess
 
     /**
      * @brief Gets the message key for internationalization.
-     * 
+     *
      * @return the message key
      */
     public func getMessageKey(): ?String {
@@ -160,7 +160,7 @@ public class ValidationMessage <: ToString & Hashable & Equatable<ValidationMess
 
     /**
      * @brief Gets the formatted validation error message.
-     * 
+     *
      * @return the error message text, or empty string if no message supplier is set
      */
     public func getMessage(): String {
@@ -169,7 +169,7 @@ public class ValidationMessage <: ToString & Hashable & Equatable<ValidationMess
 
     /**
      * @brief Gets the JSON node from the instance that failed validation.
-     * 
+     *
      * @return the instance node
      */
     public func getInstanceNode(): ?JsonValue {
@@ -178,7 +178,7 @@ public class ValidationMessage <: ToString & Hashable & Equatable<ValidationMess
 
     /**
      * @brief Gets the JSON schema node that defined the constraint.
-     * 
+     *
      * @return the schema node
      */
     public func getSchemaNode(): ?JsonValue {
@@ -187,10 +187,10 @@ public class ValidationMessage <: ToString & Hashable & Equatable<ValidationMess
 
     /**
      * @brief Gets the error portion of the message, removing any location prefix.
-     * 
+     *
      * This method extracts the actual error text from the full message,
      * removing the location prefix (text before the first colon).
-     * 
+     *
      * @return the error text without location information
      */
     public func getError(): String {
@@ -213,7 +213,7 @@ public class ValidationMessage <: ToString & Hashable & Equatable<ValidationMess
 
     /**
      * @brief Returns the string representation of this validation message.
-     * 
+     *
      * @return the formatted error message
      */
     public func toString(): String {
@@ -222,7 +222,7 @@ public class ValidationMessage <: ToString & Hashable & Equatable<ValidationMess
 
     /**
      * @brief Converts this validation message to a JSON string representation.
-     * 
+     *
      * @return the validation message serialized as JSON string
      */
     public func toJsonString(): String {
@@ -231,10 +231,10 @@ public class ValidationMessage <: ToString & Hashable & Equatable<ValidationMess
 
     /**
      * @brief Computes the hash code for this validation message.
-     * 
+     *
      * The hash code is computed based on type, code, evaluation path,
      * instance location, arguments, and message key.
-     * 
+     *
      * @return the hash code
      */
     public func hashCode(): Int64 {
@@ -249,10 +249,10 @@ public class ValidationMessage <: ToString & Hashable & Equatable<ValidationMess
 
     /**
      * @brief Compares this validation message with another for equality.
-     * 
+     *
      * Two validation messages are considered equal if they have the same
      * type, code, evaluation path, instance location, arguments, and message key.
-     * 
+     *
      * @param other the other validation message to compare with
      * @return true if the messages are equal, false otherwise
      */
@@ -297,11 +297,11 @@ public class ValidationMessage <: ToString & Hashable & Equatable<ValidationMess
 
     /**
      * @brief Serializes this validation message to a DataModel for JSON output.
-     * 
+     *
      * Creates a structured representation of the validation message including
      * type, code, message, locations, and other metadata. Only non-null fields
      * are included in the serialized output.
-     * 
+     *
      * @return the serialized DataModel representation
      */
     public func serialize(): DataModel {
@@ -338,34 +338,32 @@ public class ValidationMessage <: ToString & Hashable & Equatable<ValidationMess
 
     /**
      * @brief Deserializes a ValidationMessage from a DataModel.
-     * 
+     *
      * Creates a ValidationMessage instance from a structured DataModel representation,
      * typically obtained from JSON parsing. Only basic fields are deserialized.
-     * 
+     *
      * @param dataModel the DataModel to deserialize from
      * @return the deserialized ValidationMessage
      * @throws Exception if the dataModel is not a DataModelStruct
      */
     public static func deserialize(dataModel: DataModel): ValidationMessage {
         match (dataModel) {
-            case data: DataModelStruct =>
-                return ValidationMessageBuilder()
-                    .setType(String.deserialize(data.get("type")))
-                    .setCode(String.deserialize(data.get("code")))
-                    .setMessage(String.deserialize(data.get("message")))
-                    .setMessageKey(String.deserialize(data.get("messageKey")))
-                    .setProperty(String.deserialize(data.get("property")))
-                    .build()
+            case data: DataModelStruct => return ValidationMessageBuilder()
+                .setType(String.deserialize(data.get("type")))
+                .setCode(String.deserialize(data.get("code")))
+                .setMessage(String.deserialize(data.get("message")))
+                .setMessageKey(String.deserialize(data.get("messageKey")))
+                .setProperty(String.deserialize(data.get("property")))
+                .build()
 
-            case _ =>
-                throw Exception("this data is not DataModelStruct")
+            case _ => throw Exception("this data is not DataModelStruct")
         }
     }
 }
 
 /**
  * @brief Builder class for creating ValidationMessage instances.
- * 
+ *
  * Provides a fluent API for constructing ValidationMessage objects with
  * various validation error details. Extends ValidationMessageBuilderSupport
  * for common builder functionality.
@@ -373,7 +371,7 @@ public class ValidationMessage <: ToString & Hashable & Equatable<ValidationMess
 public class ValidationMessageBuilder <: ValidationMessageBuilderSupport<ValidationMessageBuilder> {
     /**
      * @brief Returns this builder instance for method chaining.
-     * 
+     *
      * @return this ValidationMessageBuilder instance
      */
     public func self(): ValidationMessageBuilder {
@@ -383,10 +381,10 @@ public class ValidationMessageBuilder <: ValidationMessageBuilderSupport<Validat
 
 /**
  * @brief Abstract base class providing common functionality for ValidationMessage builders.
- * 
+ *
  * This class contains all the setter methods and build logic for creating ValidationMessage
  * instances. It uses a generic type parameter to support method chaining in subclasses.
- * 
+ *
  * @param T the concrete builder type for proper method chaining
  */
 public abstract class ValidationMessageBuilderSupport<T> {
@@ -418,14 +416,14 @@ public abstract class ValidationMessageBuilderSupport<T> {
 
     /**
      * @brief Returns the concrete builder instance for method chaining.
-     * 
+     *
      * @return the concrete builder instance
      */
     public open func self(): T
 
     /**
      * @brief Sets the validation error type.
-     * 
+     *
      * @param mType the validation error type (e.g., "required", "type", etc.)
      * @return this builder instance for method chaining
      */
@@ -436,7 +434,7 @@ public abstract class ValidationMessageBuilderSupport<T> {
 
     /**
      * @brief Sets the specific error code for categorization.
-     * 
+     *
      * @param code the error code
      * @return this builder instance for method chaining
      */
@@ -447,7 +445,7 @@ public abstract class ValidationMessageBuilderSupport<T> {
 
     /**
      * @brief Sets the location in the instance data where the error occurred.
-     * 
+     *
      * @param instanceLocation the instance location
      * @return this builder instance for method chaining
      */
@@ -458,7 +456,7 @@ public abstract class ValidationMessageBuilderSupport<T> {
 
     /**
      * @brief Sets the location of the schema that caused the error.
-     * 
+     *
      * @param schemaLocation the schema location
      * @return this builder instance for method chaining
      */
@@ -469,7 +467,7 @@ public abstract class ValidationMessageBuilderSupport<T> {
 
     /**
      * @brief Sets the evaluation path in the schema where the error occurred.
-     * 
+     *
      * @param evaluationPath the evaluation path
      * @return this builder instance for method chaining
      */
@@ -480,7 +478,7 @@ public abstract class ValidationMessageBuilderSupport<T> {
 
     /**
      * @brief Sets the property name associated with the error.
-     * 
+     *
      * @param property the property name
      * @return this builder instance for method chaining
      */
@@ -491,7 +489,7 @@ public abstract class ValidationMessageBuilderSupport<T> {
 
     /**
      * @brief Sets additional arguments for message formatting.
-     * 
+     *
      * @param arguments the arguments array
      * @return this builder instance for method chaining
      */
@@ -502,7 +500,7 @@ public abstract class ValidationMessageBuilderSupport<T> {
 
     /**
      * @brief Sets the error message text directly.
-     * 
+     *
      * @param message the error message text
      * @return this builder instance for method chaining
      */
@@ -523,7 +521,7 @@ public abstract class ValidationMessageBuilderSupport<T> {
 
     /**
      * @brief Sets the message key for internationalization.
-     * 
+     *
      * @param messageKey the message key
      * @return this builder instance for method chaining
      */
@@ -544,11 +542,11 @@ public abstract class ValidationMessageBuilderSupport<T> {
 
     /**
      * @brief Builds a ValidationMessage instance from the configured values.
-     * 
+     *
      * Creates a ValidationMessage using all the values set on this builder.
      * If no message supplier is set, attempts to use the message formatter
      * with the provided arguments.
-     * 
+     *
      * @return the constructed ValidationMessage
      * @throws IllegalStateException if no message or message formatter is set
      */

@@ -24,7 +24,6 @@ import std.collection.collectString
  * let uriPath = JsonNodePath.fromString("foo/bar/baz", PathType.URI_REFERENCE)
  */
 public class JsonNodePath <: Comparable<JsonNodePath> & Hashable & ToString {
-    
     public static let NULL_POINTER_ROOT: JsonNodePath = JsonNodePath.root(PathType.JSON_POINTER)
     public static let NULL_PATH_ROOT: JsonNodePath = JsonNodePath.root(PathType.JSON_PATH)
     public static let NULL_REFERENCE_ROOT: JsonNodePath = JsonNodePath.root(PathType.URI_REFERENCE)
@@ -85,15 +84,14 @@ public class JsonNodePath <: Comparable<JsonNodePath> & Hashable & ToString {
     }
 
     /**
-    * @throw IllegalArgumentException if segmentIndex < 0
-    */
+     * @throw IllegalArgumentException if segmentIndex < 0
+     */
     public func append(segmentIndex: Int64): JsonNodePath {
         if (segmentIndex < 0) {
             throw IllegalArgumentException("segmentIndex could not be negative: ${segmentIndex}")
         }
         return append(segmentIndex.toString())
     }
-
 
     /**
      * Returns the parent path, or root if already at root.
@@ -349,7 +347,7 @@ public class JsonNodePath <: Comparable<JsonNodePath> & Hashable & ToString {
      * @Assert(pathPath.toString(), "$.foo.bar")
      */
     public func toString(): String {
-         if (let Some(cached) <- this.toStringValueCache) {
+        if (let Some(cached) <- this.toStringValueCache) {
             return cached
         }
         let result = PathUtils.formatPath(this.pathType, this.segments)

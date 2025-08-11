@@ -3,9 +3,8 @@ package jsonschemavalidator
 import std.regex.MatchData
 import std.regex.Regex
 
-
 public open class EmailValidator {
-    
+
     // Reference: https://www.regular-expressions.info/email.html
     static const USER_PATTERN = "^(\\\"(?:[^\\\"\\\\]|\\\\[\\x00-\\x7F])*\\\"|(?:[a-zA-Z0-9!#\\$%&'*+\\-/=?^_`{|}~]|\\\\[\\x00-\\x7F])+(?:\\.(?:[a-zA-Z0-9!#\\$%&'*+\\-/=?^_`{|}~]|\\\\[\\x00-\\x7F])+)*)$"
     static const MAX_USERNAME_LEN = 64
@@ -14,7 +13,7 @@ public open class EmailValidator {
     static const IP_DOMAIN_PATTERN = "^\\[(.*)\\]$"
     static let EMAIL_REGEX = Regex(EMAIL_PATTERN)
     static let IP_DOMAIN_REGEX = Regex(IP_DOMAIN_PATTERN)
-    
+
     // cjlint-ignore -start !G.CHK.04
     static let USER_REGEX = Regex(USER_PATTERN)
     // cjlint-ignore -end !G.CHK.04
@@ -23,32 +22,32 @@ public open class EmailValidator {
      * Singleton instance of this class, which
      *  doesn't consider local addresses as valid.
      */
-    static private let EMAIL_VALIDATOR = EmailValidator(false, false)
+    private static let EMAIL_VALIDATOR = EmailValidator(false, false)
 
     /**
      * Singleton instance of this class, which
      *  doesn't consider local addresses as valid.
      */
-    static private let EMAIL_VALIDATOR_WITH_TLD = EmailValidator(false, true)
+    private static let EMAIL_VALIDATOR_WITH_TLD = EmailValidator(false, true)
 
     /**
      * Singleton instance of this class, which does
      *  consider local addresses valid.
      */
-    static private let EMAIL_VALIDATOR_WITH_LOCAL = EmailValidator(true, false)
+    private static let EMAIL_VALIDATOR_WITH_LOCAL = EmailValidator(true, false)
 
     /**
      * Singleton instance of this class, which does
      *  consider local addresses valid.
      */
-    static private let EMAIL_VALIDATOR_WITH_LOCAL_WITH_TLD = EmailValidator(true, true)
+    private static let EMAIL_VALIDATOR_WITH_LOCAL_WITH_TLD = EmailValidator(true, true)
 
     /**
      * Returns the Singleton instance of this validator.
      *
      * @return singleton instance of this validator.
      */
-    static public func getInstance(): EmailValidator {
+    public static func getInstance(): EmailValidator {
         return EMAIL_VALIDATOR
     }
 
@@ -59,7 +58,7 @@ public open class EmailValidator {
      * @param allowLocal Should local addresses be considered valid?
      * @return singleton instance of this validator
      */
-    static public func getInstance(allowLocal: Bool): EmailValidator {
+    public static func getInstance(allowLocal: Bool): EmailValidator {
         return getInstance(allowLocal, false)
     }
 
@@ -71,7 +70,7 @@ public open class EmailValidator {
      * @param allowTld Should TLDs be allowed?
      * @return singleton instance of this validator
      */
-    static public func getInstance(allowLocal: Bool, allowTld: Bool): EmailValidator {
+    public static func getInstance(allowLocal: Bool, allowTld: Bool): EmailValidator {
         if (allowLocal) {
             if (allowTld) {
                 return EMAIL_VALIDATOR_WITH_LOCAL_WITH_TLD
@@ -84,7 +83,6 @@ public open class EmailValidator {
         return EMAIL_VALIDATOR
     }
 
-    
     let allowTld: Bool
     let domainValidator: DomainValidator
 
@@ -92,7 +90,7 @@ public open class EmailValidator {
         this.allowTld = false
         this.domainValidator = DomainValidator.getInstance(allowLocal)
     }
-    
+
     init(allowLocal: Bool, allowTld: Bool) {
         this.allowTld = allowTld
         this.domainValidator = DomainValidator.getInstance(allowLocal)
@@ -145,7 +143,7 @@ public open class EmailValidator {
                 if (matchData.groupCount() != 2) {
                     return false
                 }
-                
+
                 if (!isValidUser(matchData.matchString(1))) {
                     return false;
                 }
@@ -160,11 +158,10 @@ public open class EmailValidator {
      * @param domain being validated, may be in IDN format
      * @return true if the email address's domain is valid.
      */
-    open protected func isValidDomain(domain: String): Bool {
+    protected open func isValidDomain(domain: String): Bool {
         // see if domain is an IP address in brackets
         let ipDomainMatcher = IP_DOMAIN_REGEX.find(domain, group: true)
         match (ipDomainMatcher) {
-            
             case Option<MatchData>.None =>
                 if (allowTld) {
                     if (domainValidator.isValid(domain)) {
@@ -192,11 +189,10 @@ public open class EmailValidator {
         }
         return USER_REGEX.matches(user)
     }
-
 }
 
 // Singleton instances
 let EMAIL_VALIDATOR = EmailValidator(false, false)
 let EMAIL_VALIDATOR_WITH_TLD = EmailValidator(false, true)
 let EMAIL_VALIDATOR_WITH_LOCAL = EmailValidator(true, false)
-let EMAIL_VALIDATOR_WITH_LOCAL_WITH_TLD = EmailValidator(true, true) 
+let EMAIL_VALIDATOR_WITH_LOCAL_WITH_TLD = EmailValidator(true, true)

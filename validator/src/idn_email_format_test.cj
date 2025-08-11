@@ -222,4 +222,4 @@ public class IdnEmailFormatTest {
         @Assert(idnEmailFormat.matches(executionContext, "user@IPv6:2001:db8::1]"), false) // missing opening bracket
         @Assert(idnEmailFormat.matches(executionContext, "user@[2001:db8::1]"), false) // missing IPv6: prefix
     }
-} 
+}

@@ -8,7 +8,7 @@ import std.core.Comparable
  * Enum representing the type of path used in JSON schema validation.
  * This determines how paths are formatted and interpreted during validation.
  */
- @Derive[Hashable, Comparable]
+@Derive[Hashable, Comparable]
 public enum PathType <: ToString {
     | JSON_POINTER
     | JSON_PATH
@@ -104,7 +104,7 @@ public enum PathType <: ToString {
     public func getRoot(): String {
         match (this) {
             case JSON_POINTER => return String.empty
-            case JSON_PATH => return "$" 
+            case JSON_PATH => return "$"
             case URI_REFERENCE => return String.empty
         }
     }

@@ -7,7 +7,7 @@ import std.fs.Path
 
 /**
  * Represents a collection of test cases loaded from a JSON file.
- * 
+ *
  * ../test/suite/tests/draft2020-12/fooBar.json
  */
 public class TestSourceJson {

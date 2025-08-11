@@ -6,11 +6,11 @@ import std.collection.Map
 
 /**
  * @brief Mappers for schema resolution and reference handling.
- * 
+ *
  * SchemaMappers is a list of SchemaMapper implementations that wraps an internal
  * ArrayList<SchemaMapper> and provides convenience methods for managing schema
  * mapping and reference resolution.
- * 
+ *
  * @see SchemaMapper
  * @see JsonSchemaFactory
  * @see SchemaMappersBuilder

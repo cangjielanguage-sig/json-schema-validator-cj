@@ -4,11 +4,11 @@ import std.collection.Map
 
 /**
  * @brief Builder class for creating SchemaMappers instances.
- * 
+ *
  * SchemaMappersBuilder provides a fluent API for constructing SchemaMappers
  * with various schema mapping configurations including prefix mapping,
  * map-based mapping, and conditional mapping functions.
- * 
+ *
  * @see SchemaMappers
  * @see SchemaMapper
  */

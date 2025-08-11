@@ -124,4 +124,4 @@ public class JsonNodeAnnotationsTest {
         annotations.add(ann2)
         @Assert(annotations.size(), 2)
     }
-} 
+}

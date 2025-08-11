@@ -10,7 +10,6 @@ import std.collection.HashSet
  * It validates that the number of items in an array that match the contains schema is at least the minimum value.
  */
 public class MinContainsValidator <: MinMaxContainsValidator {
-
     public static let newInstanceMinContains: ValidatorFactory = {
         schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => MinContainsValidator(
             ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.MIN_CONTAINS),
@@ -45,6 +44,7 @@ public class MinContainsValidator <: MinMaxContainsValidator {
         parentSchema: ?JsonSchema,
         validationContext: ValidationContext
     ) {
-        super(errorMessageType, validatorKeywordMinContains, schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext)
+        super(errorMessageType, validatorKeywordMinContains, schemaLocation, evaluationPath, schemaNode, parentSchema,
+            validationContext)
     }
-} 
+}

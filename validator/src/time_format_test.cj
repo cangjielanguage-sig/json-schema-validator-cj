@@ -28,7 +28,6 @@ public class TimeFormatTest {
         @Assert(format.matches(executionContext, "12:00:00Z"), true)
         @Assert(format.matches(executionContext, "23:59:59Z"), true)
         @Assert(format.matches(executionContext, "12:30:45Z"), true)
-        
 
         // Time with positive timezone offset
         @Assert(format.matches(executionContext, "00:00:00+01:00"), true)
@@ -48,7 +47,6 @@ public class TimeFormatTest {
         @Assert(format.matches(executionContext, "23:59:59.999Z"), true)
         @Assert(format.matches(executionContext, "12:30:45.456Z"), true)
         @Assert(format.matches(executionContext, "23:20:50.520Z"), true)
-
 
         // Time with milliseconds and timezone offset
         @Assert(format.matches(executionContext, "00:00:00.000+01:00"), true)
@@ -220,14 +218,13 @@ public class TimeFormatTest {
         // Boundary values for seconds
         @Assert(format.matches(executionContext, "12:00:00Z"), true) // Minimum second
         @Assert(format.matches(executionContext, "12:00:59Z"), true) // Maximum second (normal)
-        // @Assert(format.matches(executionContext, "23:59:60Z"), true) // Maximum second (leap second)
 
+        // @Assert(format.matches(executionContext, "23:59:60Z"), true) // Maximum second (leap second)
         // Special leap second case
         // Leap second is not supported by DateTime.parse()
         // @Assert(format.matches(executionContext, "23:59:60Z"), true) // Valid leap second
         // @Assert(format.matches(executionContext, "23:59:60+01:00"), true) // Leap second with offset
         // @Assert(format.matches(executionContext, "23:59:60-05:00"), true) // Leap second with negative offset
-
         // Invalid leap second cases
         @Assert(format.matches(executionContext, "12:00:60Z"), false) // Leap second not at 23:59
         @Assert(format.matches(executionContext, "23:58:60Z"), false) // Leap second not at 23:59
@@ -317,4 +314,4 @@ public class TimeFormatTest {
         @Assert(format.matches(executionContext, "12:00:00Z123"), false) // Z not at end
         @Assert(format.matches(executionContext, "12:00:00.Z"), false) // Z after decimal point
     }
-} 
+}

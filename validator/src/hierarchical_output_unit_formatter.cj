@@ -62,7 +62,8 @@ public class HierarchicalOutputUnitFormatter {
         }
 
         for ((key, annotationValue) in annotations) {
-            if (let Some(evaluationPath) <- key.getEvaluationPath() && let Some(instanceLocation) <- key.getInstanceLocation()) {
+            if (let Some(evaluationPath) <- key.getEvaluationPath() && let Some(instanceLocation) <- key
+                .getInstanceLocation()) {
                 if (let Some(v1) <- index.get(evaluationPath) && let Some(unit) <- v1.get(instanceLocation)) {
                     let instanceLocationStr = instanceLocation.toString()
                     let schemaLocationStr = key.getSchemaLocation()?.toString()
@@ -83,7 +84,8 @@ public class HierarchicalOutputUnitFormatter {
         }
 
         for ((key, droppedAnnotationValue) in droppedAnnotations) {
-            if (let Some(evaluationPath) <- key.getEvaluationPath() && let Some(instanceLocation) <- key.getInstanceLocation()) {
+            if (let Some(evaluationPath) <- key.getEvaluationPath() && let Some(instanceLocation) <- key
+                .getInstanceLocation()) {
                 if (let Some(v1) <- index.get(evaluationPath) && let Some(unit) <- v1.get(instanceLocation)) {
                     let instanceLocationStr = instanceLocation.toString()
                     let schemaLocationStr = key.getSchemaLocation()?.toString()
@@ -107,7 +109,8 @@ public class HierarchicalOutputUnitFormatter {
     }
 
     private static func collectInstanceLocations(key: OutputUnitKey, keys: HashMap<JsonNodePath, HashSet<JsonNodePath>>): Unit {
-        if (let Some(evaluationPath) <- key.getEvaluationPath() && let Some(instanceLocation) <- key.getInstanceLocation()) {
+        if (let Some(evaluationPath) <- key.getEvaluationPath() && let Some(instanceLocation) <- key
+            .getInstanceLocation()) {
             let existing = keys.get(evaluationPath).getOrDefault {=> HashSet<JsonNodePath>()}
             existing.add(instanceLocation)
             keys[evaluationPath] = existing

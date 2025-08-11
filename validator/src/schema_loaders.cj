@@ -6,11 +6,11 @@ import std.collection.Map
 
 /**
  * @brief Loaders for schemas from different sources (strings, files, URIs).
- * 
+ *
  * SchemaLoaders is a list of SchemaLoader implementations that wraps an internal
  * ArrayList<SchemaLoader> and provides convenience methods for managing schema
  * loading from various sources.
- * 
+ *
  * @see SchemaLoader
  * @see JsonSchemaFactory
  * @see SchemaLoadersBuilder

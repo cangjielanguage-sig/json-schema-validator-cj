@@ -13,17 +13,17 @@ public enum WalkFlow {
     CONTINUE
     |
 
-    /**
-        * Skip the current node and continue walking.
-        * This indicates that the current node should be skipped but
-        * walking should continue with subsequent nodes.
-        */
-    SKIP
+        /**
+         * Skip the current node and continue walking.
+         * This indicates that the current node should be skipped but
+         * walking should continue with subsequent nodes.
+         */
+        SKIP
     |
 
-    /**
-        * Terminate the walking process.
-        * This indicates that the walking process should stop immediately.
-        */
-    TERMINATE
+        /**
+         * Terminate the walking process.
+         * This indicates that the walking process should stop immediately.
+         */
+        TERMINATE
 }

@@ -7,11 +7,11 @@ import std.core.ToString
 
 /**
  * @brief Enumeration of JSON Schema versions.
- * 
+ *
  * This enum represents the different versions of JSON Schema specification
  * that are supported by the validator. Each version corresponds to a specific
  * draft of the JSON Schema specification.
- * 
+ *
  * @see JsonSchemaFactory
  * @see SchemaId
  */
@@ -25,7 +25,7 @@ public enum VersionFlag {
 
     /**
      * @brief Gets the schema ID string for this version.
-     * 
+     *
      * @return the schema ID corresponding to this version
      */
     public func getId(): String {
@@ -40,10 +40,10 @@ public enum VersionFlag {
 
     /**
      * @brief Gets the numeric flag value for this version.
-     * 
+     *
      * Returns a bit flag value that can be used for version comparisons
      * and bitwise operations. Each version has a unique bit position.
-     * 
+     *
      * @return the bit flag value for this version
      */
     public func getVersionFlagValue(): Int64 {
@@ -58,7 +58,7 @@ public enum VersionFlag {
 
     /**
      * @brief Creates a VersionFlag from a schema ID string.
-     * 
+     *
      * @param id the schema ID string to convert
      * @return the corresponding VersionFlag, or None if the ID is not recognized
      */

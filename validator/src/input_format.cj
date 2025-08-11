@@ -2,10 +2,10 @@ package jsonschemavalidator
 
 /**
  * @brief Enumeration of input data formats.
- * 
+ *
  * This enum represents the different formats of input data that can be
  * validated by the JSON Schema validator.
- * 
+ *
  * @see JsonSchema
  * @see JsonSchemaFactory
  */

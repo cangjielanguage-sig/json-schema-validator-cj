@@ -48,11 +48,10 @@ public enum AssertionErrorValue <: Hashable & Equatable<AssertionErrorValue> & S
 
     public static func deserialize(dataModel: DataModel): AssertionErrorValue {
         match (dataModel) {
-            case stringModel: DataModelString =>
-                AsString(String.deserialize(stringModel))
+            case stringModel: DataModelString => AsString(String.deserialize(stringModel))
 
-            case validationMessageDataModel: DataModelStruct =>
-                AsValidationMessage(ValidationMessage.deserialize(validationMessageDataModel))
+            case validationMessageDataModel: DataModelStruct => AsValidationMessage(
+                ValidationMessage.deserialize(validationMessageDataModel))
 
             case _ => try {
                 AsList(ArrayList<AssertionErrorValue>.deserialize(dataModel))

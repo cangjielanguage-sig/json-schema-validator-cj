@@ -248,7 +248,8 @@ public class AnyOfValidator <: BaseJsonValidator {
                 var can = true
                 if (let Some(evaluationParentSchema) <- getEvaluationParentSchema()) {
                     for (validator in evaluationParentSchema.getValidators()) {
-                        if (validator.getKeyword() == "unevaluatedProperties" || validator.getKeyword() == "unevaluatedItems") {
+                        if (validator.getKeyword() == "unevaluatedProperties" || validator.getKeyword() ==
+                            "unevaluatedItems") {
                             can = false
                         }
                     }

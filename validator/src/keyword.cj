@@ -28,7 +28,7 @@ public interface Keyword <: Hashable & Equatable<Keyword> & ToString {
     func newValidator(schemaLocation: SchemaLocation, evaluationPath: JsonNodePath, schemaNode: JsonValue,
         parentSchema: ?JsonSchema, validationContext: ValidationContext): ?JsonValidator
 
-    operator func==(other: Keyword): Bool {
+    operator func ==(other: Keyword): Bool {
         return getValue() == other.getValue()
     }
 

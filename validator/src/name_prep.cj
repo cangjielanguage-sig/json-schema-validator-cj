@@ -70,7 +70,7 @@ public class NamePrep {
             0x10FFFD)) {
             return true
         }
-         if (code == 0xFFFD) {
+        if (code == 0xFFFD) {
             return true
         }
         // Check for non-characters

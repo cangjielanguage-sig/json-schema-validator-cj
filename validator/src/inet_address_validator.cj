@@ -6,19 +6,17 @@ import std.convert.RadixConvertible
 import std.regex.Regex
 import std.unicode.UnicodeStringExtension
 
-
 /**
  * @brief Utility class for validating IP addresses (IPv4 and IPv6).
- * 
+ *
  * This class provides methods to validate both IPv4 and IPv6 addresses
  * with comprehensive checking of address formats, ranges, and special cases.
  * It supports zone IDs for IPv6 addresses and handles compressed zero notation.
- * 
+ *
  * @see JsonSchema
  * @see FormatValidator
  */
 public class InetAddressValidator {
-
     static const MAX_BYTE: UInt8 = 128
     static const BASE_16 = 16
     static const IPV4_REGEX = "^(\\d{1,3})\\.(\\d{1,3})\\.(\\d{1,3})\\.(\\d{1,3})$"
@@ -32,29 +30,29 @@ public class InetAddressValidator {
     static let IPV4_VALIDATOR = RegexValidator(IPV4_REGEX)
 
     static let INSTANCE = InetAddressValidator()
-        
+
     /**
      * @brief Gets the singleton instance of InetAddressValidator.
-     * 
+     *
      * @return the singleton instance
      */
-    static public func getInstance(): InetAddressValidator {
+    public static func getInstance(): InetAddressValidator {
         return INSTANCE
     }
-    
+
     /**
      * @brief Validates if the given address is a valid IP address (IPv4 or IPv6).
-     * 
+     *
      * @param inetAddress the address to validate
      * @return true if the address is valid, false otherwise
      */
     public func isValid(inetAddress: Option<String>): Bool {
         return isValidInet4Address(inetAddress) || isValidInet6Address(inetAddress)
     }
-    
+
     /**
      * @brief Validates if the given address is a valid IPv4 address.
-     * 
+     *
      * @param inet4Address the IPv4 address to validate
      * @return true if the address is a valid IPv4 address, false otherwise
      */
@@ -62,15 +60,14 @@ public class InetAddressValidator {
         let matcher = IPV4_VALIDATOR.matchCj(inet4Address)
 
         match (matcher) {
-            case Option<Array<String>>.None =>
-                return false
+            case Option<Array<String>>.None => return false
 
             case Option<Array<String>>.Some(ipSegments: Array<String>) =>
                 for (segment in ipSegments) {
                     if (segment.isBlank() || (segment.size > 1 && segment.startsWith("0"))) {
                         return false
                     }
-                    
+
                     let ipSegement = UInt8.tryParse(segment)
                     if (ipSegement.isNone()) {
                         return false
@@ -90,13 +87,13 @@ public class InetAddressValidator {
             return ArrayList<String>()
         }
 
-        let outputArray = inputArray.slice(0, i+1)
+        let outputArray = inputArray.slice(0, i + 1)
         return ArrayList<String>(outputArray)
     }
-    
+
     /**
      * @brief Validates if the given address is a valid IPv6 address.
-     * 
+     *
      * @param inet6Address the IPv6 address to validate
      * @return true if the address is a valid IPv6 address, false otherwise
      */
@@ -120,11 +117,12 @@ public class InetAddressValidator {
 
                     let bits: Option<UInt8> = UInt8.tryParse(parts[1])
                     match (bits) {
-                        case Option<UInt8>.None =>
-                            return false
+                        case Option<UInt8>.None => return false
 
                         case Option<UInt8>.Some(b: UInt8) =>
-                            if (b > MAX_BYTE) { return false }
+                            if (b > MAX_BYTE) {
+                                return false
+                            }
                     }
                 }
 
@@ -136,7 +134,7 @@ public class InetAddressValidator {
 
                 // The id syntax is implementation independent, but it presumably cannot allow:
                 // whitespace, '/' or '%'
-                
+
                 if (partsWithoutZoneIds.size == 2 && !ID_CHECK_PATTERN.matches(partsWithoutZoneIds[1])) {
                     // invalid id
                     return false
@@ -149,8 +147,8 @@ public class InetAddressValidator {
                     return false
                 }
 
-                if (realAddress.startsWith(":") && !realAddress.startsWith("::") ||
-                        realAddress.endsWith(":") && !realAddress.endsWith("::")) {
+                if (realAddress.startsWith(":") && !realAddress.startsWith("::") || realAddress.endsWith(":") &&
+                    !realAddress.endsWith("::")) {
                     return false
                 }
 
@@ -171,7 +169,7 @@ public class InetAddressValidator {
                 }
 
                 var validOctets = 0
-                
+
                 // cjlint-ignore -start !G.VAR.02
                 var emptyOctets = 0
                 // cjlint-ignore -end !G.VAR.02
@@ -207,8 +205,8 @@ public class InetAddressValidator {
 
                 let validOctetsLessIPV6_MAX_HEX_GROUPS = validOctets <= IPV6_MAX_HEX_GROUPS
                 let validOctetsMoreIPV6_MAX_HEX_GROUPS = (validOctets >= IPV6_MAX_HEX_GROUPS || containsCompressedZeroes)
-                
+
                 return validOctetsLessIPV6_MAX_HEX_GROUPS && validOctetsMoreIPV6_MAX_HEX_GROUPS
         }
     } // cjlint-ignore -end !G.FUN.01
-} 
+}

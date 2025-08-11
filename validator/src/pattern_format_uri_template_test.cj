@@ -7,7 +7,6 @@ import std.collection.forEach
 
 @Test
 public class PatternFormatUriTemplateTest {
-
     private static let URI_TEMPLATE_FORMAT_NAME = "uri-template"
 
     /**
@@ -143,14 +142,12 @@ public class PatternFormatUriTemplateTest {
             @Assert(format.matches(executionContext, "https://example.com/api|invalid|"), false)
             @Assert(format.matches(executionContext, "https://example.com/api/users/{user-id}"), false)
 
-
             // Invalid variable syntax
             @Assert(format.matches(executionContext, "https://example.com/api/{"), false) // Unclosed brace
             @Assert(format.matches(executionContext, "https://example.com/api/}"), false) // Unopened brace
             @Assert(format.matches(executionContext, "https://example.com/api/{}}"), false) // Empty braces
             @Assert(format.matches(executionContext, "https://example.com/api/{,}"), false) // Empty variable name
             @Assert(format.matches(executionContext, "https://example.com/api/{var,}"), false) // Empty variable name
-
 
             // Invalid variable names with special characters
             @Assert(format.matches(executionContext, "https://example.com/api/{var with space}"), false)
@@ -188,7 +185,7 @@ public class PatternFormatUriTemplateTest {
     public func testUriTemplateFormatMetadata(): Unit {
         let uriTemplateFormat = findUriTemplateFormat()
         @Assert(uriTemplateFormat.isSome(), true)
-        
+
         if (let Some(format) <- uriTemplateFormat) {
             // Test format name
             @Assert(format.getName(), URI_TEMPLATE_FORMAT_NAME)
@@ -209,7 +206,7 @@ public class PatternFormatUriTemplateTest {
     public func testUriTemplateOperators(): Unit {
         let uriTemplateFormat = findUriTemplateFormat()
         @Assert(uriTemplateFormat.isSome(), true)
-        
+
         if (let Some(format) <- uriTemplateFormat) {
             let executionContext = ExecutionContext()
 
@@ -256,7 +253,7 @@ public class PatternFormatUriTemplateTest {
     @TestCase
     public func testEdgeCases(): Unit {
         let uriTemplateFormat = findUriTemplateFormat()
-        
+
         if (let Some(format) <- uriTemplateFormat) {
             let executionContext = ExecutionContext()
 
@@ -294,7 +291,7 @@ public class PatternFormatUriTemplateTest {
     @TestCase
     public func testRealWorldExamples(): Unit {
         let uriTemplateFormat = findUriTemplateFormat()
-        
+
         if (let Some(format) <- uriTemplateFormat) {
             let executionContext = ExecutionContext()
 
@@ -321,4 +318,4 @@ public class PatternFormatUriTemplateTest {
             @Assert(format.matches(executionContext, "sms:{phone}?body={message}"), true)
         }
     }
-} 
+}

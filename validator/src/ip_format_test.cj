@@ -7,7 +7,6 @@ import std.collection.forEach
 
 @Test
 public class IPFormatTest {
-
     private static let IPV4_FORMAT_NAME = "ipv4"
 
     /**
@@ -224,7 +223,7 @@ public class IPFormatTest {
     public func testIpv4FormatMetadata(): Unit {
         let ipv4Format = findIpv4Format()
         @Assert(ipv4Format.isSome(), true)
-        
+
         if (let Some(format) <- ipv4Format) {
             // Test format name
             @Assert(format.getName(), IPV4_FORMAT_NAME)
@@ -246,7 +245,7 @@ public class IPFormatTest {
     @TestCase
     public func testEdgeCases(): Unit {
         let ipv4Format = findIpv4Format()
-        
+
         if (let Some(format) <- ipv4Format) {
             let executionContext = ExecutionContext()
 
@@ -297,7 +296,7 @@ public class IPFormatTest {
     @TestCase
     public func testIpv4AddressRanges(): Unit {
         let ipv4Format = findIpv4Format()
-        
+
         if (let Some(format) <- ipv4Format) {
             let executionContext = ExecutionContext()
 
@@ -340,7 +339,7 @@ public class IPFormatTest {
     @TestCase
     public func testInvalidBoundaryConditions(): Unit {
         let ipv4Format = findIpv4Format()
-        
+
         if (let Some(format) <- ipv4Format) {
             let executionContext = ExecutionContext()
 
@@ -366,4 +365,4 @@ public class IPFormatTest {
             @Assert(format.matches(executionContext, "0001.0001.0001.0001"), false)
         }
     }
-} 
+}
