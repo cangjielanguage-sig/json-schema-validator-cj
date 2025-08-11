@@ -3,17 +3,24 @@ package jsonschemavalidator
 import std.collection.Set
 
 /**
- * Formats the validation results.
+ * @brief Formats the validation results.
+ * 
+ * OutputFormat is a generic interface for formatting validation results
+ * into different output types. Implementations can customize execution
+ * context and format validation messages according to specific needs.
  *
  * @param <T> the result type
+ * @see ValidationMessage
+ * @see ExecutionContext
+ * @see ValidationContext
  */
 public interface OutputFormat<T> {
     /**
-     * Customize the execution context before validation.
+     * @brief Customize the execution context before validation.
      *
      * The validation context should only be used for reference as it is shared.
      *
-     * @param executionContext  the execution context
+     * @param executionContext the execution context to customize
      * @param validationContext the validation context for reference
      */
     func customize(_: ExecutionContext, _: ValidationContext): Unit {
@@ -21,14 +28,13 @@ public interface OutputFormat<T> {
     }
 
     /**
-     * Formats the validation results.
+     * @brief Formats the validation results.
      *
-     * @param jsonSchema         the schema
-     * @param validationMessages the validation messages
-     * @param executionContext   the execution context
-     * @param validationContext  the validation context
-     *
-     * @return the result
+     * @param jsonSchema the schema used for validation
+     * @param validationMessages the validation messages from validation
+     * @param executionContext the execution context
+     * @param validationContext the validation context
+     * @return the formatted result of type T
      */
     func format(
         jsonSchema: JsonSchema,
@@ -39,7 +45,13 @@ public interface OutputFormat<T> {
 }
 
 /**
- * The Default output format.
+ * @brief The Default output format.
+ * 
+ * DefaultOutputFormat returns validation messages as-is without any
+ * transformation. It disables annotation collection for performance.
+ * 
+ * @see OutputFormat
+ * @see ValidationMessage
  */
 public class DefaultOutputFormat <: OutputFormat<Set<ValidationMessage>> {
     public override func customize(executionContext: ExecutionContext, _: ValidationContext): Unit {
@@ -57,7 +69,13 @@ public class DefaultOutputFormat <: OutputFormat<Set<ValidationMessage>> {
 }
 
 /**
- * The Boolean output format.
+ * @brief The Boolean output format.
+ * 
+ * BooleanOutputFormat returns a boolean indicating whether validation
+ * passed (true) or failed (false). It enables fail-fast mode and
+ * disables annotation collection for optimal performance.
+ * 
+ * @see OutputFormat
  */
 public class BooleanOutputFormat <: OutputFormat<Bool> {
     public override func customize(executionContext: ExecutionContext, _: ValidationContext): Unit {
@@ -75,9 +93,6 @@ public class BooleanOutputFormat <: OutputFormat<Bool> {
     }
 }
 
-/**
- * The Flag output format.
- */
 public class FlagOutputFormat <: OutputFormat<OutputFlag> {
     public override func customize(executionContext: ExecutionContext, _: ValidationContext): Unit {
         executionContext.getExecutionConfig().setAnnotationCollectionEnabled(false)
@@ -95,19 +110,29 @@ public class FlagOutputFormat <: OutputFormat<OutputFlag> {
 }
 
 /**
- * The List output format.
+ * @brief The List output format.
+ * 
+ * ListOutputFormat formats validation results as a list-based OutputUnit.
+ * It uses an assertion mapper to transform validation messages into
+ * assertion error values.
+ * 
+ * @see OutputFormat
+ * @see OutputUnit
+ * @see AssertionErrorValue
  */
 public class ListOutputFormat <: OutputFormat<OutputUnit> {
     private let assertionMapper: (ValidationMessage) -> AssertionErrorValue
 
+    /**
+     * @brief Creates a ListOutputFormat with default assertion mapper.
+     */
     public init() {
         assertionMapper = {validationMessage => OutputUnitData.formatAssertion(validationMessage)}
     }
 
     /**
-     * Constructor.
-     *
-     * @param assertionMapper to map the assertion
+     * @brief Creates a ListOutputFormat with custom assertion mapper.
+     * @param assertionMapper function to map validation messages to assertion error values
      */
     public init(assertionMapper: (ValidationMessage) -> AssertionErrorValue) {
         this.assertionMapper = assertionMapper
@@ -133,19 +158,29 @@ public class ListOutputFormat <: OutputFormat<OutputUnit> {
 }
 
 /**
- * The Hierarchical output format.
+ * @brief The Hierarchical output format.
+ * 
+ * HierarchicalOutputFormat formats validation results as a hierarchical
+ * OutputUnit structure. It uses an assertion mapper to transform validation
+ * messages and organizes them in a tree-like structure.
+ * 
+ * @see OutputFormat
+ * @see OutputUnit
+ * @see AssertionErrorValue
  */
 public class HierarchicalOutputFormat <: OutputFormat<OutputUnit> {
     private let assertionMapper: (ValidationMessage) -> AssertionErrorValue
 
+    /**
+     * @brief Creates a HierarchicalOutputFormat with default assertion mapper.
+     */
     public init() {
         assertionMapper = {validationMessage => OutputUnitData.formatAssertion(validationMessage)}
     }
 
     /**
-     * Constructor.
-     *
-     * @param assertionMapper to map the assertion
+     * @brief Creates a HierarchicalOutputFormat with custom assertion mapper.
+     * @param assertionMapper function to map validation messages to assertion error values
      */
     public init(assertionMapper: (ValidationMessage) -> AssertionErrorValue) {
         this.assertionMapper = assertionMapper
@@ -172,9 +207,16 @@ public class HierarchicalOutputFormat <: OutputFormat<OutputUnit> {
 }
 
 /**
- * The Result output format.
+ * @brief The Result output format.
  *
- * This is currently not exposed to consumers.
+ * ResultOutputFormat wraps validation messages and execution context
+ * into a ValidationResult object. This format is currently not exposed
+ * to consumers and is used internally.
+ * 
+ * @see OutputFormat
+ * @see ValidationResult
+ * @see ValidationMessage
+ * @see ExecutionContext
  */
 public class ResultOutputFormat <: OutputFormat<ValidationResult> {
     public override func customize(_: ExecutionContext, _: ValidationContext): Unit {
@@ -192,37 +234,55 @@ public class ResultOutputFormat <: OutputFormat<ValidationResult> {
 }
 
 /**
- * Static instances of output formats
+ * @brief Formats for validation output.
+ * 
+ * This class provides static instances of different output formats for validation
+ * results including default, boolean, list, hierarchical, and result formats.
+ * 
+ * @see OutputFormat
+ * @see ValidationMessage
+ * @see JsonSchema
  */
 public class OutputFormats {
     /**
-     * The Default output format.
+     * @brief The Default output format instance.
+     * 
+     * Returns validation messages as-is without transformation.
      */
     public static let DEFAULT: DefaultOutputFormat = DefaultOutputFormat()
 
     /**
-     * The Boolean output format.
+     * @brief The Boolean output format instance.
+     * 
+     * Returns true if validation passed, false if validation failed.
      */
     public static let BOOLEAN: BooleanOutputFormat = BooleanOutputFormat()
 
     /**
-     * The Flag output format.
+     * @brief The Flag output format instance.
+     * 
+     * Formats validation results as a list-based OutputUnit structure.
      */
     public static let FLAG: FlagOutputFormat = FlagOutputFormat()
 
     /**
-     * The List output format.
+     * @brief The List output format instance.
+     * 
+     * Formats validation results as a list-based OutputUnit structure.
      */
     public static let LIST: ListOutputFormat = ListOutputFormat()
 
     /**
-     * The Hierarchical output format.
+     * @brief The Hierarchical output format instance.
+     * 
+     * Formats validation results as a hierarchical OutputUnit structure.
      */
     public static let HIERARCHICAL: HierarchicalOutputFormat = HierarchicalOutputFormat()
 
     /**
-     * The Result output format.
+     * @brief The Result output format instance.
      *
+     * Wraps validation messages and execution context into ValidationResult.
      * This is currently not exposed to consumers.
      */
     public static let RESULT: ResultOutputFormat = ResultOutputFormat()

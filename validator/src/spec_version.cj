@@ -1,51 +1,15 @@
 package jsonschemavalidator
 
-import std.deriving.Derive
-import std.core.Hashable
-import std.core.Comparable
-import std.core.ToString
-
-@Derive[Hashable, Comparable, ToString]
-public enum VersionFlag {
-        | V4
-        | V6
-        | V7
-        | V201909
-        | V202012
-
-
-        public func getId(): String {
-            return match (this) {
-                case V4 => SchemaId.V4
-                case V6 => SchemaId.V6
-                case V7 => SchemaId.V7
-                case V201909 => SchemaId.V201909
-                case V202012 => SchemaId.V202012
-            }
-        }
-
-        public func getVersionFlagValue(): Int64 {
-            return match (this) {
-                case V4 => 1 << 0
-                case V6 => 1 << 1
-                case V7 => 1 << 2
-                case V201909 => 1 << 3
-                case V202012 => 1 << 4
-            }
-        }
-
-        public static func fromId(id: String): Option<VersionFlag> {
-            return match {
-                case id == SchemaId.V4 => Option<VersionFlag>.Some(VersionFlag.V4)
-                case id == SchemaId.V6 => Option<VersionFlag>.Some(VersionFlag.V6)
-                case id == SchemaId.V7 => Option<VersionFlag>.Some(VersionFlag.V7)
-                case id == SchemaId.V201909 => Option<VersionFlag>.Some(VersionFlag.V201909)
-                case id == SchemaId.V202012 => Option<VersionFlag>.Some(VersionFlag.V202012)
-                case _ => Option.None
-            }
-        }
-    }
-
+/**
+ * @brief Utility class providing static constants for JSON Schema versions.
+ * 
+ * This class provides convenient access to predefined VersionFlag constants
+ * for all supported JSON Schema specification versions. It serves as a
+ * convenient alternative to using VersionFlag enum values directly.
+ * 
+ * @see VersionFlag
+ * @see JsonSchemaFactory
+ */
 class SpecVersion {
     static public let V4: VersionFlag = VersionFlag.V4
     static public let V6: VersionFlag = VersionFlag.V6

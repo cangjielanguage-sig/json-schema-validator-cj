@@ -6,7 +6,16 @@ import std.collection.List
 
 // cjlint-ignore -start !G.ITF.04 - G.ITF.04: The type of parameter '...' is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
 /**
- * Configuration class for JSON Schema validators.
+ * @brief Configuration for schema validators.
+ * 
+ * This class provides comprehensive configuration options for JSON Schema validators
+ * including validation behavior, format assertions, walk listeners, and various
+ * validation strategies.
+ * 
+ * @see JsonSchema
+ * @see JsonSchemaFactory
+ * @see ExecutionConfig
+ * @see SchemaValidatorsConfigBuilder
  */
 public class SchemaValidatorsConfig {
     public static const ALL_KEYWORD: String = "jsonschemavalidator.AllKeywordWalkListener"
@@ -54,6 +63,37 @@ public class SchemaValidatorsConfig {
     private let itemWalkListeners: ArrayList<JsonSchemaWalkListener>
 
     // cjlint-ignore -start !G.FUN.01 - The function 'init' is recommended to have no more than 50 lines of code.
+    /**
+     * @brief Creates a new SchemaValidatorsConfig with the specified configuration options.
+     * @param errorMessageKeyword the error message keyword to use, or None to disable
+     * @param messageSource the message source for validation messages
+     * @param strictness map of keyword strictness settings
+     * @param pathType the path type for validation paths
+     * @param failFast true to stop validation on first error, false to collect all errors
+     * @param formatAssertionsEnabled true to enable format assertions, false to disable
+     * @param nullableKeywordEnabled true to enable nullable keyword, false to disable
+     * @param itemWalkListeners list of walk listeners for array items
+     * @param propertyWalkListeners list of walk listeners for object properties
+     * @param keywordWalkListenersMap map of keyword to walk listeners
+     * @param losslessNarrowing true to enable lossless narrowing, false to disable
+     * @param typeLoose true to enable loose type validation, false for strict
+     * @param openApi3DiscriminatorFailFast true to enable fail-fast for discriminator validation
+     * @param openApi3DiscriminatorLookupFailFast true to enable fail-fast for discriminator lookup
+     * @param openApi3DiscriminatorLookupFailFastStrict true to enable strict fail-fast for discriminator lookup
+     * @param openApi3DiscriminatorLookupFailFastStrictStrict true to enable double-strict fail-fast for discriminator lookup
+     * @param openApi3DiscriminatorLookupFailFastStrictStrictStrict true to enable triple-strict fail-fast for discriminator lookup
+     * @param preloadJsonSchemas true to preload schemas, false to load on demand
+     * @param preloadJsonSchemaRefMaxNestingDepth the maximum nesting depth for preloading references
+     * @param readOnly true to enable read-only validation, false to disable
+     * @param writeOnly true to enable write-only validation, false to disable
+     * @param crossDraftValidation true to enable cross-draft validation, false to disable
+     * @param discriminatorKeywordEnabled true to enable discriminator keyword, false to disable
+     * @param cacheRefs true to enable reference caching, false to disable
+     * @param executionConfig the execution configuration to use
+     * @param walkListeners map of keyword to walk listener lists
+     * @param schemaIdValidator the schema ID validator to use, or None to disable
+     * @param applyDefaultsStrategy the strategy for applying default values
+     */
     public init(
         errorMessageKeyword: ?String,
         messageSource: MessageSource,
@@ -118,62 +158,125 @@ public class SchemaValidatorsConfig {
     }
     // cjlint-ignore -end !G.FUN.01
 
+    /**
+     * @brief Gets the array item walk listeners.
+     * @return the list of walk listeners for array items
+     */
     public func getArrayItemWalkListeners(): List<JsonSchemaWalkListener> {
         itemWalkListeners
     }
 
+    /**
+     * @brief Gets the item walk listener runner.
+     * @return the walk listener runner for items
+     */
     public func getItemWalkListenerRunner(): WalkListenerRunner {
         itemWalkListenerRunner
     }
 
+    /**
+     * @brief Checks if nullable keyword is enabled.
+     * @return true if nullable keyword is enabled, false otherwise
+     */
     public func isNullableKeywordEnabled(): Bool {
         nullableKeywordEnabled
     }
 
+    /**
+     * @brief Checks if lossless narrowing is enabled.
+     * @return true if lossless narrowing is enabled, false otherwise
+     */
     public func isLosslessNarrowing(): Bool {
         losslessNarrowing
     }
 
+    /**
+     * @brief Checks if loose type validation is enabled.
+     * @return true if loose type validation is enabled, false otherwise
+     */
     public func isTypeLoose(): Bool {
         typeLoose
     }
 
+    /**
+     * @brief Gets the error message keyword.
+     * @return the error message keyword, or None if disabled
+     */
     public func getErrorMessageKeyword(): ?String {
         errorMessageKeyword
     }
 
+    /**
+     * @brief Gets the message source for validation messages.
+     * @return the message source
+     */
     public func getMessageSource(): MessageSource {
         messageSource
     }
 
+    /**
+     * @brief Checks if a keyword has strict validation enabled with default value true.
+     * @param keyword the keyword to check
+     * @return true if the keyword is configured for strict validation, default true if not configured
+     */
     public func isStrict(keyword: String): Bool {
         isStrict(keyword, true)
     }
 
+    /**
+     * @brief Checks if a keyword has strict validation enabled with a custom default value.
+     * @param keyword the keyword to check
+     * @param defaultValue the default value to return if the keyword is not configured
+     * @return true if the keyword is configured for strict validation, defaultValue if not configured
+     */
     public func isStrict(keyword: String, defaultValue: Bool): Bool {
         strictness.get(keyword).getOrDefault {defaultValue}
     }
 
+    /**
+     * @brief Checks if format assertions are enabled.
+     * @return true if format assertions are enabled, false otherwise
+     */
     public func isFormatAssertionsEnabled(): Bool {
         formatAssertionsEnabled
     }
 
+    /**
+     * @brief Gets the path type for validation paths.
+     * @return the path type
+     */
     public func getPathType(): PathType {
         pathType
     }
 
+    /**
+     * @brief Checks if fail-fast behavior is enabled.
+     * @return true if validation stops on first error, false if all errors are collected
+     */
     public func isFailFast(): Bool {
         failFast
     }
 
+    /**
+     * @brief Gets whether format assertions are enabled.
+     * @return true if format assertions are enabled, false otherwise
+     */
     public func getFormatAssertionsEnabled(): Bool {
         formatAssertionsEnabled
     }
 
+    /**
+     * @brief Checks if OpenAPI 3 discriminator fail-fast is enabled.
+     * @return true if discriminator fail-fast is enabled, false otherwise
+     */
     public func isOpenApi3DiscriminatorFailFast(): Bool {
         openApi3DiscriminatorFailFast
     }
 
+    /**
+     * @brief Checks if OpenAPI 3 discriminator lookup fail-fast is enabled.
+     * @return true if discriminator lookup fail-fast is enabled, false otherwise
+     */
     public func isOpenApi3DiscriminatorLookupFailFast(): Bool {
         openApi3DiscriminatorLookupFailFast
     }
@@ -259,6 +362,11 @@ public class SchemaValidatorsConfig {
         return strictness
     }
 
+    /**
+     * @brief Compares this SchemaValidatorsConfig with another for equality.
+     * @param other the other SchemaValidatorsConfig to compare with
+     * @return true if all configuration options are equal, false otherwise
+     */
     public operator func ==(other: SchemaValidatorsConfig): Bool {
         this.errorMessageKeyword == other.errorMessageKeyword && this.strictness == other.strictness && this.pathType == other
             .pathType && this.failFast == other.failFast && this.formatAssertionsEnabled == other
@@ -277,17 +385,25 @@ public class SchemaValidatorsConfig {
             .discriminatorKeywordEnabled && this.cacheRefs == other.cacheRefs
     }
 
+    /**
+     * @brief Compares this SchemaValidatorsConfig with another for inequality.
+     * @param other the other SchemaValidatorsConfig to compare with
+     * @return true if any configuration option differs, false if all are equal
+     */
     public operator func !=(other: SchemaValidatorsConfig): Bool {
         !(this == other)
     }
 
+    /**
+     * @brief Creates a new SchemaValidatorsConfigBuilder with default settings.
+     * @return a new SchemaValidatorsConfigBuilder instance
+     */
     public static func builder(): SchemaValidatorsConfigBuilder {
         SchemaValidatorsConfigBuilder()
     }
 
     /**
-     * Creates a new builder with all values from an existing configuration.
-     *
+     * @brief Creates a new builder with all values from an existing configuration.
      * @param config the existing configuration to copy values from
      * @return a new builder with all values from the existing configuration
      */
@@ -326,247 +442,6 @@ public class SchemaValidatorsConfig {
         }
 
         return builder
-    }
-}
-
-/**
- * Builder class for creating SchemaValidatorsConfig instances with fluent API.
- */
-public class SchemaValidatorsConfigBuilder {
-    private var errorMessageKeywordField: ?String = "message"
-    private var messageSourceField: MessageSource = DefaultMessageSource.getInstance()
-    private var strictnessField: HashMap<String, Bool> = HashMap<String, Bool>()
-    private var pathTypeField: PathType = PathType.JSON_POINTER
-    private var failFastField: Bool = false
-    private var formatAssertionsEnabledField: Bool = true
-    private var nullableKeywordEnabledField: Bool = true
-    private var itemWalkListenersField: ArrayList<JsonSchemaWalkListener> = ArrayList<JsonSchemaWalkListener>()
-    private var propertyWalkListenersField: ArrayList<JsonSchemaWalkListener> = ArrayList<JsonSchemaWalkListener>()
-    private var keywordWalkListenersMapField: HashMap<String, List<JsonSchemaWalkListener>> = HashMap<String, List<JsonSchemaWalkListener>>()
-    private var losslessNarrowingField: Bool = false
-    private var typeLooseField: Bool = false
-    private var openApi3DiscriminatorFailFastField: Bool = SchemaValidatorsConfig
-        .DEFAULT_OPENAPI3_DISCRIMINATOR_FAIL_FAST
-    private var openApi3DiscriminatorLookupFailFastField: Bool = SchemaValidatorsConfig
-        .DEFAULT_OPENAPI3_DISCRIMINATOR_LOOKUP_FAIL_FAST
-    private var openApi3DiscriminatorLookupFailFastStrictField: Bool = SchemaValidatorsConfig
-        .DEFAULT_OPENAPI3_DISCRIMINATOR_LOOKUP_FAIL_FAST_STRICT
-    private var openApi3DiscriminatorLookupFailFastStrictStrictField: Bool = SchemaValidatorsConfig
-        .DEFAULT_OPENAPI3_DISCRIMINATOR_LOOKUP_FAIL_FAST_STRICT_STRICT
-    private var openApi3DiscriminatorLookupFailFastStrictStrictStrictField: Bool = SchemaValidatorsConfig
-        .DEFAULT_OPENAPI3_DISCRIMINATOR_LOOKUP_FAIL_FAST_STRICT_STRICT_STRICT
-    private var preloadJsonSchemasField: Bool = true
-    private var preloadJsonSchemaRefMaxNestingDepthField: Int64 = SchemaValidatorsConfig
-        .DEFAULT_PRELOAD_JSON_SCHEMA_REF_MAX_NESTING_DEPTH
-    private var readOnlyField: Bool = false
-    private var writeOnlyField: Bool = false
-    private var crossDraftValidationField: Bool = false
-    private var discriminatorKeywordEnabledField: Bool = false
-    private var cacheRefsField: Bool = true
-    private var executionConfigField: ExecutionConfig = ExecutionConfig()
-    private var walkListenersField: HashMap<String, ArrayList<JsonSchemaWalkListener>> = HashMap<String, ArrayList<JsonSchemaWalkListener>>()
-    private var schemaIdValidatorField: ?JsonSchemaIdValidator = Option.None
-    private var applyDefaultsStrategyField: ApplyDefaultsStrategy = ApplyDefaultsStrategy.EMPTY_APPLY_DEFAULTS_STRATEGY
-    private var propertyWalkListenerRunnerField: WalkListenerRunner = DefaultPropertyWalkListenerRunner(
-        ArrayList<JsonSchemaWalkListener>())
-    private var keywordWalkListenerRunnerField: WalkListenerRunner = DefaultKeywordWalkListenerRunner(
-        HashMap<String, List<JsonSchemaWalkListener>>())
-
-    public func errorMessageKeyword(keyword: ?String): SchemaValidatorsConfigBuilder {
-        this.errorMessageKeywordField = keyword
-        return this
-    }
-
-    public func messageSource(source: MessageSource): SchemaValidatorsConfigBuilder {
-        this.messageSourceField = source
-        return this
-    }
-
-    public func strict(keyword: String, strict: Bool): SchemaValidatorsConfigBuilder {
-        this.strictnessField.add(keyword, strict)
-        return this
-    }
-
-    public func pathType(pathType: PathType): SchemaValidatorsConfigBuilder {
-        this.pathTypeField = pathType
-        return this
-    }
-
-    public func failFast(failFast: Bool): SchemaValidatorsConfigBuilder {
-        this.failFastField = failFast
-        return this
-    }
-
-    public func formatAssertionsEnabled(enabled: Bool): SchemaValidatorsConfigBuilder {
-        this.formatAssertionsEnabledField = enabled
-        return this
-    }
-
-    public func nullableKeywordEnabled(nullableKeywordEnabled: Bool): SchemaValidatorsConfigBuilder {
-        this.nullableKeywordEnabledField = nullableKeywordEnabled
-        return this
-    }
-
-    public func losslessNarrowing(losslessNarrowing: Bool): SchemaValidatorsConfigBuilder {
-        this.losslessNarrowingField = losslessNarrowing
-        return this
-    }
-
-    public func typeLoose(typeLoose: Bool): SchemaValidatorsConfigBuilder {
-        this.typeLooseField = typeLoose
-        return this
-    }
-
-    public func openApi3DiscriminatorFailFast(failFast: Bool): SchemaValidatorsConfigBuilder {
-        this.openApi3DiscriminatorFailFastField = failFast
-        return this
-    }
-
-    public func openApi3DiscriminatorLookupFailFast(failFast: Bool): SchemaValidatorsConfigBuilder {
-        this.openApi3DiscriminatorLookupFailFastField = failFast
-        return this
-    }
-
-    public func openApi3DiscriminatorLookupFailFastStrict(failFast: Bool): SchemaValidatorsConfigBuilder {
-        this.openApi3DiscriminatorLookupFailFastStrictField = failFast
-        return this
-    }
-
-    public func openApi3DiscriminatorLookupFailFastStrictStrict(failFast: Bool): SchemaValidatorsConfigBuilder {
-        this.openApi3DiscriminatorLookupFailFastStrictStrictField = failFast
-        return this
-    }
-
-    public func openApi3DiscriminatorLookupFailFastStrictStrictStrict(failFast: Bool): SchemaValidatorsConfigBuilder {
-        this.openApi3DiscriminatorLookupFailFastStrictStrictStrictField = failFast
-        return this
-    }
-
-    public func preloadJsonSchemas(preload: Bool): SchemaValidatorsConfigBuilder {
-        this.preloadJsonSchemasField = preload
-        return this
-    }
-
-    public func preloadJsonSchemaRefMaxNestingDepth(depth: Int64): SchemaValidatorsConfigBuilder {
-        this.preloadJsonSchemaRefMaxNestingDepthField = depth
-        return this
-    }
-
-    public func readOnly(readOnly: Bool): SchemaValidatorsConfigBuilder {
-        this.readOnlyField = readOnly
-        return this
-    }
-
-    public func writeOnly(writeOnly: Bool): SchemaValidatorsConfigBuilder {
-        this.writeOnlyField = writeOnly
-        return this
-    }
-
-    public func crossDraftValidation(crossDraft: Bool): SchemaValidatorsConfigBuilder {
-        this.crossDraftValidationField = crossDraft
-        return this
-    }
-
-    public func discriminatorKeywordEnabled(enabled: Bool): SchemaValidatorsConfigBuilder {
-        this.discriminatorKeywordEnabledField = enabled
-        return this
-    }
-
-    public func cacheRefs(cacheRefs: Bool): SchemaValidatorsConfigBuilder {
-        this.cacheRefsField = cacheRefs
-        return this
-    }
-
-    public func executionConfig(config: ExecutionConfig): SchemaValidatorsConfigBuilder {
-        this.executionConfigField = config
-        return this
-    }
-
-    public func walkListener(keyword: String, listener: JsonSchemaWalkListener): SchemaValidatorsConfigBuilder {
-        let listeners = this.walkListenersField.get(keyword).getOrDefault {ArrayList<JsonSchemaWalkListener>()}
-        listeners.add(listener)
-        this.walkListenersField.add(keyword, listeners)
-        return this
-    }
-
-    public func schemaIdValidator(validator: ?JsonSchemaIdValidator): SchemaValidatorsConfigBuilder {
-        this.schemaIdValidatorField = validator
-        return this
-    }
-
-    public func applyDefaultsStrategy(strategy: ApplyDefaultsStrategy): SchemaValidatorsConfigBuilder {
-        this.applyDefaultsStrategyField = strategy
-        return this
-    }
-
-    public func propertyWalkListenerRunner(runner: WalkListenerRunner): SchemaValidatorsConfigBuilder {
-        this.propertyWalkListenerRunnerField = runner
-        return this
-    }
-
-    public func keywordWalkListenerRunner(runner: WalkListenerRunner): SchemaValidatorsConfigBuilder {
-        this.keywordWalkListenerRunnerField = runner
-        return this
-    }
-
-    public func itemWalkListener(listener: JsonSchemaWalkListener): SchemaValidatorsConfigBuilder {
-        itemWalkListenersField.add(listener)
-        this
-    }
-
-    public func propertyWalkListener(listener: JsonSchemaWalkListener): SchemaValidatorsConfigBuilder {
-        propertyWalkListenersField.add(listener)
-        this
-    }
-
-    public func keywordWalkListener(keywordWalkListenersMap: HashMap<String, List<JsonSchemaWalkListener>>): SchemaValidatorsConfigBuilder {
-        keywordWalkListenersMapField = keywordWalkListenersMap
-        this
-    }
-
-    public func keywordWalkListener(listener: JsonSchemaWalkListener): SchemaValidatorsConfigBuilder {
-        keywordWalkListener(SchemaValidatorsConfig.ALL_KEYWORD, listener)
-        this
-    }
-
-    public func keywordWalkListener(keyword: String, listener: JsonSchemaWalkListener): SchemaValidatorsConfigBuilder {
-        let listeners = keywordWalkListenersMapField.get(keyword).getOrDefault {ArrayList<JsonSchemaWalkListener>()}
-        listeners.add(listener)
-        keywordWalkListenersMapField.add(keyword, listeners)
-        this
-    }
-
-    public func build(): SchemaValidatorsConfig {
-        return SchemaValidatorsConfig(
-            errorMessageKeywordField,
-            messageSourceField,
-            strictnessField,
-            pathTypeField,
-            failFastField,
-            formatAssertionsEnabledField,
-            nullableKeywordEnabledField,
-            itemWalkListenersField,
-            propertyWalkListenersField,
-            keywordWalkListenersMapField,
-            losslessNarrowingField,
-            typeLooseField,
-            openApi3DiscriminatorFailFastField,
-            openApi3DiscriminatorLookupFailFastField,
-            openApi3DiscriminatorLookupFailFastStrictField,
-            openApi3DiscriminatorLookupFailFastStrictStrictField,
-            openApi3DiscriminatorLookupFailFastStrictStrictStrictField,
-            preloadJsonSchemasField,
-            preloadJsonSchemaRefMaxNestingDepthField,
-            readOnlyField,
-            writeOnlyField,
-            crossDraftValidationField,
-            discriminatorKeywordEnabledField,
-            cacheRefsField,
-            executionConfigField,
-            walkListenersField,
-            schemaIdValidatorField,
-            applyDefaultsStrategyField
-        )
     }
 }
 // cjlint-ignore -end !G.ITF.04

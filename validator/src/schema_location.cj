@@ -1,10 +1,16 @@
 package jsonschemavalidator
 
 /**
+ * @brief Represents the location/URI of a schema.
+ * 
  * The schema location is the canonical IRI of the schema object plus a JSON
  * Pointer fragment indicating the subschema that produced a result. In contrast
  * with the evaluation path, the schema location MUST NOT include by-reference
  * applicators such as $ref or $dynamicRef.
+ * 
+ * @see JsonSchema
+ * @see AbsoluteIri
+ * @see JsonNodePath
  */
 public class SchemaLocation <: Hashable & Equatable<SchemaLocation> & ToString {
     private let absoluteIri: AbsoluteIri
@@ -17,34 +23,43 @@ public class SchemaLocation <: Hashable & Equatable<SchemaLocation> & ToString {
      */
     public static let DOCUMENT: SchemaLocation = SchemaLocation(AbsoluteIri.of(String.empty), JsonNodePath.NULL_POINTER_ROOT)
 
+    /**
+     * @brief Creates a new SchemaLocation with the given absolute IRI and JSON pointer.
+     * @param absoluteIri the absolute IRI for the schema location
+     * @param jsonPointer the JSON pointer fragment
+     */
     public init(absoluteIri: AbsoluteIri, jsonPointer: JsonNodePath) {
         this.absoluteIri = absoluteIri
         this.jsonPointer = jsonPointer
     }
 
     /**
-     * Returns the canonical IRI (without fragment).
+     * @brief Returns the canonical IRI (without fragment).
+     * @return the absolute IRI of this schema location
      */
     public func getAbsoluteIri(): AbsoluteIri {
         return this.absoluteIri
     }
 
     /**
-     * Returns the JSON Pointer fragment.
+     * @brief Returns the JSON Pointer fragment.
+     * @return the JSON pointer fragment of this schema location
      */
     public func getJsonPointer(): JsonNodePath {
         return this.jsonPointer
     }
 
     /**
-     * Returns the fragment as a string (without leading '#').
+     * @brief Returns the fragment as a string (without leading '#').
+     * @return the fragment string representation
      */
     public func getFragment(): String {
         return this.jsonPointer.toString()
     }
 
     /**
-     * Returns the full schema location as an IRI with fragment.
+     * @brief Returns the full schema location as an IRI with fragment.
+     * @return the complete schema location as a string
      */
     public func toString(): String {
         if (let Some(cached) <- this.toStringValueCache) {
@@ -64,29 +79,46 @@ public class SchemaLocation <: Hashable & Equatable<SchemaLocation> & ToString {
     }
 
     /**
-     * Returns a new SchemaLocation with the given segment appended to the pointer.
+     * @brief Returns a new SchemaLocation with the given segment appended to the pointer.
+     * @param segment the string segment to append to the JSON pointer
+     * @return a new SchemaLocation with the appended segment
      */
     public func append(segment: String): SchemaLocation {
         return SchemaLocation(this.absoluteIri, this.jsonPointer.append(segment))
     }
 
+    /**
+     * @brief Returns a new SchemaLocation with the given index appended to the pointer.
+     * @param index the array index to append to the JSON pointer
+     * @return a new SchemaLocation with the appended index
+     */
     public func append(index: Int64): SchemaLocation {
         return SchemaLocation(this.absoluteIri, this.jsonPointer.append(index))
     }
 
     /**
-     * Returns the parent SchemaLocation (removes last segment from pointer).
+     * @brief Returns the parent SchemaLocation (removes last segment from pointer).
+     * @return a new SchemaLocation representing the parent location
      */
     public func parent(): SchemaLocation {
         return SchemaLocation(this.absoluteIri, this.jsonPointer.parent())
     }
 
+    /**
+     * @brief Compares this SchemaLocation with another for equality.
+     * @param other the other SchemaLocation to compare with
+     * @return true if both absolute IRI and JSON pointer are equal, false otherwise
+     */
     public operator func ==(other: SchemaLocation): Bool {
         // cjlint-ignore -start !G.EXP.03
         return this.absoluteIri == other.absoluteIri && this.jsonPointer == other.jsonPointer
         // cjlint-ignore -end !G.EXP.03
     }
 
+    /**
+     * @brief Computes the hash code for this SchemaLocation.
+     * @return the hash code based on absolute IRI and JSON pointer
+     */
     public func hashCode(): Int64 {
         var hasher = DefaultHasher()
         hasher.write(this.absoluteIri.toString())
@@ -95,7 +127,10 @@ public class SchemaLocation <: Hashable & Equatable<SchemaLocation> & ToString {
     }
 
     /**
-     * Returns a new SchemaLocation from an IRI string and a JSON Pointer string.
+     * @brief Returns a new SchemaLocation from an IRI string and a JSON Pointer string.
+     * @param iri the IRI string for the schema location
+     * @param pointer the JSON pointer string
+     * @return a new SchemaLocation instance
      */
     public static func of(iri: String, pointer: String): SchemaLocation {
         return SchemaLocation(AbsoluteIri.of(iri), JsonNodePath.fromString(pointer, PathType.JSON_POINTER))
@@ -103,7 +138,9 @@ public class SchemaLocation <: Hashable & Equatable<SchemaLocation> & ToString {
 
     // cjlint-ignore -start !G.OTH.03
     /**
-     * Returns a new SchemaLocation from a single string containing both IRI and fragment (e.g., 'http://example.com/schema#/foo/bar').
+     * @brief Returns a new SchemaLocation from a single string containing both IRI and fragment.
+     * @param iriWithFragment the complete IRI string with fragment (e.g., 'http://example.com/schema#/foo/bar')
+     * @return a new SchemaLocation instance parsed from the input string
      */
     // cjlint-ignore -end !G.OTH.03
     public static func of(iriWithFragment: String): SchemaLocation {
@@ -118,7 +155,8 @@ public class SchemaLocation <: Hashable & Equatable<SchemaLocation> & ToString {
     }
 
     /**
-     * Resolves a reference string (IRI and/or fragment) against this SchemaLocation.
+     * @brief Resolves a reference string (IRI and/or fragment) against this SchemaLocation.
+     * 
      * If the reference contains a '#', splits into IRI and fragment.
      * If the IRI is relative, resolves it against the current absolute IRI.
      * If the fragment is missing, uses the current fragment.
@@ -148,11 +186,11 @@ public class SchemaLocation <: Hashable & Equatable<SchemaLocation> & ToString {
     }
 
     /**
-     * Resolves against a absolute IRI reference or fragment.
+     * @brief Resolves against a absolute IRI reference or fragment.
      *
-     * @param schemaLocation                 the parent
+     * @param schemaLocation the location to resolve against
      * @param absoluteIriReferenceOrFragment to resolve
-     * @return the resolved schema location
+     * @return the resolved schema location as a string
      */
     public static func resolveStatic(schemaLocation: SchemaLocation, absoluteIriReferenceOrFragment: String): String {
         if ("#" == absoluteIriReferenceOrFragment) {

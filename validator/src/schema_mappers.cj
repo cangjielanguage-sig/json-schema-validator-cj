@@ -5,46 +5,65 @@ import std.collection.List
 import std.collection.Map
 
 /**
- * SchemaMappers is a list of SchemaMapper implementations.
- * It wraps an internal ArrayList<SchemaMapper> and provides convenience methods.
+ * @brief Mappers for schema resolution and reference handling.
+ * 
+ * SchemaMappers is a list of SchemaMapper implementations that wraps an internal
+ * ArrayList<SchemaMapper> and provides convenience methods for managing schema
+ * mapping and reference resolution.
+ * 
+ * @see SchemaMapper
+ * @see JsonSchemaFactory
+ * @see SchemaMappersBuilder
  */
 public class SchemaMappers {
     private let mappers: ArrayList<SchemaMapper>
 
+    /**
+     * @brief Creates a new empty SchemaMappers instance.
+     */
     public init() {
         mappers = ArrayList<SchemaMapper>()
     }
 
     /**
-     * Add a SchemaMapper to the list.
+     * @brief Add a SchemaMapper to the list.
+     * @param mapper the SchemaMapper to add
      */
     public func add(mapper: SchemaMapper): Unit {
         mappers.add(mapper)
     }
 
     /**
-     * Get a SchemaMapper by index. Throws if out of bounds.
+     * @brief Get a SchemaMapper by index.
+     * @param index the index of the mapper to retrieve
+     * @return the SchemaMapper at the specified index
+     * @throws IndexOutOfBoundsException if index is out of bounds
      */
     public func getAt(index: Int): SchemaMapper {
         mappers.get(index).getOrThrow()
     }
 
     /**
-     * Get the number of mappers.
+     * @brief Get the number of mappers.
+     * @return the number of mappers in this collection
      */
     public func size(): Int {
         mappers.size
     }
 
     /**
-     * Get all mappers as a List.
+     * @brief Get all mappers as a List.
+     * @return a List containing all SchemaMapper instances
      */
     public func getMappers(): List<SchemaMapper> {
         mappers
     }
 
     /**
-     * Remove a mapper by index. Throws if out of bounds.
+     * @brief Remove a mapper by index.
+     * @param index the index of the mapper to remove
+     * @return the removed SchemaMapper
+     * @throws IndexOutOfBoundsException if index is out of bounds
      */
     public func removeAt(index: Int): SchemaMapper {
         let removed = mappers.get(index).getOrThrow()
@@ -53,120 +72,33 @@ public class SchemaMappers {
     }
 
     /**
-     * Clear all mappers from the list.
+     * @brief Clear all mappers from the list.
      */
     public func clear(): Unit {
         mappers.clear()
     }
 
     /**
-     * Check if the list is empty.
+     * @brief Check if the list is empty.
+     * @return true if the list contains no mappers, false otherwise
      */
     public func isEmpty(): Bool {
         mappers.isEmpty()
     }
 
     /**
-     * String representation.
+     * @brief String representation.
+     * @return a string representation of this SchemaMappers instance
      */
     public func toString(): String {
         "SchemaMappers(count=" + size().toString() + ")"
     }
 
+    /**
+     * @brief Creates a new SchemaMappersBuilder instance.
+     * @return a new SchemaMappersBuilder for configuring SchemaMappers
+     */
     public static func builder(): SchemaMappersBuilder {
         SchemaMappersBuilder()
-    }
-}
-
-/**
- * Builder class for creating SchemaMappers instances.
- */
-public class SchemaMappersBuilder {
-    private let values: SchemaMappers
-
-    public init() {
-        values = SchemaMappers()
-    }
-
-    public init(copy: SchemaMappersBuilder) {
-        values = SchemaMappers()
-        for (mapper in copy.values.getMappers()) {
-            values.add(mapper)
-        }
-    }
-
-    public func withBuilder(builder: SchemaMappersBuilder): SchemaMappersBuilder {
-        if (!builder.values.isEmpty()) {
-            for (mapper in builder.values.getMappers()) {
-                values.add(mapper)
-            }
-        }
-        this
-    }
-
-    /**
-     * Adds a schema mapper.
-     *
-     * @param schemaMapper the schema mapper
-     * @return the builder
-     */
-    public func add(schemaMapper: SchemaMapper): SchemaMappersBuilder {
-        values.add(schemaMapper)
-        this
-    }
-
-    /**
-     * Maps a schema given a source prefix with a replacement.
-     *
-     * @param source      the source prefix
-     * @param replacement the replacement prefix
-     * @return the builder
-     */
-    public func mapPrefix(source: String, replacement: String): SchemaMappersBuilder {
-        values.add(PrefixSchemaMapper(source, replacement))
-        this
-    }
-
-    /**
-     * Sets the mappings.
-     *
-     * @param mappings the mappings
-     * @return the builder
-     */
-    public func mappings(mappings: Map<String, String>): SchemaMappersBuilder {
-        values.add(MapSchemaMapper(mappings))
-        this
-    }
-
-    /**
-     * Sets the function that maps the IRI to another IRI.
-     *
-     * @param mappings the mappings
-     * @return the builder
-     */
-    public func mappings(mappings: (String) -> ?String): SchemaMappersBuilder {
-        values.add(MapSchemaMapper(mappings))
-        this
-    }
-
-    /**
-     * Sets the function that maps the IRI to another IRI if the predicate is true.
-     *
-     * @param test     the predicate
-     * @param mappings the mappings
-     * @return the builder
-     */
-    public func mappings(test: (String) -> Bool, mappings: (String) -> ?String): SchemaMappersBuilder {
-        values.add(MapSchemaMapper(test, mappings))
-        this
-    }
-
-    /**
-     * Builds a SchemaMappers
-     *
-     * @return the schema mappers
-     */
-    public func build(): SchemaMappers {
-        values
     }
 }

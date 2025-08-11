@@ -3,7 +3,15 @@ package jsonschemavalidator
 import std.collection.ArrayStack as Stack
 
 /**
- * Stores the execution context for the validation run.
+ * @brief Context for validation execution, provides configuration options.
+ * 
+ * This class stores the execution context for validation runs including
+ * configuration settings, collector context, and validation results.
+ * It provides access to execution configuration and manages validation state.
+ * 
+ * @see JsonSchema
+ * @see ExecutionConfig
+ * @see CollectorContext
  */
 public class ExecutionContext {
     private var executionConfig: ExecutionConfig
@@ -18,28 +26,32 @@ public class ExecutionContext {
     private var failFast: ?Bool = None
 
     /**
-     * Creates an execution context.
+     * @brief Creates an execution context with default configuration.
      */
     public init() {
         this(ExecutionConfig(), None)
     }
 
     /**
-     * Creates an execution context.
+     * @brief Creates an execution context with a collector context.
+     * @param collectorContext the collector context to use
      */
     public init(collectorContext: CollectorContext) {
         this(ExecutionConfig(), Some(collectorContext))
     }
 
     /**
-     * Creates an execution context.
+     * @brief Creates an execution context with an execution configuration.
+     * @param executionConfig the execution configuration to use
      */
     public init(executionConfig: ExecutionConfig) {
         this(executionConfig, None)
     }
 
     /**
-     * Creates an execution context.
+     * @brief Creates an execution context with execution configuration and optional collector context.
+     * @param executionConfig the execution configuration to use
+     * @param collectorContext the collector context to use, or None for default
      */
     public init(executionConfig: ExecutionConfig, collectorContext: ?CollectorContext) {
         this.executionConfig = executionConfig
@@ -47,7 +59,8 @@ public class ExecutionContext {
     }
 
     /**
-     * Gets the collector context.
+     * @brief Gets the collector context.
+     * @return the collector context, creating a new one if none exists
      */
     public func getCollectorContext(): CollectorContext {
         if (let Some(context) <- collectorContext) {
@@ -59,15 +72,15 @@ public class ExecutionContext {
     }
 
     /**
-     * Sets the collector context.
+     * @brief Sets the collector context.
+     * @param collectorContext the collector context to set
      */
     public func setCollectorContext(collectorContext: CollectorContext): Unit {
         this.collectorContext = Some(collectorContext)
     }
 
     /**
-     * Gets the execution configuration.
-     *
+     * @brief Gets the execution configuration.
      * @return the execution configuration
      */
     public func getExecutionConfig(): ExecutionConfig {
@@ -75,12 +88,17 @@ public class ExecutionContext {
     }
 
     /**
-     * Sets the execution configuration.
+     * @brief Sets the execution configuration.
+     * @param executionConfig the execution configuration to set
      */
     public func setExecutionConfig(executionConfig: ExecutionConfig): Unit {
         this.executionConfig = executionConfig
     }
 
+    /**
+     * @brief Gets the JSON node annotations.
+     * @return the JSON node annotations, creating new ones if none exist
+     */
     public func getAnnotations(): JsonNodeAnnotations {
         if (let Some(annot) <- annotations) {
             return annot
@@ -90,6 +108,10 @@ public class ExecutionContext {
         return newAnnotations
     }
 
+    /**
+     * @brief Gets the JSON node results.
+     * @return the JSON node results, creating new ones if none exist
+     */
     public func getResults(): JsonNodeResults {
         if (let Some(res) <- results) {
             return res
@@ -100,8 +122,8 @@ public class ExecutionContext {
     }
 
     /**
-     * Determines if the validator should immediately throw a fail fast exception if
-     * an error has occurred.
+     * @brief Determines if the validator should immediately throw a fail fast exception if an error has occurred.
+     * @return true if fail fast is enabled, false otherwise
      */
     public func isFailFast(): Bool {
         if (let Some(isFailFast) <- failFast) {
@@ -113,12 +135,17 @@ public class ExecutionContext {
     }
 
     /**
-     * Sets if the validator should immediately throw a fail fast exception if an error has occurred.
+     * @brief Sets if the validator should immediately throw a fail fast exception if an error has occurred.
+     * @param failFast true to enable fail fast, false to disable
      */
     public func setFailFast(failFast: Bool): Unit {
         this.failFast = Some(failFast)
     }
 
+    /**
+     * @brief Gets the current discriminator context from the stack.
+     * @return the current discriminator context, or None if stack is empty
+     */
     public func getCurrentDiscriminatorContext(): ?DiscriminatorContext {
         if (let Some(stack) <- discriminatorContexts) {
             if (stack.size > 0) {
@@ -128,6 +155,11 @@ public class ExecutionContext {
         return None
     }
 
+    /**
+     * @brief Enters a new discriminator context by pushing it onto the stack.
+     * @param ctx the discriminator context to enter
+     * @param _ the JSON node path (unused parameter)
+     */
     public func enterDiscriminatorContext(ctx: DiscriminatorContext, _: JsonNodePath): Unit {
         if (discriminatorContexts.isNone()) {
             discriminatorContexts = Some(Stack<DiscriminatorContext>())
@@ -135,6 +167,10 @@ public class ExecutionContext {
         discriminatorContexts?.add(ctx)
     }
 
+    /**
+     * @brief Leaves the current discriminator context by popping it from the stack.
+     * @param _ the JSON node path (unused parameter)
+     */
     public func leaveDiscriminatorContextImmediately(_: JsonNodePath): Unit {
         discriminatorContexts?.remove()
     }

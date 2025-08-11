@@ -7,6 +7,17 @@ import stdx.encoding.json.JsonValue
 import stdx.encoding.json.JsonKind
 import std.io.InputStream
 
+/**
+ * @brief Main entry point for creating JSON schemas.
+ * 
+ * This factory provides methods to create JsonSchema instances from various sources
+ * such as strings, input streams, and schema locations. It manages schema caching,
+ * meta-schema resolution, and validation context creation.
+ * 
+ * @see JsonSchema
+ * @see SchemaLocation
+ * @see VersionFlag
+ */
 public class JsonSchemaFactory {
     private let jsonNodeReader: JsonNodeReader
     private let defaultMetaSchemaIri: String
@@ -19,7 +30,15 @@ public class JsonSchemaFactory {
     private let metaSchemaFactory: JsonMetaSchemaFactory
 
     /**
-     * Constructor for JsonSchemaFactory with all configuration options.
+     * @brief Constructor for JsonSchemaFactory with all configuration options.
+     * 
+     * @param jsonNodeReader the JSON node reader for parsing JSON content
+     * @param defaultMetaSchemaIri the default meta-schema IRI to use when no $schema is specified
+     * @param schemaLoadersBuilder builder for configuring schema loaders
+     * @param schemaMappersBuilder builder for configuring schema mappers
+     * @param metaSchemas map of available meta-schemas indexed by IRI
+     * @param enableSchemaCache whether to enable caching of loaded schemas
+     * @param metaSchemaFactory factory for creating meta-schema instances
      */
     public init(
         jsonNodeReader: JsonNodeReader,
@@ -50,8 +69,8 @@ public class JsonSchemaFactory {
     }
 
     /**
-     * Normalizes the standard JSON schema dialects.
-     * <p>
+     * @brief Normalizes the standard JSON schema dialects.
+     * 
      * This should not normalize any other unrecognized dialects.
      *
      * @param id the $schema identifier
@@ -125,11 +144,32 @@ public class JsonSchemaFactory {
         }
     }
 
+    /**
+     * @brief Creates a JSON schema from validation context and schema node.
+     *
+     * @param validationContext the validation context
+     * @param schemaLocation the schema location
+     * @param evaluationPath the evaluation path
+     * @param schemaNode the schema node
+     * @param parentSchema the parent schema
+     * @return the created JsonSchema instance
+     */
     public func create(validationContext: ValidationContext, schemaLocation: SchemaLocation,
         evaluationPath: JsonNodePath, schemaNode: JsonValue, parentSchema: ?JsonSchema): JsonSchema {
         return doCreate(validationContext, schemaLocation, evaluationPath, schemaNode, parentSchema, false)
     }
 
+    /**
+     * @brief Internal method to create a JsonSchema instance.
+     * 
+     * @param validationContext the validation context
+     * @param schemaLocation the schema location
+     * @param evaluationPath the evaluation path
+     * @param schemaNode the schema node
+     * @param parentSchema the parent schema
+     * @param suppressSubSchemaRetrieval whether to suppress sub-schema retrieval
+     * @return the created JsonSchema instance
+     */
     private func doCreate(validationContext: ValidationContext, schemaLocation: SchemaLocation,
         evaluationPath: JsonNodePath, schemaNode: JsonValue, parentSchema: ?JsonSchema, suppressSubSchemaRetrieval: Bool): JsonSchema {
         return JsonSchema(
@@ -156,6 +196,13 @@ public class JsonSchemaFactory {
         return schemaLocation ?? SchemaLocation.DOCUMENT
     }
 
+    /**
+     * @brief Creates a validation context for the given schema node and configuration.
+     * 
+     * @param schemaNode the schema node to create context for
+     * @param config the schema validators configuration
+     * @return the created ValidationContext instance
+     */
     protected func createValidationContext(schemaNode: JsonValue, config: SchemaValidatorsConfig): ValidationContext {
         let jsonMetaSchema = getMetaSchemaOrDefault(schemaNode, config)
         var configResult = config
@@ -169,6 +216,13 @@ public class JsonSchemaFactory {
         return ValidationContext(jsonMetaSchema, this, configResult)
     }
 
+    /**
+     * @brief Gets the meta-schema from the schema node's $schema field.
+     * 
+     * @param schemaNode the schema node to extract meta-schema from
+     * @param config the schema validators configuration
+     * @return the meta-schema if found, None otherwise
+     */
     private func getMetaSchema(schemaNode: JsonValue, config: SchemaValidatorsConfig): ?JsonMetaSchema {
         let iriNode = schemaNode.tryStringField("$schema")
         if (let Some(iri) <- iriNode) {
@@ -177,6 +231,14 @@ public class JsonSchemaFactory {
         return Option.None
     }
 
+    /**
+     * @brief Gets the meta-schema from the schema node or returns the default meta-schema.
+     * 
+     * @param schemaNode the schema node to extract meta-schema from
+     * @param config the schema validators configuration
+     * @return the meta-schema (either from node or default)
+     * @throws JsonSchemaException if the $schema field has an invalid format
+     */
     private func getMetaSchemaOrDefault(schemaNode: JsonValue, config: SchemaValidatorsConfig): JsonMetaSchema {
         let iriNode = schemaNode.tryObjectField("$schema")
         if (let Some(iri) <- iriNode && !iri.isJsNull() && !iri.isJsString()) {
@@ -191,7 +253,7 @@ public class JsonSchemaFactory {
     }
 
     /**
-     * Gets the meta-schema that is available to the factory.
+     * @brief Gets the meta-schema that is available to the factory.
      *
      * @param iri    the IRI of the meta-schema
      * @param config the schema validators config
@@ -219,18 +281,32 @@ public class JsonSchemaFactory {
         return this.metaSchemaFactory.getMetaSchema(iri, this, config)
     }
 
+    /**
+     * @brief Reads and parses content from a string into a JsonValue.
+     * 
+     * @param content the string content to parse
+     * @param inputFormat the input format (defaults to JSON)
+     * @return the parsed JsonValue
+     */
     func readTree(content: String, inputFormat!: InputFormat = InputFormat.JSON): JsonValue {
         return this.jsonNodeReader.readTree(content, inputFormat)
     }
 
+    /**
+     * @brief Reads and parses content from an input stream into a JsonValue.
+     * 
+     * @param content the input stream to read from
+     * @param inputFormat the input format (defaults to JSON)
+     * @return the parsed JsonValue
+     */
     func readTree(content: InputStream, inputFormat!: InputFormat = InputFormat.JSON): JsonValue {
         return this.jsonNodeReader.readTree(content, inputFormat)
     }
 
     /**
-     * Gets the schema.
-     * <p>
-     * Using this is not recommended as there is potentially no base IRI for
+     * @brief Creates a JSON schema from a string with configuration.
+     * 
+     * @warning Using this is not recommended as there is potentially no base IRI for
      * resolving references to the absolute IRI.
      *
      * @param schema the schema data as a string
@@ -242,9 +318,9 @@ public class JsonSchemaFactory {
     }
 
     /**
-     * Gets the schema.
-     * <p>
-     * Using this is not recommended as there is potentially no base IRI for
+     * @brief Creates a JSON schema from a string with specified format and configuration.
+     * 
+     * @warning Using this is not recommended as there is potentially no base IRI for
      * resolving references to the absolute IRI.
      *
      * @param schema the schema data as a string
@@ -258,22 +334,22 @@ public class JsonSchemaFactory {
     }
 
     /**
-     * Gets the schema.
-     * <p>
-     * Using this is not recommended as there is potentially no base IRI for
-     * resolving references to the absolute IRI.
+     * @brief Creates a JSON schema from a string representation.
+     * 
+     * @warning Using this method is not recommended as there is potentially no base IRI for
+     * resolving references to the absolute IRI. Consider using getSchema(SchemaLocation) instead.
      *
      * @param schema the schema data as a string
-     * @return the schema
+     * @return the created JsonSchema instance
      */
     public func getSchema(schema: String): JsonSchema {
         return getSchema(schema, createSchemaValidatorsConfig())
     }
 
     /**
-     * Gets the schema.
-     * <p>
-     * Using this is not recommended as there is potentially no base IRI for
+     * @brief Creates a JSON schema from a string with specified format.
+     * 
+     * @warning Using this is not recommended as there is potentially no base IRI for
      * resolving references to the absolute IRI.
      *
      * @param schema the schema data as a string
@@ -285,9 +361,9 @@ public class JsonSchemaFactory {
     }
 
     /**
-     * Gets the schema.
-     * <p>
-     * Using this is not recommended as there is potentially no base IRI for
+     * @brief Creates a JSON schema from an input stream with configuration.
+     * 
+     * @warning Using this is not recommended as there is potentially no base IRI for
      * resolving references to the absolute IRI.
      *
      * @param schemaStream the input stream with the schema data
@@ -299,9 +375,9 @@ public class JsonSchemaFactory {
     }
 
     /**
-     * Gets the schema.
-     * <p>
-     * Using this is not recommended as there is potentially no base IRI for
+     * @brief Creates a JSON schema from an input stream with specified format and configuration.
+     * 
+     * @warning Using this is not recommended as there is potentially no base IRI for
      * resolving references to the absolute IRI.
      *
      * @param schemaStream the input stream with the schema data
@@ -315,9 +391,9 @@ public class JsonSchemaFactory {
     }
 
     /**
-     * Gets the schema.
-     * <p>
-     * Using this is not recommended as there is potentially no base IRI for
+     * @brief Creates a JSON schema from an input stream.
+     * 
+     * @warning Using this is not recommended as there is potentially no base IRI for
      * resolving references to the absolute IRI.
      *
      * @param schemaStream the input stream with the schema data
@@ -328,7 +404,7 @@ public class JsonSchemaFactory {
     }
 
     /**
-     * Gets the schema.
+     * @brief Creates a JSON schema from a schema location with configuration.
      *
      * @param schemaUri the absolute IRI of the schema which can map to the retrieval IRI.
      * @param config the config
@@ -374,6 +450,17 @@ public class JsonSchemaFactory {
         return SchemaValidatorsConfig.builder().build()
     }
 
+    /**
+     * @brief Gets the mapped schema from the given schema URI.
+     * 
+     * This method loads the schema from the specified URI, handles schema fragments,
+     * and creates the appropriate JsonSchema instance.
+     * 
+     * @param schemaUri the schema location URI
+     * @param config the schema validators configuration
+     * @return the mapped JsonSchema instance
+     * @throws JsonSchemaException if the schema cannot be loaded
+     */
     protected func getMappedSchema(schemaUri: SchemaLocation, config: SchemaValidatorsConfig): JsonSchema {
         try {
             let inputStreamSource = this.schemaLoader.loadSchema(schemaUri.getAbsoluteIri())
@@ -404,7 +491,7 @@ public class JsonSchemaFactory {
     }
 
     /**
-     * Gets the schema.
+     * @brief Creates a JSON schema from a schema location.
      *
      * @param schemaUri the absolute IRI of the schema which can map to the retrieval IRI.
      * @return the schema
@@ -414,7 +501,7 @@ public class JsonSchemaFactory {
     }
 
     /**
-     * Gets the schema.
+     * @brief Creates a JSON schema from a schema location and JSON node with configuration.
      *
      * @param schemaUri the absolute IRI of the schema which can map to the retrieval IRI.
      * @param jsonNode the node
@@ -426,7 +513,7 @@ public class JsonSchemaFactory {
     }
 
     /**
-     * Gets the schema.
+     * @brief Creates a JSON schema from a schema location and JSON node.
      *
      * @param schemaUri the absolute IRI of the schema which can map to the retrieval IRI.
      * @param jsonNode the node
@@ -437,13 +524,10 @@ public class JsonSchemaFactory {
     }
 
     /**
-     * Gets the schema.
-     * <p>
-     * Using this is not recommended as there is potentially no base IRI for
-     * resolving references to the absolute IRI.
-     * <p>
-     * Prefer {@link #getSchema(SchemaLocation, JsonNode, SchemaValidatorsConfig)}
-     * instead to ensure the base IRI if no id is present.
+     * @brief Creates a JSON schema from a JsonValue node with configuration.
+     * 
+     * @warning Using this is not recommended as there is potentially no base IRI for
+     * resolving references to the absolute IRI. Consider using getSchema(SchemaLocation, JsonValue, SchemaValidatorsConfig) instead.
      *
      * @param jsonNode the node
      * @param config   the config
@@ -454,23 +538,20 @@ public class JsonSchemaFactory {
     }
 
     /**
-     * Gets the schema.
-     * <p>
-     * Using this is not recommended as there is potentially no base IRI for
-     * resolving references to the absolute IRI.
-     * <p>
-     * Prefer {@link #getSchema(SchemaLocation, JsonNode)} instead to ensure the
-     * base IRI if no id is present.
+     * Creates a JSON schema from a JsonValue node.
+     * 
+     * @warning Using this method is not recommended as there is potentially no base IRI for
+     * resolving references to the absolute IRI. Consider using getSchema(SchemaLocation, JsonValue) instead.
      *
-     * @param jsonNode the node
-     * @return the schema
+     * @param jsonNode the JSON node containing the schema
+     * @return the created JsonSchema instance
      */
     public func getSchema(jsonNode: JsonValue): JsonSchema {
         return newJsonSchema(SchemaLocation.DOCUMENT, jsonNode, createSchemaValidatorsConfig())
     }
 
     /**
-     * Gets the schema loader associated with this factory.
+     * @brief Gets the schema loader associated with this factory.
      *
      * @return the schema loader
      */
@@ -479,16 +560,26 @@ public class JsonSchemaFactory {
     }
 
     /**
-     * Creates a factory with a default schema dialect. The schema dialect will only
-     * be used if the input does not specify a $schema.
+     * @brief Creates a factory instance with a default schema dialect.
+     * 
+     * The schema dialect will only be used if the input does not specify a $schema.
      *
-     * @param versionFlag the default dialect
-     * @return the factory
+     * @param versionFlag the default schema version flag
+     * @return the configured JsonSchemaFactory instance
      */
     public static func getInstance(versionFlag: VersionFlag): JsonSchemaFactory {
-        getInstance(versionFlag, Option<(JsonSchemaFactoryBuilder) -> Unit>.None)
+        return getInstance(versionFlag, Option<(JsonSchemaFactoryBuilder) -> Unit>.None)
     }
 
+    /**
+     * @brief Creates a factory instance with a default schema dialect and custom builder configuration.
+     * 
+     * The schema dialect will only be used if the input does not specify a $schema.
+     *
+     * @param versionFlag the default schema version flag
+     * @param builderCustomizer optional function to customize the factory builder
+     * @return the configured JsonSchemaFactory instance
+     */
     public static func getInstance(versionFlag: VersionFlag, builderCustomizer: ?(JsonSchemaFactoryBuilder) -> Unit): JsonSchemaFactory {
         if (let Some(jsonSchemaVersion) <- checkVersion(versionFlag)) {
             let metaSchema = jsonSchemaVersion.getInstance()
@@ -503,7 +594,7 @@ public class JsonSchemaFactory {
     }
 
     /**
-     * Gets the json schema version to get the meta schema.
+     * @brief Gets the json schema version to get the meta schema.
      * <p>
      * This throws an {@link IllegalArgumentException} for an unsupported value.
      *
@@ -524,7 +615,7 @@ public class JsonSchemaFactory {
     }
 
     /**
-     * Builder from an existing {@link JsonSchemaFactory}.
+     * @brief Builder from an existing {@link JsonSchemaFactory}.
      * <p>
      * <code>
      * JsonSchemaFactory.builder(JsonSchemaFactory.getInstance(SpecVersion.VersionFlag.V201909));
@@ -543,6 +634,11 @@ public class JsonSchemaFactory {
         return builder
     }
 
+    /**
+     * @brief Creates a new JsonSchemaFactoryBuilder instance.
+     *
+     * @return a new JsonSchemaFactoryBuilder
+     */
     public static func builder(): JsonSchemaFactoryBuilder {
         return JsonSchemaFactoryBuilder()
     }
@@ -587,7 +683,10 @@ public class JsonSchemaFactory {
 }
 
 /**
- * Builder class for creating JsonSchemaFactory instances.
+ * @brief Builder class for creating JsonSchemaFactory instances.
+ * 
+ * This class provides a fluent API for configuring and building JsonSchemaFactory instances
+ * with custom settings such as meta-schemas, loaders, mappers, and caching options.
  */
 public class JsonSchemaFactoryBuilder {
     private var _jsonNodeReader: JsonNodeReader = DefaultJsonNodeReader.INSTANCE
@@ -598,15 +697,17 @@ public class JsonSchemaFactoryBuilder {
     private var _enableSchemaCache: Bool = true
     private var _metaSchemaFactory: JsonMetaSchemaFactory = DefaultJsonMetaSchemaFactory()
 
+    /**
+     * @brief Default constructor that initializes the builder with default settings.
+     */
     public init() {
         // Default constructor
     }
 
     /**
-     * Sets the json node reader to read the data.
-     * <p>
+     * @brief Sets the json node reader to read the data.
+     * 
      * If set this takes precedence over the configured json mapper and yaml mapper.
-     * <p>
      * A location aware object reader can be created using JsonNodeReader.builder().locationAware().build().
      *
      * @param jsonNodeReader the object reader
@@ -618,7 +719,7 @@ public class JsonSchemaFactoryBuilder {
     }
 
     /**
-     * Sets the default meta schema IRI.
+     * @brief Sets the default meta schema IRI.
      *
      * @param defaultMetaSchemaIri the default meta schema IRI
      * @return the builder
@@ -629,7 +730,7 @@ public class JsonSchemaFactoryBuilder {
     }
 
     /**
-     * Sets the meta schema factory.
+     * @brief Sets the meta schema factory.
      *
      * @param jsonMetaSchemaFactory the meta schema factory
      * @return the builder
@@ -640,7 +741,7 @@ public class JsonSchemaFactoryBuilder {
     }
 
     /**
-     * Adds a meta schema.
+     * @brief Adds a meta schema.
      *
      * @param jsonMetaSchema the meta schema
      * @return the builder
@@ -651,7 +752,7 @@ public class JsonSchemaFactoryBuilder {
     }
 
     /**
-     * Adds multiple meta schemas.
+     * @brief Adds multiple meta schemas.
      *
      * @param jsonMetaSchemas the meta schemas
      * @return the builder
@@ -664,7 +765,7 @@ public class JsonSchemaFactoryBuilder {
     }
 
     /**
-     * Enables or disables schema caching.
+     * @brief Enables or disables schema caching.
      *
      * @param enableSchemaCache whether to enable schema caching
      * @return the builder
@@ -675,7 +776,7 @@ public class JsonSchemaFactoryBuilder {
     }
 
     /**
-     * Sets the schema loaders builder.
+     * @brief Sets the schema loaders builder.
      *
      * @param builder the schema loaders builder
      * @return the builder
@@ -686,7 +787,7 @@ public class JsonSchemaFactoryBuilder {
     }
 
     /**
-     * Sets the schema mappers builder.
+     * @brief Sets the schema mappers builder.
      *
      * @param builder the schema mappers builder
      * @return the builder
@@ -697,21 +798,7 @@ public class JsonSchemaFactoryBuilder {
     }
 
     /**
-     * @deprecated Use metaSchema instead
-     */
-    public func addMetaSchema(jsonMetaSchema: JsonMetaSchema): JsonSchemaFactoryBuilder {
-        return metaSchema(jsonMetaSchema)
-    }
-
-    /**
-     * @deprecated Use metaSchemas instead
-     */
-    public func addMetaSchemas(jsonMetaSchemas: Collection<JsonMetaSchema>): JsonSchemaFactoryBuilder {
-        return metaSchemas(jsonMetaSchemas)
-    }
-
-    /**
-     * Builds a JsonSchemaFactory.
+     * @brief Builds a JsonSchemaFactory.
      *
      * @return the JsonSchemaFactory
      */

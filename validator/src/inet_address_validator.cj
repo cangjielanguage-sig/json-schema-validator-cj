@@ -7,6 +7,16 @@ import std.regex.Regex
 import std.unicode.UnicodeStringExtension
 
 
+/**
+ * @brief Utility class for validating IP addresses (IPv4 and IPv6).
+ * 
+ * This class provides methods to validate both IPv4 and IPv6 addresses
+ * with comprehensive checking of address formats, ranges, and special cases.
+ * It supports zone IDs for IPv6 addresses and handles compressed zero notation.
+ * 
+ * @see JsonSchema
+ * @see FormatValidator
+ */
 public class InetAddressValidator {
 
     static const MAX_BYTE: UInt8 = 128
@@ -23,14 +33,31 @@ public class InetAddressValidator {
 
     static let INSTANCE = InetAddressValidator()
         
+    /**
+     * @brief Gets the singleton instance of InetAddressValidator.
+     * 
+     * @return the singleton instance
+     */
     static public func getInstance(): InetAddressValidator {
         return INSTANCE
     }
     
+    /**
+     * @brief Validates if the given address is a valid IP address (IPv4 or IPv6).
+     * 
+     * @param inetAddress the address to validate
+     * @return true if the address is valid, false otherwise
+     */
     public func isValid(inetAddress: Option<String>): Bool {
         return isValidInet4Address(inetAddress) || isValidInet6Address(inetAddress)
     }
     
+    /**
+     * @brief Validates if the given address is a valid IPv4 address.
+     * 
+     * @param inet4Address the IPv4 address to validate
+     * @return true if the address is a valid IPv4 address, false otherwise
+     */
     public func isValidInet4Address(inet4Address: Option<String>): Bool {
         let matcher = IPV4_VALIDATOR.matchCj(inet4Address)
 
@@ -67,6 +94,12 @@ public class InetAddressValidator {
         return ArrayList<String>(outputArray)
     }
     
+    /**
+     * @brief Validates if the given address is a valid IPv6 address.
+     * 
+     * @param inet6Address the IPv6 address to validate
+     * @return true if the address is a valid IPv6 address, false otherwise
+     */
     // cjlint-ignore -start !G.FUN.01
     public func isValidInet6Address(inet6Address: Option<String>): Bool {
         match (inet6Address) {
