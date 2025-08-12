@@ -1,6 +1,6 @@
 # JsonSchemaFactoryBuilder
 
-Builder class for creating [`JsonSchemaFactory`](JsonSchemaFactory.md) instances. This class provides a fluent API for configuring and building JsonSchemaFactory instances with custom settings such as meta-schemas, loaders, mappers, and caching options.
+Builder class for creating `JsonSchemaFactory` instances. This class provides a fluent API for configuring and building JsonSchemaFactory instances with custom settings such as meta-schemas, loaders, mappers, and caching options.
 
 ## Constructor
 
@@ -101,9 +101,4 @@ Builds a JsonSchemaFactory.
 
 JsonSchemaFactoryBuilder follows the builder pattern with a fluent API for configuring JsonSchemaFactory instances. The builder supports customization of JSON node readers, meta-schemas, schema loaders, mappers, and caching options.
 
-## See Also
 
-- [`JsonSchemaFactory`](JsonSchemaFactory.md) - the main factory class
-- [`SchemaLoadersBuilder`](SchemaLoadersBuilder.md) - for custom schema loading
-- [`SchemaMappersBuilder`](SchemaMappersBuilder.md) - for custom schema mapping
-- `JsonNodeReader` - for custom JSON parsing

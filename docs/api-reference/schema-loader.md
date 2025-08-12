@@ -36,10 +36,4 @@ The deferred loading pattern (returning a function rather than the InputStream d
 - **Error Handling**: Loading errors can be handled at the point of use
 - **Performance**: Avoids opening multiple streams unnecessarily
 
-## See Also
 
-- [`SchemaLoaders`](SchemaLoaders.md) - for managing collections of SchemaLoader instances
-- [`SchemaLoadersBuilder`](SchemaLoadersBuilder.md) - for builder pattern construction
-- [`JsonSchemaFactory`](JsonSchemaFactory.md) - for using SchemaLoader with schema factories
-- [`AbsoluteIri`](SchemaLocation.md) - for URI handling
-- `MapSchemaLoader` - for map-based schema loading implementation

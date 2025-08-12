@@ -42,66 +42,66 @@ The validator supports multiple JSON Schema drafts. The current implementation s
 
 Select the desired version at runtime using version flags. See the version matrix and usage details in:
 
-- API: `docs/API/VersionFlag.md`
+- [API Reference: VersionFlag](https://gitcode.com/Cangjie-TPC/json-schema-validator-cj/blob/master/docs/api-reference/version-flag.md)
 
 ### Keywords Supported
 
 | Keyword                    | Draft 4 | Draft 6 | Draft 7 | Draft 2019-09 | Draft 2020-12 |
 |:---------------------------|:-------:|:-------:|:-------:|:-------------:|:-------------:|
-| $anchor                    | 🚫 | 🚫 | 🚫 | 🟢 | 🟢 |
-| $defs                      | 🚫 | 🚫 | 🚫 | 🟢 | 🟢 |
-| $dynamicAnchor             | 🚫 | 🚫 | 🚫 | 🚫 | 🟢 |
-| $dynamicRef                | 🚫 | 🚫 | 🚫 | 🚫 | 🟢 |
-| $id                        | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 |
-| $recursiveAnchor           | 🚫 | 🚫 | 🚫 | 🟢 | 🚫 |
-| $recursiveRef              | 🚫 | 🚫 | 🚫 | 🟢 | 🚫 |
-| $ref                       | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 |
-| $vocabulary                | 🚫 | 🚫 | 🚫 | 🟢 | 🟢 |
-| additionalItems            | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 |
-| additionalProperties       | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 |
-| allOf                      | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 |
-| anyOf                      | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 |
-| const                      | 🚫 | 🟢 | 🟢 | 🟢 | 🟢 |
-| contains                   | 🚫 | 🟢 | 🟢 | 🟢 | 🟢 |
-| contentEncoding            | 🚫 | 🚫 | 🟢 | 🟢 | 🟢 |
-| contentMediaType           | 🚫 | 🚫 | 🟢 | 🟢 | 🟢 |
-| contentSchema              | 🚫 | 🚫 | 🚫 | 🟢 | 🟢 |
-| definitions                | 🟢 | 🟢 | 🟢 | 🚫 | 🚫 |
-| dependencies               | 🟢 | 🟢 | 🟢 | 🚫 | 🚫 |
-| dependentRequired          | 🚫 | 🚫 | 🚫 | 🟢 | 🟢 |
-| dependentSchemas           | 🚫 | 🚫 | 🚫 | 🟢 | 🟢 |
-| enum                       | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 |
-| exclusiveMaximum (boolean) | 🟢 | 🚫 | 🚫 | 🚫 | 🚫 |
-| exclusiveMaximum (numeric) | 🚫 | 🟢 | 🟢 | 🟢 | 🟢 |
-| exclusiveMinimum (boolean) | 🟢 | 🚫 | 🚫 | 🚫 | 🚫 |
-| exclusiveMinimum (numeric) | 🚫 | 🟢 | 🟢 | 🟢 | 🟢 |
-| if-then-else               | 🚫 | 🚫 | 🟢 | 🟢 | 🟢 |
-| items                      | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 |
-| maxContains                | 🚫 | 🚫 | 🚫 | 🟢 | 🟢 |
-| minContains                | 🚫 | 🚫 | 🚫 | 🟢 | 🟢 |
-| maximum                    | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 |
-| maxItems                   | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 |
-| maxLength                  | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 |
-| maxProperties              | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 |
-| minimum                    | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 |
-| minItems                   | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 |
-| minLength                  | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 |
-| minProperties              | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 |
-| multipleOf                 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 |
-| not                        | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 |
-| oneOf                      | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 |
-| pattern                    | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 |
-| patternProperties          | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 |
-| prefixItems                | 🚫 | 🚫 | 🚫 | 🚫 | 🟢 |
-| properties                 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 |
-| propertyNames              | 🚫 | 🟢 | 🟢 | 🟢 | 🟢 |
-| readOnly                   | 🚫 | 🚫 | 🟢 | 🟢 | 🟢 |
-| required                   | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 |
-| type                       | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 |
-| unevaluatedItems           | 🚫 | 🚫 | 🚫 | 🟢 | 🟢 |
-| unevaluatedProperties      | 🚫 | 🚫 | 🚫 | 🟢 | 🟢 |
-| uniqueItems                | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 |
-| writeOnly                  | 🚫 | 🚫 | 🟢 | 🟢 | 🟢 |
+| $anchor                    | ✗ | ✗ | ✗ | ✓ | ✓ |
+| $defs                      | ✗ | ✗ | ✗ | ✓ | ✓ |
+| $dynamicAnchor             | ✗ | ✗ | ✗ | ✗ | ✓ |
+| $dynamicRef                | ✗ | ✗ | ✗ | ✗ | ✓ |
+| $id                        | ✓ | ✓ | ✓ | ✓ | ✓ |
+| $recursiveAnchor           | ✗ | ✗ | ✗ | ✓ | ✗ |
+| $recursiveRef              | ✗ | ✗ | ✗ | ✓ | ✗ |
+| $ref                       | ✓ | ✓ | ✓ | ✓ | ✓ |
+| $vocabulary                | ✗ | ✗ | ✗ | ✓ | ✓ |
+| additionalItems            | ✓ | ✓ | ✓ | ✓ | ✓ |
+| additionalProperties       | ✓ | ✓ | ✓ | ✓ | ✓ |
+| allOf                      | ✓ | ✓ | ✓ | ✓ | ✓ |
+| anyOf                      | ✓ | ✓ | ✓ | ✓ | ✓ |
+| const                      | ✗ | ✓ | ✓ | ✓ | ✓ |
+| contains                   | ✗ | ✓ | ✓ | ✓ | ✓ |
+| contentEncoding            | ✗ | ✗ | ✓ | ✓ | ✓ |
+| contentMediaType           | ✗ | ✗ | ✓ | ✓ | ✓ |
+| contentSchema              | ✗ | ✗ | ✗ | ✓ | ✓ |
+| definitions                | ✓ | ✓ | ✓ | ✗ | ✗ |
+| dependencies               | ✓ | ✓ | ✓ | ✗ | ✗ |
+| dependentRequired          | ✗ | ✗ | ✗ | ✓ | ✓ |
+| dependentSchemas           | ✗ | ✗ | ✗ | ✓ | ✓ |
+| enum                       | ✓ | ✓ | ✓ | ✓ | ✓ |
+| exclusiveMaximum (boolean) | ✓ | ✗ | ✗ | ✗ | ✗ |
+| exclusiveMaximum (numeric) | ✗ | ✓ | ✓ | ✓ | ✓ |
+| exclusiveMinimum (boolean) | ✓ | ✗ | ✗ | ✗ | ✗ |
+| exclusiveMinimum (numeric) | ✗ | ✓ | ✓ | ✓ | ✓ |
+| if-then-else               | ✗ | ✗ | ✓ | ✓ | ✓ |
+| items                      | ✓ | ✓ | ✓ | ✓ | ✓ |
+| maxContains                | ✗ | ✗ | ✗ | ✓ | ✓ |
+| minContains                | ✗ | ✗ | ✗ | ✓ | ✓ |
+| maximum                    | ✓ | ✓ | ✓ | ✓ | ✓ |
+| maxItems                   | ✓ | ✓ | ✓ | ✓ | ✓ |
+| maxLength                  | ✓ | ✓ | ✓ | ✓ | ✓ |
+| maxProperties              | ✓ | ✓ | ✓ | ✓ | ✓ |
+| minimum                    | ✓ | ✓ | ✓ | ✓ | ✓ |
+| minItems                   | ✓ | ✓ | ✓ | ✓ | ✓ |
+| minLength                  | ✓ | ✓ | ✓ | ✓ | ✓ |
+| minProperties              | ✓ | ✓ | ✓ | ✓ | ✓ |
+| multipleOf                 | ✓ | ✓ | ✓ | ✓ | ✓ |
+| not                        | ✓ | ✓ | ✓ | ✓ | ✓ |
+| oneOf                      | ✓ | ✓ | ✓ | ✓ | ✓ |
+| pattern                    | ✓ | ✓ | ✓ | ✓ | ✓ |
+| patternProperties          | ✓ | ✓ | ✓ | ✓ | ✓ |
+| prefixItems                | ✗ | ✗ | ✗ | ✗ | ✓ |
+| properties                 | ✓ | ✓ | ✓ | ✓ | ✓ |
+| propertyNames              | ✗ | ✓ | ✓ | ✓ | ✓ |
+| readOnly                   | ✗ | ✗ | ✓ | ✓ | ✓ |
+| required                   | ✓ | ✓ | ✓ | ✓ | ✓ |
+| type                       | ✓ | ✓ | ✓ | ✓ | ✓ |
+| unevaluatedItems           | ✗ | ✗ | ✗ | ✓ | ✓ |
+| unevaluatedProperties      | ✗ | ✗ | ✗ | ✓ | ✓ |
+| uniqueItems                | ✓ | ✓ | ✓ | ✓ | ✓ |
+| writeOnly                  | ✗ | ✗ | ✓ | ✓ | ✓ |
 
 ## Dependencies
 
@@ -164,7 +164,7 @@ Typical usage involves the following steps:
 
 For comprehensive API semantics, consult the API documents:
 
-- [API](https://gitcode.com/Cangjie-TPC/json-schema-validator-cj/blob/master/docs/API/API.md)
+- [API Reference](https://gitcode.com/Cangjie-TPC/json-schema-validator-cj/blob/master/docs/api-reference/README.md)
 
 ## Getting Started
 
@@ -176,9 +176,9 @@ That guide covers required software, building the validator, running tests, gene
 
 ## Architecture Overview
 
-For a dedicated, concise architecture guide, see the separate document: [Architecture Guide](./architecture.md).
+For a dedicated, concise architecture guide, see the separate document: [Architecture Guide](https://gitcode.com/Cangjie-TPC/json-schema-validator-cj/blob/master/docs/architecture.md).
 
 ## API
 
 The project provides the detailed description of the public API.
-- [API](https://gitcode.com/Cangjie-TPC/json-schema-validator-cj/blob/master/docs/API/API.md)
+- [API Reference](https://gitcode.com/Cangjie-TPC/json-schema-validator-cj/blob/master/docs/api-reference/README.md)

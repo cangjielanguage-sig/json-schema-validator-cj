@@ -226,11 +226,4 @@ Different output formats provide specific behaviors: Boolean format enables fail
 
 List and Hierarchical formats support custom assertion mappers for transforming validation messages into specific error value formats.
 
-## See Also
 
-- [`ValidationMessage`](ValidationMessage.md) - for validation error details
-- [`JsonSchema`](JsonSchema.md) - for schema validation
-- [`ExecutionContext`](ExecutionContext.md) - for validation execution control
-- `ValidationContext` - for validation state
-- `OutputUnit` - for structured output representation
-- `ValidationResult` - for result wrapping

@@ -66,11 +66,4 @@ During schema resolution, mappers are typically consulted in sequence:
 
 SchemaMapper implementations provide URI mapping functionality through the `map()` method. Common implementation strategies include prefix-based mapping, map-based mapping, and function-based mapping for various URI redirection and resolution scenarios.
 
-## See Also
 
-- [`SchemaMappers`](SchemaMappers.md) - for managing collections of SchemaMapper instances
-- [`SchemaMappersBuilder`](SchemaMappersBuilder.md) - for builder pattern construction
-- [`JsonSchemaFactory`](JsonSchemaFactory.md) - for using SchemaMapper with schema factories
-- [`AbsoluteIri`](SchemaLocation.md) - for URI handling
-- `PrefixSchemaMapper` - for prefix-based mapping implementation
-- `MapSchemaMapper` - for map-based mapping implementation

@@ -101,9 +101,4 @@ SchemaLoaders is typically used in conjunction with JsonSchemaFactory to provide
 2. Add various SchemaLoader implementations
 3. Configure JsonSchemaFactory with the SchemaLoaders
 
-## See Also
 
-- [`SchemaLoader`](SchemaLoader.md) - for the interface implemented by individual loader instances
-- [`SchemaLoadersBuilder`](SchemaLoadersBuilder.md) - for builder pattern construction
-- [`JsonSchemaFactory`](JsonSchemaFactory.md) - for using SchemaLoaders with schema factories
-- `MapSchemaLoader` - for map-based schema loading

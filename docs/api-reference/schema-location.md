@@ -160,9 +160,4 @@ Computes the hash code for this SchemaLocation.
 
 SchemaLocation instances are immutable and provide navigation, resolution, and comparison capabilities. The class supports JSON Pointer fragments and URI reference fragments, with all operations returning new instances to maintain immutability.
 
-## See Also
 
-- [`JsonSchema`](JsonSchema.md) - for schema validation
-- [`JsonSchemaFactory`](JsonSchemaFactory.md) - for creating schemas
-- `AbsoluteIri` - for IRI handling
-- `JsonNodePath` - for JSON path representation
