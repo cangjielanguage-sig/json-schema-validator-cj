@@ -119,9 +119,4 @@ The `schemas()` methods provide convenient ways to configure map-based schema lo
 - **Function-based**: Dynamic schema resolution using a function
 - **Two-stage mapping**: Flexible mapping with intermediate object transformation
 
- ## See Also
 
-- [`SchemaLoader`](SchemaLoader.md) - for the interface implemented by individual loader instances
-- [`SchemaLoaders`](SchemaLoaders.md) - for the main SchemaLoaders class
-- [`JsonSchemaFactory`](JsonSchemaFactory.md) - for using SchemaLoaders with schema factories
-- `MapSchemaLoader` - for map-based schema loading

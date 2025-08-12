@@ -182,11 +182,4 @@ Creates a ValidationMessage using all the values set on this builder. If no mess
 
 ValidationMessageBuilder classes provide a fluent API for constructing ValidationMessage instances. The builders use the abstract base class ValidationMessageBuilderSupport for common functionality and support method chaining through the generic type parameter.
 
-## See Also
 
-- [`ValidationMessage`](ValidationMessage.md) - for the main ValidationMessage class
-- [`JsonSchema`](JsonSchema.md) - for schema validation
-- [`JsonSchemaFactory`](JsonSchemaFactory.md) - for creating schemas
-- [`ExecutionContext`](ExecutionContext.md) - for validation execution control
-- [`SchemaLocation`](SchemaLocation.md) - for schema URI handling
-- `JsonNodePath` - for JSON path representation

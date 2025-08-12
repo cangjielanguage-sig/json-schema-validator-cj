@@ -909,7 +909,7 @@ public class JsonSchema <: BaseJsonValidator & ToString {
     /**
      * @brief Initializes the validators' JsonSchema instances.
      *
-     * For avoiding issues with concurrency, in 1.0.49 the JsonSchema instances affiliated with
+     * For avoiding issues with concurrency, the JsonSchema instances affiliated with
      * validators were modified to no more preload the schema and lazy loading is used instead.
      * This comes with the issue that this way you cannot rely on validating important schema features, in particular
      * $ref resolution at instantiation from JsonSchemaFactory.

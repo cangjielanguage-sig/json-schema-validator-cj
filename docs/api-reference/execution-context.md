@@ -172,11 +172,4 @@ ExecutionContext instances are not thread-safe and should not be shared between 
 - **Optional Components**: Only creates contexts and collections when required
 - **Stack Management**: Efficient stack operations for discriminator context nesting
 
-## See Also
 
-- [`JsonSchema`](JsonSchema.md) - for schema validation that uses execution context
-- [`SchemaValidatorsConfig`](SchemaValidatorsConfig.md) - for broader validation configuration
-- `CollectorContext` - for validation information collection
-- `JsonNodeAnnotations` - for schema annotation handling
-- `JsonNodeResults` - for validation result management
-- `DiscriminatorContext` - for OpenAPI discriminator handling

@@ -406,10 +406,4 @@ The recommended way to create SchemaValidatorsConfig instances is through the bu
 
 The configuration class provides comprehensive customization for JSON Schema validation including validation behavior control, format handling, OpenAPI 3 features, event listeners, and schema loading strategies.
 
-## See Also
 
-- [`SchemaValidatorsConfigBuilder`](SchemaValidatorsConfigBuilder.md) - for builder pattern construction
-- [`JsonSchemaFactory`](JsonSchemaFactory.md) - for using configuration with schema factories
-- [`ExecutionContext`](ExecutionContext.md) - for execution-specific configuration
-- `MessageSource` - for validation message sources
-- `JsonSchemaWalkListener` - for validation event handling

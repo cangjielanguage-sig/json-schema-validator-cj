@@ -408,7 +408,7 @@ Gets the type validator for this schema.
 
 Initializes the validators' JsonSchema instances.
 
-For avoiding issues with concurrency, in 1.0.49 the JsonSchema instances affiliated with validators were modified to no more preload the schema and lazy loading is used instead. This comes with the issue that this way you cannot rely on validating important schema features, in particular $ref resolution at instantiation from JsonSchemaFactory. By calling initializeValidators you can enforce preloading of the JsonSchema instances of the validators.
+For avoiding issues with concurrency, the JsonSchema instances affiliated with validators were modified to no more preload the schema and lazy loading is used instead. This comes with the issue that this way you cannot rely on validating important schema features, in particular $ref resolution at instantiation from JsonSchemaFactory. By calling initializeValidators you can enforce preloading of the JsonSchema instances of the validators.
 
 **Throws:**
 - `Exception` - if remote references cannot be resolved or validation fails
@@ -488,10 +488,4 @@ Gets the cached schema, loading it if not already cached.
 
 
 
-## See Also
 
-- [`JsonSchemaFactory`](JsonSchemaFactory.md) - for creating schema instances
-- [`JsonSchemaFactoryBuilder`](JsonSchemaFactoryBuilder.md) - for factory configuration
-- [`ValidationMessage`](ValidationMessage.md) - for validation error details
-- [`ExecutionContext`](ExecutionContext.md) - for validation execution control
-- [`SchemaValidatorsConfig`](SchemaValidatorsConfig.md) - for validation configuration

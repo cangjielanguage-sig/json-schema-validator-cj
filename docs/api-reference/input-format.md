@@ -21,7 +21,4 @@ Currently, only JSON format is fully supported by the validator. YAML support is
 
 The InputFormat enum is used throughout the validation system to specify the expected format of input data. This allows the validator to apply appropriate parsing and validation logic based on the data format.
 
-## See Also
 
-- [`JsonSchema`](JsonSchema.md) - for schema validation operations
-- [`JsonSchemaFactory`](JsonSchemaFactory.md) - for creating schema instances

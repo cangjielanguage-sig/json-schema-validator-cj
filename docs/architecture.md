@@ -1,4 +1,24 @@
-# JSON Schema Validator — Architecture Overview
+# Architecture Overview
+
+## Table of Contents
+
+- [Introduction](#introduction)
+- [Scope and Goals](#scope-and-goals)
+- [High-Level Architecture](#high-level-architecture)
+- [Core Abstractions](#core-abstractions)
+  - [Versioning and Meta-Schema](#versioning-and-meta-schema)
+  - [Schema Factory](#schema-factory)
+  - [Schema Loading and Mapping](#schema-loading-and-mapping)
+  - [Schema Model](#schema-model)
+  - [Validation Pipeline and Keyword Evaluators](#validation-pipeline-and-keyword-evaluators)
+  - [Reference Resolution](#reference-resolution)
+  - [Diagnostics and Output](#diagnostics-and-output)
+- [Caching and Performance](#caching-and-performance)
+- [Extensibility](#extensibility)
+- [Error Handling and Robustness](#error-handling-and-robustness)
+- [Recommended Usage Patterns](#recommended-usage-patterns)
+
+# Introduction
 
 This document provides a concise, high-level description of the architecture of the JSON Schema Validator library. It focuses on core components, execution flow, reference resolution, configuration, and extensibility. The guide is written to assist engineers integrating or extending the validator.
 

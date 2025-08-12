@@ -122,10 +122,4 @@ The builder provides convenient methods for different mapping strategies:
 - **Function-based Mapping**: Dynamic mapping using functions
 - **Conditional Mapping**: Mapping with predicates for selective application
 
- ## See Also
 
-- [`SchemaMapper`](SchemaMapper.md) - for the interface implemented by individual mapper instances
-- [`SchemaMappers`](SchemaMappers.md) - for the main SchemaMappers class
-- [`JsonSchemaFactory`](JsonSchemaFactory.md) - for using SchemaMappers with schema factories
-- `PrefixSchemaMapper` - for prefix-based schema mapping
-- `MapSchemaMapper` - for map-based schema mapping

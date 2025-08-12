@@ -48,7 +48,4 @@ Creates a VersionFlag from a schema ID string.
 
 VersionFlag enum provides version identification and comparison capabilities for JSON Schema draft specifications. Each version maps to its corresponding specification URI and provides a unique bit flag value for efficient version operations.
 
-## See Also
-
-- [JsonSchemaFactory](JsonSchemaFactory.md) - Uses VersionFlag for schema creation
 

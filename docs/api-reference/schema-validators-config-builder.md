@@ -382,10 +382,4 @@ The builder allows extensive configuration of validation behavior including:
 
 SchemaValidatorsConfigBuilder provides comprehensive configuration options for all aspects of JSON Schema validation including basic validation behavior, OpenAPI 3 specific features, schema loading strategies, and validation event handling.
 
-## See Also
 
-- [`SchemaValidatorsConfig`](SchemaValidatorsConfig.md) - for the main configuration class
-- [`JsonSchemaFactory`](JsonSchemaFactory.md) - for using configuration with schema factories
-- [`ExecutionContext`](ExecutionContext.md) - for execution-specific configuration
-- `MessageSource` - for validation message sources
-- `JsonSchemaWalkListener` - for validation event handling

@@ -194,11 +194,4 @@ Creates a ValidationMessage instance from a structured DataModel representation,
 
 ValidationMessage instances are immutable and provide structured access to validation error information. The class supports both serialization to JSON format and deserialization from structured data models.
 
-## See Also
 
-- [`ValidationMessageBuilder`](ValidationMessageBuilder.md) - for builder classes to create ValidationMessage instances
-- [`JsonSchema`](JsonSchema.md) - for schema validation
-- [`JsonSchemaFactory`](JsonSchemaFactory.md) - for creating schemas
-- [`ExecutionContext`](ExecutionContext.md) - for validation execution control
-- [`SchemaLocation`](SchemaLocation.md) - for schema URI handling
-- `JsonNodePath` - for JSON path representation
