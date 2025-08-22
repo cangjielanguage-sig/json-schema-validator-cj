@@ -55,9 +55,9 @@ abstract class BaseJsonValidator <: ValidationMessageHandler & JsonValidator {
     private static let LOGGER: Logger = getGlobalLogger()
 
     // Static variables for each root type
-    private static let JSON_POINTER_ROOT: JsonNodePath = JsonNodePath.root(PathType.JSON_POINTER)
-    private static let JSON_PATH_ROOT: JsonNodePath = JsonNodePath.root(PathType.JSON_PATH)
-    private static let URI_REFERENCE_ROOT: JsonNodePath = JsonNodePath.root(PathType.URI_REFERENCE)
+    private static let JSON_POINTER_ROOT: JsonNodePath = JsonNodePath.root(PathType.JsonPointer)
+    private static let JSON_PATH_ROOT: JsonNodePath = JsonNodePath.root(PathType.JsonPath)
+    private static let URI_REFERENCE_ROOT: JsonNodePath = JsonNodePath.root(PathType.UriReference)
 
     protected let suppressSubSchemaRetrieval: Bool
     protected let schemaNode: JsonValue
@@ -138,16 +138,15 @@ abstract class BaseJsonValidator <: ValidationMessageHandler & JsonValidator {
      */
     protected func atRoot(): JsonNodePath {
         match (this.validationContext.getConfig().getPathType()) {
-            case PathType.JSON_POINTER => return JSON_POINTER_ROOT
-            case PathType.JSON_PATH => return JSON_PATH_ROOT
-            case PathType.URI_REFERENCE => return URI_REFERENCE_ROOT
+            case PathType.JsonPointer => return JSON_POINTER_ROOT
+            case PathType.JsonPath => return JSON_PATH_ROOT
+            case PathType.UriReference => return URI_REFERENCE_ROOT
         }
     }
 
     // cjlint-ignore -start !G.ITF.04
     // cjlint-ignore -start !G.FUN.02
-    public open func validate(executionContext: ExecutionContext, node: JsonValue, rootNode: JsonValue,
-        instanceLocation: JsonNodePath): Set<ValidationMessage> {
+    public open func validate(_: ExecutionContext, _: JsonValue, _: JsonValue, _: JsonNodePath): Set<ValidationMessage> {
         return HashSet<ValidationMessage>()
     }
 
@@ -173,7 +172,7 @@ abstract class BaseJsonValidator <: ValidationMessageHandler & JsonValidator {
         }
     }
 
-    public open func message(): MessageSourceValidationMessageBuilder {
+    protected open func message(): MessageSourceValidationMessageBuilder {
         super.message().setSchemaNode(this.schemaNode)
     }
 
@@ -389,7 +388,9 @@ abstract class BaseJsonValidator <: ValidationMessageHandler & JsonValidator {
     // cjlint-ignore -start !G.SEC.01
     static func checkForImplicitDiscriminatorMappingMatch(currentDiscriminatorContext: DiscriminatorContext,
         discriminatorPropertyValueOpt: Option<String>, schema: JsonSchema): Unit {
+        // cjlint-ignore -start !G.VAR.02
         if (let Some(discriminatorPropertyValue) <- discriminatorPropertyValueOpt && discriminatorPropertyValue ==
+            // cjlint-ignore -end !G.VAR.02
             schema.schemaLocation.getJsonPointer().last()) {
             currentDiscriminatorContext.markMatch()
         }
@@ -432,7 +433,7 @@ abstract class BaseJsonValidator <: ValidationMessageHandler & JsonValidator {
 
     public func logDebug(executionContext: ExecutionContext, node: JsonValue, rootNode: JsonValue,
         instanceLocation: JsonNodePath): Unit {
-        if (LOGGER.enabled(LogLevel.DEBUG)) {
+        if (executionContext.getExecutionConfig().isDebugEnabled()) {
             LOGGER.debug(
                 "validate<${getKeyword()}>(${node.toString()}, rootNode=${rootNode.toString()}, instanceLocation=${instanceLocation.toString()})")
         }
@@ -526,16 +527,16 @@ abstract class BaseJsonValidator <: ValidationMessageHandler & JsonValidator {
      * @return true if a circular dependency is detected, false otherwise
      */
     protected func checkRefValidatorCircularDependency(refSchema: JsonSchema): Bool {
-        var check = refSchema
-        var circularDependency = false
+        // cjlint-ignore -start !G.VAR.02
         let schemaLocation = refSchema.getSchemaLocation()
-        while (check.getEvaluationParentSchema().isSome()) {
-            check = check.getEvaluationParentSchema().getOrThrow()
-            if (check.getSchemaLocation() == schemaLocation) {
-                circularDependency = true
-                break
+        // cjlint-ignore -end !G.VAR.02
+        var parentOpt = refSchema.getEvaluationParentSchema()
+        while (let Some(parent) <- parentOpt) {
+            if (parent.getSchemaLocation() == schemaLocation) {
+                return true
             }
+            parentOpt = parent.getEvaluationParentSchema()
         }
-        return circularDependency
+        return false
     }
 }

@@ -23,9 +23,9 @@ abstract class BaseNumericCompareValidator <: BaseNumericValidator {
     // cjlint-ignore -start !G.FUN.01
     // cjlint-ignore -start !G.ITF.04
     public func validate(
-        executionContext: ExecutionContext,
+        _: ExecutionContext,
         node: JsonValue,
-        rootNode: JsonValue,
+        _: JsonValue,
         instanceLocation: JsonNodePath
     ): Set<ValidationMessage> {
         if (!JsonNodeUtil.isNumber(node, getValidationContext().getConfig())) {

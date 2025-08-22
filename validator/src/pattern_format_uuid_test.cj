@@ -1,9 +1,18 @@
 package jsonschemavalidator
 
-import std.unittest.testmacro.Test
+import std.unittest.Configuration
+import std.unittest.TestClass
+import std.unittest.TestPackage
+import std.unittest.TestSuite
+import std.unittest.UnitTestCase
+import std.unittest.assertEqual
+import std.unittest.fail
 import std.unittest.testmacro.Assert
+import std.unittest.testmacro.Fail
+import std.unittest.testmacro.Test
 import std.unittest.testmacro.TestCase
-import std.collection.forEach
+import std.collection.collectArray
+import std.collection.map
 
 @Test
 public class PatternFormatUuidTest {
@@ -75,87 +84,124 @@ public class PatternFormatUuidTest {
         let uuidFormat = findUuidFormat()
         if (let Some(format) <- uuidFormat) {
             let executionContext = ExecutionContext()
+            for (s in [
+                    "123e4567e89b12d3a456426614174000",
+                    "123e4567-e89b12d3-a456426614174000",
+                    "123e4567-e89b-12d3a456-426614174000"
+                ]) {
+                @Assert(format.matches(executionContext, s), false)
+            }
 
-            // Missing hyphens
-            @Assert(format.matches(executionContext, "123e4567e89b12d3a456426614174000"), false)
-            @Assert(format.matches(executionContext, "123e4567-e89b12d3-a456426614174000"), false)
-            @Assert(format.matches(executionContext, "123e4567-e89b-12d3a456-426614174000"), false)
-
-            // Wrong number of hyphens
-            @Assert(format.matches(executionContext, "123e4567-e89b-12d3-a456-4266-14174000"), false)
-            @Assert(format.matches(executionContext, "123e4567-e89b-12d3-a456426614174000"), false)
-
-            // Wrong positions of hyphens
-            @Assert(format.matches(executionContext, "123e-4567-e89b-12d3-a456426614174000"), false)
-            @Assert(format.matches(executionContext, "123e4567-e89b-12d3-a456-426614174-000"), false)
-
-            // Wrong segment lengths
-            @Assert(format.matches(executionContext, "123e456-e89b-12d3-a456-426614174000"), false) // first segment too short
-            @Assert(format.matches(executionContext, "123e45678-e89b-12d3-a456-426614174000"), false) // first segment too long
-            @Assert(format.matches(executionContext, "123e4567-e89-12d3-a456-426614174000"), false) // second segment too short
-            @Assert(format.matches(executionContext, "123e4567-e89b1-12d3-a456-426614174000"), false) // second segment too long
-            @Assert(format.matches(executionContext, "123e4567-e89b-12d-a456-426614174000"), false) // third segment too short
-            @Assert(format.matches(executionContext, "123e4567-e89b-12d34-a456-426614174000"), false) // third segment too long
-            @Assert(format.matches(executionContext, "123e4567-e89b-12d3-a45-426614174000"), false) // fourth segment too short
-            @Assert(format.matches(executionContext, "123e4567-e89b-12d3-a4567-426614174000"), false) // fourth segment too long
-            @Assert(format.matches(executionContext, "123e4567-e89b-12d3-a456-42661417400"), false) // fifth segment too short
-            @Assert(format.matches(executionContext, "123e4567-e89b-12d3-a456-4266141740000"), false) // fifth segment too long
-
-            // Invalid characters (non-hex)
-            @Assert(format.matches(executionContext, "123e4567-e89b-12d3-a456-42661417400g"), false) // 'g' is not hex
-            @Assert(format.matches(executionContext, "123e4567-e89b-12d3-a456-42661417400h"), false) // 'h' is not hex
-            @Assert(format.matches(executionContext, "123e4567-e89b-12d3-a456-42661417400i"), false) // 'i' is not hex
-            @Assert(format.matches(executionContext, "123e4567-e89b-12d3-a456-42661417400j"), false) // 'j' is not hex
-            @Assert(format.matches(executionContext, "123e4567-e89b-12d3-a456-42661417400k"), false) // 'k' is not hex
-            @Assert(format.matches(executionContext, "123e4567-e89b-12d3-a456-42661417400l"), false) // 'l' is not hex
-            @Assert(format.matches(executionContext, "123e4567-e89b-12d3-a456-42661417400m"), false) // 'm' is not hex
-            @Assert(format.matches(executionContext, "123e4567-e89b-12d3-a456-42661417400n"), false) // 'n' is not hex
-            @Assert(format.matches(executionContext, "123e4567-e89b-12d3-a456-42661417400o"), false) // 'o' is not hex
-            @Assert(format.matches(executionContext, "123e4567-e89b-12d3-a456-42661417400p"), false) // 'p' is not hex
-            @Assert(format.matches(executionContext, "123e4567-e89b-12d3-a456-42661417400q"), false) // 'q' is not hex
-            @Assert(format.matches(executionContext, "123e4567-e89b-12d3-a456-42661417400r"), false) // 'r' is not hex
-            @Assert(format.matches(executionContext, "123e4567-e89b-12d3-a456-42661417400s"), false) // 's' is not hex
-            @Assert(format.matches(executionContext, "123e4567-e89b-12d3-a456-42661417400t"), false) // 't' is not hex
-            @Assert(format.matches(executionContext, "123e4567-e89b-12d3-a456-42661417400u"), false) // 'u' is not hex
-            @Assert(format.matches(executionContext, "123e4567-e89b-12d3-a456-42661417400v"), false) // 'v' is not hex
-            @Assert(format.matches(executionContext, "123e4567-e89b-12d3-a456-42661417400w"), false) // 'w' is not hex
-            @Assert(format.matches(executionContext, "123e4567-e89b-12d3-a456-42661417400x"), false) // 'x' is not hex
-            @Assert(format.matches(executionContext, "123e4567-e89b-12d3-a456-42661417400y"), false) // 'y' is not hex
-            @Assert(format.matches(executionContext, "123e4567-e89b-12d3-a456-42661417400z"), false) // 'z' is not hex
-
-            // Special characters
-            @Assert(format.matches(executionContext, "123e4567-e89b-12d3-a456-42661417400!"), false)
-            @Assert(format.matches(executionContext, "123e4567-e89b-12d3-a456-42661417400@"), false)
-            @Assert(format.matches(executionContext, "123e4567-e89b-12d3-a456-42661417400#"), false)
-            @Assert(format.matches(executionContext, "123e4567-e89b-12d3-a456-42661417400$"), false)
-            @Assert(format.matches(executionContext, "123e4567-e89b-12d3-a456-42661417400%"), false)
-            @Assert(format.matches(executionContext, "123e4567-e89b-12d3-a456-42661417400^"), false)
-            @Assert(format.matches(executionContext, "123e4567-e89b-12d3-a456-42661417400&"), false)
-            @Assert(format.matches(executionContext, "123e4567-e89b-12d3-a456-42661417400*"), false)
-            @Assert(format.matches(executionContext, "123e4567-e89b-12d3-a456-42661417400("), false)
-            @Assert(format.matches(executionContext, "123e4567-e89b-12d3-a456-42661417400)"), false)
-
-            // Spaces
-            @Assert(format.matches(executionContext, "123e4567-e89b-12d3-a456-42661417400 "), false)
-            @Assert(format.matches(executionContext, " 123e4567-e89b-12d3-a456-426614174000"), false)
-            @Assert(format.matches(executionContext, "123e4567-e89b-12d3-a456-42661417400 0"), false)
-
-            // Empty string
-            @Assert(format.matches(executionContext, ""), false)
-
-            // Null value
             @Assert(format.matches(executionContext, Option<String>.None), false)
+        }
+    }
 
-            // Too short overall
-            @Assert(format.matches(executionContext, "123e4567-e89b-12d3-a456-42661417400"), false)
+    @TestCase
+    public func testInvalidUuidsWrongHyphenCount(): Unit {
+        let uuidFormat = findUuidFormat()
+        if (let Some(format) <- uuidFormat) {
+            let executionContext = ExecutionContext()
+            for (s in [
+                    "123e4567-e89b-12d3-a456-4266-14174000",
+                    "123e4567-e89b-12d3-a456426614174000"
+                ]) {
+                @Assert(format.matches(executionContext, s), false)
+            }
+        }
+    }
 
-            // Too long overall
-            @Assert(format.matches(executionContext, "123e4567-e89b-12d3-a456-4266141740000"), false)
+    @TestCase
+    public func testInvalidUuidsWrongHyphenPositions(): Unit {
+        let uuidFormat = findUuidFormat()
+        if (let Some(format) <- uuidFormat) {
+            let executionContext = ExecutionContext()
+            for (s in [
+                    "123e-4567-e89b-12d3-a456426614174000",
+                    "123e4567-e89b-12d3-a456-426614174-000"
+                ]) {
+                @Assert(format.matches(executionContext, s), false)
+            }
+        }
+    }
 
-            // Wrong format entirely
-            @Assert(format.matches(executionContext, "not-a-uuid"), false)
-            @Assert(format.matches(executionContext, "1234567890"), false)
-            @Assert(format.matches(executionContext, "abcdefgh-ijkl-mnop-qrst-uvwxyz123456"), false)
+    @TestCase
+    public func testInvalidUuidsWrongSegments(): Unit {
+        let uuidFormat = findUuidFormat()
+        if (let Some(format) <- uuidFormat) {
+            let executionContext = ExecutionContext()
+            let wrongSegments = [
+                "123e456-e89b-12d3-a456-426614174000",
+                "123e45678-e89b-12d3-a456-426614174000",
+                "123e4567-e89-12d3-a456-426614174000",
+                "123e4567-e89b1-12d3-a456-426614174000",
+                "123e4567-e89b-12d-a456-426614174000",
+                "123e4567-e89b-12d34-a456-426614174000",
+                "123e4567-e89b-12d3-a45-426614174000",
+                "123e4567-e89b-12d3-a4567-426614174000",
+                "123e4567-e89b-12d3-a456-42661417400",
+                "123e4567-e89b-12d3-a456-4266141740000"
+            ]
+            for (s in wrongSegments) {
+                @Assert(format.matches(executionContext, s), false)
+            }
+        }
+    }
+
+    @TestCase
+    public func testInvalidUuidsNonHex(): Unit {
+        let uuidFormat = findUuidFormat()
+        if (let Some(format) <- uuidFormat) {
+            let executionContext = ExecutionContext()
+            let nonHex = [
+                "g",
+                "h",
+                "i",
+                "j",
+                "k",
+                "l",
+                "m",
+                "n",
+                "o",
+                "p",
+                "q",
+                "r",
+                "s",
+                "t",
+                "u",
+                "v",
+                "w",
+                "x",
+                "y",
+                "z"
+            ] |> map {ch => "123e4567-e89b-12d3-a456-42661417400" + ch} |> collectArray
+            for (s in nonHex) {
+                @Assert(format.matches(executionContext, s), false)
+            }
+        }
+    }
+
+    @TestCase
+    public func testInvalidUuidsSpecialsAndSpacesAndOthers(): Unit {
+        let uuidFormat = findUuidFormat()
+        if (let Some(format) <- uuidFormat) {
+            let executionContext = ExecutionContext()
+            let specials = ["!", "@", "#", "$", "%", "^", "&", "*", "(", ")"] |>
+                map {ch => "123e4567-e89b-12d3-a456-42661417400" + ch} |> collectArray
+            let spaces = [
+                "123e4567-e89b-12d3-a456-42661417400 ",
+                " 123e4567-e89b-12d3-a456-426614174000",
+                "123e4567-e89b-12d3-a456-42661417400 0"
+            ]
+            let others = ["", "not-a-uuid", "1234567890", "abcdefgh-ijkl-mnop-qrst-uvwxyz123456"]
+            for (s in specials) {
+                @Assert(format.matches(executionContext, s), false)
+            }
+            for (s in spaces) {
+                @Assert(format.matches(executionContext, s), false)
+            }
+            for (s in others) {
+                @Assert(format.matches(executionContext, s), false)
+            }
         }
     }
 

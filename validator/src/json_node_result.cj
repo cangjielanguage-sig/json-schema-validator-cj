@@ -79,8 +79,10 @@ public class JsonNodeResult <: Hashable & Equatable<JsonNodeResult> {
      * @return true if the results are equal, false otherwise
      */
     public operator func ==(other: JsonNodeResult): Bool {
+        // Disable linter issue G.EXP.03: "Right operand '...' include side effect"
+        // Splitting && operation to two "if" opeartions reduces code readability.
         return this.instanceLocation == other.instanceLocation && this.schemaLocation == other.schemaLocation &&
-            this.evaluationPath == other.evaluationPath && this.valid == other.valid
+            this.evaluationPath == other.evaluationPath && this.valid == other.valid // cjlint-ignore !G.EXP.03
     }
 
     /**

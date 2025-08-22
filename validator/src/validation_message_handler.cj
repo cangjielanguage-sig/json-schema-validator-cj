@@ -159,7 +159,7 @@ public abstract class ValidationMessageHandler {
                             if (let Some(pname) <- messageObject.get(pname)) {
                                 return pname
                             }
-                        case _ => Option<JsonValue>.None
+                        case _ => ()
                     }
                 }
                 if (schemaObject.get(errorMessageKeyword).isNone()) {
@@ -172,7 +172,7 @@ public abstract class ValidationMessageHandler {
                         return Option<JsonValue>.None
                     }
                 }
-            case _ => Option<JsonValue>.None
+            case _ => ()
         }
         return Option<JsonValue>.None
     }

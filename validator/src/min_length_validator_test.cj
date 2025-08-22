@@ -19,8 +19,8 @@ public class MinLengthValidatorTest {
 
     // Test data constants
     private static let TEST_SCHEMA_LOCATION = SchemaLocation.of("test.json", "#/minLength")
-    private static let TEST_EVALUATION_PATH = JsonNodePath.root(PathType.JSON_POINTER)
-    private static let TEST_INSTANCE_LOCATION = JsonNodePath.root(PathType.JSON_POINTER)
+    private static let TEST_EVALUATION_PATH = JsonNodePath.root(PathType.JsonPointer)
+    private static let TEST_INSTANCE_LOCATION = JsonNodePath.root(PathType.JsonPointer)
 
     @TestCase
     public func testValidStringLengths(): Unit {
@@ -223,7 +223,7 @@ public class MinLengthValidatorTest {
         let config = SchemaValidatorsConfig.builder().build()
         let validationContext = ValidationContext(metaSchema, jsonSchemaFactory, config)
 
-        let validator = MinLengthValidator.newInstance(
+        let validator = MinLengthValidator.NEW_INSTANCE(
             TEST_SCHEMA_LOCATION,
             TEST_EVALUATION_PATH,
             schemaNode,
@@ -237,7 +237,7 @@ public class MinLengthValidatorTest {
     @TestCase
     public func testValidatorKeyword(): Unit {
         // Test that the validator keyword is properly set
-        let keyword = MinLengthValidator.validatorKeyword
+        let keyword = MinLengthValidator.VALIDATOR_KEYWORD
         @Assert(keyword.getValue(), ValidatorTypeCodeValues.MIN_LENGTH)
     }
 
@@ -254,7 +254,7 @@ public class MinLengthValidatorTest {
     public func testInstanceLocationInMessage(): Unit {
         let validator = createValidator(JsonInt(3))
         let shortString = JsonString("hi")
-        let customLocation = JsonNodePath.fromString("/test/path", PathType.JSON_POINTER)
+        let customLocation = JsonNodePath.fromString("/test/path", PathType.JsonPointer)
 
         let executionContext = ExecutionContext()
         let rootNode = JsonString("test")

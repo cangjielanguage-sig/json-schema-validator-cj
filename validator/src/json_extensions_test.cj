@@ -151,18 +151,18 @@ class JsonExtensionsTest {
         // Empty object
         let emptyJson = fromStr("{}")
         let fieldsFound = Box(0)
-        emptyJson.tryObjectFields {fieldName: String, _ => fieldsFound.value += 1}
+        emptyJson.tryObjectFields {_: String, _ => fieldsFound.value += 1}
         @Assert(0, fieldsFound.value)
 
         // Non-object
         let arrayJson = fromStr("[1,2,3]")
         let fieldsFound2 = Box(0)
-        arrayJson.tryObjectFields {fieldName: String, _ => fieldsFound2.value += 1}
+        arrayJson.tryObjectFields {_: String, _ => fieldsFound2.value += 1}
         @Assert(0, fieldsFound2.value) // Should not be called
 
         let stringJson = fromStr(##""test""##)
         let fieldsFound3 = Box(0)
-        stringJson.tryObjectFields {fieldName: String, _ => fieldsFound3.value += 1}
+        stringJson.tryObjectFields {_: String, _ => fieldsFound3.value += 1}
         @Assert(0, fieldsFound3.value) // Should not be called
     }
 
@@ -225,46 +225,47 @@ class JsonExtensionsTest {
     // cjlint-ignore -start !G.FUN.01
     @TestCase
     public func testJsonArraySet(): Unit {
+        let getOrThrow = {array: JsonArray, index: Int64 => array.get(index).getOrThrow()}
 
         // Test setting element at index 0
         let originalArray = fromStr("[1, 2, 3]").asArray()
         let modifiedArray = originalArray.set(0, fromStr(##""hello""##))
 
         @Assert(3, modifiedArray.size())
-        @Assert(fromStr(##""hello""##).toString(), modifiedArray.getOrThrow(0).toString())
-        @Assert(fromStr("2").toString(), modifiedArray.getOrThrow(1).toString())
-        @Assert(fromStr("3").toString(), modifiedArray.getOrThrow(2).toString())
+        @Assert(fromStr(##""hello""##).toString(), getOrThrow(modifiedArray, 0).toString())
+        @Assert(fromStr("2").toString(), getOrThrow(modifiedArray, 1).toString())
+        @Assert(fromStr("3").toString(), getOrThrow(modifiedArray, 2).toString())
 
         // Test setting element at middle index
         let modifiedArray2 = originalArray.set(1, fromStr("42"))
 
         @Assert(3, modifiedArray2.size())
-        @Assert(fromStr("1").toString(), modifiedArray2.getOrThrow(0).toString())
-        @Assert(fromStr("42").toString(), modifiedArray2.getOrThrow(1).toString())
-        @Assert(fromStr("3").toString(), modifiedArray2.getOrThrow(2).toString())
+        @Assert(fromStr("1").toString(), getOrThrow(modifiedArray2, 0).toString())
+        @Assert(fromStr("42").toString(), getOrThrow(modifiedArray2, 1).toString())
+        @Assert(fromStr("3").toString(), getOrThrow(modifiedArray2, 2).toString())
 
         // Test setting element at last index
         let modifiedArray3 = originalArray.set(2, fromStr("true"))
 
         @Assert(3, modifiedArray3.size())
-        @Assert(fromStr("1").toString(), modifiedArray3.getOrThrow(0).toString())
-        @Assert(fromStr("2").toString(), modifiedArray3.getOrThrow(1).toString())
-        @Assert(fromStr("true").toString(), modifiedArray3.getOrThrow(2).toString())
+        @Assert(fromStr("1").toString(), getOrThrow(modifiedArray3, 0).toString())
+        @Assert(fromStr("2").toString(), getOrThrow(modifiedArray3, 1).toString())
+        @Assert(fromStr("true").toString(), getOrThrow(modifiedArray3, 2).toString())
 
         // Test setting element with null value
         let arrayWithNull = fromStr("[1, null, 3]").asArray()
         let modifiedWithNull = arrayWithNull.set(1, fromStr(##""replaced""##))
 
         @Assert(3, modifiedWithNull.size())
-        @Assert(fromStr("1").toString(), modifiedWithNull.getOrThrow(0).toString())
-        @Assert(fromStr(##""replaced""##).toString(), modifiedWithNull.getOrThrow(1).toString())
-        @Assert(fromStr("3").toString(), modifiedWithNull.getOrThrow(2).toString())
+        @Assert(fromStr("1").toString(), getOrThrow(modifiedWithNull, 0).toString())
+        @Assert(fromStr(##""replaced""##).toString(), getOrThrow(modifiedWithNull, 1).toString())
+        @Assert(fromStr("3").toString(), getOrThrow(modifiedWithNull, 2).toString())
 
         // Test that original array is not modified
         @Assert(3, originalArray.size())
-        @Assert(fromStr("1").toString(), originalArray.getOrThrow(0).toString())
-        @Assert(fromStr("2").toString(), originalArray.getOrThrow(1).toString())
-        @Assert(fromStr("3").toString(), originalArray.getOrThrow(2).toString())
+        @Assert(fromStr("1").toString(), getOrThrow(originalArray, 0).toString())
+        @Assert(fromStr("2").toString(), getOrThrow(originalArray, 1).toString())
+        @Assert(fromStr("3").toString(), getOrThrow(originalArray, 2).toString())
 
         let assertThrows = {run: () -> Unit => @AssertThrows[IndexOutOfBoundsException]({ run() })}
         assertThrows({=> JsonArray().set(0, fromStr(##""test""##))})

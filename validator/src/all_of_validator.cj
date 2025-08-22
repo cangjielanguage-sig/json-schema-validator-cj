@@ -9,7 +9,7 @@ import stdx.encoding.json.JsonObject
 import stdx.encoding.json.JsonKind
 
 public class AllOfValidator <: BaseJsonValidator {
-    public static let newInstance: ValidatorFactory = {
+    public static let NEW_INSTANCE: ValidatorFactory = {
         schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => AllOfValidator(
             ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.ALL_OF),
             schemaLocation,
@@ -19,9 +19,9 @@ public class AllOfValidator <: BaseJsonValidator {
             validationContext
         )
     }
-    public static let validatorKeyword: ValidatorKeyword = ValidatorKeyword(
+    public static let VALIDATOR_KEYWORD: ValidatorKeyword = ValidatorKeyword(
         ValidatorTypeCodeValues.ALL_OF,
-        newInstance
+        NEW_INSTANCE
     )
 
     private let schemas: ArrayList<JsonSchema>
@@ -39,7 +39,7 @@ public class AllOfValidator <: BaseJsonValidator {
         parentSchema: ?JsonSchema,
         validationContext: ValidationContext
     ) {
-        super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, validatorKeyword,
+        super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, VALIDATOR_KEYWORD,
             validationContext)
         if (!schemaNode.isJsArray()) {
             let nodeType = TypeFactory.getValueNodeType(schemaNode, validationContext.getConfig())
@@ -91,7 +91,9 @@ public class AllOfValidator <: BaseJsonValidator {
             } else {
                 localErrors = schema.validate(executionContext, node, rootNode, instanceLocation)
             }
+            // cjlint-ignore -start !G.VAR.02
             if (let Some(localErrors) <- localErrors && localErrors.size > 0) {
+                // cjlint-ignore -end !G.VAR.02
                 if (childSchemaErrors.isNone()) {
                     childSchemaErrors = HashSet<ValidationMessage>()
                 }

@@ -1,7 +1,17 @@
 package jsonschemavalidator
 
+import std.unittest.AssertException
+import std.unittest.AssertIntermediateException
+import std.unittest.Configuration
+import std.unittest.TestClass
+import std.unittest.TestPackage
+import std.unittest.TestSuite
+import std.unittest.UnitTestCase
+import std.unittest.assertEqual
+import std.unittest.fail
 import std.unittest.testmacro.Test
 import std.unittest.testmacro.Assert
+import std.unittest.testmacro.AssertThrows
 import std.unittest.testmacro.TestCase
 import std.unittest.testmacro.Fail
 import std.collection.Set
@@ -19,20 +29,21 @@ public class RecursiveRefValidatorTest {
 
     // Test data constants
     private static let TEST_SCHEMA_LOCATION = SchemaLocation.of("test.json", "#/properties/name")
-    private static let TEST_EVALUATION_PATH = JsonNodePath.fromString("/properties/name", PathType.JSON_POINTER)
-    private static let TEST_INSTANCE_LOCATION = JsonNodePath.fromString("/name", PathType.JSON_POINTER)
+    private static let TEST_EVALUATION_PATH = JsonNodePath.fromString("/properties/name", PathType.JsonPointer)
+    private static let TEST_INSTANCE_LOCATION = JsonNodePath.fromString("/name", PathType.JsonPointer)
 
+    // cjlint-ignore -start !G.OTH.03
     @TestCase
     public func testValidRecursiveRef(): Unit {
         // Test valid recursive reference with value "#"
         let refValue = JsonString("#")
         let schemaNode = JsonValue.fromStr(
-            ###"
+            ##"
         {
             "type": "string",
             "minLength": 1
         }
-        "###)
+        "##)
         let validator = createValidator(refValue, schemaNode)
 
         // Test valid input
@@ -52,15 +63,9 @@ public class RecursiveRefValidatorTest {
         let refValue = JsonString("#/definitions/User")
 
         // This should throw an exception during construction
-        try {
-            let validator = createValidator(refValue, JsonObject())
-            @Fail("Expected JsonSchemaException for invalid recursive ref value")
-        } catch (e: JsonSchemaException) {
-            // Expected exception
-            @Assert(true, true)
-        } catch (e: Exception) {
-            @Fail("Expected JsonSchemaException but got: " + e.toString())
-        }
+        @AssertThrows[JsonSchemaException]({
+            createValidator(refValue, JsonObject())
+        })
     }
 
     @TestCase
@@ -69,15 +74,9 @@ public class RecursiveRefValidatorTest {
         let refValue = JsonString("")
 
         // This should throw an exception during construction
-        try {
-            let validator = createValidator(refValue, JsonObject())
-            @Fail("Expected JsonSchemaException for empty recursive ref value")
-        } catch (e: JsonSchemaException) {
-            // Expected exception
-            @Assert(true, true)
-        } catch (e: Exception) {
-            @Fail("Expected JsonSchemaException but got: " + e.toString())
-        }
+        @AssertThrows[JsonSchemaException]({
+            createValidator(refValue, JsonObject())
+        })
     }
 
     @TestCase
@@ -86,15 +85,9 @@ public class RecursiveRefValidatorTest {
         let refValue = JsonInt(1)
 
         // This should throw an exception during construction
-        try {
-            let validator = createValidator(refValue, JsonObject())
-            @Fail("Expected JsonSchemaException for non-string recursive ref value")
-        } catch (e: JsonSchemaException) {
-            // Expected exception
-            @Assert(true, true)
-        } catch (e: Exception) {
-            @Fail("Expected JsonSchemaException but got: " + e.toString())
-        }
+        @AssertThrows[JsonSchemaException]({
+            createValidator(refValue, JsonObject())
+        })
     }
 
     @TestCase
@@ -102,13 +95,13 @@ public class RecursiveRefValidatorTest {
         // Test recursive reference with recursive anchor
         let refValue = JsonString("#")
         let schemaNode = JsonValue.fromStr(
-            ###"
+            ##"
         {
             "$recursiveAnchor": true,
             "type": "string",
             "minLength": 1
         }
-        "###)
+        "##)
         let validator = createValidator(refValue, schemaNode)
 
         let input = JsonString("test user")
@@ -126,7 +119,7 @@ public class RecursiveRefValidatorTest {
         // Test that validation throws an exception for unresolved reference
         try {
             let validator = createValidator(refValue, JsonObject())
-            let result = validate(validator, input)
+            validate(validator, input)
             @Fail("Expected InvalidSchemaRefException for unresolved reference")
         } catch (e: InvalidSchemaRefException) {
             // Expected exception
@@ -143,20 +136,20 @@ public class RecursiveRefValidatorTest {
     public func testWalkWithValidationEnabled(): Unit {
         let refValue = JsonString("#")
         let schemaNode = JsonValue.fromStr(
-            ###"
+            ##"
         {
             "type": "string",
             "minLength": 1
         }
-        "###)
+        "##)
         let validator = createValidator(refValue, schemaNode)
 
         let input = JsonString("test")
-        let rootNode = JsonValue.fromStr(###"
+        let rootNode = JsonValue.fromStr(##"
         {
             "name": "test"
         }
-        "###)
+        "##)
 
         let result = validator.walk(ExecutionContext(), input, rootNode, TEST_INSTANCE_LOCATION, true)
         @Assert(result.size >= 0, true) // Should not throw
@@ -166,20 +159,20 @@ public class RecursiveRefValidatorTest {
     public func testWalkWithValidationDisabled(): Unit {
         let refValue = JsonString("#")
         let schemaNode = JsonValue.fromStr(
-            ###"
+            ##"
         {
             "type": "string",
             "minLength": 1
         }
-        "###)
+        "##)
         let validator = createValidator(refValue, schemaNode)
 
         let input = JsonString("test")
-        let rootNode = JsonValue.fromStr(###"
+        let rootNode = JsonValue.fromStr(##"
         {
             "name": "test"
         }
-        "###)
+        "##)
 
         let result = validator.walk(ExecutionContext(), input, rootNode, TEST_INSTANCE_LOCATION, false)
         @Assert(result.size, 0) // Should return empty set when validation is disabled
@@ -198,12 +191,12 @@ public class RecursiveRefValidatorTest {
     public func testPreloadJsonSchema(): Unit {
         let refValue = JsonString("#")
         let schemaNode = JsonValue.fromStr(
-            ###"
+            ##"
         {
             "type": "string",
             "minLength": 1
         }
-        "###)
+        "##)
         let validator = createValidator(refValue, schemaNode)
 
         // Test that preload doesn't throw an exception
@@ -219,12 +212,12 @@ public class RecursiveRefValidatorTest {
     public func testGetSchemaRef(): Unit {
         let refValue = JsonString("#")
         let schemaNode = JsonValue.fromStr(
-            ###"
+            ##"
         {
             "type": "string",
             "minLength": 1
         }
-        "###)
+        "##)
         let validator = createValidator(refValue, schemaNode)
 
         let schemaRef = validator.getSchemaRef()
@@ -241,7 +234,7 @@ public class RecursiveRefValidatorTest {
         let config = SchemaValidatorsConfig.builder().build()
         let validationContext = ValidationContext(metaSchema, jsonSchemaFactory, config)
 
-        let validator = RecursiveRefValidator.newInstance(
+        let validator = RecursiveRefValidator.NEW_INSTANCE(
             TEST_SCHEMA_LOCATION,
             TEST_EVALUATION_PATH,
             schemaNode,
@@ -255,7 +248,7 @@ public class RecursiveRefValidatorTest {
     @TestCase
     public func testValidatorKeyword(): Unit {
         // Test that the validator keyword is properly set
-        let keyword = RecursiveRefValidator.validatorKeyword
+        let keyword = RecursiveRefValidator.VALIDATOR_KEYWORD
         @Assert(keyword.getValue(), ValidatorTypeCodeValues.RECURSIVE_REF)
     }
 
@@ -264,12 +257,12 @@ public class RecursiveRefValidatorTest {
         // Test that caching works correctly
         let refValue = JsonString("#")
         let schemaNode = JsonValue.fromStr(
-            ###"
+            ##"
         {
             "type": "string",
             "minLength": 1
         }
-        "###)
+        "##)
         let validator = createValidator(refValue, schemaNode)
 
         // First call should work
@@ -306,60 +299,17 @@ public class RecursiveRefValidatorTest {
         // Test with a more complex recursive schema
         let refValue = JsonString("#")
         let schemaNode = JsonValue.fromStr(
-            ###"
-        {
-            "type": "object",
-            "properties": {
-                "name": {
-                    "type": "string",
-                    "minLength": 1
-                },
-                "children": {
-                    "type": "array",
-                    "items": {
-                        "$recursiveRef": "#"
-                    }
-                }
-            },
-            "required": ["name"]
-        }
-        "###)
+            ##" { "type": "object", "properties": { "name": { "type": "string", "minLength": 1 }, "children": { "type": "array", "items": { "$recursiveRef": "#" } } }, "required": ["name"] }"##)
         let validator = createValidator(refValue, schemaNode)
 
         // Test valid recursive object
         let validInput = JsonValue.fromStr(
-            ###"
-        {
-            "name": "Parent",
-            "children": [
-                {
-                    "name": "Child1"
-                },
-                {
-                    "name": "Child2",
-                    "children": [
-                        {
-                            "name": "Grandchild"
-                        }
-                    ]
-                }
-            ]
-        }
-        "###)
+            ##"{ "name": "Parent", "children": [ { "name": "Child1" }, { "name": "Child2", "children": [ { "name": "Grandchild" } ] } ] }"##)
         let validResult = validate(validator, validInput)
         @Assert(validResult.size, 0)
 
         // Test invalid recursive object (missing required name)
-        let invalidInput = JsonValue.fromStr(
-            ###"
-        {
-            "children": [
-                {
-                    "name": "Child1"
-                }
-            ]
-        }
-        "###)
+        let invalidInput = JsonValue.fromStr(##"{ "children": [ { "name": "Child1" } ] }"##)
         let invalidResult = validate(validator, invalidInput)
         @Assert(invalidResult.size, 1)
     }
@@ -369,7 +319,7 @@ public class RecursiveRefValidatorTest {
         // Test recursive reference with different data types
         let refValue = JsonString("#")
         let schemaNode = JsonValue.fromStr(
-            ###"
+            ##"
         {
             "type": "object",
             "properties": {
@@ -382,21 +332,21 @@ public class RecursiveRefValidatorTest {
                 }
             }
         }
-        "###)
+        "##)
         let validator = createValidator(refValue, schemaNode)
 
         // Test with string value
-        let stringInput = JsonValue.fromStr(###"{"value": "test"}"###)
+        let stringInput = JsonValue.fromStr(##"{"value": "test"}"##)
         let stringResult = validate(validator, stringInput)
         @Assert(stringResult.size, 0)
 
         // Test with number value
-        let numberInput = JsonValue.fromStr(###"{"value": 42}"###)
+        let numberInput = JsonValue.fromStr(##"{"value": 42}"##)
         let numberResult = validate(validator, numberInput)
         @Assert(numberResult.size, 0)
 
         // Test with recursive object
-        let recursiveInput = JsonValue.fromStr(###"{"value": {"value": "nested"}}"###)
+        let recursiveInput = JsonValue.fromStr(##"{"value": {"value": "nested"}}"##)
         let recursiveResult = validate(validator, recursiveInput)
         @Assert(recursiveResult.size, 0)
     }
@@ -404,50 +354,11 @@ public class RecursiveRefValidatorTest {
     @TestCase
     public func testCircularRecursiveReference(): Unit {
         // Test circular recursive reference detection and handling
-        let mainSchema = ###"
-        {
-            "$id": "https://example.com/main.json",
-            "$recursiveAnchor": true,
-            "type": "object",
-            "properties": {
-                "user": {
-                    "$recursiveRef": "https://example.com/user.json"
-                }
-            }
-        }
-        "###
+        let mainSchema = ##"{ "$id": "https://example.com/main.json", "$recursiveAnchor": true, "type": "object", "properties": { "user": { "$recursiveRef": "https://example.com/user.json" } } }"##
 
-        let userSchema = ###"
-        {
-            "$id": "https://example.com/user.json",
-            "$recursiveAnchor": true,
-            "type": "object",
-            "properties": {
-                "name": {
-                    "type": "string"
-                },
-                "profile": {
-                    "$recursiveRef": "https://example.com/profile.json"
-                }
-            }
-        }
-        "###
+        let userSchema = ##"{ "$id": "https://example.com/user.json", "$recursiveAnchor": true, "type": "object", "properties": { "name": { "type": "string" }, "profile": { "$recursiveRef": "https://example.com/profile.json" } } }"##
 
-        let profileSchema = ###"
-        {
-            "$id": "https://example.com/profile.json",
-            "$recursiveAnchor": true,
-            "type": "object",
-            "properties": {
-                "avatar": {
-                    "type": "string"
-                },
-                "user": {
-                    "$recursiveRef": "https://example.com/user.json"
-                }
-            }
-        }
-        "###
+        let profileSchema = ##"{ "$id": "https://example.com/profile.json", "$recursiveAnchor": true, "type": "object", "properties": { "avatar": { "type": "string" }, "user": { "$recursiveRef": "https://example.com/user.json" } } }"##
 
         let schemas = HashMap<String, String>()
         schemas.add("https://example.com/main.json", mainSchema)
@@ -458,7 +369,7 @@ public class RecursiveRefValidatorTest {
         let jsonSchema = factory.getSchema(mainSchema)
 
         // Test that circular recursive references are handled gracefully
-        let validInput = ###"
+        let validInput = ##"
         {
             "user": {
                 "name": "John Doe",
@@ -467,7 +378,7 @@ public class RecursiveRefValidatorTest {
                 }
             }
         }
-        "###
+        "##
 
         let executionContext = ExecutionContext()
         let messages = jsonSchema.walk(executionContext, validInput, InputFormat.JSON, DefaultOutputFormat(), true)
@@ -477,7 +388,7 @@ public class RecursiveRefValidatorTest {
     @TestCase
     public func testSelfReferencingRecursiveAnchor(): Unit {
         // Test self-referencing recursive anchor
-        let selfReferencingSchema = ###"
+        let selfReferencingSchema = ##"
         {
             "$id": "https://example.com/self.json",
             "$recursiveAnchor": true,
@@ -491,7 +402,7 @@ public class RecursiveRefValidatorTest {
                 }
             }
         }
-        "###
+        "##
 
         let schemas = HashMap<String, String>()
         schemas.add("https://example.com/self.json", selfReferencingSchema)
@@ -500,19 +411,19 @@ public class RecursiveRefValidatorTest {
         let jsonSchema = factory.getSchema(selfReferencingSchema)
 
         // Test that self-reference is handled gracefully
-        let validInput = ###"
+        let validInput = ##"
         {
             "data": "first level",
             "next": {
                 "data": "second level"
             }
         }
-        "###
+        "##
 
         let inputNode = JsonValue.fromStr(validInput)
         let rootNode = inputNode
         let executionContext = ExecutionContext()
-        let instanceLocation = JsonNodePath.fromString("", PathType.JSON_POINTER)
+        let instanceLocation = JsonNodePath.fromString("", PathType.JsonPointer)
 
         let messages = jsonSchema.walk(executionContext, inputNode, rootNode, instanceLocation, true)
         @Assert(messages.size >= 0, true) // Should not throw or cause infinite recursion
@@ -521,37 +432,9 @@ public class RecursiveRefValidatorTest {
     @TestCase
     public func testCircularRecursiveReferenceWithFragment(): Unit {
         // Test circular recursive reference with fragment paths
-        let mainSchema = ###"
-        {
-            "$id": "https://example.com/main.json",
-            "$recursiveAnchor": true,
-            "type": "object",
-            "properties": {
-                "items": {
-                    "type": "array",
-                    "items": {
-                        "$recursiveRef": "https://example.com/item.json"
-                    }
-                }
-            }
-        }
-        "###
+        let mainSchema = ##"{ "$id": "https://example.com/main.json", "$recursiveAnchor": true, "type": "object", "properties": { "items": { "type": "array", "items": { "$recursiveRef": "https://example.com/item.json" } } } } "##
 
-        let itemSchema = ###"
-        {
-            "$id": "https://example.com/item.json",
-            "$recursiveAnchor": true,
-            "type": "object",
-            "properties": {
-                "id": {
-                    "type": "string"
-                },
-                "parent": {
-                    "$recursiveRef": "https://example.com/main.json"
-                }
-            }
-        }
-        "###
+        let itemSchema = ##"{ "$id": "https://example.com/item.json", "$recursiveAnchor": true, "type": "object", "properties": { "id": { "type": "string" }, "parent": { "$recursiveRef": "https://example.com/main.json" } } } "##
 
         let schemas = HashMap<String, String>()
         schemas.add("https://example.com/main.json", mainSchema)
@@ -561,20 +444,12 @@ public class RecursiveRefValidatorTest {
         let jsonSchema = factory.getSchema(mainSchema)
 
         // Test that circular references with fragments are handled gracefully
-        let validInput = ###"
-        {
-            "items": [
-                {
-                    "id": "item1"
-                }
-            ]
-        }
-        "###
+        let validInput = ##"{ "items": [ { "id": "item1" } ] }"##
 
         let inputNode = JsonValue.fromStr(validInput)
         let rootNode = inputNode
         let executionContext = ExecutionContext()
-        let instanceLocation = JsonNodePath.fromString("", PathType.JSON_POINTER)
+        let instanceLocation = JsonNodePath.fromString("", PathType.JsonPointer)
 
         let messages = jsonSchema.walk(executionContext, inputNode, rootNode, instanceLocation, true)
         @Assert(messages.size >= 0, true) // Should not throw or cause infinite recursion
@@ -583,37 +458,8 @@ public class RecursiveRefValidatorTest {
     @TestCase
     public func testCircularRecursiveReferenceDetection(): Unit {
         // Test detection of circular recursive references
-        let schemaA = ###"
-        {
-            "$id": "https://example.com/a.json",
-            "$recursiveAnchor": true,
-            "type": "object",
-            "properties": {
-                "value": {
-                    "type": "string"
-                },
-                "b": {
-                    "$recursiveRef": "https://example.com/b.json"
-                }
-            }
-        }
-        "###
-
-        let schemaB = ###"
-        {
-            "$id": "https://example.com/b.json",
-            "$recursiveAnchor": true,
-            "type": "object",
-            "properties": {
-                "value": {
-                    "type": "number"
-                },
-                "a": {
-                    "$recursiveRef": "https://example.com/a.json"
-                }
-            }
-        }
-        "###
+        let schemaA = ##"{ "$id": "https://example.com/a.json", "$recursiveAnchor": true, "type": "object", "properties": { "value": { "type": "string" }, "b": { "$recursiveRef": "https://example.com/b.json"  } } }"##
+        let schemaB = ##" { "$id": "https://example.com/b.json", "$recursiveAnchor": true, "type": "object", "properties": { "value": { "type": "number" }, "a": { "$recursiveRef": "https://example.com/a.json" } } } "##
 
         let schemas = HashMap<String, String>()
         schemas.add("https://example.com/a.json", schemaA)
@@ -623,25 +469,18 @@ public class RecursiveRefValidatorTest {
         let jsonSchema = factory.getSchema(schemaA)
 
         // Test that circular references are detected and handled
-        let validInput = ###"
-        {
-            "value": "test",
-            "b": {
-                "value": 42
-            }
-        }
-        "###
+        let validInput = ##" { "value": "test", "b": { "value": 42 } } "##
 
         let inputNode = JsonValue.fromStr(validInput)
         let rootNode = inputNode
         let executionContext = ExecutionContext()
-        let instanceLocation = JsonNodePath.fromString("", PathType.JSON_POINTER)
+        let instanceLocation = JsonNodePath.fromString("", PathType.JsonPointer)
 
         let messages = jsonSchema.walk(executionContext, inputNode, rootNode, instanceLocation, true)
         @Assert(messages.size >= 0, true) // Should not throw or cause infinite recursion
 
         // Test with deeper nesting
-        let nestedInput = ###"
+        let nestedInput = ##"
         {
             "value": "test",
             "b": {
@@ -651,12 +490,12 @@ public class RecursiveRefValidatorTest {
                 }
             }
         }
-        "###
+        "##
 
         let nestedInputNode = JsonValue.fromStr(nestedInput)
         let nestedRootNode = nestedInputNode
         let nestedExecutionContext = ExecutionContext()
-        let nestedInstanceLocation = JsonNodePath.fromString("", PathType.JSON_POINTER)
+        let nestedInstanceLocation = JsonNodePath.fromString("", PathType.JsonPointer)
 
         let nestedMessages = jsonSchema.walk(nestedExecutionContext, nestedInputNode, nestedRootNode,
             nestedInstanceLocation, true)
@@ -668,34 +507,11 @@ public class RecursiveRefValidatorTest {
         // Test circular recursive references with validation enabled
         let refValue = JsonString("#")
         let schemaNode = JsonValue.fromStr(
-            ###"
-        {
-            "$recursiveAnchor": true,
-            "type": "object",
-            "properties": {
-                "name": {
-                    "type": "string",
-                    "minLength": 1
-                },
-                "next": {
-                    "$recursiveRef": "#"
-                }
-            },
-            "required": ["name"]
-        }
-        "###)
+            ##" { "$recursiveAnchor": true, "type": "object", "properties": { "name": { "type": "string", "minLength": 1 }, "next": { "$recursiveRef": "#" } }, "required": ["name"] } "##)
         let validator = createValidator(refValue, schemaNode)
 
         // Test valid input with circular reference
-        let validInput = JsonValue.fromStr(
-            ###"
-        {
-            "name": "First",
-            "next": {
-                "name": "Second"
-            }
-        }
-        "###)
+        let validInput = JsonValue.fromStr(##" { "name": "First", "next": { "name": "Second" } } "##)
 
         // Test that circular references are handled gracefully (may throw exception or validate)
         try {
@@ -712,17 +528,7 @@ public class RecursiveRefValidatorTest {
         }
 
         // Test invalid input (missing required name in nested object)
-        let invalidInput = JsonValue.fromStr(
-            ###"
-        {
-            "name": "First",
-            "next": {
-                "next": {
-                    "name": "Third"
-                }
-            }
-        }
-        "###)
+        let invalidInput = JsonValue.fromStr(##" { "name": "First", "next": { "next": { "name": "Third" } } } "##)
 
         try {
             let invalidResult = validate(validator, invalidInput)
@@ -741,52 +547,11 @@ public class RecursiveRefValidatorTest {
     @TestCase
     public func testCircularRecursiveReferenceWithMixedRefs(): Unit {
         // Test circular recursive references mixed with regular refs
-        let mainSchema = ###"
-        {
-            "$id": "https://example.com/main.json",
-            "$recursiveAnchor": true,
-            "type": "object",
-            "properties": {
-                "user": {
-                    "$ref": "https://example.com/user.json"
-                },
-                "profile": {
-                    "$recursiveRef": "https://example.com/profile.json"
-                }
-            }
-        }
-        "###
+        let mainSchema = ##" { "$id": "https://example.com/main.json", "$recursiveAnchor": true, "type": "object", "properties": { "user": { "$ref": "https://example.com/user.json" }, "profile": { "$recursiveRef": "https://example.com/profile.json" } } } "##
 
-        let userSchema = ###"
-        {
-            "$id": "https://example.com/user.json",
-            "type": "object",
-            "properties": {
-                "name": {
-                    "type": "string"
-                },
-                "main": {
-                    "$recursiveRef": "https://example.com/main.json"
-                }
-            }
-        }
-        "###
+        let userSchema = ##" { "$id": "https://example.com/user.json", "type": "object", "properties": { "name": { "type": "string" }, "main": { "$recursiveRef": "https://example.com/main.json" } } } "##
 
-        let profileSchema = ###"
-        {
-            "$id": "https://example.com/profile.json",
-            "$recursiveAnchor": true,
-            "type": "object",
-            "properties": {
-                "avatar": {
-                    "type": "string"
-                },
-                "main": {
-                    "$ref": "https://example.com/main.json"
-                }
-            }
-        }
-        "###
+        let profileSchema = ##" { "$id": "https://example.com/profile.json", "$recursiveAnchor": true, "type": "object", "properties": { "avatar": { "type": "string" }, "main": { "$ref": "https://example.com/main.json" } } } "##
 
         let schemas = HashMap<String, String>()
         schemas.add("https://example.com/main.json", mainSchema)
@@ -797,21 +562,12 @@ public class RecursiveRefValidatorTest {
         let jsonSchema = factory.getSchema(mainSchema)
 
         // Test that mixed circular references are handled gracefully
-        let validInput = ###"
-        {
-            "user": {
-                "name": "John Doe"
-            },
-            "profile": {
-                "avatar": "https://example.com/avatar.jpg"
-            }
-        }
-        "###
+        let validInput = ##" { "user": { "name": "John Doe" }, "profile": { "avatar": "https://example.com/avatar.jpg" } } "##
 
         let inputNode = JsonValue.fromStr(validInput)
         let rootNode = inputNode
         let executionContext = ExecutionContext()
-        let instanceLocation = JsonNodePath.fromString("", PathType.JSON_POINTER)
+        let instanceLocation = JsonNodePath.fromString("", PathType.JsonPointer)
 
         let messages = jsonSchema.walk(executionContext, inputNode, rootNode, instanceLocation, true)
         @Assert(messages.size >= 0, true) // Should not throw or cause infinite recursion
@@ -820,7 +576,7 @@ public class RecursiveRefValidatorTest {
     @TestCase
     public func testCircularRecursiveReferenceWithArrayItems(): Unit {
         // Test circular recursive references in array items
-        let listSchema = ###"
+        let listSchema = ##"
         {
             "$id": "https://example.com/list.json",
             "$recursiveAnchor": true,
@@ -837,7 +593,7 @@ public class RecursiveRefValidatorTest {
                 }
             }
         }
-        "###
+        "##
 
         let schemas = HashMap<String, String>()
         schemas.add("https://example.com/list.json", listSchema)
@@ -846,29 +602,12 @@ public class RecursiveRefValidatorTest {
         let jsonSchema = factory.getSchema(listSchema)
 
         // Test that circular references in arrays are handled gracefully
-        let validInput = ###"
-        {
-            "value": "root",
-            "children": [
-                {
-                    "value": "child1",
-                    "children": [
-                        {
-                            "value": "grandchild"
-                        }
-                    ]
-                },
-                {
-                    "value": "child2"
-                }
-            ]
-        }
-        "###
+        let validInput = ##" { "value": "root", "children": [ { "value": "child1", "children": [ { "value": "grandchild" } ] }, { "value": "child2" } ] } "##
 
         let inputNode = JsonValue.fromStr(validInput)
         let rootNode = inputNode
         let executionContext = ExecutionContext()
-        let instanceLocation = JsonNodePath.fromString("", PathType.JSON_POINTER)
+        let instanceLocation = JsonNodePath.fromString("", PathType.JsonPointer)
 
         let messages = jsonSchema.walk(executionContext, inputNode, rootNode, instanceLocation, true)
         @Assert(messages.size >= 0, true) // Should not throw or cause infinite recursion
@@ -901,4 +640,5 @@ public class RecursiveRefValidatorTest {
         let schemaLoaders = SchemaLoaders.builder().schemas(schemas)
         return JsonSchemaFactory.builder(jsonSchemaFactory).schemaLoaders(schemaLoaders).build()
     }
+    // cjlint-ignore -end !G.OTH.03
 }

@@ -13,7 +13,7 @@ public open class MinMaxContainsValidator <: BaseJsonValidator {
     private var maxContains: Int = Int.Max
     private let analysis = ArrayList<Analysis>(3)
 
-    public static let newInstance: ValidatorFactory = {
+    public static let NEW_INSTANCE: ValidatorFactory = {
         schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => MinMaxContainsValidator(
             ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.MAX_CONTAINS),
             schemaLocation,
@@ -23,9 +23,9 @@ public open class MinMaxContainsValidator <: BaseJsonValidator {
             validationContext
         )
     }
-    public static let validatorKeyword: ValidatorKeyword = ValidatorKeyword(
+    public static let VALIDATOR_KEYWORD: ValidatorKeyword = ValidatorKeyword(
         ValidatorTypeCodeValues.MAX_CONTAINS,
-        newInstance
+        NEW_INSTANCE
     )
 
     // cjlint-ignore -start !G.FUN.02
@@ -37,7 +37,7 @@ public open class MinMaxContainsValidator <: BaseJsonValidator {
         parentSchema: ?JsonSchema,
         validationContext: ValidationContext
     ) {
-        this(errorMessageType, validatorKeyword, schemaLocation, evaluationPath, schemaNode, parentSchema,
+        this(errorMessageType, VALIDATOR_KEYWORD, schemaLocation, evaluationPath, schemaNode, parentSchema,
             validationContext)
     }
 
@@ -96,7 +96,7 @@ public open class MinMaxContainsValidator <: BaseJsonValidator {
         analysis |>
             map {
             analysis: Analysis =>
-            let (msg, schemaNode) = analysis
+            let (msg, _) = analysis
             message()
                 .setInstanceLocation(instanceLocation)
                 .setInstanceNode(node)

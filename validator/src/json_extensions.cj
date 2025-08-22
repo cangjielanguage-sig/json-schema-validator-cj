@@ -228,7 +228,9 @@ extend JsonValue {
      * @return Some(JsonValue) if the value exists and can be accessed, None otherwise
      */
     public func tryNestedValueByIndex(path: JsonNodePath, index: Int): ?JsonValue {
-        if (this.isJsArray() && path.isElementArrayIndex(index)) {
+        // Disable linter issue G.EXP.03: "Right operand '...' include side effect"
+        // Splitting && operation to two "if" opeartions reduces code readability.
+        if (this.isJsArray() && path.isElementArrayIndex(index)) { // cjlint-ignore !G.EXP.03
             return this.asArray().get(Int64.parse(path.getElement(index)))
         } else {
             return this.asObject().get(path.getElement(index))
@@ -394,7 +396,9 @@ extend JsonValue {
         if (fields.isEmpty()) {
             return true
         }
+        // cjlint-ignore -start !G.VAR.02
         for ((fieldName, leftField) in fields) {
+            // cjlint-ignore -end !G.VAR.02
             if (let Some(rightField) <- rightValue.get(fieldName)) {
                 if (leftField != rightField) {
                     return false
@@ -485,9 +489,5 @@ extend JsonArray {
             }
         }
         newArray
-    }
-
-    public func getOrThrow(index: Int64): JsonValue {
-        get(index).getOrThrow()
     }
 }

@@ -4,12 +4,8 @@ import stdx.encoding.json.JsonValue
 import stdx.encoding.json.JsonKind
 import std.collection.Set
 import std.collection.HashSet
-import stdx.log.Logger
-import stdx.log.getGlobalLogger
 
 public class FormatValidator <: BaseFormatJsonValidator & JsonValidator {
-    private static let LOGGER: Logger = getGlobalLogger()
-
     private let format: ?Format
 
     public init(
@@ -33,10 +29,10 @@ public class FormatValidator <: BaseFormatJsonValidator & JsonValidator {
      */
     protected func getAnnotationValue(): JsonNodeAnnotationValue {
         if (let Some(fmt) <- format) {
-            return JsonNodeAnnotationValue.StringValue(fmt.getName())
+            return JsonNodeAnnotationValue.ValueOfString(fmt.getName())
         }
         if (schemaNode.isJsString()) {
-            return JsonNodeAnnotationValue.StringValue(schemaNode.asString().getValue())
+            return JsonNodeAnnotationValue.ValueOfString(schemaNode.asString().getValue())
         }
         return JsonNodeAnnotationValue.Null
     }
@@ -92,7 +88,7 @@ public class FormatValidator <: BaseFormatJsonValidator & JsonValidator {
     protected func validateUnknownFormat(
         executionContext: ExecutionContext,
         node: JsonValue,
-        rootNode: JsonValue,
+        _: JsonValue,
         instanceLocation: JsonNodePath
     ): Set<ValidationMessage> {
         /*
@@ -108,14 +104,16 @@ public class FormatValidator <: BaseFormatJsonValidator & JsonValidator {
                 .build()
             return HashSet<ValidationMessage>(validationMessage)
         }
-        return HashSet<ValidationMessage>()
+        HashSet<ValidationMessage>()
     }
 
     protected func createUnknownFormatAssertions(executionContext: ExecutionContext): Bool {
-        (isAssertionsEnabled(executionContext) && isStrict(executionContext)) || isFormatAssertionVocabularyEnabled()
+        // Disable linter issue G.EXP.03: "Right operand '...' include side effect"
+        // Splitting && operation to two "if" opeartions reduces code readability.
+        (isAssertionsEnabled(executionContext) && isStrict(executionContext)) || isFormatAssertionVocabularyEnabled() // cjlint-ignore !G.EXP.03
     }
 
-    protected func isStrict(executionContext: ExecutionContext): Bool {
+    protected func isStrict(_: ExecutionContext): Bool {
         validationContext.getConfig().isStrict(getKeyword(), false)
     }
     // cjlint-ignore -end !G.ITF.04

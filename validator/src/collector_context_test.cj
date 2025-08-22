@@ -253,7 +253,7 @@ public class CollectorContextTest {
     "collect": true
 }"##)
 
-        for (i in 0..50) {
+        for (_ in 0..50) {
             schema.validate("1", InputFormat.JSON,
                 {executionContext: ExecutionContext => executionContext.setCollectorContext(collectorContext)})
         }
@@ -274,7 +274,7 @@ public class CollectorContextTest {
     "collect": true
 }"##)
 
-        for (i in 0..50) {
+        for (_ in 0..50) {
             schema.walk("1", InputFormat.JSON, false,
                 {executionContext: ExecutionContext => executionContext.setCollectorContext(collectorContext)})
         }
@@ -295,7 +295,7 @@ public class CollectorContextTest {
     "collect": true
 }"##)
 
-        for (i in 0..50) {
+        for (_ in 0..50) {
             schema.walk("1", InputFormat.JSON, true,
                 {executionContext: ExecutionContext => executionContext.setCollectorContext(collectorContext)})
         }

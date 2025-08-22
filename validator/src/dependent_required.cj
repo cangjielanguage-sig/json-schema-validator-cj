@@ -7,7 +7,7 @@ import std.collection.HashMap
 import std.collection.ArrayList
 
 public class DependentRequired <: BaseJsonValidator & JsonValidator {
-    public static let newInstance: ValidatorFactory = {
+    public static let NEW_INSTANCE: ValidatorFactory = {
         schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => DependentRequired(
             ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.DEPENDENT_REQUIRED),
             schemaLocation,
@@ -17,9 +17,9 @@ public class DependentRequired <: BaseJsonValidator & JsonValidator {
             validationContext
         )
     }
-    public static let validatorKeyword: ValidatorKeyword = ValidatorKeyword(
+    public static let VALIDATOR_KEYWORD: ValidatorKeyword = ValidatorKeyword(
         ValidatorTypeCodeValues.DEPENDENT_REQUIRED,
-        newInstance
+        NEW_INSTANCE
     )
     private let propertyDependencies: HashMap<String, ArrayList<String>>
 
@@ -31,7 +31,7 @@ public class DependentRequired <: BaseJsonValidator & JsonValidator {
         parentSchema: ?JsonSchema,
         validationContext: ValidationContext
     ) {
-        super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, validatorKeyword,
+        super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, VALIDATOR_KEYWORD,
             validationContext)
 
         propertyDependencies = HashMap<String, ArrayList<String>>()

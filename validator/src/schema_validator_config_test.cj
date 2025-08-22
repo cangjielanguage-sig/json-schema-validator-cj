@@ -41,7 +41,7 @@ public class SchemaValidatorsConfigTest {
             .formatAssertionsEnabled(false)
             .losslessNarrowing(true)
             .typeLoose(true)
-            .pathType(PathType.JSON_PATH)
+            .pathType(PathType.JsonPath)
             .preloadJsonSchemas(false)
             .preloadJsonSchemaRefMaxNestingDepth(100)
             .readOnly(true)
@@ -157,8 +157,7 @@ public class SchemaValidatorsConfigTest {
  * Test implementation of JsonSchemaIdValidator for testing
  */
 class TestSchemaIdValidator <: JsonSchemaIdValidator {
-    public func validate(id: String, rootSchema: Bool, schemaLocation: SchemaLocation,
-        resolvedSchemaLocation: SchemaLocation, validationContext: ValidationContext): Bool {
+    public func validate(_: String, _: Bool, _: SchemaLocation, _: SchemaLocation, _: ValidationContext): Bool {
         // Test implementation
         return true
     }
@@ -172,7 +171,7 @@ class TestSchemaIdValidator <: JsonSchemaIdValidator {
  * Test implementation of MessageSource for testing
  */
 class TestMessageSource <: MessageSource {
-    public func getMessage(key: ?String, defaultMessage: ?() -> String, args: ?Array<ToString>): String {
+    public func getMessage(key: ?String, _: ?() -> String, _: ?Array<ToString>): String {
         return "test_message_${key}"
     }
 

@@ -251,8 +251,8 @@ public class ItemsValidatorTest {
 
     // Test data constants
     private static let TEST_SCHEMA_LOCATION = SchemaLocation.of("test.json", "#/items")
-    private static let TEST_EVALUATION_PATH = JsonNodePath.fromString("/items", PathType.JSON_POINTER)
-    private static let TEST_INSTANCE_LOCATION = JsonNodePath.fromString("/", PathType.JSON_POINTER)
+    private static let TEST_EVALUATION_PATH = JsonNodePath.fromString("/items", PathType.JsonPointer)
+    private static let TEST_INSTANCE_LOCATION = JsonNodePath.fromString("/", PathType.JsonPointer)
 
     @TestCase
     public func testSingleSchemaValidation(): Unit {

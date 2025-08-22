@@ -19,9 +19,10 @@ public class RefValidatorTest {
 
     // Test data constants
     private static let TEST_SCHEMA_LOCATION = SchemaLocation.of("test.json", "#/properties/name")
-    private static let TEST_EVALUATION_PATH = JsonNodePath.fromString("/properties/name", PathType.JSON_POINTER)
-    private static let TEST_INSTANCE_LOCATION = JsonNodePath.fromString("/name", PathType.JSON_POINTER)
+    private static let TEST_EVALUATION_PATH = JsonNodePath.fromString("/properties/name", PathType.JsonPointer)
+    private static let TEST_INSTANCE_LOCATION = JsonNodePath.fromString("/name", PathType.JsonPointer)
 
+    // cjlint-ignore -start !G.OTH.03
     @TestCase
     public func testInternalReference(): Unit {
         // Test internal reference to a definition
@@ -29,7 +30,7 @@ public class RefValidatorTest {
 
         // Create a simple schema with definitions using fromStr
         let schemaNode = JsonValue.fromStr(
-            ###"
+            ##"
         {
             "definitions": {
                 "User": {
@@ -38,7 +39,7 @@ public class RefValidatorTest {
                 }
             }
         }
-        "###)
+        "##)
         let validator = createValidator(refValue, schemaNode)
         // Test valid input
         let validInput = JsonString("John")
@@ -58,7 +59,7 @@ public class RefValidatorTest {
 
         // Mock external schema with address definition using fromStr
         let addressSchema = JsonValue.fromStr(
-            ###"
+            ##"
         {
             "type": "object",
             "properties": {
@@ -71,29 +72,28 @@ public class RefValidatorTest {
             },
             "required": ["street", "city"]
         }
-        "###)
+        "##)
         let schemas = HashMap<String, String>()
         schemas.add("http://example.com/schema.json", addressSchema.toJsonString())
         let validator = createValidator(refValue, addressSchema, schemas: schemas)
 
         // Test valid address object using fromStr
         let validAddress = JsonValue.fromStr(
-            ###"
+            ##"
         {
             "street": "123 Main St",
             "city": "Anytown"
         }
-        "###)
+        "##)
         let validResult = validate(validator, validAddress)
         @Assert(validResult.size, 0)
 
         // Test invalid address object (missing required fields) using fromStr
-        let invalidAddress = JsonValue.fromStr(
-            ###"
+        let invalidAddress = JsonValue.fromStr(##"
         {
             "street": "123 Main St"
         }
-        "###)
+        "##)
         // Missing city field
         let invalidResult = validate(validator, invalidAddress)
         @Assert(invalidResult.size, 1)
@@ -122,7 +122,7 @@ public class RefValidatorTest {
 
         // Test that validation throws an exception for unresolved reference
         try {
-            let result = validate(validator, input)
+            validate(validator, input)
             @Fail("Expected InvalidSchemaRefException for unresolved reference")
         } catch (e: InvalidSchemaRefException) {
             // Expected exception
@@ -136,7 +136,7 @@ public class RefValidatorTest {
     public func testWalkWithValidationEnabled(): Unit {
         let refValue = JsonString("#/definitions/User")
         let schemaNode = JsonValue.fromStr(
-            ###"
+            ##"
         {
             "definitions": {
                 "User": {
@@ -145,15 +145,15 @@ public class RefValidatorTest {
                 }
             }
         }
-        "###)
+        "##)
         let validator = createValidator(refValue, schemaNode)
 
         let input = JsonString("test")
-        let rootNode = JsonValue.fromStr(###"
+        let rootNode = JsonValue.fromStr(##"
         {
             "name": "test"
         }
-        "###)
+        "##)
 
         let result = validator.walk(ExecutionContext(), input, rootNode, TEST_INSTANCE_LOCATION, true)
         @Assert(result.size >= 0, true) // Should not throw
@@ -164,7 +164,7 @@ public class RefValidatorTest {
         let refValue = JsonString("#/definitions/User")
         // Create a simple schema with definitions using fromStr
         let schemaNode = JsonValue.fromStr(
-            ###"
+            ##"
         {
             "definitions": {
                 "User": {
@@ -173,7 +173,7 @@ public class RefValidatorTest {
                 }
             }
         }
-        "###)
+        "##)
         let validator = createValidator(refValue, schemaNode)
 
         // Test that preload doesn't throw an exception
@@ -189,7 +189,7 @@ public class RefValidatorTest {
     public func testGetSchemaRef(): Unit {
         let refValue = JsonString("#/definitions/User")
         let schemaNode = JsonValue.fromStr(
-            ###"
+            ##"
         {
             "definitions": {
                 "User": {
@@ -198,7 +198,7 @@ public class RefValidatorTest {
                 }
             }
         }
-        "###)
+        "##)
         let validator = createValidator(refValue, schemaNode)
 
         let schemaRef = validator.getSchemaRef()
@@ -210,7 +210,7 @@ public class RefValidatorTest {
         // Test reference with fragment that needs to be resolved
         let refValue = JsonString("http://example.com/schema.json#/definitions/User")
         let schemas = HashMap<String, String>()
-        let stringSchema = ###"
+        let stringSchema = ##"
         {
             "definitions": {
                 "User": {
@@ -219,7 +219,7 @@ public class RefValidatorTest {
             },
             "type": "string"
         }
-        "###
+        "##
         schemas.add("http://example.com/schema.json", stringSchema)
         let validator = createValidator(refValue, JsonObject(), schemas: schemas)
 
@@ -232,7 +232,7 @@ public class RefValidatorTest {
     public func testRelativeReference(): Unit {
         // Test relative reference
         let refValue = JsonString("other-schema.json#/definitions/User")
-        let stringSchema = ###"
+        let stringSchema = ##"
         {
             "definitions": {
                 "User": {
@@ -241,7 +241,7 @@ public class RefValidatorTest {
             },
             "type": "string"
         }
-        "###
+        "##
         let schemas = HashMap<String, String>()
         schemas.add("other-schema.json", stringSchema)
         let validator = createValidator(refValue, JsonObject(), schemas: schemas)
@@ -261,7 +261,7 @@ public class RefValidatorTest {
         let config = SchemaValidatorsConfig.builder().build()
         let validationContext = ValidationContext(metaSchema, jsonSchemaFactory, config)
 
-        let validator = RefValidator.newInstance(
+        let validator = RefValidator.NEW_INSTANCE(
             TEST_SCHEMA_LOCATION,
             TEST_EVALUATION_PATH,
             schemaNode,
@@ -275,23 +275,23 @@ public class RefValidatorTest {
     @TestCase
     public func testValidatorKeyword(): Unit {
         // Test that the validator keyword is properly set
-        let keyword = RefValidator.validatorKeyword
+        let keyword = RefValidator.VALIDATOR_KEYWORD
         @Assert(keyword.getValue(), ValidatorTypeCodeValues.REF)
     }
 
     @TestCase
     public func testResolveSamePathDotSlash(): Unit {
-        let mainSchema = ###"
+        let mainSchema = ##"
         {
             "$id": "https://www.example.com/schema/test.json",
             "$ref": "./integer.json"
         }
-        "###
-        let otherSchema = ###"
+        "##
+        let otherSchema = ##"
         {
             "type": "integer"
         }
-        "###
+        "##
         let schemas = HashMap<String, String>()
         schemas.add("https://www.example.com/schema/integer.json", otherSchema)
 
@@ -303,17 +303,17 @@ public class RefValidatorTest {
 
     @TestCase
     public func testResolveSamePath(): Unit {
-        let mainSchema = ###"
+        let mainSchema = ##"
         {
             "$id": "https://www.example.com/schema/test.json",
             "$ref": "integer.json"
         }
-        "###
-        let otherSchema = ###"
+        "##
+        let otherSchema = ##"
         {
             "type": "integer"
         }
-        "###
+        "##
         let schemas = HashMap<String, String>()
         schemas.add("https://www.example.com/schema/integer.json", otherSchema)
 
@@ -325,17 +325,17 @@ public class RefValidatorTest {
 
     @TestCase
     public func testResolveParent(): Unit {
-        let mainSchema = ###"
+        let mainSchema = ##"
         {
             "$id": "https://www.example.com/schema/test.json",
             "$ref": "../integer.json"
         }
-        "###
-        let otherSchema = ###"
+        "##
+        let otherSchema = ##"
         {
             "type": "integer"
         }
-        "###
+        "##
         let schemas = HashMap<String, String>()
         schemas.add("https://www.example.com/integer.json", otherSchema)
 
@@ -347,17 +347,17 @@ public class RefValidatorTest {
 
     @TestCase
     public func testResolveComplex(): Unit {
-        let mainSchema = ###"
+        let mainSchema = ##"
         {
             "$id": "https://www.example.com/schema/test.json",
             "$ref": "./hello/././world/../integer.json"
         }
-        "###
-        let otherSchema = ###"
+        "##
+        let otherSchema = ##"
         {
             "type": "integer"
         }
-        "###
+        "##
         let schemas = HashMap<String, String>()
         schemas.add("https://www.example.com/schema/hello/integer.json", otherSchema)
 
@@ -370,47 +370,11 @@ public class RefValidatorTest {
     @TestCase
     public func testCircularDependency(): Unit {
         // Test circular dependency detection and handling
-        let mainSchema = ###"
-        {
-            "$id": "https://example.com/main.json",
-            "type": "object",
-            "properties": {
-                "user": {
-                    "$ref": "https://example.com/user.json"
-                }
-            }
-        }
-        "###
+        let mainSchema = ##"{ "$id": "https://example.com/main.json", "type": "object", "properties": { "user": { "$ref": "https://example.com/user.json" } } }"##
 
-        let userSchema = ###"
-        {
-            "$id": "https://example.com/user.json",
-            "type": "object",
-            "properties": {
-                "name": {
-                    "type": "string"
-                },
-                "profile": {
-                    "$ref": "https://example.com/profile.json"
-                }
-            }
-        }
-        "###
+        let userSchema = ##"{ "$id": "https://example.com/user.json", "type": "object", "properties": { "name": { "type": "string" }, "profile": { "$ref": "https://example.com/profile.json" } } }"##
 
-        let profileSchema = ###"
-        {
-            "$id": "https://example.com/profile.json",
-            "type": "object",
-            "properties": {
-                "avatar": {
-                    "type": "string"
-                },
-                "user": {
-                    "$ref": "https://example.com/user.json"
-                }
-            }
-        }
-        "###
+        let profileSchema = ##" { "$id": "https://example.com/profile.json", "type": "object", "properties": { "avatar": { "type": "string" }, "user": { "$ref": "https://example.com/user.json" } } }"##
 
         let schemas = HashMap<String, String>()
         schemas.add("https://example.com/main.json", mainSchema)
@@ -421,21 +385,12 @@ public class RefValidatorTest {
         let jsonSchema = factory.getSchema(mainSchema)
 
         // Test that circular dependency doesn't cause infinite recursion
-        let validInput = ###"
-        {
-            "user": {
-                "name": "John Doe",
-                "profile": {
-                    "avatar": "https://example.com/avatar.jpg"
-                }
-            }
-        }
-        "###
+        let validInput = ##"{ "user": { "name": "John Doe", "profile": { "avatar": "https://example.com/avatar.jpg" } } }"##
 
         let inputNode = JsonValue.fromStr(validInput)
         let rootNode = inputNode
         let executionContext = ExecutionContext()
-        let instanceLocation = JsonNodePath.fromString("", PathType.JSON_POINTER)
+        let instanceLocation = JsonNodePath.fromString("", PathType.JsonPointer)
 
         let messages = jsonSchema.walk(executionContext, inputNode, rootNode, instanceLocation, true)
         // Should not throw exception or cause infinite recursion
@@ -445,7 +400,7 @@ public class RefValidatorTest {
     @TestCase
     public func testSelfReferencingSchema(): Unit {
         // Test schema that references itself
-        let selfReferencingSchema = ###"
+        let selfReferencingSchema = ##"
         {
             "$id": "https://example.com/self-ref.json",
             "type": "object",
@@ -458,7 +413,7 @@ public class RefValidatorTest {
                 }
             }
         }
-        "###
+        "##
 
         let schemas = HashMap<String, String>()
         schemas.add("https://example.com/self-ref.json", selfReferencingSchema)
@@ -467,19 +422,19 @@ public class RefValidatorTest {
         let jsonSchema = factory.getSchema(selfReferencingSchema)
 
         // Test that self-reference doesn't cause infinite recursion
-        let validInput = ###"
+        let validInput = ##"
         {
             "data": "first level",
             "next": {
                 "data": "second level"
             }
         }
-        "###
+        "##
 
         let inputNode = JsonValue.fromStr(validInput)
         let rootNode = inputNode
         let executionContext = ExecutionContext()
-        let instanceLocation = JsonNodePath.fromString("", PathType.JSON_POINTER)
+        let instanceLocation = JsonNodePath.fromString("", PathType.JsonPointer)
 
         let messages = jsonSchema.walk(executionContext, inputNode, rootNode, instanceLocation, true)
         // Should not throw exception or cause infinite recursion
@@ -489,7 +444,7 @@ public class RefValidatorTest {
     @TestCase
     public func testCircularDependencyWithFragment(): Unit {
         // Test circular dependency with fragment references
-        let schemaWithCircularFragment = ###"
+        let schemaWithCircularFragment = ##"
         {
             "$id": "https://example.com/circular.json",
             "definitions": {
@@ -510,7 +465,7 @@ public class RefValidatorTest {
             },
             "$ref": "#/definitions/Node"
         }
-        "###
+        "##
 
         let schemas = HashMap<String, String>()
         schemas.add("https://example.com/circular.json", schemaWithCircularFragment)
@@ -519,26 +474,12 @@ public class RefValidatorTest {
         let jsonSchema = factory.getSchema(schemaWithCircularFragment)
 
         // Test that circular fragment reference doesn't cause infinite recursion
-        let validInput = ###"
-        {
-            "value": "root",
-            "children": [
-                {
-                    "value": "child1",
-                    "children": []
-                },
-                {
-                    "value": "child2",
-                    "children": []
-                }
-            ]
-        }
-        "###
+        let validInput = ##" { "value": "root", "children": [ { "value": "child1", "children": [] }, { "value": "child2", "children": [] } ] } "##
 
         let inputNode = JsonValue.fromStr(validInput)
         let rootNode = inputNode
         let executionContext = ExecutionContext()
-        let instanceLocation = JsonNodePath.fromString("", PathType.JSON_POINTER)
+        let instanceLocation = JsonNodePath.fromString("", PathType.JsonPointer)
 
         let messages = jsonSchema.walk(executionContext, inputNode, rootNode, instanceLocation, true)
         // Should not throw exception or cause infinite recursion
@@ -548,7 +489,7 @@ public class RefValidatorTest {
     @TestCase
     public func testCircularDependencyDetection(): Unit {
         // Test that circular dependencies are properly detected and handled
-        let schemaA = ###"
+        let schemaA = ##"
         {
             "$id": "https://example.com/schema-a.json",
             "type": "object",
@@ -558,31 +499,11 @@ public class RefValidatorTest {
                 }
             }
         }
-        "###
+        "##
 
-        let schemaB = ###"
-        {
-            "$id": "https://example.com/schema-b.json",
-            "type": "object",
-            "properties": {
-                "c": {
-                    "$ref": "https://example.com/schema-c.json"
-                }
-            }
-        }
-        "###
+        let schemaB = ##"{ "$id": "https://example.com/schema-b.json", "type": "object", "properties": { "c": { "$ref": "https://example.com/schema-c.json" } } } "##
 
-        let schemaC = ###"
-        {
-            "$id": "https://example.com/schema-c.json",
-            "type": "object",
-            "properties": {
-                "a": {
-                    "$ref": "https://example.com/schema-a.json"
-                }
-            }
-        }
-        "###
+        let schemaC = ##"{ "$id": "https://example.com/schema-c.json", "type": "object", "properties": { "a": { "$ref": "https://example.com/schema-a.json" } } }"##
 
         let schemas = HashMap<String, String>()
         schemas.add("https://example.com/schema-a.json", schemaA)
@@ -593,24 +514,12 @@ public class RefValidatorTest {
         let jsonSchema = factory.getSchema(schemaA)
 
         // Test that A->B->C->A circular dependency doesn't cause infinite recursion
-        let validInput = ###"
-        {
-            "b": {
-                "c": {
-                    "a": {
-                        "b": {
-                            "c": {}
-                        }
-                    }
-                }
-            }
-        }
-        "###
+        let validInput = ##"{ "b": { "c": { "a": { "b": { "c": {} } } } } }"##
 
         let inputNode = JsonValue.fromStr(validInput)
         let rootNode = inputNode
         let executionContext = ExecutionContext()
-        let instanceLocation = JsonNodePath.fromString("", PathType.JSON_POINTER)
+        let instanceLocation = JsonNodePath.fromString("", PathType.JsonPointer)
 
         let messages = jsonSchema.walk(executionContext, inputNode, rootNode, instanceLocation, true)
         // Should not throw exception or cause infinite recursion
@@ -644,6 +553,7 @@ public class RefValidatorTest {
             validationContext
         )
     }
+    // cjlint-ignore -end !G.OTH.03
 
     private func createFactoryWithSchemas(schemas: HashMap<String, String>): JsonSchemaFactory {
         let jsonSchemaFactory = JsonSchemaFactory.getInstance(VersionFlag.V202012)

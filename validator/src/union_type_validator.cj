@@ -11,7 +11,7 @@ import stdx.log.getGlobalLogger
 public class UnionTypeValidator <: BaseJsonValidator {
     private static let LOGGER: Logger = getGlobalLogger()
 
-    public static let newInstance: ValidatorFactory = {
+    public static let NEW_INSTANCE: ValidatorFactory = {
         schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => UnionTypeValidator(
             ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.UNION_TYPE),
             schemaLocation,
@@ -21,14 +21,17 @@ public class UnionTypeValidator <: BaseJsonValidator {
             validationContext
         )
     }
-    public static let validatorKeyword: ValidatorKeyword = ValidatorKeyword(
+    public static let VALIDATOR_KEYWORD: ValidatorKeyword = ValidatorKeyword(
         ValidatorTypeCodeValues.UNION_TYPE,
-        newInstance
+        NEW_INSTANCE
     )
     private let schemas: Array<JsonValidator>
     private let error: String
 
     // cjlint-ignore -start !G.FUN.02
+    /**
+     * @throws JsonSchemaException when union type definition is invalid
+     */
     public init(
         errorMessageType: ErrorMessageType,
         schemaLocation: SchemaLocation,
@@ -37,7 +40,7 @@ public class UnionTypeValidator <: BaseJsonValidator {
         parentSchema: ?JsonSchema,
         validationContext: ValidationContext
     ) {
-        super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, validatorKeyword,
+        super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, VALIDATOR_KEYWORD,
             validationContext)
 
         let errorBuilder = StringBuilder()
@@ -48,8 +51,10 @@ public class UnionTypeValidator <: BaseJsonValidator {
         }
 
         let schemaArray = schemaNode.asArray()
-        let schemas = ArrayList<JsonValidator>()
+        let localSchemas = ArrayList<JsonValidator>()
+        // cjlint-ignore -start !G.VAR.02
         var sep = ""
+        // cjlint-ignore -end !G.VAR.02
 
         for (i in 0..schemaArray.size()) {
             let node = schemaArray[i]
@@ -58,7 +63,7 @@ public class UnionTypeValidator <: BaseJsonValidator {
             errorBuilder.append(nodeType.toString())
             sep = ", "
 
-            schemas.add(
+            localSchemas.add(
                 if (node.isJsObject()) {
                     validationContext.newSchema(
                         schemaLocation.append(ValidatorTypeCodeValues.TYPE),
@@ -82,9 +87,9 @@ public class UnionTypeValidator <: BaseJsonValidator {
         errorBuilder.append(']')
 
         this.error = errorBuilder.toString()
-        this.schemas = schemas.toArray()
+        this.schemas = localSchemas.toArray()
 
-        LOGGER.debug("Loaded UnionTypeValidator with ${schemas.size} schemas", [])
+        LOGGER.debug("Loaded UnionTypeValidator with ${localSchemas.size} schemas", [])
     }
 
     // cjlint-ignore -start !G.ITF.04

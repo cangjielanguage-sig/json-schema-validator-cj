@@ -29,7 +29,7 @@ public class DefaultItemWalkListenerRunnerTest {
         let keyword = "test-keyword"
         let instanceNode = JsonObject()
         let rootNode = JsonObject()
-        let instanceLocation = JsonNodePath.root(PathType.JSON_POINTER)
+        let instanceLocation = JsonNodePath.root(PathType.JsonPointer)
         let schema = mock<JsonSchema>()
         let validator = mock<JsonValidator>()
 
@@ -60,7 +60,7 @@ public class DefaultItemWalkListenerRunnerTest {
         let keyword = "test-keyword"
         let instanceNode = JsonObject()
         let rootNode = JsonObject()
-        let instanceLocation = JsonNodePath.root(PathType.JSON_POINTER)
+        let instanceLocation = JsonNodePath.root(PathType.JsonPointer)
         let schema = mock<JsonSchema>()
         let validator = mock<JsonValidator>()
 
@@ -94,7 +94,7 @@ public class DefaultItemWalkListenerRunnerTest {
         let keyword = "test-keyword"
         let instanceNode = JsonObject()
         let rootNode = JsonObject()
-        let instanceLocation = JsonNodePath.root(PathType.JSON_POINTER)
+        let instanceLocation = JsonNodePath.root(PathType.JsonPointer)
         let schema = mock<JsonSchema>()
         let validator = mock<JsonValidator>()
 
@@ -128,7 +128,7 @@ public class DefaultItemWalkListenerRunnerTest {
         let keyword = "test-keyword"
         let instanceNode = JsonObject()
         let rootNode = JsonObject()
-        let instanceLocation = JsonNodePath.root(PathType.JSON_POINTER)
+        let instanceLocation = JsonNodePath.root(PathType.JsonPointer)
         let schema = mock<JsonSchema>()
         let validator = mock<JsonValidator>()
 
@@ -155,7 +155,7 @@ public class DefaultItemWalkListenerRunnerTest {
         let keyword = "test-keyword"
         let instanceNode = JsonObject()
         let rootNode = JsonObject()
-        let instanceLocation = JsonNodePath.root(PathType.JSON_POINTER)
+        let instanceLocation = JsonNodePath.root(PathType.JsonPointer)
         let schema = mock<JsonSchema>()
         let validator = mock<JsonValidator>()
         let validationMessages = HashSet<ValidationMessage>()
@@ -190,7 +190,7 @@ public class DefaultItemWalkListenerRunnerTest {
         let keyword = "test-keyword"
         let instanceNode = JsonObject()
         let rootNode = JsonObject()
-        let instanceLocation = JsonNodePath.root(PathType.JSON_POINTER)
+        let instanceLocation = JsonNodePath.root(PathType.JsonPointer)
         let schema = mock<JsonSchema>()
         let validator = mock<JsonValidator>()
         let validationMessages = HashSet<ValidationMessage>()
@@ -222,7 +222,7 @@ public class DefaultItemWalkListenerRunnerTest {
         let keyword = "test-keyword"
         let instanceNode = JsonObject()
         let rootNode = JsonObject()
-        let instanceLocation = JsonNodePath.root(PathType.JSON_POINTER)
+        let instanceLocation = JsonNodePath.root(PathType.JsonPointer)
         let schema = mock<JsonSchema>()
         let validator = mock<JsonValidator>()
 
@@ -263,7 +263,7 @@ public class DefaultItemWalkListenerRunnerTest {
         let keyword = "test-keyword"
         let instanceNode = JsonObject()
         let rootNode = JsonObject()
-        let instanceLocation = JsonNodePath.root(PathType.JSON_POINTER)
+        let instanceLocation = JsonNodePath.root(PathType.JsonPointer)
         let schema = mock<JsonSchema>()
         let validator = mock<JsonValidator>()
 
@@ -295,7 +295,7 @@ public class DefaultItemWalkListenerRunnerTest {
         let keyword = "test-keyword"
         let instanceNode = JsonObject()
         let rootNode = JsonObject()
-        let instanceLocation = JsonNodePath.root(PathType.JSON_POINTER)
+        let instanceLocation = JsonNodePath.root(PathType.JsonPointer)
         let schema = mock<JsonSchema>()
         let validator = mock<JsonValidator>()
         let validationMessages = HashSet<ValidationMessage>()
@@ -328,7 +328,7 @@ public class DefaultItemWalkListenerRunnerTest {
         let executionContext = ExecutionContext()
         let instanceNode = JsonObject()
         let rootNode = JsonObject()
-        let instanceLocation = JsonNodePath.root(PathType.JSON_POINTER)
+        let instanceLocation = JsonNodePath.root(PathType.JsonPointer)
         let schema = mock<JsonSchema>()
         let validator = mock<JsonValidator>()
 
@@ -387,7 +387,7 @@ public class DefaultItemWalkListenerRunnerTest {
         let keyword = "test-keyword"
         let instanceNode = JsonObject()
         let rootNode = JsonObject()
-        let instanceLocation = JsonNodePath.root(PathType.JSON_POINTER)
+        let instanceLocation = JsonNodePath.root(PathType.JsonPointer)
         let schema = mock<JsonSchema>()
         let validator = mock<JsonValidator>()
 

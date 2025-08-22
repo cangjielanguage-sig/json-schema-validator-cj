@@ -7,7 +7,7 @@ import std.collection.HashSet
 import std.collection.ArrayList
 
 public class NotAllowedValidator <: BaseJsonValidator {
-    public static let newInstance: ValidatorFactory = {
+    public static let NEW_INSTANCE: ValidatorFactory = {
         schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => NotAllowedValidator(
             ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.NOT_ALLOWED),
             schemaLocation,
@@ -17,9 +17,9 @@ public class NotAllowedValidator <: BaseJsonValidator {
             validationContext
         )
     }
-    public static let validatorKeyword: ValidatorKeyword = ValidatorKeyword(
+    public static let VALIDATOR_KEYWORD: ValidatorKeyword = ValidatorKeyword(
         ValidatorTypeCodeValues.NOT_ALLOWED,
-        newInstance
+        NEW_INSTANCE
     )
     private let fieldNames: ArrayList<String>
 
@@ -32,7 +32,7 @@ public class NotAllowedValidator <: BaseJsonValidator {
         parentSchema: ?JsonSchema,
         validationContext: ValidationContext
     ) {
-        super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, validatorKeyword,
+        super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, VALIDATOR_KEYWORD,
             validationContext)
 
         fieldNames = ArrayList<String>()
@@ -61,7 +61,9 @@ public class NotAllowedValidator <: BaseJsonValidator {
         }
 
         var errors: ?Set<ValidationMessage> = None
+        // cjlint-ignore -start !G.VAR.02
         for (fieldName in fieldNames) {
+            // cjlint-ignore -end !G.VAR.02
             if (node.isJsObject()) {
                 let nodeObject = node.asObject()
                 if (let Some(_) <- nodeObject.get(fieldName)) {

@@ -126,11 +126,11 @@ public class FormatValidatorTest {
         let outputUnit = schema.validate("\"hello\"", InputFormat.JSON, OutputFormats.HIERARCHICAL) {
             executionContext: ExecutionContext =>
             executionContext.getExecutionConfig().setAnnotationCollectionEnabled(true)
-            executionContext.getExecutionConfig().setAnnotationCollectionFilter({keyword => true})
+            executionContext.getExecutionConfig().setAnnotationCollectionFilter({_ => true})
         }
         if (let Some(annotation) <- outputUnit.getAnnotations().getOrThrow().get("format")) {
             match (annotation) {
-                case JsonNodeAnnotationValue.StringValue(value) => @Assert(value, "unknown")
+                case JsonNodeAnnotationValue.ValueOfString(value) => @Assert(value, "unknown")
                 case _ => @Fail("Invalid annotation type: ${annotation}")
             }
         } else {

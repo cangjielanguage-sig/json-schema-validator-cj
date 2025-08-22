@@ -33,14 +33,14 @@ public class RecursiveRefValidatorExceptionTest {
         )
 
         @AssertThrows[JsonSchemaException]({
-            let validator = RecursiveRefValidator.newInstance(
+            RecursiveRefValidator.NEW_INSTANCE(
                 SchemaLocation.of(""),
-                JsonNodePath.root(PathType.JSON_POINTER),
+                JsonNodePath.root(PathType.JsonPointer),
                 schemaNode,
                 JsonSchema(
                     validationContext,
                     SchemaLocation.of("test"),
-                    JsonNodePath.root(PathType.JSON_POINTER),
+                    JsonNodePath.root(PathType.JsonPointer),
                     schemaNode,
                     Option.None,
                     false

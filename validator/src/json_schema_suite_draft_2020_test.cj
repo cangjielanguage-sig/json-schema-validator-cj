@@ -7,14 +7,14 @@ import std.unittest.TestPackage
 import std.unittest.testmacro.TestBuilder
 
 @TestBuilder
-public func buildJsonSchemaSuiteTest(): TestSuite {
-    JsonSchemaSuiteTest().initTestSuite()
+public func buildJsonSchemaSuiteDraft2020Test(): TestSuite {
+    JsonSchemaSuiteDraft2020Test().initTestSuite()
 }
 
-public class JsonSchemaSuiteTest <: AbstractJsonSchemaSuiteTest {
+public class JsonSchemaSuiteDraft2020Test <: AbstractJsonSchemaSuiteTest {
     protected prop name: String {
         get() {
-            "JsonSchemaSuiteTest"
+            "JsonSchemaSuiteDraft2020Test"
         }
     }
 

@@ -185,7 +185,7 @@ public class JsonMetaSchema <: ToString {
                 }
                 if (ValidatorTypeCodeValues.DISCRIMINATOR == keywordStr &&
                     validationContext.getConfig().isDiscriminatorKeywordEnabled()) {
-                    return DiscriminatorValidator.newInstance(
+                    return DiscriminatorValidator.NEW_INSTANCE(
                         schemaLocation,
                         evaluationPath,
                         schemaNode,
@@ -205,9 +205,10 @@ public class JsonMetaSchema <: ToString {
                 }
             }
 
-            return keyword
-                .getOrThrow()
-                .newValidator(schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext)
+            if (let Some(kw) <- keyword) {
+                return kw.newValidator(schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext)
+            }
+            return Option<JsonValidator>.None
         } catch (e: JsonSchemaException) {
             throw e
         } catch (e: Exception) {
@@ -250,7 +251,9 @@ public class JsonMetaSchemaBuilder {
         var formatKeywordPresent = false
         let map = HashMap<String, Keyword>()
 
+        // cjlint-ignore -start !G.VAR.02
         for ((keywordName, keyword) in keywords) {
+            // cjlint-ignore -end !G.VAR.02
             if (ValidatorTypeCodeValues.FORMAT == keywordName) {
                 // Indicate that the format keyword needs to be created
                 formatKeywordPresent = true

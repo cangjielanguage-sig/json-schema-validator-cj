@@ -15,8 +15,7 @@ package jsonschemavalidator
 public class SchemaLocation <: Hashable & Equatable<SchemaLocation> & ToString {
     private let absoluteIri: AbsoluteIri
     private let jsonPointer: JsonNodePath
-    private static let JSON_POINTER: JsonNodePath = JsonNodePath.root(PathType.JSON_POINTER)
-    private static let ANCHOR: JsonNodePath = JsonNodePath.root(PathType.URI_REFERENCE)
+    private static let JSON_POINTER: JsonNodePath = JsonNodePath.root(PathType.JsonPointer)
     private var toStringValueCache: ?String = None
     /**
      * Document schema location constant.
@@ -68,9 +67,11 @@ public class SchemaLocation <: Hashable & Equatable<SchemaLocation> & ToString {
         }
         let frag = this.getFragment()
         let iriString = this.absoluteIri.toString()
-        let result = if (this.jsonPointer.isNullNode() && !this.absoluteIri.isNullIri()) {
+        // Disable linter issue G.EXP.03: "Right operand '...' include side effect"
+        // Splitting && operation to two "if" opeartions reduces code readability.
+        let result = if (this.jsonPointer.isNullNode() && !this.absoluteIri.isNullIri()) { // cjlint-ignore !G.EXP.03
             iriString
-        } else if (this.jsonPointer.getPathType() == PathType.URI_REFERENCE) {
+        } else if (this.jsonPointer.getPathType() == PathType.UriReference) {
             "${iriString}${frag}"
         } else {
             "${iriString}#${frag}"
@@ -134,7 +135,7 @@ public class SchemaLocation <: Hashable & Equatable<SchemaLocation> & ToString {
      * @return a new SchemaLocation instance
      */
     public static func of(iri: String, pointer: String): SchemaLocation {
-        return SchemaLocation(AbsoluteIri.of(iri), JsonNodePath.fromString(pointer, PathType.JSON_POINTER))
+        return SchemaLocation(AbsoluteIri.of(iri), JsonNodePath.fromString(pointer, PathType.JsonPointer))
     }
 
     // cjlint-ignore -start !G.OTH.03
@@ -148,9 +149,9 @@ public class SchemaLocation <: Hashable & Equatable<SchemaLocation> & ToString {
         let iri = PathUtils.removeFragment(iriWithFragment)
         let fragment = PathUtils.extractFragment(iriWithFragment)
         let pathType = if (fragment.isEmpty() || fragment.startsWith("/")) {
-            PathType.JSON_POINTER
+            PathType.JsonPointer
         } else {
-            PathType.URI_REFERENCE
+            PathType.UriReference
         }
         return SchemaLocation(AbsoluteIri.of(iri), JsonNodePath.fromString(fragment, pathType))
     }
@@ -199,17 +200,21 @@ public class SchemaLocation <: Hashable & Equatable<SchemaLocation> & ToString {
             return schemaLocation.getAbsoluteIri().toString() + "#"
         }
         let index = absoluteIriReferenceOrFragment.indexOf('#')
+        // cjlint-ignore -start !G.VAR.02
         let (refIri, refFragment) = match (index) {
+            // cjlint-ignore -end !G.VAR.02
             case Option<Int64>.Some(idx) => (absoluteIriReferenceOrFragment[0..idx], absoluteIriReferenceOrFragment[idx +
                         1..absoluteIriReferenceOrFragment.size])
             case Option<Int64>.None => (absoluteIriReferenceOrFragment, "")
         }
         let absoluteIri = schemaLocation.getAbsoluteIri()
+        // cjlint-ignore -start !G.VAR.02
         let resolved = if (!refIri.isEmpty()) {
             absoluteIri.resolve(refIri).toString()
         } else {
             absoluteIri.toString()
         }
+        // cjlint-ignore -end !G.VAR.02
         return "${resolved}#${refFragment}"
     }
 }

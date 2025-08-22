@@ -11,6 +11,10 @@ import std.collection.Set
  */
 public class HierarchicalOutputUnitFormatter {
     // cjlint-ignore -start !G.FUN.01
+
+    /**
+     * @throws IllegalArgumentException if output unit state conflicts (duplicate instance/schema locations)
+     */
     public static func format(root: OutputUnit, data: OutputUnitData, rootPath: JsonNodePath): OutputUnit {
         let valid = data.getValid()
         let errors = data.getErrors()
@@ -49,10 +53,12 @@ public class HierarchicalOutputUnitFormatter {
         }
 
         // Process all the data
+        // cjlint-ignore -start !G.VAR.02
         for ((key, errorValue) in errors) {
             if (let Some(evaluationPath) <- key.getEvaluationPath() && let Some(instanceLocation) <- key
                 .getInstanceLocation()) {
                 if (let Some(v1) <- index.get(evaluationPath) && let Some(unit) <- v1.get(instanceLocation)) {
+                    // cjlint-ignore -end !G.VAR.02
                     unit.setInstanceLocation(key.getInstanceLocation()?.toString())
                     unit.setSchemaLocation(key.getSchemaLocation()?.toString())
                     unit.setValid(false)
@@ -61,10 +67,12 @@ public class HierarchicalOutputUnitFormatter {
             }
         }
 
+        // cjlint-ignore -start !G.VAR.02
         for ((key, annotationValue) in annotations) {
             if (let Some(evaluationPath) <- key.getEvaluationPath() && let Some(instanceLocation) <- key
                 .getInstanceLocation()) {
                 if (let Some(v1) <- index.get(evaluationPath) && let Some(unit) <- v1.get(instanceLocation)) {
+                    // cjlint-ignore -end !G.VAR.02
                     let instanceLocationStr = instanceLocation.toString()
                     let schemaLocationStr = key.getSchemaLocation()?.toString()
 
@@ -83,10 +91,12 @@ public class HierarchicalOutputUnitFormatter {
             }
         }
 
+        // cjlint-ignore -start !G.VAR.02
         for ((key, droppedAnnotationValue) in droppedAnnotations) {
             if (let Some(evaluationPath) <- key.getEvaluationPath() && let Some(instanceLocation) <- key
                 .getInstanceLocation()) {
                 if (let Some(v1) <- index.get(evaluationPath) && let Some(unit) <- v1.get(instanceLocation)) {
+                    // cjlint-ignore -end !G.VAR.02
                     let instanceLocationStr = instanceLocation.toString()
                     let schemaLocationStr = key.getSchemaLocation()?.toString()
 
@@ -167,7 +177,9 @@ public class HierarchicalOutputUnitFormatter {
             path = currentPath.parent()
         }
 
+        // cjlint-ignore -start !G.VAR.02
         var parent = root
+        // cjlint-ignore -end !G.VAR.02
         while (!stack.isEmpty()) {
             if (let Some(current) <- stack.removeFirst()) {
                 if (!index.get(current).isSome() && keys.get(current).isSome()) {
@@ -198,7 +210,9 @@ public class HierarchicalOutputUnitFormatter {
                 // Otherwise this is an evaluation path with no data and hence should be skipped
                 // InstanceLocation to OutputUnit
                 if (let Some(result) <- index.get(current)) {
+                    // cjlint-ignore -start !G.VAR.02
                     for ((instanceLoc, unit) in result) {
+                        // cjlint-ignore -end !G.VAR.02
                         if (let Some(instanceLocation) <- key.getInstanceLocation()) {
                             if (instanceLocation.startsWith(instanceLoc)) {
                                 parent = unit

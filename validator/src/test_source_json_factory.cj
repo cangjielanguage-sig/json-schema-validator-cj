@@ -9,8 +9,11 @@ import stdx.encoding.json.JsonValue
 import stdx.encoding.json.JsonObject
 
 class TestSourceJsonFactory {
+    /**
+     * @throws Exception when reading or parsing the test JSON fails
+     */
     public static func load(fileName: String): TestSourceJson {
-        let jsonText = File.readAllText(fileName).getOrThrow()
+        let jsonText = File.readAllText(fileName).getOrDefault({=> throw Exception("Failed to read file ${fileName}")})
         try {
             let jsonValue = JsonValue.fromStr(jsonText)
             create(jsonValue, fileName)
@@ -50,14 +53,21 @@ class TestSourceJsonFactory {
         TestCaseJson(fileName, description, schema, disabled, testSpecs)
     }
 
+    /**
+     * @throws Exception when required fields are invalid
+     */
     private static func createTestSpec(jsonValue: JsonValue): TestSpecJson {
         let jsonObject = jsonValue.asObject()
 
-        var description = jsonObject.get("description").getOrThrow().asString().getValue()
-        let data = jsonObject.get("data").getOrThrow()
+        var description = jsonObject
+            .get("description")
+            .getOrDefault({=> throw Exception("Description is required")})
+            .asString()
+            .getValue()
+        let data = jsonObject.get("data").getOrDefault({=> throw Exception("Data is required")})
         let config = jsonObject.get("config")
         let disabled = jsonObject.get("disabled")?.asBool().getValue() ?? false
-        let valid = jsonObject.get("valid").getOrThrow().asBool().getValue()
+        let valid = jsonObject.get("valid").getOrDefault({=> throw Exception("Valid is required")}).asBool().getValue()
 
         TestSpecJson(description, data, config, disabled, valid)
     }

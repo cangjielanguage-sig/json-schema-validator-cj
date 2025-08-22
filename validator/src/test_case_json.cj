@@ -52,17 +52,25 @@ public class TestCaseJson <: ToString {
      * Indicates whether this test-case should be executed.
      * This is an extension of the schema used to describe tests
      * in the compliance suite.
+     *
+     * @throws IllegalStateException when source is not set
      */
     public func isDisabled(): Bool {
         disabled
     }
 
+    /**
+     * @throws IllegalStateException when source is not set
+     */
     public func getSource(): TestSourceJson {
-        source.getOrThrow()
+        source.getOrDefault({=> throw IllegalStateException("Source is not set")})
     }
 
+    /**
+     * @throws IllegalStateException when source is not set
+     */
     public func getSpecification(): Path {
-        source.getOrThrow().getPath()
+        source.getOrDefault({=> throw IllegalStateException("Source is not set")}).getPath()
     }
 
     public func setSource(source: TestSourceJson): Unit {

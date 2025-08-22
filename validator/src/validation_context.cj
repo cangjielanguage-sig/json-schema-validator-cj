@@ -34,12 +34,14 @@ public class ValidationContext {
         schemaResources: ConcurrentHashMap<String, JsonSchema>,
         dynamicAnchors: ConcurrentHashMap<String, JsonSchema>
     ) {
-        this.metaSchema = metaSchema.getOrThrow {
-            IllegalArgumentException("JsonMetaSchema must not be null")
-        }
-        this.jsonSchemaFactory = jsonSchemaFactory.getOrThrow {
-            IllegalArgumentException("JsonSchemaFactory must not be null")
-        }
+        this.metaSchema = metaSchema.getOrDefault(
+            {
+                => throw IllegalArgumentException("JsonMetaSchema must not be null")
+            })
+        this.jsonSchemaFactory = jsonSchemaFactory.getOrDefault(
+            {
+                => throw IllegalArgumentException("JsonSchemaFactory must not be null")
+            })
         this.config = config ?? SchemaValidatorsConfigBuilder().build()
         this.schemaReferences = schemaReferences
         this.schemaResources = schemaResources

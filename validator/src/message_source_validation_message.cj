@@ -59,24 +59,19 @@ public abstract class MessageSourceValidationMessageBuilderSupport<T> <: Validat
     }
 
     public override func build(): ValidationMessage {
+        // cjlint-ignore -start !G.VAR.02
         var messagePattern = Option<String>.None
+        // cjlint-ignore -end !G.VAR.02
         if (let Some(em) <- this.errorMessage && !em.isEmpty()) {
             messagePattern = em[""]
-            if (let Some(p) <- this.property) {
-                if (em.contains(p)) {
-                    messagePattern = em[p]
-                }
+            if (let Some(p) <- this.property && em.contains(p)) {
+                messagePattern = em[p]
             }
             if (let Some(mp) <- messagePattern && !mp.isEmpty()) {
                 this.message = mp
             }
             if (this.message.isNone() && this.messageSupplier.isNone() && this.messageFormatter.isNone()) {
-                this.messageFormatter = {
-                    _ => messageSource.getMessage(
-                        this.messageKey,
-                        getMessageArguments()
-                    )
-                }
+                this.messageFormatter = {_ => messageSource.getMessage(this.messageKey, getMessageArguments())}
             }
             let validationMessage = super.build()
 
@@ -85,19 +80,18 @@ public abstract class MessageSourceValidationMessageBuilderSupport<T> <: Validat
             return validationMessage
         }
         ValidationMessage(
-            this.mType,
-            this.code,
-            this.evaluationPath,
-            this.schemaLocation,
-            this.instanceLocation,
-            this.property,
-            this.arguments,
-            this.messageKey,
+            mType,
+            code,
+            evaluationPath,
+            schemaLocation,
+            instanceLocation,
+            property,
+            arguments,
+            messageKey,
             {
-                => if (let Some(key) <- this.messageKey && key.isEmpty()) {
-                    if (let Some(msg) <- this.message) {
-                        var idx = 0
-                        var message = msg
+                => if (let Some(key) <- messageKey && key.isEmpty()) {
+                    if (let Some(msg) <- message) {
+                        var (idx, message) = (0, msg)
                         for (arg in getMessageArguments()) {
                             message = message.replace("{${idx}}", arg.toString())
                             idx++
@@ -107,11 +101,11 @@ public abstract class MessageSourceValidationMessageBuilderSupport<T> <: Validat
                         "Can not generate message"
                     }
                 } else {
-                    messageSource.getMessage(this.messageKey, getMessageArguments())
+                    messageSource.getMessage(messageKey, getMessageArguments())
                 }
             },
-            this.instanceNode,
-            this.schemaNode
+            instanceNode,
+            schemaNode
         )
     }
 }

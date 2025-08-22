@@ -19,8 +19,8 @@ public class MinMaxContainsValidatorTest {
 
     // Test data constants
     private static let TEST_SCHEMA_LOCATION = SchemaLocation.of("test.json", "#/contains")
-    private static let TEST_EVALUATION_PATH = JsonNodePath.root(PathType.JSON_POINTER)
-    private static let TEST_INSTANCE_LOCATION = JsonNodePath.root(PathType.JSON_POINTER)
+    private static let TEST_EVALUATION_PATH = JsonNodePath.root(PathType.JsonPointer)
+    private static let TEST_INSTANCE_LOCATION = JsonNodePath.root(PathType.JsonPointer)
 
     @TestCase
     public func testValidMinContainsConfiguration(): Unit {
@@ -315,7 +315,7 @@ public class MinMaxContainsValidatorTest {
         let config = SchemaValidatorsConfig.builder().build()
         let validationContext = ValidationContext(metaSchema, jsonSchemaFactory, config)
 
-        let validator = MinMaxContainsValidator.newInstance(
+        let validator = MinMaxContainsValidator.NEW_INSTANCE(
             TEST_SCHEMA_LOCATION,
             TEST_EVALUATION_PATH,
             schemaNode,
@@ -393,7 +393,7 @@ public class MinMaxContainsValidatorTest {
         let parentSchema = JsonSchema(
             validationContext,
             SchemaLocation.of("parent.json", "#"),
-            JsonNodePath.root(PathType.JSON_POINTER),
+            JsonNodePath.root(PathType.JsonPointer),
             parentSchemaNode,
             Option.None,
             false

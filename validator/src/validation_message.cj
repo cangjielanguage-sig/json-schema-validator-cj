@@ -5,6 +5,7 @@ import std.unicode.UnicodeStringExtension
 import std.collection.ArrayList
 import std.collection.concat
 import std.collection.collectArray
+import std.collection.map
 import stdx.encoding.json.JsonValue
 import stdx.serialization.serialization.Field
 import stdx.serialization.serialization.field
@@ -221,15 +222,6 @@ public class ValidationMessage <: ToString & Hashable & Equatable<ValidationMess
     }
 
     /**
-     * @brief Converts this validation message to a JSON string representation.
-     *
-     * @return the validation message serialized as JSON string
-     */
-    public func toJsonString(): String {
-        this.serialize().toJson().toString()
-    }
-
-    /**
      * @brief Computes the hash code for this validation message.
      *
      * The hash code is computed based on type, code, evaluation path,
@@ -328,10 +320,8 @@ public class ValidationMessage <: ToString & Hashable & Equatable<ValidationMess
         if (let Some(messageKey) <- messageKey) {
             dataModel.add(field<String>("messageKey", messageKey))
         }
-        if (let Some(arguments) <- arguments) {
-            if (let Some(args) <- (arguments as Array<String>)) {
-                dataModel.add(Field("arguments", args.serialize()))
-            }
+        if (let Some(args) <- arguments) {
+            dataModel.add(Field("arguments", (args |> map {it: ToString => it.toString()} |> collectArray).serialize()))
         }
         dataModel
     }

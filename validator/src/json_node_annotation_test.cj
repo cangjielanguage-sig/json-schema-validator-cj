@@ -1,7 +1,16 @@
 package jsonschemavalidator
 
-import std.unittest.*
-import std.unittest.testmacro.*
+import std.unittest.Configuration
+import std.unittest.TestClass
+import std.unittest.TestPackage
+import std.unittest.TestSuite
+import std.unittest.UnitTestCase
+import std.unittest.assertEqual
+import std.unittest.fail
+import std.unittest.testmacro.Assert
+import std.unittest.testmacro.Fail
+import std.unittest.testmacro.Test
+import std.unittest.testmacro.TestCase
 import stdx.encoding.json.JsonValue
 import stdx.encoding.json.JsonString
 
@@ -13,9 +22,9 @@ public class JsonNodeAnnotationTest {
 
     @TestCase
     public func testConstructionAndGetters(): Unit {
-        let instanceLoc = JsonNodePath.fromString("/foo/bar", PathType.JSON_POINTER)
+        let instanceLoc = JsonNodePath.fromString("/foo/bar", PathType.JsonPointer)
         let schemaLoc = SchemaLocation.of("urn:example:schema", "/foo/bar")
-        let evalPath = JsonNodePath.fromString("/foo/bar", PathType.JSON_POINTER)
+        let evalPath = JsonNodePath.fromString("/foo/bar", PathType.JsonPointer)
         let keyword = "testKeyword"
         let value = makeJsonValuePlaceholder("testValue")
 
@@ -29,9 +38,9 @@ public class JsonNodeAnnotationTest {
 
     @TestCase
     public func testEqualityAndHashCode(): Unit {
-        let instanceLoc = JsonNodePath.fromString("/foo/bar", PathType.JSON_POINTER)
+        let instanceLoc = JsonNodePath.fromString("/foo/bar", PathType.JsonPointer)
         let schemaLoc = SchemaLocation.of("urn:example:schema", "/foo/bar")
-        let evalPath = JsonNodePath.fromString("/foo/bar", PathType.JSON_POINTER)
+        let evalPath = JsonNodePath.fromString("/foo/bar", PathType.JsonPointer)
         let keyword = "testKeyword"
         let value = makeJsonValuePlaceholder("testValue")
 
@@ -48,9 +57,9 @@ public class JsonNodeAnnotationTest {
 
     @TestCase
     public func testToString(): Unit {
-        let instanceLoc = JsonNodePath.fromString("/foo/bar", PathType.JSON_POINTER)
+        let instanceLoc = JsonNodePath.fromString("/foo/bar", PathType.JsonPointer)
         let schemaLoc = SchemaLocation.of("urn:example:schema", "/foo/bar")
-        let evalPath = JsonNodePath.fromString("/foo/bar", PathType.JSON_POINTER)
+        let evalPath = JsonNodePath.fromString("/foo/bar", PathType.JsonPointer)
         let keyword = "testKeyword"
         let value = makeJsonValuePlaceholder("testValue")
 

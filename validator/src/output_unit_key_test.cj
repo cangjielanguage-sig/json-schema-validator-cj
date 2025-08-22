@@ -18,9 +18,9 @@ public class OutputUnitKeyTest {
     @TestCase
     public func testSerialize(): Unit {
         let key = OutputUnitKey(
-            JsonNodePath.fromString("/a/b", PathType.JSON_POINTER),
+            JsonNodePath.fromString("/a/b", PathType.JsonPointer),
             SchemaLocation.of("id.json", "#/x"),
-            JsonNodePath.fromString("/i/j", PathType.JSON_POINTER)
+            JsonNodePath.fromString("/i/j", PathType.JsonPointer)
         )
         @Assert(
 ##"{

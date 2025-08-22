@@ -46,7 +46,9 @@ public class MapSchemaLoader <: SchemaLoader {
     public override func loadSchema(iri: AbsoluteIri): ?InputStreamSource {
         let iriString = iri.toString()
         let content = this.schemaFunction(iriString)
+        // cjlint-ignore -start !G.VAR.02
         if (let Some(data) <- content) {
+            // cjlint-ignore -end !G.VAR.02
             return {
                 => ByteBuffer(data.toArray())
             }

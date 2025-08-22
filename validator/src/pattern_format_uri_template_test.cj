@@ -1,7 +1,15 @@
 package jsonschemavalidator
 
-import std.unittest.testmacro.Test
+import std.unittest.Configuration
+import std.unittest.TestClass
+import std.unittest.TestPackage
+import std.unittest.TestSuite
+import std.unittest.UnitTestCase
+import std.unittest.assertEqual
+import std.unittest.fail
 import std.unittest.testmacro.Assert
+import std.unittest.testmacro.Fail
+import std.unittest.testmacro.Test
 import std.unittest.testmacro.TestCase
 import std.collection.forEach
 
@@ -22,98 +30,100 @@ public class PatternFormatUriTemplateTest {
         return Option<PatternFormat>.None
     }
 
-    /**
-     * Test valid URI template formats
-     */
+    // cjlint-ignore -start !G.OTH.03
     @TestCase
-    public func testValidUriTemplates(): Unit {
+    public func testValidUriTemplatesBasics(): Unit {
         let uriTemplateFormat = findUriTemplateFormat()
         if (let Some(format) <- uriTemplateFormat) {
             let executionContext = ExecutionContext()
+            for (u in [
+                    "https://example.com/api",
+                    "https://example.com/api/users",
+                    "https://example.com/api/users/123",
+                    "https://example.com/api/users?page=1",
+                    "https://example.com/api/users?page=1&limit=10",
+                    "https://example.com/api/users/{id}",
+                    "https://example.com/api/users/{user_id}",
+                    "https://example.com/api/users/{user_id}/posts/{post_id}"
+                ]) {
+                @Assert(format.matches(executionContext, u), true)
+            }
+        }
+    }
 
-            // Simple templates without variables
-            @Assert(format.matches(executionContext, "https://example.com/api"), true)
-            @Assert(format.matches(executionContext, "https://example.com/api/users"), true)
-            @Assert(format.matches(executionContext, "https://example.com/api/users/123"), true)
-            @Assert(format.matches(executionContext, "https://example.com/api/users?page=1"), true)
-            @Assert(format.matches(executionContext, "https://example.com/api/users?page=1&limit=10"), true)
+    @TestCase
+    public func testValidUriTemplatesOperators(): Unit {
+        let uriTemplateFormat = findUriTemplateFormat()
+        if (let Some(format) <- uriTemplateFormat) {
+            let executionContext = ExecutionContext()
+            for (u in [
+                    "https://example.com/api/users{?page,limit}",
+                    "https://example.com/api/users{?page,limit,sort}",
+                    "https://example.com/api/users/{id}{?fields}",
+                    "https://example.com/api{/path*}",
+                    "https://example.com/api{/path1,path2}",
+                    "https://example.com/api{/path1,path2,path3}",
+                    "https://example.com/api{?query*}",
+                    "https://example.com/api{?q,page,limit}",
+                    "https://example.com/api{#fragment}",
+                    "https://example.com/api{#section1,section2}",
+                    "https://example.com/api{+path}",
+                    "https://example.com/api{+path,query}",
+                    "https://example.com/api{.format}",
+                    "https://example.com/api{.ext1,ext2}",
+                    "https://example.com/api{;param}",
+                    "https://example.com/api{,param}",
+                    "https://example.com/api{!param}",
+                    "https://example.com/api{@param}",
+                    "https://example.com/api{&param}",
+                    "https://example.com/api{param}",
+                    "https://example.com/api{;param1,param2}"
+                ]) {
+                @Assert(format.matches(executionContext, u), true)
+            }
+        }
+    }
 
-            // Templates with simple variables
-            @Assert(format.matches(executionContext, "https://example.com/api/users/{id}"), true)
-            @Assert(format.matches(executionContext, "https://example.com/api/users/{user_id}"), true)
-            @Assert(format.matches(executionContext, "https://example.com/api/users/{user_id}/posts/{post_id}"), true)
+    @TestCase
+    public func testValidUriTemplatesCompositions(): Unit {
+        let uriTemplateFormat = findUriTemplateFormat()
+        if (let Some(format) <- uriTemplateFormat) {
+            let executionContext = ExecutionContext()
+            for (u in [
+                    "https://example.com/api/users/{id}/posts{?page,limit}{#section}",
+                    "https://example.com/api{/version}/users/{id}{?fields}{#fragment}",
+                    "https://example.com/api/users/%7Bid%7D",
+                    "https://example.com/api/users/%7Buser_id%7D",
+                    "https://example.com/api/users/{id}/posts/{post_id}?page={page}&limit={limit}",
+                    "https://example.com/api/search?q={query}&type={type}&format={format}"
+                ]) {
+                @Assert(format.matches(executionContext, u), true)
+            }
+        }
+    }
 
-            // Templates with variables and operators
-            @Assert(format.matches(executionContext, "https://example.com/api/users{?page,limit}"), true)
-            @Assert(format.matches(executionContext, "https://example.com/api/users{?page,limit,sort}"), true)
-            @Assert(format.matches(executionContext, "https://example.com/api/users/{id}{?fields}"), true)
-
-            // Templates with path expansion
-            @Assert(format.matches(executionContext, "https://example.com/api{/path*}"), true)
-            @Assert(format.matches(executionContext, "https://example.com/api{/path1,path2}"), true)
-            @Assert(format.matches(executionContext, "https://example.com/api{/path1,path2,path3}"), true)
-
-            // Templates with query expansion
-            @Assert(format.matches(executionContext, "https://example.com/api{?query*}"), true)
-            @Assert(format.matches(executionContext, "https://example.com/api{?q,page,limit}"), true)
-
-            // Templates with fragment expansion
-            @Assert(format.matches(executionContext, "https://example.com/api{#fragment}"), true)
-            @Assert(format.matches(executionContext, "https://example.com/api{#section1,section2}"), true)
-
-            // Templates with reserved expansion
-            @Assert(format.matches(executionContext, "https://example.com/api{+path}"), true)
-            @Assert(format.matches(executionContext, "https://example.com/api{+path,query}"), true)
-
-            // Templates with label expansion
-            @Assert(format.matches(executionContext, "https://example.com/api{.format}"), true)
-            @Assert(format.matches(executionContext, "https://example.com/api{.ext1,ext2}"), true)
-
-            // Templates with path-style parameters
-            @Assert(format.matches(executionContext, "https://example.com/api{;param}"), true)
-            @Assert(format.matches(executionContext, "https://example.com/api{,param}"), true)
-            @Assert(format.matches(executionContext, "https://example.com/api{!param}"), true)
-            @Assert(format.matches(executionContext, "https://example.com/api{@param}"), true)
-            @Assert(format.matches(executionContext, "https://example.com/api{&param}"), true)
-            @Assert(format.matches(executionContext, "https://example.com/api{param}"), true)
-            @Assert(format.matches(executionContext, "https://example.com/api{;param1,param2}"), true)
-
-            // Complex templates with multiple expansions
-            @Assert(format.matches(executionContext, "https://example.com/api/users/{id}/posts{?page,limit}{#section}"), true)
-            @Assert(format.matches(executionContext, "https://example.com/api{/version}/users/{id}{?fields}{#fragment}"), true)
-
-            // Templates with percent-encoded variables
-            @Assert(format.matches(executionContext, "https://example.com/api/users/%7Bid%7D"), true)
-            @Assert(format.matches(executionContext, "https://example.com/api/users/%7Buser_id%7D"), true)
-
-            // Templates with mixed content
-            @Assert(format.matches(executionContext, "https://example.com/api/users/{id}/posts/{post_id}?page={page}&limit={limit}"), true)
-            @Assert(format.matches(executionContext, "https://example.com/api/search?q={query}&type={type}&format={format}"), true)
-
-            // Templates with nested paths
-            @Assert(format.matches(executionContext, "https://example.com/api/users/{user_id}/posts/{post_id}/comments/{comment_id}"), true)
-            @Assert(format.matches(executionContext, "https://example.com/api/organizations/{org_id}/projects/{project_id}/tasks/{task_id}"), true)
-
-            // Templates with array-like variables
-            @Assert(format.matches(executionContext, "https://example.com/api/users/{ids}"), true)
-            @Assert(format.matches(executionContext, "https://example.com/api/search?tags={tag_list}"), true)
-
-            // Templates with special characters in variable names
-            @Assert(format.matches(executionContext, "https://example.com/api/users/{user_id_123}"), true)
-            @Assert(format.matches(executionContext, "https://example.com/api/users/{user.id}"), true)
-
-            // Templates with different schemes
-            @Assert(format.matches(executionContext, "http://example.com/api/{resource}"), true)
-            @Assert(format.matches(executionContext, "ftp://example.com/files/{path}"), true)
-            @Assert(format.matches(executionContext, "mailto:{email}"), true)
-            @Assert(format.matches(executionContext, "tel:{phone}"), true)
-
-            // Templates with ports
-            @Assert(format.matches(executionContext, "https://example.com:8080/api/{resource}"), true)
-            @Assert(format.matches(executionContext, "http://localhost:3000/api/{resource}"), true)
-
-            // Templates with authentication
-            @Assert(format.matches(executionContext, "https://{username}:{password}@example.com/api/{resource}"), true)
+    @TestCase
+    public func testValidUriTemplatesEntities(): Unit {
+        let uriTemplateFormat = findUriTemplateFormat()
+        if (let Some(format) <- uriTemplateFormat) {
+            let executionContext = ExecutionContext()
+            for (u in [
+                    "https://example.com/api/users/{user_id}/posts/{post_id}/comments/{comment_id}",
+                    "https://example.com/api/organizations/{org_id}/projects/{project_id}/tasks/{task_id}",
+                    "https://example.com/api/users/{ids}",
+                    "https://example.com/api/search?tags={tag_list}",
+                    "https://example.com/api/users/{user_id_123}",
+                    "https://example.com/api/users/{user.id}",
+                    "http://example.com/api/{resource}",
+                    "ftp://example.com/files/{path}",
+                    "mailto:{email}",
+                    "tel:{phone}",
+                    "https://example.com:8080/api/{resource}",
+                    "http://localhost:3000/api/{resource}",
+                    "https://{username}:{password}@example.com/api/{resource}"
+                ]) {
+                @Assert(format.matches(executionContext, u), true)
+            }
         }
     }
 
@@ -318,4 +328,5 @@ public class PatternFormatUriTemplateTest {
             @Assert(format.matches(executionContext, "sms:{phone}?body={message}"), true)
         }
     }
+    // cjlint-ignore -end !G.OTH.03
 }

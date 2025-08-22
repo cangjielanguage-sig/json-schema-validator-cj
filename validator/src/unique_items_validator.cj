@@ -10,7 +10,7 @@ import std.collection.any
 public class UniqueItemsValidator <: BaseJsonValidator & JsonValidator {
     private let unique: Bool
 
-    public static let newInstance: ValidatorFactory = {
+    public static let NEW_INSTANCE: ValidatorFactory = {
         schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => UniqueItemsValidator(
             ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.UNIQUE_ITEMS),
             schemaLocation,
@@ -20,9 +20,9 @@ public class UniqueItemsValidator <: BaseJsonValidator & JsonValidator {
             validationContext
         )
     }
-    public static let validatorKeyword: ValidatorKeyword = ValidatorKeyword(
+    public static let VALIDATOR_KEYWORD: ValidatorKeyword = ValidatorKeyword(
         ValidatorTypeCodeValues.UNIQUE_ITEMS,
-        newInstance
+        NEW_INSTANCE
     )
 
     // cjlint-ignore -start !G.ITF.04
@@ -34,7 +34,7 @@ public class UniqueItemsValidator <: BaseJsonValidator & JsonValidator {
         parentSchema: ?JsonSchema,
         validationContext: ValidationContext
     ) {
-        super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, validatorKeyword,
+        super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, VALIDATOR_KEYWORD,
             validationContext)
 
         unique = schemaNode.tryAsBool() ?? false

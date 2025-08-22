@@ -19,8 +19,9 @@ import std.unittest.testmacro.Fail
 import std.unittest.testmacro.Test
 import std.unittest.testmacro.TestCase
 import std.unittest.mock.ConfigureMock
+import std.unittest.mock.StubMode
 import std.unittest.mock.mock
-import std.unittest.mock.mockmacro.*
+import std.unittest.mock.mockmacro.On
 import std.collection.HashMap
 import std.collection.HashSet
 import std.collection.Map
@@ -42,7 +43,7 @@ public class ValidationMessageHandlerTest {
             keyword,
             parentSchema,
             SchemaLocation.of("test.json"),
-            JsonNodePath.root(PathType.JSON_POINTER)
+            JsonNodePath.root(PathType.JsonPointer)
         )
     }
 
@@ -58,7 +59,7 @@ public class ValidationMessageHandlerTest {
         let schemaNode = JsonObject()
         schemaNode.put("messages", messagesNode)
 
-        let parentSchema = mock<JsonSchema>(ReturnsDefaults)
+        let parentSchema = mock<JsonSchema>(StubMode.ReturnsDefaults)
         @On(parentSchema.getSchemaNode()).returns(schemaNode)
 
         let handler = createHandler(
@@ -167,7 +168,7 @@ public class ValidationMessageHandlerTest {
 
         @Assert(validator.getKeyword(), "test")
         @Assert(validator.getSchemaLocation().toString(), SchemaLocation.of("", "").toString())
-        @Assert(validator.getEvaluationPath().toString(), JsonNodePath.root(PathType.JSON_POINTER).toString())
+        @Assert(validator.getEvaluationPath().toString(), JsonNodePath.root(PathType.JsonPointer).toString())
     }
 
     @TestCase
@@ -178,7 +179,7 @@ public class ValidationMessageHandlerTest {
 
     @TestCase
     public func testJsonNodePathCreation(): Unit {
-        let path = JsonNodePath.root(PathType.JSON_POINTER)
+        let path = JsonNodePath.root(PathType.JsonPointer)
         @Assert(path.toString(), String.empty)
     }
 
@@ -239,7 +240,7 @@ public class ValidationMessageHandlerTest {
         errorMessage.put("test", nested)
         schemaNode.put("errorMessage", errorMessage)
 
-        let parentSchema = mock<JsonSchema>(ReturnsDefaults)
+        let parentSchema = mock<JsonSchema>(StubMode.ReturnsDefaults)
         @On(parentSchema.getSchemaNode()).returns(schemaNode)
 
         let handler = createHandler(
@@ -299,7 +300,7 @@ class TestValidator <: JsonValidator {
     }
 
     public func getEvaluationPath(): JsonNodePath {
-        JsonNodePath.root(PathType.JSON_POINTER)
+        JsonNodePath.root(PathType.JsonPointer)
     }
 
     public func getKeyword(): String {

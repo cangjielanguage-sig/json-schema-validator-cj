@@ -5,7 +5,7 @@ import std.collection.Set
 import std.collection.HashSet
 
 public class FalseValidator <: BaseJsonValidator {
-    public static let newInstance: ValidatorFactory = {
+    public static let NEW_INSTANCE: ValidatorFactory = {
         schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => FalseValidator(
             ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.FALSE),
             schemaLocation,
@@ -15,9 +15,9 @@ public class FalseValidator <: BaseJsonValidator {
             validationContext
         )
     }
-    public static let validatorKeyword: ValidatorKeyword = ValidatorKeyword(
+    public static let VALIDATOR_KEYWORD: ValidatorKeyword = ValidatorKeyword(
         ValidatorTypeCodeValues.FALSE,
-        newInstance
+        NEW_INSTANCE
     )
     private let reason: String
 
@@ -30,7 +30,7 @@ public class FalseValidator <: BaseJsonValidator {
         parentSchema: ?JsonSchema,
         validationContext: ValidationContext
     ) {
-        super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, validatorKeyword,
+        super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, VALIDATOR_KEYWORD,
             validationContext)
         reason = evaluationPath.parent().last()
     }

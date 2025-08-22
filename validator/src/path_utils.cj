@@ -20,16 +20,18 @@ public class PathUtils {
      */
     public static func formatPath(pathType: PathType, segments: List<String>): String {
         let result = StringBuilder(pathType.getRootToken())
+        // cjlint-ignore -start !G.VAR.02
         var idx = 0
+        // cjlint-ignore -end !G.VAR.02
         for (segment in segments) {
             if (isNumeric(segment)) {
                 result.append(pathType.getArrayStart())
                 result.append(segment)
-                if (pathType == PathType.JSON_PATH) {
+                if (pathType == PathType.JsonPath) {
                     result.append(pathType.getArrayEnd())
                 }
             } else {
-                if (idx == 0 && pathType != PathType.JSON_PATH) {
+                if (idx == 0 && pathType != PathType.JsonPath) {
                     result.append(pathType.getPrefix())
                 } else {
                     result.append(pathType.getSeparator())
@@ -96,17 +98,17 @@ public class PathUtils {
 
     private static func escapeSegment(pathType: PathType, segment: String): String {
         match (pathType) {
-            case PathType.JSON_POINTER => return escapePointer(segment)
-            case PathType.JSON_PATH => return escapePath(segment)
-            case PathType.URI_REFERENCE => return escapeSchema(segment)
+            case PathType.JsonPointer => return escapePointer(segment)
+            case PathType.JsonPath => return escapePath(segment)
+            case PathType.UriReference => return escapeSchema(segment)
         }
     }
 
     private static func unescapeSegment(pathType: PathType, segment: String): String {
         match (pathType) {
-            case PathType.JSON_POINTER => return unescapePointer(segment)
-            case PathType.JSON_PATH => return unescapePath(segment)
-            case PathType.URI_REFERENCE => return unescapeSchema(segment)
+            case PathType.JsonPointer => return unescapePointer(segment)
+            case PathType.JsonPath => return unescapePath(segment)
+            case PathType.UriReference => return unescapeSchema(segment)
         }
     }
 

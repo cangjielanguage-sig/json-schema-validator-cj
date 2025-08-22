@@ -7,6 +7,9 @@ public class DisallowUnknownKeywordFactory <: KeywordFactory {
     private static let LOGGER: Logger = getGlobalLogger()
 
     // cjlint-ignore -start !G.ITF.04
+    /**
+     * @throws InvalidSchemaException when an unknown keyword is encountered
+     */
     public func getKeyword(value: String, _: ValidationContext): Keyword {
         LOGGER.error("Keyword '${value}' is unknown and must be configured on the meta-schema or vocabulary")
         throw InvalidSchemaException(

@@ -29,8 +29,8 @@ import std.regex.RegexException
 @Test
 public class PatternPropertiesValidatorTest {
     private static let TEST_SCHEMA_LOCATION = SchemaLocation.of("urn:test:schema", "/patternProperties")
-    private static let TEST_EVALUATION_PATH = JsonNodePath.fromString("/patternProperties", PathType.JSON_POINTER)
-    private static let TEST_INSTANCE_LOCATION = JsonNodePath.fromString("/test", PathType.JSON_POINTER)
+    private static let TEST_EVALUATION_PATH = JsonNodePath.fromString("/patternProperties", PathType.JsonPointer)
+    private static let TEST_INSTANCE_LOCATION = JsonNodePath.fromString("/test", PathType.JsonPointer)
 
     private func createValidator(schemaNode: JsonValue): PatternPropertiesValidator {
         let jsonSchemaFactory = JsonSchemaFactory.getInstance(VersionFlag.V202012)
@@ -232,7 +232,7 @@ public class PatternPropertiesValidatorTest {
         let invalidSchemaNode = JsonString("not an object")
 
         @AssertThrows[JsonSchemaException]({
-            let validator = createValidator(invalidSchemaNode)
+            createValidator(invalidSchemaNode)
         })
     }
 
@@ -243,7 +243,7 @@ public class PatternPropertiesValidatorTest {
         schemaObject.put("[invalid regex", JsonObject()) // Invalid regex
 
         @AssertThrows[RegexException]({
-            let validator = createValidator(schemaObject)
+            createValidator(schemaObject)
         })
     }
 
@@ -384,7 +384,7 @@ public class PatternPropertiesValidatorTest {
         let config = SchemaValidatorsConfig.builder().build()
         let validationContext = ValidationContext(metaSchema, jsonSchemaFactory, config)
 
-        let validator = PatternPropertiesValidator.newInstance(
+        let validator = PatternPropertiesValidator.NEW_INSTANCE(
             TEST_SCHEMA_LOCATION,
             TEST_EVALUATION_PATH,
             schemaNode,

@@ -28,7 +28,7 @@ public class ApplyDefaultsStrategy {
      * @param applyPropertyDefaults whether to apply property defaults
      * @param applyPropertyDefaultsIfNull whether to apply property defaults if null
      * @param applyArrayDefaults whether to apply array defaults
-     * @throws Exception if applyPropertyDefaultsIfNull is true when applyPropertyDefaults is false
+     * @throws IllegalArgumentException if applyPropertyDefaultsIfNull is true when applyPropertyDefaults is false
      */
     public init(applyPropertyDefaults: Bool, applyPropertyDefaultsIfNull: Bool, applyArrayDefaults: Bool) {
         if (!applyPropertyDefaults && applyPropertyDefaultsIfNull) {

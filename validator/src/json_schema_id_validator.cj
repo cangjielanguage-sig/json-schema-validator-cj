@@ -46,10 +46,10 @@ public class DefaultJsonSchemaIdValidator <: JsonSchemaIdValidator {
     // cjlint-ignore -start !G.FUN.02
     public func validate(
         id: String,
-        rootSchema: Bool,
+        _: Bool,
         schemaLocation: SchemaLocation,
         resolvedSchemaLocation: SchemaLocation,
-        validationContext: ValidationContext
+        _: ValidationContext
     ): Bool {
         if (hasNoContext(schemaLocation)) {
             // The following are non-standard

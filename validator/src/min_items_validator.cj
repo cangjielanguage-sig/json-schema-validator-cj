@@ -8,7 +8,7 @@ import std.collection.HashSet
 public class MinItemsValidator <: BaseJsonValidator {
     private let minItems: Int
 
-    public static let newInstance: ValidatorFactory = {
+    public static let NEW_INSTANCE: ValidatorFactory = {
         schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => MinItemsValidator(
             ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.MIN_ITEMS),
             schemaLocation,
@@ -18,9 +18,9 @@ public class MinItemsValidator <: BaseJsonValidator {
             validationContext
         )
     }
-    public static let validatorKeyword: ValidatorKeyword = ValidatorKeyword(
+    public static let VALIDATOR_KEYWORD: ValidatorKeyword = ValidatorKeyword(
         ValidatorTypeCodeValues.MIN_ITEMS,
-        newInstance
+        NEW_INSTANCE
     )
     // cjlint-ignore -start !G.FUN.02
     public init(
@@ -31,7 +31,7 @@ public class MinItemsValidator <: BaseJsonValidator {
         parentSchema: ?JsonSchema,
         validationContext: ValidationContext
     ) {
-        super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, validatorKeyword,
+        super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, VALIDATOR_KEYWORD,
             validationContext)
         minItems = schemaNode.castNumericAsInt() ?? 0
     }
@@ -40,9 +40,9 @@ public class MinItemsValidator <: BaseJsonValidator {
     // cjlint-ignore -start !G.FUN.02
     // cjlint-ignore -start !G.ITF.04
     public func validate(
-        executionContext: ExecutionContext,
+        _: ExecutionContext,
         node: JsonValue,
-        rootNode: JsonValue,
+        _: JsonValue,
         instanceLocation: JsonNodePath
     ): Set<ValidationMessage> {
         if (node.isJsArray()) {
@@ -65,7 +65,7 @@ public class MinItemsValidator <: BaseJsonValidator {
                     .setArguments([this.minItems, 1])
                     .build()])
         }
-        return HashSet<ValidationMessage>()
+        HashSet<ValidationMessage>()
     }
     // cjlint-ignore -end !G.FUN.02
     // cjlint-ignore -start !G.ITF.04

@@ -32,7 +32,7 @@ public class HttpServiceSupport {
         let client = ClientBuilder().build()
 
         let response = client.get(url)
-        let buffer = Array<UInt8>(1024, {i => 0})
+        let buffer = Array<UInt8>(1024, {_ => 0})
         let lenth = response.body.read(buffer)
         String.fromUtf8(buffer.slice(0, lenth))
     }

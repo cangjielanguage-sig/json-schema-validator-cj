@@ -12,7 +12,7 @@ public class WalkEventTest {
     private var executionContext: ExecutionContext = ExecutionContext()
     private var instanceNode: JsonValue = JsonObject()
     private var rootNode: JsonValue = JsonObject()
-    private var instanceLocation: JsonNodePath = JsonNodePath.root(PathType.JSON_POINTER)
+    private var instanceLocation: JsonNodePath = JsonNodePath.root(PathType.JsonPointer)
     private var schema: JsonSchema = mock<JsonSchema>()
 
     @TestCase

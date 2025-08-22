@@ -20,8 +20,8 @@ public class MultipleOfValidatorTest {
 
     // Test data constants
     private static let TEST_SCHEMA_LOCATION = SchemaLocation.of("test.json", "#/multipleOf")
-    private static let TEST_EVALUATION_PATH = JsonNodePath.root(PathType.JSON_POINTER)
-    private static let TEST_INSTANCE_LOCATION = JsonNodePath.root(PathType.JSON_POINTER)
+    private static let TEST_EVALUATION_PATH = JsonNodePath.root(PathType.JsonPointer)
+    private static let TEST_INSTANCE_LOCATION = JsonNodePath.root(PathType.JsonPointer)
 
     @TestCase
     public func testValidIntegerMultiples(): Unit {
@@ -334,7 +334,7 @@ public class MultipleOfValidatorTest {
         let config = SchemaValidatorsConfig.builder().build()
         let validationContext = ValidationContext(metaSchema, jsonSchemaFactory, config)
 
-        let validator = MultipleOfValidator.newInstance(
+        let validator = MultipleOfValidator.NEW_INSTANCE(
             TEST_SCHEMA_LOCATION,
             TEST_EVALUATION_PATH,
             schemaNode,
@@ -348,7 +348,7 @@ public class MultipleOfValidatorTest {
     @TestCase
     public func testValidatorKeyword(): Unit {
         // Test that the validator keyword is properly set
-        let keyword = MultipleOfValidator.validatorKeyword
+        let keyword = MultipleOfValidator.VALIDATOR_KEYWORD
         @Assert(keyword.getValue(), ValidatorTypeCodeValues.MULTIPLE_OF)
     }
 
@@ -370,7 +370,7 @@ public class MultipleOfValidatorTest {
     public func testInstanceLocationInMessage(): Unit {
         let validator = createValidator(JsonInt(3))
         let invalidValue = JsonInt(4)
-        let customLocation = JsonNodePath.fromString("/test/path", PathType.JSON_POINTER)
+        let customLocation = JsonNodePath.fromString("/test/path", PathType.JsonPointer)
 
         let executionContext = ExecutionContext()
         let rootNode = JsonInt(4)

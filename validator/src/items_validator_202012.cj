@@ -9,7 +9,7 @@ import std.collection.HashSet
  * JsonValidator for items from V2020-12.
  */
 public class ItemsValidator202012 <: BaseJsonValidator {
-    public static let newInstance: ValidatorFactory = {
+    public static let NEW_INSTANCE: ValidatorFactory = {
         schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => ItemsValidator202012(
             ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.ITEMS_202012),
             schemaLocation,
@@ -19,9 +19,9 @@ public class ItemsValidator202012 <: BaseJsonValidator {
             validationContext
         )
     }
-    public static let validatorKeyword: ValidatorKeyword = ValidatorKeyword(
+    public static let VALIDATOR_KEYWORD: ValidatorKeyword = ValidatorKeyword(
         ValidatorTypeCodeValues.ITEMS_202012,
-        newInstance
+        NEW_INSTANCE
     )
 
     private let schema: JsonSchema
@@ -31,6 +31,9 @@ public class ItemsValidator202012 <: BaseJsonValidator {
 
     // cjlint-ignore -start !G.FUN.01
     // cjlint-ignore -start !G.FUN.02
+    /**
+     * @throws IllegalArgumentException when 'prefixItems' is not an array or when 'items' is not a valid JSON Schema
+     */
     public init(
         errorMessageType: ErrorMessageType,
         schemaLocation: SchemaLocation,
@@ -39,7 +42,7 @@ public class ItemsValidator202012 <: BaseJsonValidator {
         parentSchema: ?JsonSchema,
         validationContext: ValidationContext
     ) {
-        super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, validatorKeyword,
+        super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, VALIDATOR_KEYWORD,
             validationContext)
 
         let prefixItemsNode = parentSchema?.getSchemaNode().asObject().get("prefixItems")
@@ -80,9 +83,11 @@ public class ItemsValidator202012 <: BaseJsonValidator {
             let nodeArray = node.asArray()
 
             for (i in prefixCount..nodeArray.size()) {
+                // cjlint-ignore -start !G.VAR.02
                 let path = instanceLocation.append(i.toString())
                 // validate with item schema (the whole array has the same item schema)
                 var results: Set<ValidationMessage> = HashSet<ValidationMessage>()
+                // cjlint-ignore -end !G.VAR.02
                 if (let Some(arrayItem) <- nodeArray.get(i)) {
                     if (additionalItems) {
                         results = schema.validate(executionContext, arrayItem, rootNode, path)
@@ -120,7 +125,7 @@ public class ItemsValidator202012 <: BaseJsonValidator {
                                 .setEvaluationPath(evaluationPath)
                                 .setSchemaLocation(schemaLocation)
                                 .setKeyword(getKeyword())
-                                .setValue(JsonNodeAnnotationValue.BoolValue(true))
+                                .setValue(JsonNodeAnnotationValue.ValueOfBool(true))
                                 .build())
                 }
             }
@@ -175,7 +180,7 @@ public class ItemsValidator202012 <: BaseJsonValidator {
                     putAnnotation(executionContext) {
                         annotationBuilder => annotationBuilder
                             .setInstanceLocation(instanceLocation)
-                            .setValue(JsonNodeAnnotationValue.BoolValue(true))
+                            .setValue(JsonNodeAnnotationValue.ValueOfBool(true))
                     }
                 }
             }

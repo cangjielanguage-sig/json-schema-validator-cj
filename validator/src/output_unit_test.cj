@@ -100,7 +100,7 @@ public class OutputUnitTest {
         let outputUnit = schema.validate(inputData, InputFormat.JSON, OutputFormats.LIST) {
             executionConfiguration: ExecutionContext =>
             executionConfiguration.getExecutionConfig().setAnnotationCollectionEnabled(true)
-            executionConfiguration.getExecutionConfig().setAnnotationCollectionFilter({keyword => true})
+            executionConfiguration.getExecutionConfig().setAnnotationCollectionFilter({_ => true})
         }
 
         let output = outputUnit.toString()
@@ -117,7 +117,7 @@ public class OutputUnitTest {
         let outputUnit = schema.validate(INPUT_DATA1, InputFormat.JSON, OutputFormats.HIERARCHICAL) {
             executionConfiguration: ExecutionContext =>
             executionConfiguration.getExecutionConfig().setAnnotationCollectionEnabled(true)
-            executionConfiguration.getExecutionConfig().setAnnotationCollectionFilter({keyword => true})
+            executionConfiguration.getExecutionConfig().setAnnotationCollectionFilter({_ => true})
         }
 
         let output = outputUnit.toString()
@@ -134,7 +134,7 @@ public class OutputUnitTest {
         let outputUnit = schema.validate(INPUT_DATA2, InputFormat.JSON, OutputFormats.HIERARCHICAL) {
             executionConfiguration: ExecutionContext =>
             executionConfiguration.getExecutionConfig().setAnnotationCollectionEnabled(true)
-            executionConfiguration.getExecutionConfig().setAnnotationCollectionFilter({keyword => true})
+            executionConfiguration.getExecutionConfig().setAnnotationCollectionFilter({_ => true})
         }
 
         let output = outputUnit.toString()
@@ -156,7 +156,7 @@ public class OutputUnitTest {
         let outputUnit = schema.validate("\"inval!i:d^(abc]\"", InputFormat.JSON, OutputFormats.LIST) {
             executionConfiguration: ExecutionContext =>
             executionConfiguration.getExecutionConfig().setAnnotationCollectionEnabled(true)
-            executionConfiguration.getExecutionConfig().setAnnotationCollectionFilter({keyword => true})
+            executionConfiguration.getExecutionConfig().setAnnotationCollectionFilter({_ => true})
             executionConfiguration.getExecutionConfig().setFormatAssertionsEnabled(false)
         }
 
@@ -165,7 +165,7 @@ public class OutputUnitTest {
         let details: OutputUnit = outputUnit.getDetails().getOrThrow().get(0).getOrThrow()
         let annotation: JsonNodeAnnotationValue = details.getAnnotations().getOrThrow().get("format").getOrThrow()
         match (annotation) {
-            case JsonNodeAnnotationValue.StringValue(value) => @Assert(formatInput.getFormat(), value)
+            case JsonNodeAnnotationValue.ValueOfString(value) => @Assert(formatInput.getFormat(), value)
             case _ => @Fail("Invalid annotation")
         }
     }
@@ -184,7 +184,7 @@ public class OutputUnitTest {
         let outputUnit = schema.validate("\"inval!i:d^(abc]\"", InputFormat.JSON, OutputFormats.LIST) {
             executionConfiguration: ExecutionContext =>
             executionConfiguration.getExecutionConfig().setAnnotationCollectionEnabled(true)
-            executionConfiguration.getExecutionConfig().setAnnotationCollectionFilter({keyword => true})
+            executionConfiguration.getExecutionConfig().setAnnotationCollectionFilter({_ => true})
             executionConfiguration.getExecutionConfig().setFormatAssertionsEnabled(true)
         }
 
@@ -194,7 +194,7 @@ public class OutputUnitTest {
         let annotation = details.getDroppedAnnotations().getOrThrow().get("format").getOrThrow()
 
         match (annotation) {
-            case JsonNodeAnnotationValue.StringValue(value) => @Assert(formatInput.getFormat(), value)
+            case JsonNodeAnnotationValue.ValueOfString(value) => @Assert(formatInput.getFormat(), value)
             case _ => @Fail("Invalid annotation")
         }
 
@@ -214,7 +214,7 @@ public class OutputUnitTest {
         let outputUnit = schema.validate("1", InputFormat.JSON, OutputFormats.LIST) {
             executionConfiguration: ExecutionContext =>
             executionConfiguration.getExecutionConfig().setAnnotationCollectionEnabled(true)
-            executionConfiguration.getExecutionConfig().setAnnotationCollectionFilter({keyword => true})
+            executionConfiguration.getExecutionConfig().setAnnotationCollectionFilter({_ => true})
         }
 
         @Assert(outputUnit.isValid(), false)
@@ -278,7 +278,7 @@ public class OutputUnitTest {
         let outputUnit = schema.validate(inputData, InputFormat.JSON, OutputFormats.HIERARCHICAL) {
             executionContext: ExecutionContext => executionContext
                 .getExecutionConfig()
-                .setAnnotationCollectionFilter({keyword => true})
+                .setAnnotationCollectionFilter({_ => true})
         }
 
         let output = outputUnit.toString()
@@ -321,7 +321,7 @@ public class OutputUnitTest {
         let outputUnit = schema.validate(inputData, InputFormat.JSON, OutputFormats.HIERARCHICAL) {
             executionContext: ExecutionContext =>
             executionContext.getExecutionConfig().setAnnotationCollectionEnabled(true)
-            executionContext.getExecutionConfig().setAnnotationCollectionFilter({keyword => true})
+            executionContext.getExecutionConfig().setAnnotationCollectionFilter({_ => true})
         }
 
         let output = outputUnit.toString()
@@ -344,7 +344,7 @@ public class OutputUnitTest {
         }) {
             executionContext: ExecutionContext =>
             executionContext.getExecutionConfig().setAnnotationCollectionEnabled(true)
-            executionContext.getExecutionConfig().setAnnotationCollectionFilter({keyword => true})
+            executionContext.getExecutionConfig().setAnnotationCollectionFilter({_ => true})
         }
         @Assert(outputUnit.isValid(), false)
 
@@ -372,7 +372,7 @@ public class OutputUnitTest {
             }) {
             executionContext: ExecutionContext =>
             executionContext.getExecutionConfig().setAnnotationCollectionEnabled(true)
-            executionContext.getExecutionConfig().setAnnotationCollectionFilter({keyword => true})
+            executionContext.getExecutionConfig().setAnnotationCollectionFilter({_ => true})
         }
         @Assert(outputUnit.isValid(), false)
 
@@ -396,10 +396,10 @@ public class OutputUnitTest {
         let errs1 = HashMap<String, AssertionErrorValue>([("type", AssertionErrorValue.AsString("bad"))])
         unit1.setErrors(errs1)
 
-        let ann1 = HashMap<String, JsonNodeAnnotationValue>([("k", JsonNodeAnnotationValue.StringValue("v"))])
+        let ann1 = HashMap<String, JsonNodeAnnotationValue>([("k", JsonNodeAnnotationValue.ValueOfString("v"))])
         unit1.setAnnotations(ann1)
 
-        let dropped1 = HashMap<String, JsonNodeAnnotationValue>([("dk", JsonNodeAnnotationValue.StringValue("dv"))])
+        let dropped1 = HashMap<String, JsonNodeAnnotationValue>([("dk", JsonNodeAnnotationValue.ValueOfString("dv"))])
         unit1.setDroppedAnnotations(dropped1)
 
         let child = OutputUnit()

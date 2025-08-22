@@ -20,7 +20,7 @@ public class SchemaValidatorsConfigBuilder {
     private var errorMessageKeywordField: ?String = "message"
     private var messageSourceField: MessageSource = DefaultMessageSource.getInstance()
     private var strictnessField: HashMap<String, Bool> = HashMap<String, Bool>()
-    private var pathTypeField: PathType = PathType.JSON_POINTER
+    private var pathTypeField: PathType = PathType.JsonPointer
     private var failFastField: Bool = false
     private var formatAssertionsEnabledField: Bool = true
     private var nullableKeywordEnabledField: Bool = true

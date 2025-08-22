@@ -8,7 +8,7 @@ import std.collection.Map
 import std.collection.HashMap
 
 public class DiscriminatorValidator <: BaseJsonValidator {
-    public static let newInstance: ValidatorFactory = {
+    public static let NEW_INSTANCE: ValidatorFactory = {
         schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => DiscriminatorValidator(
             ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.DISCRIMINATOR),
             schemaLocation,
@@ -18,9 +18,9 @@ public class DiscriminatorValidator <: BaseJsonValidator {
             validationContext
         )
     }
-    public static let validatorKeyword: ValidatorKeyword = ValidatorKeyword(
+    public static let VALIDATOR_KEYWORD: ValidatorKeyword = ValidatorKeyword(
         ValidatorTypeCodeValues.DISCRIMINATOR,
-        newInstance
+        NEW_INSTANCE
     )
 
     private let propertyName: String
@@ -36,7 +36,7 @@ public class DiscriminatorValidator <: BaseJsonValidator {
         parentSchema: ?JsonSchema,
         validationContext: ValidationContext
     ) {
-        super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, validatorKeyword,
+        super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, VALIDATOR_KEYWORD,
             validationContext)
 
         var foundPropertyName = ""
@@ -65,12 +65,7 @@ public class DiscriminatorValidator <: BaseJsonValidator {
     }
 
     // cjlint-ignore -start !G.ITF.04
-    public func validate(
-        executionContext: ExecutionContext,
-        node: JsonValue,
-        rootNode: JsonValue,
-        instanceLocation: JsonNodePath
-    ): Set<ValidationMessage> {
+    public func validate(_: ExecutionContext, _: JsonValue, _: JsonValue, _: JsonNodePath): Set<ValidationMessage> {
         // Discriminator validation is typically handled by the containing schema
         // This validator mainly provides access to the discriminator configuration
         HashSet<ValidationMessage>()

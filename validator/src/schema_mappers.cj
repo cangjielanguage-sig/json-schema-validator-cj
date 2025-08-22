@@ -39,8 +39,8 @@ public class SchemaMappers {
      * @return the SchemaMapper at the specified index
      * @throws IndexOutOfBoundsException if index is out of bounds
      */
-    public func getAt(index: Int): SchemaMapper {
-        mappers.get(index).getOrThrow()
+    public func getAt(index: Int): ?SchemaMapper {
+        mappers.get(index)
     }
 
     /**
@@ -65,10 +65,11 @@ public class SchemaMappers {
      * @return the removed SchemaMapper
      * @throws IndexOutOfBoundsException if index is out of bounds
      */
-    public func removeAt(index: Int): SchemaMapper {
-        let removed = mappers.get(index).getOrThrow()
-        mappers.remove(at: index)
-        removed
+    public func removeAt(index: Int): ?SchemaMapper {
+        if (let Some(mapper) <- mappers.get(index)) {
+            return mappers.remove(at: index)
+        }
+        Option<SchemaMapper>.None
     }
 
     /**

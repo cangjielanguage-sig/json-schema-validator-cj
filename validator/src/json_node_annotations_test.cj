@@ -1,7 +1,16 @@
 package jsonschemavalidator
 
-import std.unittest.*
-import std.unittest.testmacro.*
+import std.unittest.Configuration
+import std.unittest.TestClass
+import std.unittest.TestPackage
+import std.unittest.TestSuite
+import std.unittest.UnitTestCase
+import std.unittest.assertEqual
+import std.unittest.fail
+import std.unittest.testmacro.Assert
+import std.unittest.testmacro.Fail
+import std.unittest.testmacro.Test
+import std.unittest.testmacro.TestCase
 import stdx.encoding.json.JsonString
 import std.collection.ArrayList
 import std.collection.HashSet
@@ -13,7 +22,7 @@ public class JsonNodeAnnotationsTest {
     }
 
     private func makeAnnotation(pathStr: String, keyword: String, valueStr: String): JsonNodeAnnotation {
-        let path = JsonNodePath.fromString(pathStr, PathType.JSON_POINTER)
+        let path = JsonNodePath.fromString(pathStr, PathType.JsonPointer)
         let schemaLoc = SchemaLocation.of("urn:example:schema", pathStr)
         let evalPath = path
         let value = makeJsonValue(valueStr)
@@ -77,7 +86,7 @@ public class JsonNodeAnnotationsTest {
         @Assert(annotations.hasAnnotations(ann1.getInstanceLocation()), true)
         @Assert(annotations.hasAnnotations(ann1.getInstanceLocation(), "kw1"), true)
         @Assert(annotations.hasAnnotations(ann1.getInstanceLocation(), "kw2"), false)
-        @Assert(annotations.hasAnnotations(JsonNodePath.fromString("/none", PathType.JSON_POINTER)), false)
+        @Assert(annotations.hasAnnotations(JsonNodePath.fromString("/none", PathType.JsonPointer)), false)
     }
 
     @TestCase

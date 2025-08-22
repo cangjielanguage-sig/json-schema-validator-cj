@@ -226,7 +226,7 @@ public abstract class AbstractJsonSchemaSuiteTest {
                 testSpec.getData(),
                 OutputFormats.DEFAULT,
                 {
-                    executionContext: ExecutionContext, validationContext: ValidationContext => executionContext
+                    executionContext: ExecutionContext, _: ValidationContext => executionContext
                         .getExecutionConfig()
                         .setFormatAssertionsEnabled(isAssertionsEnabled(testCase))
                 }
@@ -258,7 +258,9 @@ public abstract class AbstractJsonSchemaSuiteTest {
     }
 
     public static func buildSchema(param: TestSuiteParam, testCase: TestCaseJson, testSpec: TestSpecJson): JsonSchema {
+        // cjlint-ignore -start !G.VAR.02
         let configBuilder = SchemaValidatorsConfig.builder()
+        // cjlint-ignore -end !G.VAR.02
 
         if (let Some(config) <- testSpec.getConfig()) {
             if (let Some(isCustomMessageSupported) <- config.tryBoolField("isCustomMessageSupported")) {

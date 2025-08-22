@@ -26,7 +26,7 @@ import std.core.Ordering
 @Test
 public class BaseNumericValidatorTest {
     private static let LOC = SchemaLocation.of("test.json", "#/minimum")
-    private static let PATH = JsonNodePath.fromString("/minimum", PathType.JSON_POINTER)
+    private static let PATH = JsonNodePath.fromString("/minimum", PathType.JsonPointer)
 
     private func vc(): ValidationContext {
         let factory = JsonSchemaFactory.getInstance(VersionFlag.V202012)
@@ -153,7 +153,7 @@ class TestNumericValidator <: BaseNumericValidator {
 @Test
 public class BaseNumericValidatorComparatorBranchesTest {
     private static let LOC = SchemaLocation.of("test.json", "#/minimum")
-    private static let PATH = JsonNodePath.fromString("/minimum", PathType.JSON_POINTER)
+    private static let PATH = JsonNodePath.fromString("/minimum", PathType.JsonPointer)
 
     private func vc(): ValidationContext {
         let factory = JsonSchemaFactory.getInstance(VersionFlag.V202012)

@@ -27,23 +27,23 @@ import stdx.serialization.serialization.Field
 public enum JsonNodeAnnotationValue <: Hashable & Equatable<JsonNodeAnnotationValue> & Serializable<JsonNodeAnnotationValue>
     & ToString {
     | Value(JsonValue)
-    | BoolValue(Bool)
-    | StringValue(String)
-    | IntValue(Int64)
-    | ArrayListOfIntValue(ArrayList<Int64>)
-    | SetValue(Set<String>)
+    | ValueOfBool(Bool)
+    | ValueOfString(String)
+    | ValueOfInt(Int64)
+    | ValueOfArrayListOfInt(ArrayList<Int64>)
+    | ValueOfSet(Set<String>)
     | Null
 
     public func toString(): String {
         match (this) {
             case Value(value) => value.toString()
-            case BoolValue(value) => value.toString()
-            case StringValue(value) => value
-            case IntValue(value) => value.toString()
-            case ArrayListOfIntValue(value) => value |> map {v => v.toString()} |> collectString(delimiter: ", ") |> {
+            case ValueOfBool(value) => value.toString()
+            case ValueOfString(value) => value
+            case ValueOfInt(value) => value.toString()
+            case ValueOfArrayListOfInt(value) => value |> map {v => v.toString()} |> collectString(delimiter: ", ") |> {
                 s => "[${s}]"
             }
-            case SetValue(value) => value |> map {v => "\"${v.toString()}\""} |> collectString(delimiter: ", ") |> {
+            case ValueOfSet(value) => value |> map {v => "\"${v.toString()}\""} |> collectString(delimiter: ", ") |> {
                 s => "[${s}]"
             }
             case Null => "Null"
@@ -54,54 +54,63 @@ public enum JsonNodeAnnotationValue <: Hashable & Equatable<JsonNodeAnnotationVa
     public operator func ==(right: JsonNodeAnnotationValue): Bool {
         match ((this, right)) {
             case (Value(v1), Value(v2)) => v1.toJsonString() == v2.toJsonString()
-            case (BoolValue(v1), BoolValue(v2)) => v1 == v2
-            case (StringValue(v1), StringValue(v2)) => v1 == v2
-            case (IntValue(v1), IntValue(v2)) => v1 == v2
-            case (ArrayListOfIntValue(v1), ArrayListOfIntValue(v2)) => (v1 as ArrayList<Int64>) == (v2 as ArrayList<Int64>)
-            case (SetValue(v1), SetValue(v2)) => (v1 as HashSet<String>) == (v2 as HashSet<String>)
+            case (ValueOfBool(v1), ValueOfBool(v2)) => v1 == v2
+            case (ValueOfString(v1), ValueOfString(v2)) => v1 == v2
+            case (ValueOfInt(v1), ValueOfInt(v2)) => v1 == v2
+            case (ValueOfArrayListOfInt(v1), ValueOfArrayListOfInt(v2)) => (v1 as ArrayList<Int64>) == (v2 as ArrayList<Int64>)
+            case (ValueOfSet(v1), ValueOfSet(v2)) => (v1 as HashSet<String>) == (v2 as HashSet<String>)
             case (Null, Null) => true
             case (_, _) => false
         }
     }
 
+    /**
+     * @throws Exception if SetValue is not a HashSet<String>
+     */
     public func hashCode(): Int64 {
         match (this) {
             case Value(value) => value.toJsonString().hashCode()
-            case BoolValue(value) => value.hashCode()
-            case StringValue(value) => value.hashCode()
-            case IntValue(value) => value.hashCode()
-            case ArrayListOfIntValue(value) => value.hashCode()
-            case SetValue(value) => (value as HashSet<String>)?.hashCode() ?? throw Exception(
+            case ValueOfBool(value) => value.hashCode()
+            case ValueOfString(value) => value.hashCode()
+            case ValueOfInt(value) => value.hashCode()
+            case ValueOfArrayListOfInt(value) => value.hashCode()
+            case ValueOfSet(value) => (value as HashSet<String>)?.hashCode() ?? throw Exception(
                 "SetValue is not a HashSet<String>")
             case Null => 0
         }
     }
 
+    /**
+     * @throws Exception if SetValue is not a HashSet<String>
+     */
     public func serialize(): DataModel {
         match (this) {
             case Value(value) => DataModel.fromJson(value)
-            case BoolValue(value) => DataModelBool(value)
-            case StringValue(value) => DataModelString(value)
-            case IntValue(value) => DataModelInt(value)
-            case ArrayListOfIntValue(value) => value.serialize()
-            case SetValue(value) => (value as HashSet<String>)?.serialize() ?? DataModelNull()
+            case ValueOfBool(value) => DataModelBool(value)
+            case ValueOfString(value) => DataModelString(value)
+            case ValueOfInt(value) => DataModelInt(value)
+            case ValueOfArrayListOfInt(value) => value.serialize()
+            case ValueOfSet(value) => (value as HashSet<String>)?.serialize() ?? DataModelNull()
             case Null => DataModelNull()
         }
     }
 
+    /**
+     * @throws Exception when deserialization to expected types fails
+     */
     public static func deserialize(dataModel: DataModel): JsonNodeAnnotationValue {
         match (dataModel) {
-            case boolModel: DataModelBool => BoolValue(Bool.deserialize(boolModel))
-            case stringModel: DataModelString => StringValue(String.deserialize(stringModel))
-            case intModel: DataModelInt => IntValue(Int64.deserialize(intModel))
+            case boolModel: DataModelBool => ValueOfBool(Bool.deserialize(boolModel))
+            case stringModel: DataModelString => ValueOfString(String.deserialize(stringModel))
+            case intModel: DataModelInt => ValueOfInt(Int64.deserialize(intModel))
             case nullModel: DataModelNull => Null
             case _ => try {
                 Value(dataModel.toJson())
             } catch (e: Exception) {
                 try {
-                    ArrayListOfIntValue(ArrayList<Int64>.deserialize(dataModel))
+                    ValueOfArrayListOfInt(ArrayList<Int64>.deserialize(dataModel))
                 } catch (e: Exception) {
-                    SetValue(HashSet<String>.deserialize(dataModel))
+                    ValueOfSet(HashSet<String>.deserialize(dataModel))
                 }
             }
         }
@@ -115,10 +124,10 @@ public enum JsonNodeAnnotationValue <: Hashable & Equatable<JsonNodeAnnotationVa
  * in both the instance document and the schema.
  */
 public class JsonNodeAnnotation <: Hashable & Equatable<JsonNodeAnnotation> {
-    private var instanceLocation: JsonNodePath = JsonNodePath(ArrayList<String>(), PathType.JSON_PATH)
+    private var instanceLocation: JsonNodePath = JsonNodePath(ArrayList<String>(), PathType.JsonPath)
     private var schemaLocation: SchemaLocation = SchemaLocation(AbsoluteIri.of(""),
-        JsonNodePath(ArrayList<String>(), PathType.JSON_PATH))
-    private var evaluationPath: JsonNodePath = JsonNodePath(ArrayList<String>(), PathType.JSON_PATH)
+        JsonNodePath(ArrayList<String>(), PathType.JsonPath))
+    private var evaluationPath: JsonNodePath = JsonNodePath(ArrayList<String>(), PathType.JsonPath)
     private var keyword: String = ""
     private var value: JsonNodeAnnotationValue = JsonNodeAnnotationValue.Null
 
@@ -193,8 +202,10 @@ public class JsonNodeAnnotation <: Hashable & Equatable<JsonNodeAnnotation> {
      * Equality check.
      */
     public operator func ==(other: JsonNodeAnnotation): Bool {
+        // Disable linter issue G.EXP.03: "Right operand '...' include side effect"
+        // Splitting && operation to two "if" opeartions reduces code readability.
         return this.instanceLocation == other.instanceLocation && this.schemaLocation == other.schemaLocation &&
-            this.evaluationPath == other.evaluationPath && this.keyword == other.keyword && this.value == other.value
+            this.evaluationPath == other.evaluationPath && this.keyword == other.keyword && this.value == other.value // cjlint-ignore !G.EXP.03
     }
 
     /**
@@ -230,10 +241,10 @@ public class JsonNodeAnnotation <: Hashable & Equatable<JsonNodeAnnotation> {
 }
 
 public class JsonNodeAnnotationBuilder {
-    private var instanceLocation: JsonNodePath = JsonNodePath(ArrayList<String>(), PathType.JSON_PATH)
+    private var instanceLocation: JsonNodePath = JsonNodePath(ArrayList<String>(), PathType.JsonPath)
     private var schemaLocation: SchemaLocation = SchemaLocation(AbsoluteIri.of(""),
-        JsonNodePath(ArrayList<String>(), PathType.JSON_PATH))
-    private var evaluationPath: JsonNodePath = JsonNodePath(ArrayList<String>(), PathType.JSON_PATH)
+        JsonNodePath(ArrayList<String>(), PathType.JsonPath))
+    private var evaluationPath: JsonNodePath = JsonNodePath(ArrayList<String>(), PathType.JsonPath)
     private var keyword: String = ""
     private var value: JsonNodeAnnotationValue = JsonNodeAnnotationValue.Null
 

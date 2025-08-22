@@ -67,40 +67,40 @@ public class JsonNodeAnnotationValueTest {
 
     @TestCase
     public func boolValueToString(): Unit {
-        let trueAnnotation = JsonNodeAnnotationValue.BoolValue(true)
+        let trueAnnotation = JsonNodeAnnotationValue.ValueOfBool(true)
         @Assert("true", trueAnnotation.toString())
 
-        let falseAnnotation = JsonNodeAnnotationValue.BoolValue(false)
+        let falseAnnotation = JsonNodeAnnotationValue.ValueOfBool(false)
         @Assert("false", falseAnnotation.toString())
     }
 
     @TestCase
     public func boolValueEquals(): Unit {
-        let annotation1 = JsonNodeAnnotationValue.BoolValue(true)
-        let annotation2 = JsonNodeAnnotationValue.BoolValue(true)
+        let annotation1 = JsonNodeAnnotationValue.ValueOfBool(true)
+        let annotation2 = JsonNodeAnnotationValue.ValueOfBool(true)
         @Assert(true, annotation1 == annotation2)
 
-        let annotation3 = JsonNodeAnnotationValue.BoolValue(false)
+        let annotation3 = JsonNodeAnnotationValue.ValueOfBool(false)
         @Assert(false, annotation1 == annotation3)
     }
 
     @TestCase
     public func boolValueHashCode(): Unit {
-        let annotation1 = JsonNodeAnnotationValue.BoolValue(true)
-        let annotation2 = JsonNodeAnnotationValue.BoolValue(true)
+        let annotation1 = JsonNodeAnnotationValue.ValueOfBool(true)
+        let annotation2 = JsonNodeAnnotationValue.ValueOfBool(true)
         @Assert(annotation1.hashCode(), annotation2.hashCode())
     }
 
     @TestCase
     public func boolValueSerialize(): Unit {
-        let annotation = JsonNodeAnnotationValue.BoolValue(true)
+        let annotation = JsonNodeAnnotationValue.ValueOfBool(true)
         let serialized = annotation.serialize()
         @Assert(true, serialized is DataModelBool)
     }
 
     @TestCase
     public func boolValueDeserialize(): Unit {
-        let annotation = JsonNodeAnnotationValue.BoolValue(true)
+        let annotation = JsonNodeAnnotationValue.ValueOfBool(true)
         let serialized = annotation.serialize()
         let deserialized = JsonNodeAnnotationValue.deserialize(serialized)
         @Assert(annotation, deserialized)
@@ -108,37 +108,37 @@ public class JsonNodeAnnotationValueTest {
 
     @TestCase
     public func stringValueToString(): Unit {
-        let annotation = JsonNodeAnnotationValue.StringValue("test string")
+        let annotation = JsonNodeAnnotationValue.ValueOfString("test string")
         @Assert("test string", annotation.toString())
     }
 
     @TestCase
     public func stringValueEquals(): Unit {
-        let annotation1 = JsonNodeAnnotationValue.StringValue("test")
-        let annotation2 = JsonNodeAnnotationValue.StringValue("test")
+        let annotation1 = JsonNodeAnnotationValue.ValueOfString("test")
+        let annotation2 = JsonNodeAnnotationValue.ValueOfString("test")
         @Assert(true, annotation1 == annotation2)
 
-        let annotation3 = JsonNodeAnnotationValue.StringValue("different")
+        let annotation3 = JsonNodeAnnotationValue.ValueOfString("different")
         @Assert(false, annotation1 == annotation3)
     }
 
     @TestCase
     public func stringValueHashCode(): Unit {
-        let annotation1 = JsonNodeAnnotationValue.StringValue("test")
-        let annotation2 = JsonNodeAnnotationValue.StringValue("test")
+        let annotation1 = JsonNodeAnnotationValue.ValueOfString("test")
+        let annotation2 = JsonNodeAnnotationValue.ValueOfString("test")
         @Assert(annotation1.hashCode(), annotation2.hashCode())
     }
 
     @TestCase
     public func stringValueSerialize(): Unit {
-        let annotation = JsonNodeAnnotationValue.StringValue("test")
+        let annotation = JsonNodeAnnotationValue.ValueOfString("test")
         let serialized = annotation.serialize()
         @Assert(true, serialized is DataModelString)
     }
 
     @TestCase
     public func stringValueDeserialize(): Unit {
-        let annotation = JsonNodeAnnotationValue.StringValue("test")
+        let annotation = JsonNodeAnnotationValue.ValueOfString("test")
         let serialized = annotation.serialize()
         let deserialized = JsonNodeAnnotationValue.deserialize(serialized)
         @Assert(annotation, deserialized)
@@ -146,37 +146,37 @@ public class JsonNodeAnnotationValueTest {
 
     @TestCase
     public func intValueToString(): Unit {
-        let annotation = JsonNodeAnnotationValue.IntValue(42)
+        let annotation = JsonNodeAnnotationValue.ValueOfInt(42)
         @Assert("42", annotation.toString())
     }
 
     @TestCase
     public func intValueEquals(): Unit {
-        let annotation1 = JsonNodeAnnotationValue.IntValue(42)
-        let annotation2 = JsonNodeAnnotationValue.IntValue(42)
+        let annotation1 = JsonNodeAnnotationValue.ValueOfInt(42)
+        let annotation2 = JsonNodeAnnotationValue.ValueOfInt(42)
         @Assert(true, annotation1 == annotation2)
 
-        let annotation3 = JsonNodeAnnotationValue.IntValue(43)
+        let annotation3 = JsonNodeAnnotationValue.ValueOfInt(43)
         @Assert(false, annotation1 == annotation3)
     }
 
     @TestCase
     public func intValueHashCode(): Unit {
-        let annotation1 = JsonNodeAnnotationValue.IntValue(42)
-        let annotation2 = JsonNodeAnnotationValue.IntValue(42)
+        let annotation1 = JsonNodeAnnotationValue.ValueOfInt(42)
+        let annotation2 = JsonNodeAnnotationValue.ValueOfInt(42)
         @Assert(annotation1.hashCode(), annotation2.hashCode())
     }
 
     @TestCase
     public func intValueSerialize(): Unit {
-        let annotation = JsonNodeAnnotationValue.IntValue(42)
+        let annotation = JsonNodeAnnotationValue.ValueOfInt(42)
         let serialized = annotation.serialize()
         @Assert(true, serialized is DataModelInt)
     }
 
     @TestCase
     public func intValueDeserialize(): Unit {
-        let annotation = JsonNodeAnnotationValue.IntValue(42)
+        let annotation = JsonNodeAnnotationValue.ValueOfInt(42)
         let serialized = annotation.serialize()
         let deserialized = JsonNodeAnnotationValue.deserialize(serialized)
         @Assert(annotation, deserialized)
@@ -188,7 +188,7 @@ public class JsonNodeAnnotationValueTest {
         list.add(1)
         list.add(2)
         list.add(3)
-        let annotation = JsonNodeAnnotationValue.ArrayListOfIntValue(list)
+        let annotation = JsonNodeAnnotationValue.ValueOfArrayListOfInt(list)
         @Assert(##"[1, 2, 3]"##, annotation.toString())
     }
 
@@ -197,12 +197,12 @@ public class JsonNodeAnnotationValueTest {
         let list1 = ArrayList<Int64>()
         list1.add(1)
         list1.add(2)
-        let annotation1 = JsonNodeAnnotationValue.ArrayListOfIntValue(list1)
+        let annotation1 = JsonNodeAnnotationValue.ValueOfArrayListOfInt(list1)
 
         let list2 = ArrayList<Int64>()
         list2.add(1)
         list2.add(2)
-        let annotation2 = JsonNodeAnnotationValue.ArrayListOfIntValue(list2)
+        let annotation2 = JsonNodeAnnotationValue.ValueOfArrayListOfInt(list2)
 
         @Assert(true, annotation1 == annotation2)
     }
@@ -212,7 +212,7 @@ public class JsonNodeAnnotationValueTest {
         let list = ArrayList<Int64>()
         list.add(1)
         list.add(2)
-        let annotation = JsonNodeAnnotationValue.ArrayListOfIntValue(list)
+        let annotation = JsonNodeAnnotationValue.ValueOfArrayListOfInt(list)
         let hashCode = annotation.hashCode()
         @Assert(true, hashCode != 0)
     }
@@ -222,7 +222,7 @@ public class JsonNodeAnnotationValueTest {
         let list = ArrayList<Int64>()
         list.add(1)
         list.add(2)
-        let annotation = JsonNodeAnnotationValue.ArrayListOfIntValue(list)
+        let annotation = JsonNodeAnnotationValue.ValueOfArrayListOfInt(list)
         let serialized = annotation.serialize()
         @Assert(false, serialized is DataModelNull)
     }
@@ -232,7 +232,7 @@ public class JsonNodeAnnotationValueTest {
         let list = ArrayList<Int64>()
         list.add(1)
         list.add(2)
-        let annotation = JsonNodeAnnotationValue.ArrayListOfIntValue(list)
+        let annotation = JsonNodeAnnotationValue.ValueOfArrayListOfInt(list)
         let serialized = annotation.serialize()
         let deserialized = JsonNodeAnnotationValue.deserialize(serialized)
         match (deserialized) {
@@ -248,7 +248,7 @@ public class JsonNodeAnnotationValueTest {
         let set = HashSet<String>()
         set.add("apple")
         set.add("banana")
-        let annotation = JsonNodeAnnotationValue.SetValue(set)
+        let annotation = JsonNodeAnnotationValue.ValueOfSet(set)
         let s = annotation.toString()
         @Assert(##"["apple", "banana"]"##, s)
     }
@@ -258,12 +258,12 @@ public class JsonNodeAnnotationValueTest {
         let set1 = HashSet<String>()
         set1.add("apple")
         set1.add("banana")
-        let annotation1 = JsonNodeAnnotationValue.SetValue(set1)
+        let annotation1 = JsonNodeAnnotationValue.ValueOfSet(set1)
 
         let set2 = HashSet<String>()
         set2.add("banana")
         set2.add("apple")
-        let annotation2 = JsonNodeAnnotationValue.SetValue(set2)
+        let annotation2 = JsonNodeAnnotationValue.ValueOfSet(set2)
 
         @Assert(true, annotation1 == annotation2)
     }
@@ -272,7 +272,7 @@ public class JsonNodeAnnotationValueTest {
     public func setValueHashCode(): Unit {
         let set = HashSet<String>()
         set.add("apple")
-        let annotation = JsonNodeAnnotationValue.SetValue(set)
+        let annotation = JsonNodeAnnotationValue.ValueOfSet(set)
         let hashCode = annotation.hashCode()
         @Assert(true, hashCode != 0)
     }
@@ -281,7 +281,7 @@ public class JsonNodeAnnotationValueTest {
     public func setValueSerialize(): Unit {
         let set = HashSet<String>()
         set.add("apple")
-        let annotation = JsonNodeAnnotationValue.SetValue(set)
+        let annotation = JsonNodeAnnotationValue.ValueOfSet(set)
         let serialized = annotation.serialize()
         @Assert(false, serialized is DataModelNull)
     }
@@ -290,7 +290,7 @@ public class JsonNodeAnnotationValueTest {
     public func setValueDeserialize(): Unit {
         let set = HashSet<String>()
         set.add("apple")
-        let annotation = JsonNodeAnnotationValue.SetValue(set)
+        let annotation = JsonNodeAnnotationValue.ValueOfSet(set)
         let serialized = annotation.serialize()
         let deserialized = JsonNodeAnnotationValue.deserialize(serialized)
         match (deserialized) {
@@ -337,9 +337,9 @@ public class JsonNodeAnnotationValueTest {
 
     @TestCase
     public func crossTypeInequality(): Unit {
-        let boolAnnotation = JsonNodeAnnotationValue.BoolValue(true)
-        let stringAnnotation = JsonNodeAnnotationValue.StringValue("test")
-        let intAnnotation = JsonNodeAnnotationValue.IntValue(42)
+        let boolAnnotation = JsonNodeAnnotationValue.ValueOfBool(true)
+        let stringAnnotation = JsonNodeAnnotationValue.ValueOfString("test")
+        let intAnnotation = JsonNodeAnnotationValue.ValueOfInt(42)
         let nullAnnotation = JsonNodeAnnotationValue.Null
 
         @Assert(false, boolAnnotation == stringAnnotation)
@@ -353,14 +353,14 @@ public class JsonNodeAnnotationValueTest {
     @TestCase
     public func emptyArrayList(): Unit {
         let emptyList = ArrayList<Int64>()
-        let annotation = JsonNodeAnnotationValue.ArrayListOfIntValue(emptyList)
+        let annotation = JsonNodeAnnotationValue.ValueOfArrayListOfInt(emptyList)
         @Assert(##"[]"##, annotation.toString())
     }
 
     @TestCase
     public func emptySet(): Unit {
         let emptySet = HashSet<String>()
-        let annotation = JsonNodeAnnotationValue.SetValue(emptySet)
+        let annotation = JsonNodeAnnotationValue.ValueOfSet(emptySet)
         @Assert(##"[]"##, annotation.toString())
     }
 
@@ -369,7 +369,7 @@ public class JsonNodeAnnotationValueTest {
         let list = ArrayList<Int64>()
         list.add(42)
         list.add(100)
-        let original = JsonNodeAnnotationValue.ArrayListOfIntValue(list)
+        let original = JsonNodeAnnotationValue.ValueOfArrayListOfInt(list)
         let serialized = original.serialize()
         let deserialized = JsonNodeAnnotationValue.deserialize(serialized)
         match (deserialized) {
@@ -385,7 +385,7 @@ public class JsonNodeAnnotationValueTest {
         let set = HashSet<String>()
         set.add("test")
         set.add("value")
-        let original = JsonNodeAnnotationValue.SetValue(set)
+        let original = JsonNodeAnnotationValue.ValueOfSet(set)
         let serialized = original.serialize()
         let deserialized = JsonNodeAnnotationValue.deserialize(serialized)
         match (deserialized) {

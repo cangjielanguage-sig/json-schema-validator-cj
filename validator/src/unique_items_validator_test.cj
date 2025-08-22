@@ -19,8 +19,8 @@ public class UniqueItemsValidatorTest {
 
     // Test data constants
     private static let TEST_SCHEMA_LOCATION = SchemaLocation.of("test.json", "#/uniqueItems")
-    private static let TEST_EVALUATION_PATH = JsonNodePath.root(PathType.JSON_POINTER)
-    private static let TEST_INSTANCE_LOCATION = JsonNodePath.root(PathType.JSON_POINTER)
+    private static let TEST_EVALUATION_PATH = JsonNodePath.root(PathType.JsonPointer)
+    private static let TEST_INSTANCE_LOCATION = JsonNodePath.root(PathType.JsonPointer)
 
     @TestCase
     public func testUniqueItemsTrueWithUniqueArray(): Unit {
@@ -231,7 +231,7 @@ public class UniqueItemsValidatorTest {
         let config = SchemaValidatorsConfig.builder().build()
         let validationContext = ValidationContext(metaSchema, jsonSchemaFactory, config)
 
-        let validator = UniqueItemsValidator.newInstance(
+        let validator = UniqueItemsValidator.NEW_INSTANCE(
             TEST_SCHEMA_LOCATION,
             TEST_EVALUATION_PATH,
             schemaNode,
@@ -245,7 +245,7 @@ public class UniqueItemsValidatorTest {
     @TestCase
     public func testValidatorKeyword(): Unit {
         // Test that the validator keyword is properly set
-        let keyword = UniqueItemsValidator.validatorKeyword
+        let keyword = UniqueItemsValidator.VALIDATOR_KEYWORD
         @Assert(keyword.getValue(), ValidatorTypeCodeValues.UNIQUE_ITEMS)
     }
 
@@ -253,7 +253,7 @@ public class UniqueItemsValidatorTest {
     public func testInstanceLocationInMessage(): Unit {
         let validator = createValidator(JsonBool(true))
         let duplicateArray = createArray(["item1", "item1"])
-        let customLocation = JsonNodePath.fromString("/test/path", PathType.JSON_POINTER)
+        let customLocation = JsonNodePath.fromString("/test/path", PathType.JsonPointer)
 
         let executionContext = ExecutionContext()
         let rootNode = createArray(["item1", "item1"])

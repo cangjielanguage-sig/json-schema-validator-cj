@@ -25,7 +25,7 @@ public class SchemaMappersTest {
         @Assert(false, mappers.isEmpty())
 
         let first = mappers.getAt(0)
-        @Assert(true, first.map(AbsoluteIri.of("http://a/x")).isSome())
+        @Assert(true, first?.map(AbsoluteIri.of("http://a/x")).isSome())
 
         mappers.clear()
         @Assert(0, mappers.size())
@@ -40,11 +40,11 @@ public class SchemaMappersTest {
         @Assert(2, mappers.size())
 
         let removed = mappers.removeAt(0)
-        @Assert(true, removed.map(AbsoluteIri.of("s1:foo")).isSome())
+        @Assert(true, removed?.map(AbsoluteIri.of("s1:foo")).isSome())
         @Assert(1, mappers.size())
 
         let remain = mappers.getAt(0)
-        @Assert(true, remain.map(AbsoluteIri.of("s2:foo")).isSome())
+        @Assert(true, remain?.map(AbsoluteIri.of("s2:foo")).isSome())
     }
 
     @TestCase

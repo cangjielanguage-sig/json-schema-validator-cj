@@ -22,7 +22,7 @@ public class SchemaLoaders {
      * @brief Creates a new empty SchemaLoaders instance.
      */
     public init() {
-        this.loaders = ArrayList<SchemaLoader>()
+        loaders = ArrayList<SchemaLoader>()
     }
 
     /**
@@ -30,7 +30,7 @@ public class SchemaLoaders {
      * @param loader the SchemaLoader to add
      */
     public func add(loader: SchemaLoader): Unit {
-        this.loaders.add(loader)
+        loaders.add(loader)
     }
 
     /**
@@ -39,8 +39,8 @@ public class SchemaLoaders {
      * @return the SchemaLoader at the specified index
      * @throws IndexOutOfBoundsException if index is out of bounds
      */
-    public func getAt(index: Int): SchemaLoader {
-        return this.loaders.get(index).getOrThrow()
+    public func getAt(index: Int): ?SchemaLoader {
+        loaders.get(index)
     }
 
     /**
@@ -48,7 +48,7 @@ public class SchemaLoaders {
      * @return the number of loaders in this collection
      */
     public func size(): Int {
-        return this.loaders.size
+        loaders.size
     }
 
     /**
@@ -56,7 +56,7 @@ public class SchemaLoaders {
      * @return a List containing all SchemaLoader instances
      */
     public func getLoaders(): List<SchemaLoader> {
-        return this.loaders
+        loaders
     }
 
     /**
@@ -65,17 +65,18 @@ public class SchemaLoaders {
      * @return the removed SchemaLoader
      * @throws IndexOutOfBoundsException if index is out of bounds
      */
-    public func removeAt(index: Int): SchemaLoader {
-        let removed = this.loaders.get(index).getOrThrow()
-        this.loaders.remove(at: index)
-        return removed
+    public func removeAt(index: Int): ?SchemaLoader {
+        if (let Some(loader) <- loaders.get(index)) {
+            return loaders.remove(at: index)
+        }
+        Option<SchemaLoader>.None
     }
 
     /**
      * @brief Clear all loaders from the list.
      */
     public func clear(): Unit {
-        this.loaders.clear()
+        loaders.clear()
     }
 
     /**
@@ -83,7 +84,7 @@ public class SchemaLoaders {
      * @return a string representation of this SchemaLoaders instance
      */
     public func toString(): String {
-        return "SchemaLoaders(count=" + this.size().toString() + ")"
+        "SchemaLoaders(count=" + size().toString() + ")"
     }
 
     /**
@@ -91,6 +92,6 @@ public class SchemaLoaders {
      * @return a new SchemaLoadersBuilder for configuring SchemaLoaders
      */
     public static func builder(): SchemaLoadersBuilder {
-        return SchemaLoadersBuilder()
+        SchemaLoadersBuilder()
     }
 }

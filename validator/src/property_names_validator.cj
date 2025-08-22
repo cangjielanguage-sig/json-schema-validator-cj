@@ -10,7 +10,7 @@ import stdx.encoding.json.JsonString
 public class PropertyNamesValidator <: BaseJsonValidator {
     private let innerSchema: JsonSchema
 
-    public static let newInstance: ValidatorFactory = {
+    public static let NEW_INSTANCE: ValidatorFactory = {
         schemaLocation: SchemaLocation, evaluationPath: JsonNodePath, schemaNode: JsonValue, parentSchema: ?JsonSchema, 
         validationContext: ValidationContext => PropertyNamesValidator(
             ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.PROPERTY_NAMES),
@@ -22,9 +22,9 @@ public class PropertyNamesValidator <: BaseJsonValidator {
         )
     }
 
-    public static let validatorKeyword: ValidatorKeyword = ValidatorKeyword(
+    public static let VALIDATOR_KEYWORD: ValidatorKeyword = ValidatorKeyword(
         ValidatorTypeCodeValues.PROPERTY_NAMES,
-        newInstance
+        NEW_INSTANCE
     )
 
     public init(
@@ -35,7 +35,7 @@ public class PropertyNamesValidator <: BaseJsonValidator {
         parentSchema: ?JsonSchema,
         validationContext: ValidationContext
     ) {
-        super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, validatorKeyword,
+        super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, VALIDATOR_KEYWORD,
             validationContext)
 
         innerSchema = validationContext.newSchema(schemaLocation, evaluationPath, schemaNode, parentSchema)

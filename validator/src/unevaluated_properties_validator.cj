@@ -8,7 +8,7 @@ import std.collection.ArrayList
 import std.collection.filter
 
 public class UnevaluatedPropertiesValidator <: BaseJsonValidator {
-    public static let newInstance: ValidatorFactory = {
+    public static let NEW_INSTANCE: ValidatorFactory = {
         schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => UnevaluatedPropertiesValidator(
             ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.UNEVALUATED_PROPERTIES),
             schemaLocation,
@@ -19,13 +19,16 @@ public class UnevaluatedPropertiesValidator <: BaseJsonValidator {
         )
     }
 
-    public static let validatorKeyword: ValidatorKeyword = ValidatorKeyword(
+    public static let VALIDATOR_KEYWORD: ValidatorKeyword = ValidatorKeyword(
         ValidatorTypeCodeValues.UNEVALUATED_PROPERTIES,
-        newInstance
+        NEW_INSTANCE
     )
 
     private let schema: JsonSchema
 
+    /**
+     * @throws IllegalArgumentException when 'unevaluatedProperties' is not a valid JSON Schema
+     */
     public init(
         errorMessageType: ErrorMessageType,
         schemaLocation: SchemaLocation,
@@ -34,7 +37,7 @@ public class UnevaluatedPropertiesValidator <: BaseJsonValidator {
         parentSchema: ?JsonSchema,
         validationContext: ValidationContext
     ) {
-        super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, validatorKeyword,
+        super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, VALIDATOR_KEYWORD,
             validationContext)
 
         if (schemaNode.isJsObject() || schemaNode.isJsBool()) {
@@ -80,7 +83,7 @@ public class UnevaluatedPropertiesValidator <: BaseJsonValidator {
         }
         for (annotation in properties) {
             match (annotation.getValue()) {
-                case JsonNodeAnnotationValue.SetValue(value) => existingEvaluatedProperties.add(all: value)
+                case JsonNodeAnnotationValue.ValueOfSet(value) => existingEvaluatedProperties.add(all: value)
                 case _ => ()
             }
         }
@@ -93,7 +96,7 @@ public class UnevaluatedPropertiesValidator <: BaseJsonValidator {
         }
         for (annotation in patternProperties) {
             match (annotation.getValue()) {
-                case JsonNodeAnnotationValue.SetValue(value) => existingEvaluatedProperties.add(all: value)
+                case JsonNodeAnnotationValue.ValueOfSet(value) => existingEvaluatedProperties.add(all: value)
                 case _ => ()
             }
         }
@@ -106,7 +109,7 @@ public class UnevaluatedPropertiesValidator <: BaseJsonValidator {
         }
         for (annotation in additionalProperties) {
             match (annotation.getValue()) {
-                case JsonNodeAnnotationValue.SetValue(value) => existingEvaluatedProperties.add(all: value)
+                case JsonNodeAnnotationValue.ValueOfSet(value) => existingEvaluatedProperties.add(all: value)
                 case _ => ()
             }
         }
@@ -119,14 +122,16 @@ public class UnevaluatedPropertiesValidator <: BaseJsonValidator {
         }
         for (annotation in unevaluatedProperties) {
             match (annotation.getValue()) {
-                case JsonNodeAnnotationValue.SetValue(value) => existingEvaluatedProperties.add(all: value)
+                case JsonNodeAnnotationValue.ValueOfSet(value) => existingEvaluatedProperties.add(all: value)
                 case _ => ()
             }
         }
 
         var messages = HashSet<ValidationMessage>()
         // Save flag as nested schema evaluation shouldn't trigger fail fast
+        // cjlint-ignore -start !G.VAR.02
         let failFast = executionContext.isFailFast()
+        // cjlint-ignore -end !G.VAR.02
         try {
             executionContext.setFailFast(false)
             for ((fieldName, _) in node.asObject().getFields()) {
@@ -164,7 +169,7 @@ public class UnevaluatedPropertiesValidator <: BaseJsonValidator {
                     .setEvaluationPath(evaluationPath)
                     .setSchemaLocation(schemaLocation)
                     .setKeyword(getKeyword())
-                    .setValue(JsonNodeAnnotationValue.SetValue(evaluatedProperties))
+                    .setValue(JsonNodeAnnotationValue.ValueOfSet(evaluatedProperties))
                     .build())
 
         return if (messages.isEmpty()) {

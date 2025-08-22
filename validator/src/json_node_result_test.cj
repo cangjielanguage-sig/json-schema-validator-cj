@@ -1,7 +1,16 @@
 package jsonschemavalidator
 
-import std.unittest.*
-import std.unittest.testmacro.*
+import std.unittest.Configuration
+import std.unittest.TestClass
+import std.unittest.TestPackage
+import std.unittest.TestSuite
+import std.unittest.UnitTestCase
+import std.unittest.assertEqual
+import std.unittest.fail
+import std.unittest.testmacro.Assert
+import std.unittest.testmacro.Fail
+import std.unittest.testmacro.Test
+import std.unittest.testmacro.TestCase
 import stdx.encoding.json.JsonString
 
 @Test
@@ -12,9 +21,9 @@ public class JsonNodeResultTest {
 
     @TestCase
     public func testConstructionAndGetters(): Unit {
-        let instanceLoc = JsonNodePath.fromString("/foo/bar", PathType.JSON_POINTER)
+        let instanceLoc = JsonNodePath.fromString("/foo/bar", PathType.JsonPointer)
         let schemaLoc = SchemaLocation.of("urn:example:schema", "/foo/bar")
-        let evalPath = JsonNodePath.fromString("/foo/bar", PathType.JSON_POINTER)
+        let evalPath = JsonNodePath.fromString("/foo/bar", PathType.JsonPointer)
 
         let result = JsonNodeResult(instanceLoc, schemaLoc, evalPath, true)
         @Assert(result.getInstanceLocation(), instanceLoc)
@@ -25,9 +34,9 @@ public class JsonNodeResultTest {
 
     @TestCase
     public func testEqualityAndHashCode(): Unit {
-        let instanceLoc = JsonNodePath.fromString("/foo/bar", PathType.JSON_POINTER)
+        let instanceLoc = JsonNodePath.fromString("/foo/bar", PathType.JsonPointer)
         let schemaLoc = SchemaLocation.of("urn:example:schema", "/foo/bar")
-        let evalPath = JsonNodePath.fromString("/foo/bar", PathType.JSON_POINTER)
+        let evalPath = JsonNodePath.fromString("/foo/bar", PathType.JsonPointer)
 
         let result1 = JsonNodeResult(instanceLoc, schemaLoc, evalPath, true)
         let result2 = JsonNodeResult(instanceLoc, schemaLoc, evalPath, true)
@@ -41,9 +50,9 @@ public class JsonNodeResultTest {
 
     @TestCase
     public func testToString(): Unit {
-        let instanceLoc = JsonNodePath.fromString("/foo/bar", PathType.JSON_POINTER)
+        let instanceLoc = JsonNodePath.fromString("/foo/bar", PathType.JsonPointer)
         let schemaLoc = SchemaLocation.of("urn:example:schema", "/foo/bar")
-        let evalPath = JsonNodePath.fromString("/foo/bar", PathType.JSON_POINTER)
+        let evalPath = JsonNodePath.fromString("/foo/bar", PathType.JsonPointer)
 
         let result = JsonNodeResult(instanceLoc, schemaLoc, evalPath, true)
         let str = result.toString()
@@ -56,9 +65,9 @@ public class JsonNodeResultTest {
 
     @TestCase
     public func testInvalidResult(): Unit {
-        let instanceLoc = JsonNodePath.fromString("/foo/bar", PathType.JSON_POINTER)
+        let instanceLoc = JsonNodePath.fromString("/foo/bar", PathType.JsonPointer)
         let schemaLoc = SchemaLocation.of("urn:example:schema", "/foo/bar")
-        let evalPath = JsonNodePath.fromString("/foo/bar", PathType.JSON_POINTER)
+        let evalPath = JsonNodePath.fromString("/foo/bar", PathType.JsonPointer)
 
         let result = JsonNodeResult(instanceLoc, schemaLoc, evalPath, false)
         @Assert(result.isValid(), false)
@@ -69,10 +78,10 @@ public class JsonNodeResultTest {
 
     @TestCase
     public func testDifferentPaths(): Unit {
-        let instanceLoc1 = JsonNodePath.fromString("/foo/bar", PathType.JSON_POINTER)
-        let instanceLoc2 = JsonNodePath.fromString("/foo/baz", PathType.JSON_POINTER)
+        let instanceLoc1 = JsonNodePath.fromString("/foo/bar", PathType.JsonPointer)
+        let instanceLoc2 = JsonNodePath.fromString("/foo/baz", PathType.JsonPointer)
         let schemaLoc = SchemaLocation.of("urn:example:schema", "/foo/bar")
-        let evalPath = JsonNodePath.fromString("/foo/bar", PathType.JSON_POINTER)
+        let evalPath = JsonNodePath.fromString("/foo/bar", PathType.JsonPointer)
 
         let result1 = JsonNodeResult(instanceLoc1, schemaLoc, evalPath, true)
         let result2 = JsonNodeResult(instanceLoc2, schemaLoc, evalPath, true)
@@ -82,10 +91,10 @@ public class JsonNodeResultTest {
 
     @TestCase
     public func testDifferentSchemaLocations(): Unit {
-        let instanceLoc = JsonNodePath.fromString("/foo/bar", PathType.JSON_POINTER)
+        let instanceLoc = JsonNodePath.fromString("/foo/bar", PathType.JsonPointer)
         let schemaLoc1 = SchemaLocation.of("urn:example:schema1", "/foo/bar")
         let schemaLoc2 = SchemaLocation.of("urn:example:schema2", "/foo/bar")
-        let evalPath = JsonNodePath.fromString("/foo/bar", PathType.JSON_POINTER)
+        let evalPath = JsonNodePath.fromString("/foo/bar", PathType.JsonPointer)
 
         let result1 = JsonNodeResult(instanceLoc, schemaLoc1, evalPath, true)
         let result2 = JsonNodeResult(instanceLoc, schemaLoc2, evalPath, true)
