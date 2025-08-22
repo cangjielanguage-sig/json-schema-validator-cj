@@ -1,27 +1,24 @@
 #!/usr/bin/env bash
 
 set -eu
+cd -P -- "$(dirname -- "${BASH_SOURCE[0]}")" # cd to the directory of the script
+source ./../../../scripts/bash-functions.sh # Load common clean functions
 
-# ANSI color codes for output
-R='\033[0;31m' # Red
+cd ..
 
-script_home_directory=$(cd -P -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
-cd "$script_home_directory"
+project_name="benchmarks-java"
 
-# Check if PowerShell is available
-if type pwsh >/dev/null 2>&1; then
-    # Use pwsh (PowerShell Core) if available
-    pwsh -ExecutionPolicy Bypass -File "$script_home_directory/Invoke-Clean.ps1"
-elif type powershell >/dev/null 2>&1; then
-    # Use powershell if available
-    powershell -ExecutionPolicy Bypass -File "$script_home_directory/Invoke-Clean.ps1"
-else
-    echo ""
-    echo -e "${R}ERROR: PowerShell not found. Please install PowerShell Core to use this script.${N}"
-    echo ""
-    echo "Installation instructions:"
-    echo "  Debian/Ubuntu: sudo apt-get install powershell"
-    echo "  Or download from: https://github.com/PowerShell/PowerShell/releases"
-    echo ""
-    exit 1
-fi
+echo "Cleaning $project_name..."
+run_command "./gradlew" "clean"
+echo -e "${G}[OK] $project_name clean succeeded${N}"
+
+# Remove Java standard directories
+remove_directory "build"   "$project_name build directory"
+remove_directory ".gradle" "$project_name Gradle cache directory"
+remove_directory "reports" "$project_name reports directory"
+remove_directory "bin"     "$project_name bin directory"
+
+# Remove common temp files
+remove_files_by_pattern "*.log" "$project_name log files"
+
+print_status "$project_name cleanup succeeded"

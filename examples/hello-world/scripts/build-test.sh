@@ -1,14 +1,24 @@
 #!/usr/bin/env bash
 
 set -eu
+cd -P -- "$(dirname -- "${BASH_SOURCE[0]}")" # cd to the directory of the script
+source ./../../../scripts/bash-functions.sh # Load common clean functions
 
-# Directory variables
-script_home_directory=$(cd -P -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
-repo_root_directory=$(cd "$script_home_directory/../../.." && pwd)
+project_name="hello-world"
 
-# PowerShell detection
-powershell_cmd=$("$repo_root_directory/scripts/detect-powershell.sh")
+./clean.sh
+cd ..
 
-# Execute PowerShell scripts
-$powershell_cmd -ExecutionPolicy Bypass -File "$script_home_directory/Invoke-Clean.ps1"
-$powershell_cmd -ExecutionPolicy Bypass -File "$script_home_directory/Invoke-BuildAndTest.ps1" 
+echo "$project_name - formatting..."
+run_command "cjfmt" "-d src"
+echo -e "${G}[OK] $project_name - formatting succeeded${N}"
+
+echo "$project_name - building..."
+run_command "cjpm" "build"
+echo -e "${G}[OK] $project_name - build succeeded${N}"
+
+echo "$project_name - running..."
+run_command "cjpm" "run"
+echo -e "${G}[OK] $project_name - run succeeded${N}"
+
+print_status "$project_name build and tests succeeded"
