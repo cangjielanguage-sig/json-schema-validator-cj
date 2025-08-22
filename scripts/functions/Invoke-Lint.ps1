@@ -25,12 +25,15 @@ function Invoke-Lint (
         Write-Host "Running cjlint for $projectName..."
         Write-Host ""
         Write-Host "Following cjlint rules are removed from cjlint config file: validator/config/cjlint_rule_list.json"
+        Write-Host ""
+        # The project has a lot of tests for IP addresses and URLs injected directly into the codebase.
         Write-Host "[G.OTH.02] error: G.OTH.02: 127:0:0:1, is sensitive information is hard-coded in the program" -ForegroundColor Blue
         Write-Host "[G.OTH.03] error: G.OTH.03: https://qwerty.tld is public url, hard-coded in the program" -ForegroundColor Blue
-        Write-Host "[G.FUN.02] error: G.FUN.02: Parameter 'qwerty' is unused parameter" -ForegroundColor Blue
+        # The structure of the validator project is actively using interfaces.
         Write-Host "[G.ITF.04] warning: G.ITF.04: The type of parameter 'qwerty' is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter." -ForegroundColor Blue
-        Write-Host "[G.EXP.03] error: G.EXP.03: Right operand 'qwerty' include side effect" -ForegroundColor Blue
-        Write-Host "[G.CHK.04] error: G.CHK.04: Regular expression: '...' is susceptible to ReDos attacks, any regular expression containing a grouping expression with repetition that is itself repeated is going to be vulnerable." -ForegroundColor Blue
+        # Regular expressions should not be built dynamically.
+        Write-Host "[G.CHK.04] warning: G.CHK.04: regular expressions should not be built dynamically." -ForegroundColor Blue
+        Write-Host ""
         Write-Host "To enable the rule, please append the id of the rule to the config file: validator/config/cjlint_rule_list.json"
         Write-Host ""
 
