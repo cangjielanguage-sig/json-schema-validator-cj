@@ -327,8 +327,7 @@ public class DomainValidator {
         let asciiDomain = unicodeToASCII(domain)
 
         func defaultAnswer() {
-            let validHostname = hostnameRegex.isValid(asciiDomain)
-            return allowLocal && validHostname
+            return allowLocal && hostnameRegex.isValid(asciiDomain)
         }
 
         var groups: Option<Array<String>> = Option<Array<String>>.None
@@ -421,7 +420,9 @@ public class DomainValidator {
      * @return true if the parameter is a TLD
      */
     public func isValidTld(tld: String): Bool {
-        if (allowLocal && isValidLocalTld(tld)) {
+        // Disable linter issue G.EXP.03: "Right operand '...' include side effect"
+        // Splitting && operation to two "if" opeartions reduces code readability.
+        if (allowLocal && isValidLocalTld(tld)) { // cjlint-ignore !G.EXP.03
             return true
         }
         if (isValidInfrastructureTld(tld)) {

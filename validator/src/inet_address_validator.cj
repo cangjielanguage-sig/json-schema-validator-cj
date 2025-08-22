@@ -47,7 +47,9 @@ public class InetAddressValidator {
      * @return true if the address is valid, false otherwise
      */
     public func isValid(inetAddress: Option<String>): Bool {
-        return isValidInet4Address(inetAddress) || isValidInet6Address(inetAddress)
+        // Disable linter issue G.EXP.03: "Right operand '...' include side effect"
+        // Splitting && operation to two "if" opeartions reduces code readability.
+        return isValidInet4Address(inetAddress) || isValidInet6Address(inetAddress) // cjlint-ignore !G.EXP.03
     }
 
     /**
@@ -203,10 +205,8 @@ public class InetAddressValidator {
                     validOctets++
                 }
 
-                let validOctetsLessIPV6_MAX_HEX_GROUPS = validOctets <= IPV6_MAX_HEX_GROUPS
-                let validOctetsMoreIPV6_MAX_HEX_GROUPS = (validOctets >= IPV6_MAX_HEX_GROUPS || containsCompressedZeroes)
-
-                return validOctetsLessIPV6_MAX_HEX_GROUPS && validOctetsMoreIPV6_MAX_HEX_GROUPS
+                return /* Less hex groups */ validOctets <= IPV6_MAX_HEX_GROUPS && /* More hex groups */ (validOctets >= IPV6_MAX_HEX_GROUPS ||
+                    containsCompressedZeroes)
         }
     } // cjlint-ignore -end !G.FUN.01
 }

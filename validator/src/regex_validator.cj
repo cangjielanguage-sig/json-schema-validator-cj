@@ -16,19 +16,22 @@ public class RegexValidator <: ToString {
     }
 
     public init(patterns: Array<String>, caseSensitive!: Bool = true) {
-        let regexFlags: Array<RegexFlag> = if (caseSensitive) {
-            []
-        } else {
-            [RegexFlag.IgnoreCase]
-        }
-
-        this.regexs = Array<Regex>(patterns.size, {i => Regex(patterns[i], regexFlags)})
+        regexs = Array<Regex>(patterns.size,
+            {
+                i => Regex(patterns[i], if (caseSensitive) {
+                    []
+                } else {
+                    [RegexFlag.IgnoreCase]
+                })
+            })
     }
 
     public func isValid(value: Option<String>): Bool {
         match (value) {
             case Option<String>.None => return false
+            // cjlint-ignore -start !G.VAR.02
             case Option<String>.Some(v: String) => for (r in regexs) {
+                // cjlint-ignore -end !G.VAR.02
                 if (r.matches(v)) {
                     return true
                 }
@@ -45,7 +48,9 @@ public class RegexValidator <: ToString {
         match (value) {
             case Option<String>.None => return Option<Array<String>>.None
 
+            // cjlint-ignore -start !G.VAR.02
             case Option<String>.Some(v: String) => for (r in regexs) {
+                // cjlint-ignore -end !G.VAR.02
                 for (md in r.lazyFindAll(v, group: true)) {
                     if (md.groupCount() > 0) {
                         let groups = Array<String>(md.groupCount(), {i => md.matchString(i + 1)})
@@ -61,7 +66,9 @@ public class RegexValidator <: ToString {
     public func validate(value: Option<String>): Option<String> {
         match (value) {
             case Option<String>.None => return Option<String>.None
+            // cjlint-ignore -start !G.VAR.02
             case Option<String>.Some(v: String) => for (r in regexs) {
+                // cjlint-ignore -end !G.VAR.02
                 for (md in r.lazyFindAll(v)) {
                     if (md.groupCount() > 0) {
                         return md.matchString()

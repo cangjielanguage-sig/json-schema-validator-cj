@@ -39,6 +39,7 @@ public class JsonSchemaFactory {
      * @param metaSchemas map of available meta-schemas indexed by IRI
      * @param enableSchemaCache whether to enable caching of loaded schemas
      * @param metaSchemaFactory factory for creating meta-schema instances
+     * @throws IllegalArgumentException if required arguments are invalid
      */
     public init(
         jsonNodeReader: JsonNodeReader,
@@ -125,6 +126,7 @@ public class JsonSchemaFactory {
      *
      * @param jsonSchema the schema to preload
      * @param config containing the configuration option
+     * @throws Exception propagated from jsonSchema.initializeValidators when preloading is enabled
      */
     private func preload(jsonSchema: JsonSchema, config: SchemaValidatorsConfig): Unit {
         if (config.isPreloadJsonSchemas()) {
@@ -140,6 +142,7 @@ public class JsonSchemaFactory {
                  * remote $refs are currently resolvable they need to call initializeValidators
                  * themselves.
                  */
+                ()
             }
         }
     }
@@ -170,6 +173,7 @@ public class JsonSchemaFactory {
      * @param suppressSubSchemaRetrieval whether to suppress sub-schema retrieval
      * @return the created JsonSchema instance
      */
+    // cjlint-ignore -start !G.FUN.01
     private func doCreate(validationContext: ValidationContext, schemaLocation: SchemaLocation,
         evaluationPath: JsonNodePath, schemaNode: JsonValue, parentSchema: ?JsonSchema, suppressSubSchemaRetrieval: Bool): JsonSchema {
         return JsonSchema(
@@ -181,6 +185,7 @@ public class JsonSchemaFactory {
             suppressSubSchemaRetrieval
         )
     }
+    // cjlint-ignore -end !G.FUN.01
 
     /**
      * Gets the base IRI from the schema retrieval IRI if present otherwise return
@@ -428,13 +433,12 @@ public class JsonSchemaFactory {
             // ConcurrentHashMap addIfAbsent does not allow calls that result in a
             // recursive update to the map.
             // The getMapperSchema potentially recurses to call back to getSchema again
-            let cachedUriSchema = schemaCache.get(schemaUri)
-            return if (cachedUriSchema.isNone()) {
+            return if (let Some(cachedUriSchema) <- schemaCache.get(schemaUri)) {
+                cachedUriSchema.withConfig(config)
+            } else {
                 let mappedSchema = getMappedSchema(schemaUri, config)
                 schemaCache.add(schemaUri, mappedSchema)
                 mappedSchema.withConfig(config)
-            } else {
-                cachedUriSchema.getOrThrow().withConfig(config)
             }
         }
         return getMappedSchema(schemaUri, config)
@@ -459,32 +463,35 @@ public class JsonSchemaFactory {
      * @param schemaUri the schema location URI
      * @param config the schema validators configuration
      * @return the mapped JsonSchema instance
-     * @throws JsonSchemaException if the schema cannot be loaded
+     * @throws JsonSchemaException if the schema cannot be loaded or parsed
      */
     protected func getMappedSchema(schemaUri: SchemaLocation, config: SchemaValidatorsConfig): JsonSchema {
         try {
-            let inputStreamSource = this.schemaLoader.loadSchema(schemaUri.getAbsoluteIri())
-            if (inputStreamSource.isNone()) {
+            if (let Some(inputStream) <- schemaLoader.loadSchema(schemaUri.getAbsoluteIri())) {
+                let schemaNode = readTree(inputStream())
+                // cjlint-ignore -start !G.VAR.02
+                let jsonMetaSchema = getMetaSchemaOrDefault(schemaNode, config)
+                // cjlint-ignore -end !G.VAR.02
+
+                let evaluationPath = JsonNodePath.root(config.getPathType())
+                if (schemaUri.getJsonPointer().isRoot()) {
+                    // Schema without fragment
+                    let validationContext = ValidationContext(jsonMetaSchema, this, config)
+                    return doCreate(validationContext, schemaUri, evaluationPath, schemaNode, Option.None, true /* retrieved via id, resolving will not change anything */ )
+                } else {
+                    // Schema with fragment pointing to sub schema
+                    let validationContext = createValidationContext(schemaNode, config)
+                    let documentLocation = SchemaLocation.of(schemaUri.getAbsoluteIri().toString())
+                    let document = doCreate(validationContext, documentLocation, evaluationPath, schemaNode, Option.None,
+                        false)
+                    return document.getRefSchema(schemaUri.getJsonPointer())
+                }
+            } else {
                 throw Exception("Cannot load schema at ${schemaUri.toString()}")
             }
-            let inputStream = inputStreamSource.getOrThrow()()
-            let schemaNode = readTree(inputStream)
-
-            let jsonMetaSchema = getMetaSchemaOrDefault(schemaNode, config)
-            let evaluationPath = JsonNodePath.root(config.getPathType())
-            if (schemaUri.getJsonPointer().isRoot()) {
-                // Schema without fragment
-                let validationContext = ValidationContext(jsonMetaSchema, this, config)
-                return doCreate(validationContext, schemaUri, evaluationPath, schemaNode, Option.None, true /* retrieved via id, resolving will not change anything */ )
-            } else {
-                // Schema with fragment pointing to sub schema
-                let validationContext = createValidationContext(schemaNode, config)
-                let documentLocation = SchemaLocation.of(schemaUri.getAbsoluteIri().toString())
-                let document = doCreate(validationContext, documentLocation, evaluationPath, schemaNode, Option.None,
-                    false)
-                return document.getRefSchema(schemaUri.getJsonPointer())
-            }
+        // cjlint-ignore -start !G.VAR.02
         } catch (e: Exception) {
+            // cjlint-ignore -end !G.VAR.02
             throw JsonSchemaException(
                 "Failed to load json schema from ${schemaUri.getAbsoluteIri().toString()} ${e.message}")
         }
@@ -579,6 +586,7 @@ public class JsonSchemaFactory {
      * @param versionFlag the default schema version flag
      * @param builderCustomizer optional function to customize the factory builder
      * @return the configured JsonSchemaFactory instance
+     * @throws IllegalArgumentException if the version flag is unsupported
      */
     public static func getInstance(versionFlag: VersionFlag, builderCustomizer: ?(JsonSchemaFactoryBuilder) -> Unit): JsonSchemaFactory {
         if (let Some(jsonSchemaVersion) <- checkVersion(versionFlag)) {

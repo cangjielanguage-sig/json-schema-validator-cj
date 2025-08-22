@@ -46,6 +46,9 @@ public enum AssertionErrorValue <: Hashable & Equatable<AssertionErrorValue> & S
         }
     }
 
+    /**
+     * @throws Exception when the provided data model cannot be deserialized into AssertionErrorValue
+     */
     public static func deserialize(dataModel: DataModel): AssertionErrorValue {
         match (dataModel) {
             case stringModel: DataModelString => AsString(String.deserialize(stringModel))

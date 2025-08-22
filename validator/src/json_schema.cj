@@ -111,6 +111,10 @@ public class JsonSchema <: BaseJsonValidator & ToString {
      * @param parentSchema the parent schema (None for root schemas)
      * @param suppressSubSchemaRetrieval whether to suppress retrieval of sub-schemas
      */
+    /**
+     * @throws InvalidSchemaException when $id is invalid per the configured SchemaIdValidator
+     */
+    // cjlint-ignore -start !G.FUN.01
     public init(
         validationContext: ValidationContext,
         schemaLocation: SchemaLocation,
@@ -170,6 +174,7 @@ public class JsonSchema <: BaseJsonValidator & ToString {
         }
         getValidators()
     }
+    // cjlint-ignore -end !G.FUN.01
 
     /**
      * Checks if the schema location has no fragment.
@@ -239,6 +244,7 @@ public class JsonSchema <: BaseJsonValidator & ToString {
      * @param evaluationPath the evaluation path for the schema
      * @param evaluationParentSchema the parent schema for evaluation context
      * @param errorMessage custom error message map (if any)
+     * @throws Exception when evaluationParentSchema is null
      */
     public init(
         validators: ArrayList<JsonValidator>,
@@ -344,7 +350,7 @@ public class JsonSchema <: BaseJsonValidator & ToString {
     // cjlint-ignore -start !G.FUN.02
     public func validate(jsonString: String): Set<ValidationMessage> {
         let node = JsonValue.fromStr(jsonString)
-        return this.validate(createExecutionContext(), node, node, JsonNodePath.root(PathType.JSON_POINTER))
+        return this.validate(createExecutionContext(), node, node, JsonNodePath.root(PathType.JsonPointer))
     }
 
     /**
@@ -380,8 +386,7 @@ public class JsonSchema <: BaseJsonValidator & ToString {
     ): T {
         validate(createExecutionContext(), deserialize(input, inputFormat), outputFormat,
             {
-                executionContext: ExecutionContext, validatioinContext: ValidationContext => executionCustomizer(
-                    executionContext)
+                executionContext: ExecutionContext, _: ValidationContext => executionCustomizer(executionContext)
             })
     }
 
@@ -416,8 +421,7 @@ public class JsonSchema <: BaseJsonValidator & ToString {
     ): Set<ValidationMessage> {
         validate(createExecutionContext(), deserialize(input, inputFormat), OutputFormats.DEFAULT,
             {
-                executionContext: ExecutionContext, validatioinContext: ValidationContext => executionCustomizer(
-                    executionContext)
+                executionContext: ExecutionContext, _: ValidationContext => executionCustomizer(executionContext)
             })
     }
 
@@ -503,6 +507,9 @@ public class JsonSchema <: BaseJsonValidator & ToString {
         return outputFormat.format(this, validationMessages, executionContext, validationContext)
     }
 
+    /**
+     * @throws Exception when input format is unsupported
+     */
     private func deserialize(input: String, inputFormat: InputFormat): JsonValue {
         match (inputFormat) {
             case InputFormat.JSON => JsonValue.fromStr(input)
@@ -520,6 +527,7 @@ public class JsonSchema <: BaseJsonValidator & ToString {
      * @param parentSchema the parent schema
      * @param validationContext the validation context
      * @return the resolved schema location
+     * @throws InvalidSchemaException when $id validation fails
      */
     private func resolve(schemaLocation: SchemaLocation, schemaNode: JsonValue, rootSchema: Bool,
         validationContext: ValidationContext): SchemaLocation {
@@ -657,7 +665,7 @@ public class JsonSchema <: BaseJsonValidator & ToString {
      *
      * @return the parent schema if present, None otherwise
      */
-    public func getParentSchema(): ?JsonSchema {
+    protected func getParentSchema(): ?JsonSchema {
         return this.parentSchema
     }
 
@@ -688,6 +696,9 @@ public class JsonSchema <: BaseJsonValidator & ToString {
      * @param fragment the json pointer fragment
      * @return the schema
      */
+    /**
+     * @throws InvalidSchemaRefException when the fragment cannot be resolved in the document
+     */
     public func getSubSchema(fragment: JsonNodePath): ?JsonSchema {
         let document = findSchemaResourceRoot()
         var parent = document
@@ -697,6 +708,7 @@ public class JsonSchema <: BaseJsonValidator & ToString {
         var evaluationPath = document.getEvaluationPath()
         let nameCount = fragment.size()
 
+        // cjlint-ignore -start !G.FUN.01
         for (x in 0..nameCount) {
             /*
              * The sub schema is created by iterating through the parents in order to
@@ -753,6 +765,7 @@ public class JsonSchema <: BaseJsonValidator & ToString {
                 throw InvalidSchemaRefException(validationMessage)
             }
         }
+        // cjlint-ignore -end !G.FUN.01
         return subSchema
     }
 
@@ -760,6 +773,10 @@ public class JsonSchema <: BaseJsonValidator & ToString {
      * Please note that the key in validators map is the evaluation path.
      */
     // parse schema and create validators
+    /**
+     * @throws JsonSchemaException when schema contains invalid constructs (e.g. invalid $recursiveAnchor)
+     */
+    // cjlint-ignore -start !G.FUN.01
     private func read(schemaNode: JsonValue): ArrayList<JsonValidator> {
         let validatorsList: ArrayList<JsonValidator>
 
@@ -830,6 +847,7 @@ public class JsonSchema <: BaseJsonValidator & ToString {
         sort(validatorsList, by: BaseJsonValidator.COMPARATOR)
         validatorsList
     }
+    // cjlint-ignore -end !G.FUN.01
 
     /**
      * Gets the active dialect version flag value.
@@ -870,8 +888,11 @@ public class JsonSchema <: BaseJsonValidator & ToString {
      * @param fragment the JSON pointer or anchor fragment
      * @return the referenced schema
      */
+    /**
+     * @throws JsonSchemaException when referenced sub schema or anchor cannot be found
+     */
     public func getRefSchema(fragment: JsonNodePath): JsonSchema {
-        if (PathType.JSON_POINTER == fragment.getPathType()) {
+        if (PathType.JsonPointer == fragment.getPathType()) {
             // Json Pointer
             if (let Some(schema) <- getSubSchema(fragment)) {
                 return schema
@@ -992,6 +1013,7 @@ public class JsonSchema <: BaseJsonValidator & ToString {
      *
      * @return the validation result
      */
+    // cjlint-ignore -start !G.FUN.01
     public func walk(
         executionContext: ExecutionContext,
         node: JsonValue,
@@ -1031,8 +1053,7 @@ public class JsonSchema <: BaseJsonValidator & ToString {
         executionCustomizer: (ExecutionContext) -> Unit): ValidationResult {
         return walkAtNodeInternal(executionContext, node, node, atRoot(), validate, OutputFormats.RESULT,
             {
-                executionContext: ExecutionContext, validationContext: ValidationContext => executionCustomizer(
-                    executionContext)
+                executionContext: ExecutionContext, _: ValidationContext => executionCustomizer(executionContext)
             })
     }
 
@@ -1051,8 +1072,7 @@ public class JsonSchema <: BaseJsonValidator & ToString {
         validate: Bool, executionCustomizer: (ExecutionContext) -> Unit): T {
         return walkAtNodeInternal(executionContext, node, node, atRoot(), validate, outputFormat,
             {
-                executionContext: ExecutionContext, validationContext: ValidationContext => executionCustomizer(
-                    executionContext)
+                executionContext: ExecutionContext, _: ValidationContext => executionCustomizer(executionContext)
             })
     }
 
@@ -1273,6 +1293,7 @@ public class JsonSchema <: BaseJsonValidator & ToString {
         }
         return errors
     }
+    // cjlint-ignore -end !G.FUN.01
 
     /**
      * @brief Creates an ExecutionContext with configuration copied from the validation context.

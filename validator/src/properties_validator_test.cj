@@ -19,14 +19,14 @@ public class PropertiesValidatorTest {
 
     // Test data constants
     private static let TEST_SCHEMA_LOCATION = SchemaLocation.of("test.json", "#/properties")
-    private static let TEST_EVALUATION_PATH = JsonNodePath.fromString("/properties", PathType.JSON_POINTER)
-    private static let TEST_INSTANCE_LOCATION = JsonNodePath.fromString("/", PathType.JSON_POINTER)
+    private static let TEST_EVALUATION_PATH = JsonNodePath.fromString("/properties", PathType.JsonPointer)
+    private static let TEST_INSTANCE_LOCATION = JsonNodePath.fromString("/", PathType.JsonPointer)
 
     @TestCase
     public func testValidProperties(): Unit {
         // Test valid object with properties that match schema
         let schemaNode = JsonValue.fromStr(
-            ###"
+            ##"
         {
             "name": {
                 "type": "string",
@@ -37,28 +37,28 @@ public class PropertiesValidatorTest {
                 "minimum": 0
             }
         }
-        "###)
+        "##)
         let validator = createValidator(schemaNode)
 
         // Test valid input
         let validInput = JsonValue.fromStr(
-            ###"
+            ##"
         {
             "name": "John Doe",
             "age": 30
         }
-        "###)
+        "##)
         let validResult = validate(validator, validInput)
         @Assert(validResult.size, 0)
 
         // Test invalid input (missing required validation)
         let invalidInput = JsonValue.fromStr(
-            ###"
+            ##"
         {
             "name": "",
             "age": -5
         }
-        "###)
+        "##)
         let invalidResult = validate(validator, invalidInput)
         @Assert(invalidResult.size, 2) // Both properties should fail validation
     }
@@ -67,7 +67,7 @@ public class PropertiesValidatorTest {
     public func testMissingProperties(): Unit {
         // Test object with missing properties (should not fail as properties are not required)
         let schemaNode = JsonValue.fromStr(
-            ###"
+            ##"
         {
             "name": {
                 "type": "string"
@@ -76,14 +76,14 @@ public class PropertiesValidatorTest {
                 "type": "integer"
             }
         }
-        "###)
+        "##)
         let validator = createValidator(schemaNode)
 
-        let input = JsonValue.fromStr(###"
+        let input = JsonValue.fromStr(##"
         {
             "name": "John"
         }
-        "###)
+        "##)
         let result = validate(validator, input)
         @Assert(result.size, 0) // Missing properties should not cause validation errors
     }
@@ -92,13 +92,13 @@ public class PropertiesValidatorTest {
     public func testNonObjectInput(): Unit {
         // Test with non-object input
         let schemaNode = JsonValue.fromStr(
-            ###"
+            ##"
         {
             "name": {
                 "type": "string"
             }
         }
-        "###)
+        "##)
         let validator = createValidator(schemaNode)
 
         let input = JsonString("not an object")
@@ -110,13 +110,13 @@ public class PropertiesValidatorTest {
     public func testEmptyObject(): Unit {
         // Test with empty object
         let schemaNode = JsonValue.fromStr(
-            ###"
+            ##"
         {
             "name": {
                 "type": "string"
             }
         }
-        "###)
+        "##)
         let validator = createValidator(schemaNode)
 
         let input = JsonValue.fromStr("{}")
@@ -128,65 +128,18 @@ public class PropertiesValidatorTest {
     public func testComplexNestedProperties(): Unit {
         // Test with complex nested properties
         let schemaNode = JsonValue.fromStr(
-            ###"
-        {
-            "user": {
-                "type": "object",
-                "properties": {
-                    "name": {
-                        "type": "string"
-                    },
-                    "address": {
-                        "type": "object",
-                        "properties": {
-                            "street": {
-                                "type": "string"
-                            },
-                            "city": {
-                                "type": "string"
-                            }
-                        }
-                    }
-                }
-            },
-            "active": {
-                "type": "boolean"
-            }
-        }
-        "###)
+            ##" { "user": { "type": "object", "properties": { "name": { "type": "string" }, "address": { "type": "object", "properties": { "street": { "type": "string" }, "city": { "type": "string" } } } } }, "active": { "type": "boolean" } } "##)
         let validator = createValidator(schemaNode)
 
         // Test valid nested object
         let validInput = JsonValue.fromStr(
-            ###"
-        {
-            "user": {
-                "name": "John",
-                "address": {
-                    "street": "123 Main St",
-                    "city": "Anytown"
-                }
-            },
-            "active": true
-        }
-        "###)
+            ##" { "user": { "name": "John", "address": { "street": "123 Main St", "city": "Anytown" } }, "active": true } "##)
         let validResult = validate(validator, validInput)
         @Assert(validResult.size, 0)
 
         // Test invalid nested object
         let invalidInput = JsonValue.fromStr(
-            ###"
-        {
-            "user": {
-                "name": "John",
-                "address": {
-                    "street": 123,
-                    "city": "Anytown"
-                }
-            },
-            "active": "not a boolean"
-        }
-        "###)
+            ##" { "user": { "name": "John", "address": { "street": 123, "city": "Anytown" } }, "active": "not a boolean" } "##)
         let invalidResult = validate(validator, invalidInput)
         @Assert(invalidResult.size, 2) // Both nested properties should fail
     }
@@ -194,7 +147,7 @@ public class PropertiesValidatorTest {
     @TestCase
     public func testWalkWithValidationEnabled(): Unit {
         let schemaNode = JsonValue.fromStr(
-            ###"
+            ##"
         {
             "name": {
                 "type": "string",
@@ -204,25 +157,25 @@ public class PropertiesValidatorTest {
                 "type": "integer"
             }
         }
-        "###)
+        "##)
         let validator = createValidator(schemaNode)
 
         let input = JsonValue.fromStr(
-            ###"
+            ##"
         {
             "name": "John",
             "age": 30
         }
-        "###)
+        "##)
         let rootNode = JsonValue.fromStr(
-            ###"
+            ##"
         {
             "user": {
                 "name": "John",
                 "age": 30
             }
         }
-        "###)
+        "##)
 
         let result = validator.walk(ExecutionContext(), input, rootNode, TEST_INSTANCE_LOCATION, true)
         @Assert(result.size >= 0, true) // Should not throw
@@ -231,29 +184,29 @@ public class PropertiesValidatorTest {
     @TestCase
     public func testWalkWithValidationDisabled(): Unit {
         let schemaNode = JsonValue.fromStr(
-            ###"
+            ##"
         {
             "name": {
                 "type": "string",
                 "minLength": 1
             }
         }
-        "###)
+        "##)
         let validator = createValidator(schemaNode)
 
-        let input = JsonValue.fromStr(###"
+        let input = JsonValue.fromStr(##"
         {
             "name": "John"
         }
-        "###)
+        "##)
         let rootNode = JsonValue.fromStr(
-            ###"
+            ##"
         {
             "user": {
                 "name": "John"
             }
         }
-        "###)
+        "##)
 
         let result = validator.walk(ExecutionContext(), input, rootNode, TEST_INSTANCE_LOCATION, false)
         @Assert(result.size, 0) // Should return empty set when validation is disabled
@@ -262,7 +215,7 @@ public class PropertiesValidatorTest {
     @TestCase
     public func testPreloadJsonSchema(): Unit {
         let schemaNode = JsonValue.fromStr(
-            ###"
+            ##"
         {
             "name": {
                 "type": "string"
@@ -271,7 +224,7 @@ public class PropertiesValidatorTest {
                 "type": "integer"
             }
         }
-        "###)
+        "##)
         let validator = createValidator(schemaNode)
 
         // Test that preload doesn't throw an exception
@@ -286,7 +239,7 @@ public class PropertiesValidatorTest {
     @TestCase
     public func testGetSchemas(): Unit {
         let schemaNode = JsonValue.fromStr(
-            ###"
+            ##"
         {
             "name": {
                 "type": "string"
@@ -295,7 +248,7 @@ public class PropertiesValidatorTest {
                 "type": "integer"
             }
         }
-        "###)
+        "##)
         let validator = createValidator(schemaNode)
 
         let schemas = validator.getSchemas()
@@ -304,23 +257,24 @@ public class PropertiesValidatorTest {
         @Assert(schemas.size, 2)
     }
 
+    // cjlint-ignore -start !G.OTH.03
     @TestCase
     public func testFactoryMethod(): Unit {
         // Test the factory method creates a valid validator
         let schemaNode = JsonValue.fromStr(
-            ###"
+            ##"
         {
             "name": {
                 "type": "string"
             }
         }
-        "###)
+        "##)
         let metaSchema = JsonMetaSchemaBuilder("https://json-schema.org/draft/2020-12/schema").build()
         let jsonSchemaFactory = JsonSchemaFactory.getInstance(VersionFlag.V202012)
         let config = SchemaValidatorsConfig.builder().build()
         let validationContext = ValidationContext(metaSchema, jsonSchemaFactory, config)
 
-        let validator = PropertiesValidator.newInstance(
+        let validator = PropertiesValidator.NEW_INSTANCE(
             TEST_SCHEMA_LOCATION,
             TEST_EVALUATION_PATH,
             schemaNode,
@@ -330,11 +284,12 @@ public class PropertiesValidatorTest {
 
         @Assert(validator is PropertiesValidator, true)
     }
+    // cjlint-ignore -end !G.OTH.03
 
     @TestCase
     public func testValidatorKeyword(): Unit {
         // Test that the validator keyword is properly set
-        let keyword = PropertiesValidator.validatorKeyword
+        let keyword = PropertiesValidator.VALIDATOR_KEYWORD
         @Assert(keyword.getValue(), ValidatorTypeCodeValues.PROPERTIES)
     }
 
@@ -342,7 +297,7 @@ public class PropertiesValidatorTest {
     public func testApplyDefaultsStrategy(): Unit {
         // Test with apply defaults strategy enabled
         let schemaNode = JsonValue.fromStr(
-            ###"
+            ##"
         {
             "name": {
                 "type": "string",
@@ -353,7 +308,7 @@ public class PropertiesValidatorTest {
                 "default": 0
             }
         }
-        "###)
+        "##)
         let config = SchemaValidatorsConfig
             .builder()
             .applyDefaultsStrategy(ApplyDefaultsStrategy(true, true, false))
@@ -372,25 +327,25 @@ public class PropertiesValidatorTest {
     public func testApplyDefaultsWithNullValues(): Unit {
         // Test applying defaults when properties have null values
         let schemaNode = JsonValue.fromStr(
-            ###"
+            ##"
         {
             "name": {
                 "type": "string",
                 "default": "Unknown"
             }
         }
-        "###)
+        "##)
         let config = SchemaValidatorsConfig
             .builder()
             .applyDefaultsStrategy(ApplyDefaultsStrategy(true, true, false))
             .build()
         let validator = createValidator(schemaNode, config: config)
 
-        let input = JsonValue.fromStr(###"
+        let input = JsonValue.fromStr(##"
         {
             "name": null
         }
-        "###)
+        "##)
         let rootNode = JsonObject()
 
         let result = validator.walk(ExecutionContext(), input, rootNode, TEST_INSTANCE_LOCATION, false)
@@ -401,7 +356,7 @@ public class PropertiesValidatorTest {
     public func testAnnotationsCollection(): Unit {
         // Test that annotations are collected when unevaluatedProperties is present
         let schemaNode = JsonValue.fromStr(
-            ###"
+            ##"
         {
             "name": {
                 "type": "string"
@@ -410,16 +365,16 @@ public class PropertiesValidatorTest {
                 "type": "integer"
             }
         }
-        "###)
+        "##)
         let validator = createValidator(schemaNode)
 
         let input = JsonValue.fromStr(
-            ###"
+            ##"
         {
             "name": "John",
             "age": 30
         }
-        "###)
+        "##)
         let executionContext = ExecutionContext()
         let result = validator.validate(executionContext, input, input, TEST_INSTANCE_LOCATION)
 
@@ -432,21 +387,21 @@ public class PropertiesValidatorTest {
     public func testBooleanSchemaProperties(): Unit {
         // Test properties with boolean schemas
         let schemaNode = JsonValue.fromStr(
-            ###"
+            ##"
         {
             "name": true,
             "age": false
         }
-        "###)
+        "##)
         let validator = createValidator(schemaNode)
 
         let input = JsonValue.fromStr(
-            ###"
+            ##"
         {
             "name": "John",
             "age": 30
         }
-        "###)
+        "##)
         let result = validate(validator, input)
         @Assert(result.size, 1) // age should fail because schema is false
     }
@@ -455,7 +410,7 @@ public class PropertiesValidatorTest {
     public func testMixedSchemaTypes(): Unit {
         // Test properties with mixed schema types
         let schemaNode = JsonValue.fromStr(
-            ###"
+            ##"
         {
             "name": {
                 "type": "string"
@@ -466,17 +421,17 @@ public class PropertiesValidatorTest {
                 "minimum": 0
             }
         }
-        "###)
+        "##)
         let validator = createValidator(schemaNode)
 
         let input = JsonValue.fromStr(
-            ###"
+            ##"
         {
             "name": "John",
             "active": "yes",
             "count": 5
         }
-        "###)
+        "##)
         let result = validate(validator, input)
         @Assert(result.size, 0) // All should pass validation
     }
@@ -485,20 +440,20 @@ public class PropertiesValidatorTest {
     public func testPropertyWalkListenerRunner(): Unit {
         // Test that property walk listener runner is used correctly
         let schemaNode = JsonValue.fromStr(
-            ###"
+            ##"
         {
             "name": {
                 "type": "string"
             }
         }
-        "###)
+        "##)
         let validator = createValidator(schemaNode)
 
-        let input = JsonValue.fromStr(###"
+        let input = JsonValue.fromStr(##"
         {
             "name": "John"
         }
-        "###)
+        "##)
         let rootNode = JsonValue.fromStr("{}")
 
         // Test walk with validation disabled to trigger walk listener
@@ -513,13 +468,13 @@ public class PropertiesValidatorTest {
         let validator = createValidator(schemaNode)
 
         let input = JsonValue.fromStr(
-            ###"
+            ##"
         {
             "any": "property",
             "should": "be",
             "allowed": true
         }
-        "###)
+        "##)
         let result = validate(validator, input)
         @Assert(result.size, 0) // Empty properties should allow any properties
     }
@@ -528,23 +483,23 @@ public class PropertiesValidatorTest {
     public func testNonSchemaProperties(): Unit {
         // Test properties that are not valid schemas (should be ignored)
         let schemaNode = JsonValue.fromStr(
-            ###"
+            ##"
         {
             "name": {
                 "type": "string"
             },
             "invalid": "not a schema"
         }
-        "###)
+        "##)
         let validator = createValidator(schemaNode)
 
         let input = JsonValue.fromStr(
-            ###"
+            ##"
         {
             "name": "John",
             "invalid": "value"
         }
-        "###)
+        "##)
         let result = validate(validator, input)
         @Assert(result.size, 0) // Only valid schemas should be validated
     }
@@ -553,7 +508,7 @@ public class PropertiesValidatorTest {
     public func testMultipleValidationErrors(): Unit {
         // Test multiple validation errors in different properties
         let schemaNode = JsonValue.fromStr(
-            ###"
+            ##"
         {
             "name": {
                 "type": "string",
@@ -568,21 +523,22 @@ public class PropertiesValidatorTest {
                 "format": "email"
             }
         }
-        "###)
+        "##)
         let validator = createValidator(schemaNode)
 
         let input = JsonValue.fromStr(
-            ###"
+            ##"
         {
             "name": "Jo",
             "age": 15,
             "email": "not-an-email"
         }
-        "###)
+        "##)
         let result = validate(validator, input)
         @Assert(result.size, 3) // All three properties should fail validation
     }
 
+    // cjlint-ignore -start !G.OTH.03
     // Helper methods
     private func validate(validator: JsonValidator, node: JsonValue): Set<ValidationMessage> {
         let executionContext = ExecutionContext()
@@ -605,4 +561,5 @@ public class PropertiesValidatorTest {
             validationContext
         )
     }
+    // cjlint-ignore -end !G.OTH.03
 }

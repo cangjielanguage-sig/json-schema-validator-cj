@@ -25,7 +25,7 @@ public class ItemsValidator <: BaseJsonValidator {
     private let additionalItemsSchemaLocation: SchemaLocation
     private let additionalItemsSchemaNode: ?JsonValue
 
-    public static let newInstance: ValidatorFactory = {
+    public static let NEW_INSTANCE: ValidatorFactory = {
         schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => ItemsValidator(
             ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.ITEMS),
             schemaLocation,
@@ -35,9 +35,9 @@ public class ItemsValidator <: BaseJsonValidator {
             validationContext
         )
     }
-    public static let validatorKeyword: ValidatorKeyword = ValidatorKeyword(
+    public static let VALIDATOR_KEYWORD: ValidatorKeyword = ValidatorKeyword(
         ValidatorTypeCodeValues.ITEMS,
-        newInstance
+        NEW_INSTANCE
     )
 
     // cjlint-ignore -start !G.FUN.01
@@ -51,13 +51,15 @@ public class ItemsValidator <: BaseJsonValidator {
         parentSchema: ?JsonSchema,
         validationContext: ValidationContext
     ) {
-        super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, validatorKeyword,
+        super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, VALIDATOR_KEYWORD,
             validationContext)
 
         var foundAdditionalItems: ?Bool = None
         var foundSchema: ?JsonSchema = None
         var foundAdditionalSchema: ?JsonSchema = None
+        // cjlint-ignore -start !G.VAR.02
         var foundAdditionalItemsSchemaNode: ?JsonValue = None
+        // cjlint-ignore -end !G.VAR.02
 
         if (schemaNode.isJsObject() || schemaNode.isJsBool()) {
             foundSchema = validationContext.newSchema(schemaLocation, evaluationPath, schemaNode, parentSchema)
@@ -135,7 +137,7 @@ public class ItemsValidator <: BaseJsonValidator {
                             .setEvaluationPath(evaluationPath)
                             .setSchemaLocation(schemaLocation)
                             .setKeyword(getKeyword())
-                            .setValue(JsonNodeAnnotationValue.BoolValue(true))
+                            .setValue(JsonNodeAnnotationValue.ValueOfBool(true))
                             .build())
             } else if (!tupleSchema.isEmpty()) {
                 // Tuples
@@ -155,7 +157,7 @@ public class ItemsValidator <: BaseJsonValidator {
                                 .setEvaluationPath(evaluationPath)
                                 .setSchemaLocation(schemaLocation)
                                 .setKeyword(getKeyword())
-                                .setValue(JsonNodeAnnotationValue.IntValue(schemas))
+                                .setValue(JsonNodeAnnotationValue.ValueOfInt(schemas))
                                 .build())
                 } else {
                     // Applies to all
@@ -167,7 +169,7 @@ public class ItemsValidator <: BaseJsonValidator {
                                 .setEvaluationPath(evaluationPath)
                                 .setSchemaLocation(schemaLocation)
                                 .setKeyword(getKeyword())
-                                .setValue(JsonNodeAnnotationValue.BoolValue(true))
+                                .setValue(JsonNodeAnnotationValue.ValueOfBool(true))
                                 .build())
                 }
             }
@@ -200,7 +202,7 @@ public class ItemsValidator <: BaseJsonValidator {
                             .setEvaluationPath(additionalItemsEvaluationPath)
                             .setSchemaLocation(additionalItemsSchemaLocation)
                             .setKeyword("additionalItems")
-                            .setValue(JsonNodeAnnotationValue.BoolValue(true))
+                            .setValue(JsonNodeAnnotationValue.ValueOfBool(true))
                             .build())
             }
         }
@@ -233,7 +235,9 @@ public class ItemsValidator <: BaseJsonValidator {
                     errors.add(all: results)
                 }
             } else {
+                // cjlint-ignore -start !G.VAR.02
                 if (let Some(addItems) <- additionalItems && addItems) {
+                    // cjlint-ignore -end !G.VAR.02
                     isAdditionalItem = true
                 }
 
@@ -288,7 +292,7 @@ public class ItemsValidator <: BaseJsonValidator {
                             .setEvaluationPath(evaluationPath)
                             .setSchemaLocation(schemaLocation)
                             .setKeyword(getKeyword())
-                            .setValue(JsonNodeAnnotationValue.BoolValue(true))
+                            .setValue(JsonNodeAnnotationValue.ValueOfBool(true))
                             .build())
             } else if (!tupleSchema.isEmpty()) {
                 // Tuples
@@ -308,7 +312,7 @@ public class ItemsValidator <: BaseJsonValidator {
                                 .setEvaluationPath(evaluationPath)
                                 .setSchemaLocation(schemaLocation)
                                 .setKeyword(getKeyword())
-                                .setValue(JsonNodeAnnotationValue.IntValue(schemas))
+                                .setValue(JsonNodeAnnotationValue.ValueOfInt(schemas))
                                 .build())
                 } else {
                     // Applies to all
@@ -320,7 +324,7 @@ public class ItemsValidator <: BaseJsonValidator {
                                 .setEvaluationPath(evaluationPath)
                                 .setSchemaLocation(schemaLocation)
                                 .setKeyword(getKeyword())
-                                .setValue(JsonNodeAnnotationValue.BoolValue(true))
+                                .setValue(JsonNodeAnnotationValue.ValueOfBool(true))
                                 .build())
                 }
             }
@@ -338,7 +342,9 @@ public class ItemsValidator <: BaseJsonValidator {
 
                 for (i in 0..count) {
                     if (let Some(n) <- nodeArray.get(i)) {
+                        // cjlint-ignore -start !G.VAR.02
                         var currentNode = n
+                        // cjlint-ignore -end !G.VAR.02
                         if (n.isJsNull() && let Some(defNode) <- defaultNode) {
                             nodeArray.set(i, defNode)
                             currentNode = defNode
@@ -463,7 +469,7 @@ public class ItemsValidator <: BaseJsonValidator {
                                 .setEvaluationPath(additionalItemsEvaluationPath)
                                 .setSchemaLocation(additionalItemsSchemaLocation)
                                 .setKeyword("additionalItems")
-                                .setValue(JsonNodeAnnotationValue.BoolValue(true))
+                                .setValue(JsonNodeAnnotationValue.ValueOfBool(true))
                         }
                     }
                 }

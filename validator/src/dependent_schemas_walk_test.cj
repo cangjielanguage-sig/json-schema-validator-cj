@@ -80,7 +80,9 @@ class StringCollector <: JsonSchemaWalkListener {
     // cjlint-ignore -start !G.FUN.01
     public func onWalkStart(walkEvent: WalkEvent): WalkFlow {
         let schemaNode = walkEvent.getSchema().getSchemaNode()
+        // cjlint-ignore -start !G.VAR.02
         let instanceNode = walkEvent.getInstanceNode()
+        // cjlint-ignore -end !G.VAR.02
         if (schemaNode.isJsObject()) {
             let typeValue = schemaNode.asObject().get("type").tryAsString()
             if (let Some(typeStr) <- typeValue) {

@@ -8,7 +8,7 @@ public abstract class AbstractRFC3986Format <: Format {
     private static let VALID: Regex = Regex(#"([A-Za-z0-9+-\.]*:)?\/\/|[A-Za-z0-9+-\.]+:"#)
 
     // cjlint-ignore -start !G.FUN.02
-    public func matches(executionContext: ExecutionContext, value: ?String): Bool {
+    public func matches(_: ExecutionContext, value: ?String): Bool {
         // cjlint-ignore -end !G.FUN.02
 
         // cjlint-ignore -start !G.VAR.02
@@ -32,9 +32,7 @@ public abstract class AbstractRFC3986Format <: Format {
     /**
      * Determines if the url matches the format.
      */
-    // cjlint-ignore -start !G.FUN.02
-    protected func handleException(input: String, e: UrlSyntaxException): Bool {
+    protected func handleException(input: String, _: UrlSyntaxException): Bool {
         VALID.matcher(input).fullMatch().isSome()
     }
-    // cjlint-ignore -end !G.FUN.02
 }

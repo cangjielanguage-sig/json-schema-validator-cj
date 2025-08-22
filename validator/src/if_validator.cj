@@ -10,7 +10,7 @@ public class IfValidator <: BaseJsonValidator {
     private static let LOGGER: Logger = getGlobalLogger()
     private static let KEYWORDS: Array<String> = ["if", "then", "else"]
 
-    public static let newInstance: ValidatorFactory = {
+    public static let NEW_INSTANCE: ValidatorFactory = {
         schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => IfValidator(
             ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.IF),
             schemaLocation,
@@ -20,9 +20,9 @@ public class IfValidator <: BaseJsonValidator {
             validationContext
         )
     }
-    public static let validatorKeyword: ValidatorKeyword = ValidatorKeyword(
+    public static let VALIDATOR_KEYWORD: ValidatorKeyword = ValidatorKeyword(
         ValidatorTypeCodeValues.IF,
-        newInstance
+        NEW_INSTANCE
     )
     private let ifSchema: JsonSchema
     private let thenSchema: ?JsonSchema
@@ -30,6 +30,9 @@ public class IfValidator <: BaseJsonValidator {
 
     // cjlint-ignore -start !G.FUN.01
     // cjlint-ignore -start !G.FUN.02
+    /**
+     * @throws JsonSchemaException when required 'if' subschema is missing in parent schema
+     */
     public init(
         errorMessageType: ErrorMessageType,
         schemaLocation: SchemaLocation,
@@ -38,7 +41,7 @@ public class IfValidator <: BaseJsonValidator {
         parentSchema: ?JsonSchema,
         validationContext: ValidationContext
     ) {
-        super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, validatorKeyword,
+        super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, VALIDATOR_KEYWORD,
             validationContext)
 
         var foundIfSchema: ?JsonSchema = Option.None
@@ -48,9 +51,11 @@ public class IfValidator <: BaseJsonValidator {
         if (let Some(parent) <- parentSchema) {
             let parentSchemaNode = parent.getSchemaNode()
             if (parentSchemaNode.isJsObject()) {
+                // cjlint-ignore -start !G.VAR.02
                 let parentObject = parentSchemaNode.asObject()
 
                 for (keyword in KEYWORDS) {
+                    // cjlint-ignore -end !G.VAR.02
                     if (let Some(node) <- parentObject.get(keyword)) {
                         let schemaLocationOfSchema = parent.getSchemaLocation().append(keyword)
                         let evaluationPathOfSchema = parent.getEvaluationPath().append(keyword)
@@ -82,9 +87,7 @@ public class IfValidator <: BaseJsonValidator {
             }
         }
 
-        ifSchema = foundIfSchema.getOrThrow {
-            JsonSchemaException("if schema is required")
-        }
+        ifSchema = foundIfSchema.getOrDefault({=> throw JsonSchemaException("if schema is required")})
         thenSchema = foundThenSchema
         elseSchema = foundElseSchema
 

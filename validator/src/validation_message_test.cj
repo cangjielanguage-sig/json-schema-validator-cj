@@ -14,11 +14,12 @@ import stdx.encoding.json.ToJson
 import stdx.encoding.json.JsonValue
 import stdx.encoding.json.JsonString
 import stdx.encoding.json.JsonObject
+import stdx.serialization.serialization.DataModel
 
 @Test
 public class ValidationMessageTest {
-    // cjlint-ignore -start !G.OTH.03
 
+    // cjlint-ignore -start !G.OTH.03
     /**
      * Test serialization of ValidationMessage to JSON
      */
@@ -27,14 +28,14 @@ public class ValidationMessageTest {
         let validationMessage = ValidationMessageBuilder()
             .setMessageSupplier({=> "hello"})
             .setSchemaLocation(SchemaLocation.of("https://www.example.com/#defs/definition"))
+            .setArguments(["arg1", "arg2"])
             .build()
 
         @Assert(
-            validationMessage.toJsonString(),
-            "{\"message\":\"hello\",\"schemaLocation\":\"https://www.example.com/#defs/definition\"}"
+            validationMessage.serialize().toJson().toString(),
+            ##"{"message":"hello","schemaLocation":"https://www.example.com/#defs/definition","arguments":["arg1","arg2"]}"##
             )
     }
-    // cjlint-ignore -end
 
     @TestCase
     public func testGetError(): Unit {
@@ -77,15 +78,13 @@ public class ValidationMessageTest {
     private let testData = [()]
 
     @TestCase
-    public func testEqualityOpeator(): Unit {
+    public func testEqualityOpeatorFalseCases(): Unit {
         let schemaNode = JsonObject()
         schemaNode.put("key1", JsonString("value1"))
 
         let vm = ValidationMessage("mType1", "code1", JsonNodePath.fromString("jnp1"),
             SchemaLocation.of("https://www.example1.com"), JsonNodePath.fromString("instanceLocation1"), "property1",
             ["arg1", "arg2"], "messageKey1", {=> "msg1"}, JsonString("JsonStringValue1"), schemaNode)
-
-        /// false eqiality cases
 
         var vmAnother = ValidationMessage("mType2", "code1", JsonNodePath.fromString("jnp1"),
             SchemaLocation.of("https://www.example1.com"), JsonNodePath.fromString("instanceLocation1"), "property1",
@@ -128,10 +127,18 @@ public class ValidationMessageTest {
             ["arg1", "arg2"], "messageKey2", {=> "msg1"}, JsonString("JsonStringValue1"), schemaNode)
 
         @Assert(false, vm == vmAnother)
+    }
 
-        /// true equality cases
+    @TestCase
+    public func testEqualityOpeatorTrueCases(): Unit {
+        let schemaNode = JsonObject()
+        schemaNode.put("key1", JsonString("value1"))
 
-        vmAnother = ValidationMessage("mType1", "code1", JsonNodePath.fromString("jnp1"),
+        let vm = ValidationMessage("mType1", "code1", JsonNodePath.fromString("jnp1"),
+            SchemaLocation.of("https://www.example1.com"), JsonNodePath.fromString("instanceLocation1"), "property1",
+            ["arg1", "arg2"], "messageKey1", {=> "msg1"}, JsonString("JsonStringValue1"), schemaNode)
+
+        var vmAnother = ValidationMessage("mType1", "code1", JsonNodePath.fromString("jnp1"),
             SchemaLocation.of("https://www.example1.com"), JsonNodePath.fromString("instanceLocation1"), "property1",
             ["arg1", "arg2"], "messageKey1", {=> "msg1"}, JsonString("JsonStringValue1"), schemaNode)
 
@@ -161,4 +168,5 @@ public class ValidationMessageTest {
 
         @Assert(true, vm == vmAnother)
     }
+    // cjlint-ignore -end !G.OTH.03
 }

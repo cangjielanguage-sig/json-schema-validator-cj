@@ -6,7 +6,7 @@ import std.collection.HashSet
 import stdx.encoding.base64.fromBase64String
 
 public class ContentEncodingValidator <: BaseJsonValidator {
-    public static let newInstance: ValidatorFactory = {
+    public static let NEW_INSTANCE: ValidatorFactory = {
         schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => ContentEncodingValidator(
             ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.CONTENT_ENCODING),
             schemaLocation,
@@ -17,9 +17,9 @@ public class ContentEncodingValidator <: BaseJsonValidator {
         )
     }
 
-    public static let validatorKeyword: ValidatorKeyword = ValidatorKeyword(
+    public static let VALIDATOR_KEYWORD: ValidatorKeyword = ValidatorKeyword(
         ValidatorTypeCodeValues.CONTENT_ENCODING,
-        newInstance
+        NEW_INSTANCE
     )
 
     private let contentEncoding: String
@@ -41,7 +41,7 @@ public class ContentEncodingValidator <: BaseJsonValidator {
         parentSchema: ?JsonSchema,
         validationContext: ValidationContext
     ) {
-        super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, validatorKeyword,
+        super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, VALIDATOR_KEYWORD,
             validationContext)
         contentEncoding = schemaNode.tryAsString() ?? String.empty
     }
@@ -73,7 +73,7 @@ public class ContentEncodingValidator <: BaseJsonValidator {
             putAnnotation(executionContext) {
                 annotationBuilder => annotationBuilder
                     .setInstanceLocation(instanceLocation)
-                    .setValue(JsonNodeAnnotationValue.StringValue(contentEncoding))
+                    .setValue(JsonNodeAnnotationValue.ValueOfString(contentEncoding))
             }
         }
 

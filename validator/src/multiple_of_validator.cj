@@ -7,7 +7,7 @@ import std.collection.HashSet
 import std.math.numeric.Decimal
 
 public class MultipleOfValidator <: BaseJsonValidator {
-    public static let newInstance: ValidatorFactory = {
+    public static let NEW_INSTANCE: ValidatorFactory = {
         schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => MultipleOfValidator(
             ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.MULTIPLE_OF),
             schemaLocation,
@@ -17,9 +17,9 @@ public class MultipleOfValidator <: BaseJsonValidator {
             validationContext
         )
     }
-    public static let validatorKeyword: ValidatorKeyword = ValidatorKeyword(
+    public static let VALIDATOR_KEYWORD: ValidatorKeyword = ValidatorKeyword(
         ValidatorTypeCodeValues.MULTIPLE_OF,
-        newInstance
+        NEW_INSTANCE
     )
 
     private static let DECIMAL_ZERO = Decimal(0)
@@ -39,18 +39,18 @@ public class MultipleOfValidator <: BaseJsonValidator {
         parentSchema: ?JsonSchema,
         validationContext: ValidationContext
     ) {
-        super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, validatorKeyword,
+        super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, VALIDATOR_KEYWORD,
             validationContext)
         this.divisor = getDecimalFromJsonValue(schemaNode, validationContext, false, false)
     }
     // cjlint-ignore -end !G.FUN.02
 
     // cjlint-ignore -start !G.FUN.02
-    public override func validate(executionContext: ExecutionContext, node: JsonValue, rootNode: JsonValue,
+    public override func validate(executionContext: ExecutionContext, node: JsonValue, _: JsonValue,
         instanceLocation: JsonNodePath): Set<ValidationMessage> {
         if (let Some(_divisor) <- divisor && let Some(dividend) <- getDecimalFromJsonValue(node, this.validationContext,
             true, true)) {
-            let (div, reminder) = dividend
+            let (_, reminder) = dividend
                 .divWithPrecision(DECIMAL_ONE, PRECISION)
                 .divAndMod(_divisor.divWithPrecision(DECIMAL_ONE, PRECISION))
             if (reminder != DECIMAL_ZERO) {
@@ -63,7 +63,7 @@ public class MultipleOfValidator <: BaseJsonValidator {
                         .build()])
             }
         }
-        return HashSet<ValidationMessage>()
+        HashSet<ValidationMessage>()
     }
     // cjlint-ignore -end !G.FUN.02
 

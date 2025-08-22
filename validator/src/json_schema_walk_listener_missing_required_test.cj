@@ -91,7 +91,9 @@ class MissingRequiredWalkListener <: JsonSchemaWalkListener {
         }
 
         for (i in 0..requiredProperties.size) {
+            // cjlint-ignore -start !G.VAR.02
             let requiredProperty = requiredProperties[i]
+            // cjlint-ignore -end !G.VAR.02
             let propertyNode = walkEvent.getInstanceNode().tryNestedField(requiredProperty)
             if (propertyNode.isNone()) {
                 if (let Some(propertiesValidator) <- (walkEvent.getValidator() as PropertiesValidator)) {

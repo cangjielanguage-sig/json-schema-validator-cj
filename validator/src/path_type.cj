@@ -10,9 +10,9 @@ import std.core.Comparable
  */
 @Derive[Hashable, Comparable]
 public enum PathType <: ToString {
-    | JSON_POINTER
-    | JSON_PATH
-    | URI_REFERENCE
+    | JsonPointer
+    | JsonPath
+    | UriReference
 
     /**
      * Gets the prefix used for this path type.
@@ -20,9 +20,9 @@ public enum PathType <: ToString {
      */
     public func getPrefix(): String {
         match (this) {
-            case JSON_POINTER => return "/"
-            case JSON_PATH => return "$"
-            case URI_REFERENCE => return "#"
+            case JsonPointer => return "/"
+            case JsonPath => return "$"
+            case UriReference => return "#"
         }
     }
 
@@ -32,9 +32,9 @@ public enum PathType <: ToString {
      */
     public func getRootToken(): String {
         match (this) {
-            case JSON_POINTER => return String.empty
-            case JSON_PATH => return "$"
-            case URI_REFERENCE => return String.empty
+            case JsonPointer => return String.empty
+            case JsonPath => return "$"
+            case UriReference => return String.empty
         }
     }
 
@@ -44,9 +44,9 @@ public enum PathType <: ToString {
      */
     public func getSeparator(): String {
         match (this) {
-            case JSON_POINTER => return "/"
-            case JSON_PATH => return "."
-            case URI_REFERENCE => return "/"
+            case JsonPointer => return "/"
+            case JsonPath => return "."
+            case UriReference => return "/"
         }
     }
 
@@ -56,9 +56,9 @@ public enum PathType <: ToString {
      */
     public func getArrayStart(): String {
         match (this) {
-            case JSON_POINTER => return "/"
-            case JSON_PATH => return "["
-            case URI_REFERENCE => return "/"
+            case JsonPointer => return "/"
+            case JsonPath => return "["
+            case UriReference => return "/"
         }
     }
 
@@ -68,9 +68,9 @@ public enum PathType <: ToString {
      */
     public func getArrayEnd(): String {
         match (this) {
-            case JSON_POINTER => return "/"
-            case JSON_PATH => return "]"
-            case URI_REFERENCE => return "/"
+            case JsonPointer => return "/"
+            case JsonPath => return "]"
+            case UriReference => return "/"
         }
     }
 
@@ -82,13 +82,13 @@ public enum PathType <: ToString {
      */
     public func append(path: String, segment: String): String {
         match (this) {
-            case JSON_POINTER | URI_REFERENCE =>
+            case JsonPointer | UriReference =>
                 if (path.isEmpty() || path == "/") {
                     return "/" + segment
                 } else {
                     return path + "/" + segment
                 }
-            case JSON_PATH =>
+            case JsonPath =>
                 if (path.isEmpty() || path == "$") {
                     return "$" + segment
                 } else {
@@ -103,9 +103,9 @@ public enum PathType <: ToString {
      */
     public func getRoot(): String {
         match (this) {
-            case JSON_POINTER => return String.empty
-            case JSON_PATH => return "$"
-            case URI_REFERENCE => return String.empty
+            case JsonPointer => return String.empty
+            case JsonPath => return "$"
+            case UriReference => return String.empty
         }
     }
 
@@ -115,9 +115,9 @@ public enum PathType <: ToString {
      */
     public func toString(): String {
         match (this) {
-            case JSON_POINTER => return "JSON_POINTER"
-            case JSON_PATH => return "JSON_PATH"
-            case URI_REFERENCE => return "URI_REFERENCE"
+            case JsonPointer => return "JSON_POINTER"
+            case JsonPath => return "JSON_PATH"
+            case UriReference => return "URI_REFERENCE"
         }
     }
 }

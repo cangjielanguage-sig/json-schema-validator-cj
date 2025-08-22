@@ -14,7 +14,7 @@ import stdx.encoding.json.JsonValue
 @Test
 public class UnionTypeValidatorTest {
     private static let SCHEMA_LOC = SchemaLocation.of("urn:test:schema", "/type")
-    private static let EVAL_PATH = JsonNodePath.fromString("/type", PathType.JSON_POINTER)
+    private static let EVAL_PATH = JsonNodePath.fromString("/type", PathType.JsonPointer)
 
     private func buildValidationContext(): ValidationContext {
         let factory = JsonSchemaFactory.getInstance(VersionFlag.V202012)
@@ -30,7 +30,7 @@ public class UnionTypeValidatorTest {
   "string",
   { "type": "integer" }
 ]"##)
-        let validator = UnionTypeValidator.newInstance(SCHEMA_LOC, EVAL_PATH, schemaNode, Option<JsonSchema>.None, vc)
+        let validator = UnionTypeValidator.NEW_INSTANCE(SCHEMA_LOC, EVAL_PATH, schemaNode, Option<JsonSchema>.None, vc)
 
         validator.preloadJsonSchema()
         @Assert("type", validator.getKeyword())

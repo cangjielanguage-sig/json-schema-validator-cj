@@ -12,9 +12,9 @@ import std.unittest.assertCaughtUnexpectedE
 import std.unittest.fail
 import std.unittest.testmacro.Assert
 import std.unittest.testmacro.AssertThrows
-import std.unittest.testmacro.Test
-import std.unittest.testmacro.Assert
+import std.unittest.testmacro.TestCase
 import std.unittest.testmacro.Fail
+import std.unittest.testmacro.Test
 import stdx.encoding.json.JsonValue
 import stdx.encoding.json.JsonInt
 import stdx.encoding.json.JsonFloat
@@ -30,8 +30,8 @@ public class MinimumValidatorTest {
 
     // Test data constants
     private static let TEST_SCHEMA_LOCATION = SchemaLocation.of("test.json", "#/minimum")
-    private static let TEST_EVALUATION_PATH = JsonNodePath.root(PathType.JSON_POINTER)
-    private static let TEST_INSTANCE_LOCATION = JsonNodePath.root(PathType.JSON_POINTER)
+    private static let TEST_EVALUATION_PATH = JsonNodePath.root(PathType.JsonPointer)
+    private static let TEST_INSTANCE_LOCATION = JsonNodePath.root(PathType.JsonPointer)
 
     @TestCase
     public func testValidIntegerValues(): Unit {
@@ -248,7 +248,7 @@ public class MinimumValidatorTest {
         let config = SchemaValidatorsConfig.builder().build()
         let validationContext = ValidationContext(metaSchema, jsonSchemaFactory, config)
 
-        let validator = MinimumValidator.newInstance(
+        let validator = MinimumValidator.NEW_INSTANCE(
             TEST_SCHEMA_LOCATION,
             TEST_EVALUATION_PATH,
             schemaNode,
@@ -456,7 +456,7 @@ public class MinimumValidatorTest {
         let parentSchema = JsonSchema(
             validationContext,
             SchemaLocation.of("parent.json", "#"),
-            JsonNodePath.root(PathType.JSON_POINTER),
+            JsonNodePath.root(PathType.JsonPointer),
             parentSchemaNode,
             Option.None,
             false

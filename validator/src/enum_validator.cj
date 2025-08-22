@@ -5,7 +5,7 @@ import std.collection.{ArrayList, Set, HashSet, HashMap, forEach}
 import std.math.numeric.Decimal
 
 public class EnumValidator <: BaseJsonValidator {
-    public static let newInstance: ValidatorFactory = {
+    public static let NEW_INSTANCE: ValidatorFactory = {
         schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => EnumValidator(
             ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.ENUM),
             schemaLocation,
@@ -15,9 +15,9 @@ public class EnumValidator <: BaseJsonValidator {
             validationContext
         )
     }
-    public static let validatorKeyword: ValidatorKeyword = ValidatorKeyword(
+    public static let VALIDATOR_KEYWORD: ValidatorKeyword = ValidatorKeyword(
         ValidatorTypeCodeValues.ENUM,
-        newInstance
+        NEW_INSTANCE
     )
 
     private static let NULLABLE_NODE_INSTANCE = BaseJsonNode.create(JsonNull())
@@ -26,6 +26,9 @@ public class EnumValidator <: BaseJsonValidator {
     private let nodes = HashSet<BaseJsonNode>()
 
     // cjlint-ignore -start !G.FUN.02
+    /**
+     * @throws IllegalArgumentException when enum contains unsupported JSON kinds for JsonValueWrapperNode
+     */
     public init(
         errorMessageType: ErrorMessageType,
         schemaLocation: SchemaLocation,
@@ -34,7 +37,7 @@ public class EnumValidator <: BaseJsonValidator {
         parentSchema: ?JsonSchema,
         validationContext: ValidationContext
     ) {
-        super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, validatorKeyword,
+        super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, VALIDATOR_KEYWORD,
             validationContext)
         if (schemaNode.kind() == JsonKind.JsArray) {
             let schemaNodeArray = schemaNode.asArray()
@@ -67,13 +70,7 @@ public class EnumValidator <: BaseJsonValidator {
             errorMessageArgument = "[none]"
         }
     }
-    // cjlint-ignore -end !G.FUN.02
 
-    private static func asText(jsonNode: JsonValue): String {
-        return jsonNode.toJsonString()
-    }
-
-    // cjlint-ignore -start !G.FUN.02
     public func validate(
         executionContext: ExecutionContext,
         node: JsonValue,
@@ -103,7 +100,9 @@ public class EnumValidator <: BaseJsonValidator {
             if (TypeFactory.getValueNodeType(jsonValueWrapperNode.jsonValue, this.validationContext.getConfig()) == JsonType
                 .STRING) {
                 let nodesIter = nodes.iterator()
+                // cjlint-ignore -start !G.VAR.02
                 let textValue = jsonValueWrapperNode.asText()
+                // cjlint-ignore -end !G.VAR.02
                 while (let Some(_node) <- nodesIter.next()) {
                     if (_node.equalsTypeLoose(textValue)) {
                         return true
@@ -122,8 +121,8 @@ interface BaseJsonNode <: Hashable & Equatable<BaseJsonNode> {
 
     static func create(jsonValue: JsonValue): BaseJsonNode {
         return match (jsonValue.kind()) {
-            case JsonKind.JsInt => DecimalValueNode(jsonValue.asInt())
-            case JsonKind.JsFloat => DecimalValueNode(jsonValue.asFloat())
+            case JsonKind.JsInt => DecimalValueNode.fromInt(jsonValue.asInt())
+            case JsonKind.JsFloat => DecimalValueNode.fromFloat(jsonValue.asFloat())
             case JsonKind.JsArray => ArrayNode(jsonValue.asArray())
             case JsonKind.JsObject => ObjectNode(jsonValue.asObject())
             case _ => JsonValueWrapperNode(jsonValue)
@@ -134,6 +133,9 @@ interface BaseJsonNode <: Hashable & Equatable<BaseJsonNode> {
 class JsonValueWrapperNode <: BaseJsonNode {
     let jsonValue: JsonValue
 
+    /**
+     * @throws IllegalArgumentException when created with unsupported JsonValue kinds
+     */
     public init(jsonValue: JsonValue) {
         if (jsonValue.kind() == JsonKind.JsFloat || jsonValue.kind() == JsonKind.JsArray || jsonValue.kind() == JsonKind
             .JsObject) {
@@ -166,12 +168,16 @@ class JsonValueWrapperNode <: BaseJsonNode {
 class DecimalValueNode <: BaseJsonNode {
     private let strippedZeroesDecimalValue: Decimal
 
-    public init(jsonFloat: JsonFloat) {
-        strippedZeroesDecimalValue = getDecimalWithStrippedZeroes(jsonFloat)
+    public init(decimal: Decimal) {
+        strippedZeroesDecimalValue = decimal
     }
 
-    public init(jsonInt: JsonInt) {
-        strippedZeroesDecimalValue = Decimal(jsonInt.getValue())
+    public static func fromFloat(jsonFloat: JsonFloat): DecimalValueNode {
+        return DecimalValueNode(getDecimalWithStrippedZeroes(jsonFloat))
+    }
+
+    public static func fromInt(jsonInt: JsonInt): DecimalValueNode {
+        return DecimalValueNode(Decimal(jsonInt.getValue()))
     }
 
     public func asText(): String {
@@ -227,6 +233,7 @@ class ArrayNode <: BaseJsonNode {
         return hasher.finish()
     }
 
+    // cjlint-ignore -start !G.OPR.01
     public operator func ==(rhs: BaseJsonNode): Bool {
         if (let Some(other) <- (rhs as ArrayNode)) {
             if (items.size != other.items.size) {
@@ -241,6 +248,7 @@ class ArrayNode <: BaseJsonNode {
         }
         return false
     }
+    // cjlint-ignore -end !G.OPR.01
 
     public func equalsTypeLoose(otherNodeAsText: String): Bool {
         return asText() == otherNodeAsText
@@ -263,7 +271,9 @@ class ObjectNode <: BaseJsonNode {
     public func asText(): String {
         if (toStringValueCache.isEmpty()) {
             let sb = StringBuilder("{")
+            // cjlint-ignore -start !G.VAR.02
             var nonFirstItem = false
+            // cjlint-ignore -end !G.VAR.02
             let itemsIter = items.iterator()
             while (let Some(entry) <- itemsIter.next()) {
                 if (nonFirstItem) {
@@ -290,6 +300,7 @@ class ObjectNode <: BaseJsonNode {
         return hasher.finish()
     }
 
+    // cjlint-ignore -start !G.OPR.01
     public operator func ==(rhs: BaseJsonNode): Bool {
         if (let Some(other) <- (rhs as ObjectNode)) {
             if (items.size != other.items.size) {
@@ -309,6 +320,7 @@ class ObjectNode <: BaseJsonNode {
         }
         return false
     }
+    // cjlint-ignore -end !G.OPR.01
 
     public func equalsTypeLoose(otherNodeAsText: String): Bool {
         return asText() == otherNodeAsText

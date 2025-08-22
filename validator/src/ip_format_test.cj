@@ -1,7 +1,15 @@
 package jsonschemavalidator
 
-import std.unittest.testmacro.Test
+import std.unittest.Configuration
+import std.unittest.TestClass
+import std.unittest.TestPackage
+import std.unittest.TestSuite
+import std.unittest.UnitTestCase
+import std.unittest.assertEqual
+import std.unittest.fail
 import std.unittest.testmacro.Assert
+import std.unittest.testmacro.Fail
+import std.unittest.testmacro.Test
 import std.unittest.testmacro.TestCase
 import std.collection.forEach
 
@@ -22,6 +30,7 @@ public class IPFormatTest {
         return Option<PatternFormat>.None
     }
 
+    // cjlint-ignore -start !G.OTH.03
     /**
      * Test valid IPv4 address formats
      */
@@ -98,121 +107,103 @@ public class IPFormatTest {
      * Test invalid IPv4 address formats
      */
     @TestCase
-    public func testInvalidIpv4Addresses(): Unit {
+    public func testInvalidIpv4ValuesOutOfRange(): Unit {
         let ipv4Format = findIpv4Format()
         if (let Some(format) <- ipv4Format) {
             let executionContext = ExecutionContext()
+            for (s in ["256.1.2.3", "1.256.2.3", "1.2.256.3", "1.2.3.256", "300.1.2.3", "999.1.2.3", "1000.1.2.3"]) {
+                @Assert(format.matches(executionContext, s), false)
+            }
+        }
+    }
 
-            // Invalid octet values (greater than 255)
-            @Assert(format.matches(executionContext, "256.1.2.3"), false)
-            @Assert(format.matches(executionContext, "1.256.2.3"), false)
-            @Assert(format.matches(executionContext, "1.2.256.3"), false)
-            @Assert(format.matches(executionContext, "1.2.3.256"), false)
-            @Assert(format.matches(executionContext, "300.1.2.3"), false)
-            @Assert(format.matches(executionContext, "999.1.2.3"), false)
-            @Assert(format.matches(executionContext, "1000.1.2.3"), false)
+    @TestCase
+    public func testInvalidIpv4LeadingZeros(): Unit {
+        let ipv4Format = findIpv4Format()
+        if (let Some(format) <- ipv4Format) {
+            let executionContext = ExecutionContext()
+            for (s in ["01.1.2.3", "1.02.2.3", "1.2.03.3", "1.2.3.04", "001.1.2.3", "1.002.2.3", "1.2.003.3",
+                    "1.2.3.004"]) {
+                @Assert(format.matches(executionContext, s), false)
+            }
+        }
+    }
 
-            // Leading zeros (not allowed in IPv4)
-            @Assert(format.matches(executionContext, "01.1.2.3"), false)
-            @Assert(format.matches(executionContext, "1.02.2.3"), false)
-            @Assert(format.matches(executionContext, "1.2.03.3"), false)
-            @Assert(format.matches(executionContext, "1.2.3.04"), false)
-            @Assert(format.matches(executionContext, "001.1.2.3"), false)
-            @Assert(format.matches(executionContext, "1.002.2.3"), false)
-            @Assert(format.matches(executionContext, "1.2.003.3"), false)
-            @Assert(format.matches(executionContext, "1.2.3.004"), false)
+    @TestCase
+    public func testInvalidIpv4DotsAndEmptyOctets(): Unit {
+        let ipv4Format = findIpv4Format()
+        if (let Some(format) <- ipv4Format) {
+            let executionContext = ExecutionContext()
+            for (s in ["19216811", "192.16811", "192168.1.1", "192.1681.1"]) {
+                @Assert(format.matches(executionContext, s), false)
+            }
+            for (s in ["192.168.1.1.1", "192.168.1.1.1.1", "192..168.1.1", "192.168..1.1", "192.168.1..1"]) {
+                @Assert(format.matches(executionContext, s), false)
+            }
+            for (s in [".1.2.3", "1..2.3", "1.2..3", "1.2.3.", "1.2.3.."]) {
+                @Assert(format.matches(executionContext, s), false)
+            }
+        }
+    }
 
-            // Missing dots
-            @Assert(format.matches(executionContext, "19216811"), false)
-            @Assert(format.matches(executionContext, "192.16811"), false)
-            @Assert(format.matches(executionContext, "192168.1.1"), false)
-            @Assert(format.matches(executionContext, "192.1681.1"), false)
+    @TestCase
+    public func testInvalidIpv4NonNumericAndMixedAlpha(): Unit {
+        let ipv4Format = findIpv4Format()
+        if (let Some(format) <- ipv4Format) {
+            let executionContext = ExecutionContext()
+            for (s in ["192.168.1.a", "192.168.a.1", "192.a.1.1", "a.168.1.1", "192.168.1.@", "192.168.1.#",
+                    "192.168.1.$", "192.168.1.%"]) {
+                @Assert(format.matches(executionContext, s), false)
+            }
+            for (s in ["192.168.1.1a", "192.168.1a.1", "192.168a.1.1", "192a.168.1.1"]) {
+                @Assert(format.matches(executionContext, s), false)
+            }
+        }
+    }
 
-            // Too many dots
-            @Assert(format.matches(executionContext, "192.168.1.1.1"), false)
-            @Assert(format.matches(executionContext, "192.168.1.1.1.1"), false)
-            @Assert(format.matches(executionContext, "192..168.1.1"), false)
-            @Assert(format.matches(executionContext, "192.168..1.1"), false)
-            @Assert(format.matches(executionContext, "192.168.1..1"), false)
-
-            // Consecutive dots
-            @Assert(format.matches(executionContext, "192..168.1.1"), false)
-            @Assert(format.matches(executionContext, "192.168..1.1"), false)
-            @Assert(format.matches(executionContext, "192.168.1..1"), false)
-            @Assert(format.matches(executionContext, "192.168.1.1."), false)
-            @Assert(format.matches(executionContext, ".192.168.1.1"), false)
-
-            // Empty octets
-            @Assert(format.matches(executionContext, ".1.2.3"), false)
-            @Assert(format.matches(executionContext, "1..2.3"), false)
-            @Assert(format.matches(executionContext, "1.2..3"), false)
-            @Assert(format.matches(executionContext, "1.2.3."), false)
-            @Assert(format.matches(executionContext, "1.2.3.."), false)
-
-            // Non-numeric characters
-            @Assert(format.matches(executionContext, "192.168.1.a"), false)
-            @Assert(format.matches(executionContext, "192.168.a.1"), false)
-            @Assert(format.matches(executionContext, "192.a.1.1"), false)
-            @Assert(format.matches(executionContext, "a.168.1.1"), false)
-            @Assert(format.matches(executionContext, "192.168.1.@"), false)
-            @Assert(format.matches(executionContext, "192.168.1.#"), false)
-            @Assert(format.matches(executionContext, "192.168.1.$"), false)
-            @Assert(format.matches(executionContext, "192.168.1.%"), false)
-
-            // Mixed alphanumeric
-            @Assert(format.matches(executionContext, "192.168.1.1a"), false)
-            @Assert(format.matches(executionContext, "192.168.1a.1"), false)
-            @Assert(format.matches(executionContext, "192.168a.1.1"), false)
-            @Assert(format.matches(executionContext, "192a.168.1.1"), false)
-
-            // Spaces
-            @Assert(format.matches(executionContext, "192.168.1.1 "), false)
-            @Assert(format.matches(executionContext, " 192.168.1.1"), false)
-            @Assert(format.matches(executionContext, "192. 168.1.1"), false)
-            @Assert(format.matches(executionContext, "192 .168.1.1"), false)
-            @Assert(format.matches(executionContext, "192. 168.1.1"), false)
-            @Assert(format.matches(executionContext, "192.168 .1.1"), false)
-            @Assert(format.matches(executionContext, "192.168. 1.1"), false)
-            @Assert(format.matches(executionContext, "192.168.1 .1"), false)
-            @Assert(format.matches(executionContext, "192.168.1. 1"), false)
-            @Assert(format.matches(executionContext, "192.168.1.1 "), false)
-
-            // Empty string
-            @Assert(format.matches(executionContext, ""), false)
-
-            // Null value
+    @TestCase
+    public func testInvalidIpv4SpacesAndOthers(): Unit {
+        let ipv4Format = findIpv4Format()
+        if (let Some(format) <- ipv4Format) {
+            let executionContext = ExecutionContext()
+            for (s in [
+                    "192.168.1.1 ",
+                    " 192.168.1.1",
+                    "192. 168.1.1",
+                    "192 .168.1.1",
+                    "192. 168.1.1",
+                    "192.168 .1.1",
+                    "192.168. 1.1",
+                    "192.168.1 .1",
+                    "192.168.1. 1"
+                ]) {
+                @Assert(format.matches(executionContext, s), false)
+            }
+            for (s in [
+                    "",
+                    "192.168.1.1/24",
+                    "192.168.1",
+                    "192.168",
+                    "192",
+                    "192.168.1.1.1",
+                    "192.168.1.1.1.1",
+                    "not-an-ip",
+                    "192168001",
+                    "192-168-1-1",
+                    "192:168:1:1",
+                    "192/168/1/1",
+                    "2001:db8::1",
+                    "::1",
+                    "2001:db8:0:0:0:0:0:1",
+                    "2001:db8::1:2:3:4",
+                    "localhost",
+                    "example.com",
+                    "192.168.1.1.com",
+                    "www.example.com"
+                ]) {
+                @Assert(format.matches(executionContext, s), false)
+            }
             @Assert(format.matches(executionContext, Option<String>.None), false)
-
-            // With netmask
-            @Assert(format.matches(executionContext, "192.168.1.1/24"), false)
-
-            // Too short
-            @Assert(format.matches(executionContext, "192.168.1"), false)
-            @Assert(format.matches(executionContext, "192.168"), false)
-            @Assert(format.matches(executionContext, "192"), false)
-
-            // Too long
-            @Assert(format.matches(executionContext, "192.168.1.1.1"), false)
-            @Assert(format.matches(executionContext, "192.168.1.1.1.1"), false)
-
-            // Wrong format entirely
-            @Assert(format.matches(executionContext, "not-an-ip"), false)
-            @Assert(format.matches(executionContext, "192168001"), false)
-            @Assert(format.matches(executionContext, "192-168-1-1"), false)
-            @Assert(format.matches(executionContext, "192:168:1:1"), false)
-            @Assert(format.matches(executionContext, "192/168/1/1"), false)
-
-            // IPv6 addresses (should not match IPv4 pattern)
-            @Assert(format.matches(executionContext, "2001:db8::1"), false)
-            @Assert(format.matches(executionContext, "::1"), false)
-            @Assert(format.matches(executionContext, "2001:db8:0:0:0:0:0:1"), false)
-            @Assert(format.matches(executionContext, "2001:db8::1:2:3:4"), false)
-
-            // Hostnames (should not match IPv4 pattern)
-            @Assert(format.matches(executionContext, "localhost"), false)
-            @Assert(format.matches(executionContext, "example.com"), false)
-            @Assert(format.matches(executionContext, "192.168.1.1.com"), false)
-            @Assert(format.matches(executionContext, "www.example.com"), false)
         }
     }
 
@@ -365,4 +356,5 @@ public class IPFormatTest {
             @Assert(format.matches(executionContext, "0001.0001.0001.0001"), false)
         }
     }
+    // cjlint-ignore -end !G.OTH.03
 }

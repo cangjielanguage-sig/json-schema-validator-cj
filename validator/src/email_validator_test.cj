@@ -1,15 +1,26 @@
 package jsonschemavalidator
 
-import std.regex.Regex
-import std.regex.MatchData
-import std.unittest.*
-import std.unittest.testmacro.*
+import std.unittest.AssertException
+import std.unittest.AssertIntermediateException
+import std.unittest.Configuration
+import std.unittest.TestClass
+import std.unittest.TestPackage
+import std.unittest.TestSuite
+import std.unittest.UnitTestCase
+import std.unittest.assertEqual
+import std.unittest.assertCaughtUnexpectedE
+import std.unittest.fail
+import std.unittest.testmacro.Assert
+import std.unittest.testmacro.AssertThrows
+import std.unittest.testmacro.Fail
+import std.unittest.testmacro.Test
+import std.unittest.testmacro.TestCase
 
 @Test
 public class EmailValidatorTest {
     // cjlint-ignore -start !G.OTH.03
     @TestCase
-    public static func testEmailLocalhost(): Unit {
+    public static func testLocalDomainsAllowedVsDisallowed(): Unit {
         let noLocalEmailValidator = EmailValidator.getInstance(false)
         let allowLocalEmailValidator = EmailValidator.getInstance(true)
 
@@ -32,7 +43,7 @@ public class EmailValidatorTest {
 
     // cjlint-ignore -start !G.FUN.01
     @TestCase
-    public static func testEmailUsername(): Unit {
+    public static func testLocalPartAtextAndQuotedVariants(): Unit {
         testEmails(
             [
                 ("joe1blow@apache.org", true),
@@ -80,6 +91,7 @@ public class EmailValidatorTest {
                 ("\"joe&\"@apache.org", true),
                 ("\"joe=\"@apache.org", true),
                 ("\"..\"@apache.org", true),
+                ("\"joe@example.com", false),
                 ("\"john\\\"doe\"@apache.org", true),
                 ("Abc\\@def@example.com", true),
                 ("space\\ monkey@example.com", true),
@@ -95,14 +107,20 @@ public class EmailValidatorTest {
                 ("joe,@apache.org", false),
                 ("joe;@apache.org", false),
                 ("john56789.john56789.john56789.john56789.john56789.john56789.john5@example.com", false),
-                ("Abc@def@example.com", false)
+                ("Abc@def@example.com", false),
+                // Unquoted local with trailing backslash before '@' → invalid (incomplete escape)
+                ("abc\\@example.com", false),
+                // Quoted local ending with an escape before closing quote → invalid
+                ("\"abc\\\"@example.com", false),
+                // Quoted local containing unescaped quote inside → invalid
+                ("\"abc\"def\"@example.com", false)
             ]
         )
     }
     // cjlint-ignore -end !G.FUN.01
 
     @TestCase
-    public static func testEmailWithBogusCharacter(): Unit {
+    public static func testDomainWithBogusCharacters(): Unit {
         testEmails(
             [
                 ("andy.noble@\u{008f}data-workshop.com", false),
@@ -117,7 +135,7 @@ public class EmailValidatorTest {
     }
 
     @TestCase
-    public static func testEmailWithCommas(): Unit {
+    public static func testDomainWithCommasIsInvalid(): Unit {
         testEmails(
             [
                 ("joeblow@apa,che.org", false),
@@ -128,7 +146,7 @@ public class EmailValidatorTest {
     }
 
     @TestCase
-    public static func testEmailWithDash(): Unit {
+    public static func testDomainHyphenPlacement(): Unit {
         testEmails(
             [
                 ("andy.noble@data-workshop.com", true),
@@ -140,7 +158,7 @@ public class EmailValidatorTest {
     }
 
     @TestCase
-    public static func testValidator365(): Unit {
+    public static func testEmailLengthLimits(): Unit {
         testEmails(
             [("Loremipsumdolorsitametconsecteturadipiscingelit.Nullavitaeligulamattisrhoncusnuncegestasmattisleo." +
                     "Donecnonsapieninmagnatristiquedictumaacturpis.Fusceorciduifacilisisutsapieneuconsequatpharetralectus." +
@@ -168,17 +186,7 @@ public class EmailValidatorTest {
     }
 
     @TestCase
-    public static func testValidator374(): Unit {
-        testEmails([("abc@school.school", true)])
-    }
-
-    @TestCase
-    public static func testValidator359(): Unit {
-        testEmails([("test@.com", false)], emailValidator: EmailValidator.getInstance(false, true))
-    }
-
-    @TestCase
-    public static func testValidator315(): Unit {
+    public static func testDomainSymbolsAmpersandAndValidFallback(): Unit {
         testEmails(
             [
                 ("me@at&t.net", false),
@@ -188,7 +196,7 @@ public class EmailValidatorTest {
     }
 
     @TestCase
-    public static func testValidator293(): Unit {
+    public static func testDomainUnderscoreInvalidAndLocalPartUnderscoreValid(): Unit {
         testEmails(
             [
                 ("abc@abc_def.com", false),
@@ -201,7 +209,7 @@ public class EmailValidatorTest {
     }
 
     @TestCase
-    public static func testValidator278(): Unit {
+    public static func testDomainLeadingOrTrailingHyphenInLabel(): Unit {
         testEmails(
             [
                 ("someone@-test.com", false),
@@ -211,7 +219,7 @@ public class EmailValidatorTest {
     }
 
     @TestCase
-    public static func testValidator235(): Unit {
+    public static func testInternationalizedDomains(): Unit {
         testEmails(
             [
                 ("someone@xn--d1abbgf6aiiy.xn--p1ai", true),
@@ -224,7 +232,24 @@ public class EmailValidatorTest {
     }
 
     @TestCase
-    public static func testEmailWithSpaces(): Unit {
+    public static func testCommonTldsAndFormats(): Unit {
+        testEmails([("abc@school.school", true)])
+        testEmails(
+            [
+                ("jsmith@apache.org", true),
+                ("jsmith@apache.com", true),
+                ("jsmith@apache.net", true),
+                ("jsmith@apache.info", true),
+                ("someone@yahoo.museum", true),
+                ("jsmith@apache.", false),
+                ("jsmith@apache.c", false),
+                ("someone@yahoo.mu-seum", false)
+            ]
+        )
+    }
+
+    @TestCase
+    public static func testWhitespaceAndQuotedLocalPart(): Unit {
         testEmails(
             [
                 ("joeblow @apache.org", false),
@@ -241,7 +266,7 @@ public class EmailValidatorTest {
     }
 
     @TestCase
-    public static func testEmailWithSlashes(): Unit {
+    public static func testLocalPartWithSlashesAndExclamations(): Unit {
         testEmails(
             [
                 ("joe@ap/ache.org", false),
@@ -252,7 +277,7 @@ public class EmailValidatorTest {
     }
 
     @TestCase
-    public static func testEmailWithNumericAddress(): Unit {
+    public static func testDomainLiteralIpv4(): Unit {
         testEmails(
             [
                 ("someone@[216.109.118.76]", true),
@@ -262,33 +287,18 @@ public class EmailValidatorTest {
     }
 
     @TestCase
-    public static func testEmailWithDotEnd(): Unit {
+    public static func testEmailEndingWithDot(): Unit {
         testEmails([("andy.noble@data-workshop.com.", false)])
     }
 
     @TestCase
-    public static func testEmailExtension(): Unit {
-        testEmails(
-            [
-                ("jsmith@apache.org", true),
-                ("jsmith@apache.com", true),
-                ("jsmith@apache.net", true),
-                ("jsmith@apache.info", true),
-                ("someone@yahoo.museum", true),
-                ("jsmith@apache.", false),
-                ("jsmith@apache.c", false),
-                ("someone@yahoo.mu-seum", false)
-            ]
-        )
-    }
-
-    @TestCase
-    public static func testEmailAtTLD(): Unit {
+    public static func testBareTldAllowedWhenEnabled(): Unit {
         testEmails([("test@com", true)], emailValidator: EmailValidator.getInstance(false, true))
+        testEmails([("test@.com", false)], emailValidator: EmailValidator.getInstance(false, true))
     }
 
     @TestCase
-    public static func testEmailWithControlChars(): Unit {
+    public static func testControlCharactersInAddress(): Unit {
         for (c in 0..32) {
             let sb = StringBuilder("foo")
             sb.append(Rune(c))
@@ -303,10 +313,61 @@ public class EmailValidatorTest {
         testEmails([(sb.toString(), false)])
     }
 
+    @TestCase
+    public static func testAllowLocalAndTldTogether(): Unit {
+        let validator = EmailValidator.getInstance(true, true)
+        testEmails([("test@com", true)], emailValidator: validator)
+        testEmails([("joe@localhost", true)], emailValidator: validator)
+    }
+
+    @TestCase
+    public static func testDefaultGetInstanceCoversNoArgOverload(): Unit {
+        let validator = EmailValidator.getInstance()
+        @Assert(true, validator.isValid("user@example.org"))
+        @Assert(false, validator.isValid("plainaddress"))
+    }
+
+    @TestCase
+    public static func testEmptyLocalPartIsInvalid(): Unit {
+        // Ensures empty local-part like "@example.com" is rejected at structure level
+        let validator = EmailValidator.getInstance()
+        @Assert(false, validator.isValid("@example.com"))
+    }
+
+    @TestCase
+    public static func testIsValidReturnsFalseOnNone(): Unit {
+        let validator = EmailValidator.getInstance(false)
+        @Assert(false, validator.isValid(Option<String>.None))
+    }
+
+    @TestCase
+    public static func testSingleArgConstructorDefaultAllowTldFalse(): Unit {
+        // Single-arg constructor sets allowTld=false; with allowLocal=false, bare TLD must be rejected
+        let validator = EmailValidator(false)
+        @Assert(false, validator.isValid("user@com"))
+        @Assert(true, validator.isValid("user@example.com"))
+    }
+
+    @TestCase
+    public static func testConstructorWithDomainValidatorMismatchThrows(): Unit {
+        let domainValidator = DomainValidator.getInstance(true)
+        @AssertThrows[IllegalArgumentException]({
+            EmailValidator(false, false, domainValidator)
+        })
+    }
+
+    @TestCase
+    public static func testConstructorWithDomainValidatorSuccess(): Unit {
+        let domainValidator = DomainValidator.getInstance(true)
+        let validator = EmailValidator(true, true, domainValidator)
+        @Assert(true, validator.isValid("user@localhost"))
+        @Assert(true, validator.isValid("user@com"))
+    }
+
     private static func testEmails(testData: Array<(String, Bool)>,
-        emailValidator!: EmailValidator = EmailValidator.getInstance(false)) {
+        emailValidator!: EmailValidator = EmailValidator.getInstance()) {
         for ((email, shouldBeValid) in testData) {
-            @Assert(shouldBeValid, emailValidator.isValid(Option<String>.Some(email)) )
+            @Assert(shouldBeValid, emailValidator.isValid(email))
         }
     }
     // cjlint-ignore -end !G.OTH.03

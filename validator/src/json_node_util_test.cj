@@ -269,7 +269,7 @@ public class JsonNodeUtilTest {
         let parent1 = JsonSchema(
             vc1,
             SchemaLocation.of("parent1"),
-            JsonNodePath.root(PathType.JSON_POINTER),
+            JsonNodePath.root(PathType.JsonPointer),
             parentSchemaNode1,
             Option.None,
             false
@@ -285,7 +285,7 @@ public class JsonNodeUtilTest {
         let grand = JsonSchema(
             vc2,
             SchemaLocation.of("grand"),
-            JsonNodePath.root(PathType.JSON_POINTER),
+            JsonNodePath.root(PathType.JsonPointer),
             grandNode,
             Option.None,
             false
@@ -294,7 +294,7 @@ public class JsonNodeUtilTest {
         let parent2 = JsonSchema(
             vc2,
             SchemaLocation.of("parent2"),
-            JsonNodePath.root(PathType.JSON_POINTER),
+            JsonNodePath.root(PathType.JsonPointer),
             parentNode,
             Option<JsonSchema>.Some(grand),
             false
@@ -319,7 +319,7 @@ public class JsonNodeUtilTest {
         let parent = JsonSchema(
             vc,
             SchemaLocation.of("parent"),
-            JsonNodePath.fromString("/$ref", PathType.JSON_POINTER),
+            JsonNodePath.fromString("/$ref", PathType.JsonPointer),
             schemaObj,
             Option.None,
             false
@@ -377,13 +377,13 @@ public class JsonNodeUtilTest {
         root.put("0", JsonString("zero"))
 
         // success path
-        let path = JsonNodePath.fromString("/a/b/1/c", PathType.JSON_POINTER)
+        let path = JsonNodePath.fromString("/a/b/1/c", PathType.JsonPointer)
         let got = JsonNodeUtil.get(root, path)
         @Assert(true, got.isSome())
         @Assert(20, got.getOrThrow().asInt().getValue())
 
         // missing path
-        let missing = JsonNodeUtil.get(root, JsonNodePath.fromString("/a/b/5", PathType.JSON_POINTER))
+        let missing = JsonNodeUtil.get(root, JsonNodePath.fromString("/a/b/5", PathType.JsonPointer))
         @Assert(true, missing.isNone())
 
         // propertyOrIndex on array

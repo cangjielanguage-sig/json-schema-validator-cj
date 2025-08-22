@@ -1,9 +1,18 @@
 package jsonschemavalidator
 
-import std.unittest.testmacro.Test
-import std.unittest.testmacro.TestCase
+import std.unittest.Configuration
+import std.unittest.KeySkip
+import std.unittest.TestClass
+import std.unittest.TestPackage
+import std.unittest.TestSuite
+import std.unittest.UnitTestCase
+import std.unittest.assertEqual
+import std.unittest.fail
 import std.unittest.testmacro.Assert
 import std.unittest.testmacro.Fail
+import std.unittest.testmacro.Skip
+import std.unittest.testmacro.Test
+import std.unittest.testmacro.TestCase
 
 @Test
 public class IDNTest {
@@ -11,6 +20,7 @@ public class IDNTest {
     /**
      * Test valid ASCII domain names
      */
+    // cjlint-ignore -start !G.OTH.03
     @TestCase
     public static func testValidASCIIDomains(): Unit {
         // Simple ASCII domains
@@ -134,7 +144,7 @@ public class IDNTest {
             IDN.toASCII(longLabel + ".com")
             @Fail("Should throw exception for label too long")
         } catch (e: Exception) {
-            // Expected
+            ()
         }
 
         // Domains with only hyphens
@@ -150,156 +160,28 @@ public class IDNTest {
     @TestCase
     @Skip[true]
     public static func testInvalidInputs(): Unit {
-        // Domains with leading hyphens
-        try {
-            IDN.toASCII("-example.com")
-            @Fail("Should throw exception for leading hyphen")
-        } catch (e: Exception) {
-            // Expected
+        let leadingHyphen = ["-example.com"]
+        let trailingHyphen = ["example-.com"]
+        let nonLDH = ["example@.com", "example#.com", "example$.com", "example%.com", "example&.com", "example'.com",
+            "example*.com", "example+.com", "example/.com", "example=.com", "example?.com", "example^.com",
+            "example`.com", "example{.com", "example|.com", "example}.com", "example~.com"]
+        let acePrefixed = ["xn--example.com", "XN--example.com"]
+
+        func assertInvalid(domains: Array<String>): Unit {
+            for (d in domains) {
+                try {
+                    IDN.toASCII(d);
+                    @Fail("Expected exception for ${d}")
+                } catch (e: Exception) {
+                    ()
+                }
+            }
         }
 
-        // Domains with trailing hyphens
-        try {
-            IDN.toASCII("example-.com")
-            @Fail("Should throw exception for trailing hyphen")
-        } catch (e: Exception) {
-            // Expected
-        }
-
-        // Domains with non-LDH ASCII characters
-        try {
-            IDN.toASCII("example@.com")
-            @Fail("Should throw exception for non-LDH character @")
-        } catch (e: Exception) {
-            // Expected
-        }
-
-        try {
-            IDN.toASCII("example#.com")
-            @Fail("Should throw exception for non-LDH character #")
-        } catch (e: Exception) {
-            // Expected
-        }
-
-        try {
-            IDN.toASCII("example$.com")
-            @Fail("Should throw exception for non-LDH character $")
-        } catch (e: Exception) {
-            // Expected
-        }
-
-        try {
-            IDN.toASCII("example%.com")
-            @Fail("Should throw exception for non-LDH character %")
-        } catch (e: Exception) {
-            // Expected
-        }
-
-        try {
-            IDN.toASCII("example&.com")
-            @Fail("Should throw exception for non-LDH character &")
-        } catch (e: Exception) {
-            // Expected
-        }
-
-        try {
-            IDN.toASCII("example'.com")
-            @Fail("Should throw exception for non-LDH character '")
-        } catch (e: Exception) {
-            // Expected
-        }
-
-        try {
-            IDN.toASCII("example*.com")
-            @Fail("Should throw exception for non-LDH character *")
-        } catch (e: Exception) {
-            // Expected
-        }
-
-        try {
-            IDN.toASCII("example+.com")
-            @Fail("Should throw exception for non-LDH character +")
-        } catch (e: Exception) {
-            // Expected
-        }
-
-        try {
-            IDN.toASCII("example/.com")
-            @Fail("Should throw exception for non-LDH character /")
-        } catch (e: Exception) {
-            // Expected
-        }
-
-        try {
-            IDN.toASCII("example=.com")
-            @Fail("Should throw exception for non-LDH character =")
-        } catch (e: Exception) {
-            // Expected
-        }
-
-        try {
-            IDN.toASCII("example?.com")
-            @Fail("Should throw exception for non-LDH character ?")
-        } catch (e: Exception) {
-            // Expected
-        }
-
-        try {
-            IDN.toASCII("example^.com")
-            @Fail("Should throw exception for non-LDH character ^")
-        } catch (e: Exception) {
-            // Expected
-        }
-
-        try {
-            IDN.toASCII("example`.com")
-            @Fail("Should throw exception for non-LDH character `")
-        } catch (e: Exception) {
-            // Expected
-        }
-
-        try {
-            IDN.toASCII("example{.com")
-            @Fail("Should throw exception for non-LDH character {")
-        } catch (e: Exception) {
-            // Expected
-        }
-
-        try {
-            IDN.toASCII("example|.com")
-            @Fail("Should throw exception for non-LDH character |")
-        } catch (e: Exception) {
-            // Expected
-        }
-
-        try {
-            IDN.toASCII("example}.com")
-            @Fail("Should throw exception for non-LDH character }")
-        } catch (e: Exception) {
-            // Expected
-        }
-
-        try {
-            IDN.toASCII("example~.com")
-            @Fail("Should throw exception for non-LDH character ~")
-        } catch (e: Exception) {
-            // Expected
-        }
-
-        // Domains that already start with ACE prefix
-        try {
-            IDN.toASCII("xn--example.com")
-            @Fail("Should throw exception for domain starting with ACE prefix")
-        } catch (e: Exception) {
-            // Expected
-        }
-
-        try {
-            IDN.toASCII("XN--example.com")
-            @Fail("Should throw exception for domain starting with ACE prefix (uppercase)")
-        } catch (e: Exception) {
-            // Expected
-        }
+        assertInvalid(leadingHyphen)
+        assertInvalid(trailingHyphen)
+        assertInvalid(nonLDH)
+        assertInvalid(acePrefixed)
     }
 
     /**
@@ -381,13 +263,14 @@ public class IDNTest {
         @Assert(IDN.toASCII("example-123.org"), "example-123.org")
         @Assert(IDN.toASCII("123test-456.net"), "123test-456.net")
     }
+    // cjlint-ignore -end !G.OTH.03
 
     /**
      * Helper function to create long strings for testing
      */
     private static func createLongString(length: Int): String {
         let builder = StringBuilder()
-        for (i in 0..length) {
+        for (_ in 0..length) {
             builder.append("a")
         }
         return builder.toString()

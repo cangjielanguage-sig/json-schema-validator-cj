@@ -7,7 +7,7 @@ import std.collection.HashSet
 import std.core.Ordering
 
 public class ExclusiveMaximumValidator <: BaseNumericCompareValidator {
-    public static let newInstance: ValidatorFactory = {
+    public static let NEW_INSTANCE: ValidatorFactory = {
         schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => ExclusiveMaximumValidator(
             ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.EXCLUSIVE_MAXIMUM),
             schemaLocation,
@@ -17,9 +17,9 @@ public class ExclusiveMaximumValidator <: BaseNumericCompareValidator {
             validationContext
         )
     }
-    public static let validatorKeyword: ValidatorKeyword = ValidatorKeyword(
+    public static let VALIDATOR_KEYWORD: ValidatorKeyword = ValidatorKeyword(
         ValidatorTypeCodeValues.EXCLUSIVE_MAXIMUM,
-        newInstance
+        NEW_INSTANCE
     )
     // cjlint-ignore -start !G.FUN.01
     /**
@@ -41,7 +41,7 @@ public class ExclusiveMaximumValidator <: BaseNumericCompareValidator {
         parentSchema: ?JsonSchema,
         validationContext: ValidationContext
     ) {
-        super(errorMessageType, validatorKeyword, schemaLocation, evaluationPath, schemaNode, parentSchema,
+        super(errorMessageType, VALIDATOR_KEYWORD, schemaLocation, evaluationPath, schemaNode, parentSchema,
             validationContext)
         if (!schemaNode.isJsNumber()) {
             throw JsonSchemaException("exclusiveMaximum value is not a number")

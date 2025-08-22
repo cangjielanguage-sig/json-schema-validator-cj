@@ -29,7 +29,7 @@ public class DefaultJsonNodeReader <: JsonNodeReader {
      * @param content     the content as a string
      * @param inputFormat the input format (JSON or YAML)
      * @return the JsonValue node
-     * @throws Exception if parsing fails
+     * @throws IllegalArgumentException if parsing fails or unsupported input format
      */
     public override func readTree(content: String, inputFormat: InputFormat): JsonValue {
         LOGGER.debug("DefaultJsonNodeReader#readTree: ${content}")
@@ -45,7 +45,7 @@ public class DefaultJsonNodeReader <: JsonNodeReader {
      * @param content     input stream containing the content
      * @param inputFormat input format (JSON or YAML)
      * @return the JsonValue node
-     * @throws Exception if parsing fails or I/O error occurs
+     * @throws IllegalArgumentException if parsing fails or I/O error occurs
      */
     public override func readTree(content: InputStream, inputFormat: InputFormat): JsonValue {
         let contentString = readInputStreamToString(content)
@@ -58,7 +58,7 @@ public class DefaultJsonNodeReader <: JsonNodeReader {
      *
      * @param jsonString the JSON string to parse
      * @return the parsed JsonValue
-     * @throws Exception if JSON parsing fails
+     * @throws IllegalArgumentException if JSON parsing fails
      */
     private func parseJsonString(jsonString: String): JsonValue {
         return JsonValue.fromStr(jsonString)
@@ -69,7 +69,7 @@ public class DefaultJsonNodeReader <: JsonNodeReader {
      *
      * @param inputStream the input stream to read from
      * @return the content as a string
-     * @throws Exception if I/O error occurs
+     * @throws IllegalArgumentException if I/O error occurs
      */
     private func readInputStreamToString(inputStream: InputStream): String {
         return StringReader(inputStream).readToEnd()

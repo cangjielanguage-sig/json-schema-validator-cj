@@ -53,12 +53,15 @@ remove_file "$cjlint_nocolor_output_file" "cjlint decolorized output"
 echo "Running cjlint..."
 echo ""
 echo "Following cjlint rules are removed from cjlint config file: validator/config/cjlint_rule_list.json"
+echo ""
+# The project has a lot of tests for IP addresses and URLs injected directly into the codebase.
 echo -e "${B}[G.OTH.02]${N} error: G.OTH.02: 127:0:0:1, is sensitive information is hard-coded in the program"
 echo -e "${B}[G.OTH.03]${N} error: G.OTH.03: https://qwerty.tld is public url, hard-coded in the program"
-echo -e "${B}[G.FUN.02]${N} error: G.FUN.02: Parameter 'qwerty' is unused parameter"
+# The structure of the validator project is actively using interfaces.
 echo -e "${B}[G.ITF.04]${N} warning: G.ITF.04: The type of parameter 'qwerty' is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter."
-echo -e "${B}[G.EXP.03]${N} error: G.EXP.03: Right operand 'qwerty' include side effect"
-echo -e "${B}[G.CHK.04]${N} error: G.CHK.04: Regular expression: '...' is susceptible to ReDos attacks, any regular expression containing a grouping expression with repetition that is itself repeated is going to be vulnerable."
+# Regular expressions should not be built dynamically.
+echo -e "${B}[G.CHK.04]${N} warning: G.CHK.04: regular expressions should not be built dynamically."
+echo ""
 echo "To enable the rule, please append the id of the rule to the config file: validator/config/cjlint_rule_list.json"
 echo ""
 

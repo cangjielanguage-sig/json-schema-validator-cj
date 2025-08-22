@@ -7,7 +7,7 @@ import std.collection.HashSet
 import std.math.numeric.Decimal
 
 public class ConstValidator <: BaseJsonValidator {
-    public static let newInstance: ValidatorFactory = {
+    public static let NEW_INSTANCE: ValidatorFactory = {
         schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => ConstValidator(
             ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.CONST),
             schemaLocation,
@@ -17,9 +17,9 @@ public class ConstValidator <: BaseJsonValidator {
             validationContext
         )
     }
-    public static let validatorKeyword: ValidatorKeyword = ValidatorKeyword(
+    public static let VALIDATOR_KEYWORD: ValidatorKeyword = ValidatorKeyword(
         ValidatorTypeCodeValues.CONST,
-        newInstance
+        NEW_INSTANCE
     )
 
     // cjlint-ignore -start !G.FUN.02
@@ -31,7 +31,7 @@ public class ConstValidator <: BaseJsonValidator {
         parentSchema: ?JsonSchema,
         validationContext: ValidationContext
     ) {
-        super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, validatorKeyword,
+        super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, VALIDATOR_KEYWORD,
             validationContext)
     }
 

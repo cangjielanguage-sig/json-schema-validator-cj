@@ -17,8 +17,8 @@ public class MinItemsValidatorTest {
 
     // Test data constants
     private static let TEST_SCHEMA_LOCATION = SchemaLocation.of("test.json", "#/minItems")
-    private static let TEST_EVALUATION_PATH = JsonNodePath.root(PathType.JSON_POINTER)
-    private static let TEST_INSTANCE_LOCATION = JsonNodePath.root(PathType.JSON_POINTER)
+    private static let TEST_EVALUATION_PATH = JsonNodePath.root(PathType.JsonPointer)
+    private static let TEST_INSTANCE_LOCATION = JsonNodePath.root(PathType.JsonPointer)
 
     @TestCase
     public func testValidArraySizes(): Unit {
@@ -237,7 +237,7 @@ public class MinItemsValidatorTest {
         let config = SchemaValidatorsConfig.builder().build()
         let validationContext = ValidationContext(metaSchema, jsonSchemaFactory, config)
 
-        let validator = MinItemsValidator.newInstance(
+        let validator = MinItemsValidator.NEW_INSTANCE(
             TEST_SCHEMA_LOCATION,
             TEST_EVALUATION_PATH,
             schemaNode,

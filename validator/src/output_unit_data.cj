@@ -55,6 +55,9 @@ public class OutputUnitData {
     }
 
     // cjlint-ignore -start !G.FUN.01
+    /**
+     * @throws Exception when required fields of ValidationMessage are missing or when schema location is invalid
+     */
     public static func from(
         validationMessages: Set<ValidationMessage>,
         executionContext: ExecutionContext,
@@ -63,9 +66,11 @@ public class OutputUnitData {
         let data = OutputUnitData()
 
         let valid = data.valid
+        // cjlint-ignore -start !G.VAR.02
         let errors = data.errors
         let annotations = data.annotations
         let droppedAnnotations = data.droppedAnnotations
+        // cjlint-ignore -end !G.VAR.02
 
         for (assertion in validationMessages) {
             let assertionSchemaLocation = SchemaLocation(

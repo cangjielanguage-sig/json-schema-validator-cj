@@ -2,10 +2,25 @@ package jsonschemavalidator
 
 import std.collection.Map
 import std.collection.HashMap
-import std.unittest.*
-import std.unittest.mock.*
-import std.unittest.testmacro.*
-import std.unittest.mock.mockmacro.*
+import std.unittest.Configuration
+import std.unittest.TestClass
+import std.unittest.TestPackage
+import std.unittest.TestSuite
+import std.unittest.UnitTestCase
+import std.unittest.assertEqual
+import std.unittest.fail
+import std.unittest.testmacro.Assert
+import std.unittest.testmacro.Fail
+import std.unittest.testmacro.Test
+import std.unittest.testmacro.TestCase
+import std.unittest.mock.ConfigureMock
+import std.unittest.mock.Matchers
+import std.unittest.mock.StubMode
+import std.unittest.mock.Verify
+import std.unittest.mock.VerifyStatement
+import std.unittest.mock.mock
+import std.unittest.mock.mockmacro.On
+import std.unittest.mock.mockmacro.Called
 import stdx.encoding.json.JsonValue
 import stdx.encoding.json.JsonString
 import stdx.encoding.json.JsonObject
@@ -14,10 +29,10 @@ import stdx.encoding.json.JsonKind
 
 @Test
 public class BaseJsonValidatorTest {
-    private let mockExecutionContext = mock<ExecutionContext>(ReturnsDefaults)
-    private let mockValidationContext = mock<ValidationContext>(ReturnsDefaults)
-    private let mockSchema = mock<JsonSchema>(ReturnsDefaults)
-    private let mockDiscriminatorContext = mock<DiscriminatorContext>(ReturnsDefaults)
+    private let mockExecutionContext = mock<ExecutionContext>(StubMode.ReturnsDefaults)
+    private let mockValidationContext = mock<ValidationContext>(StubMode.ReturnsDefaults)
+    private let mockSchema = mock<JsonSchema>(StubMode.ReturnsDefaults)
+    private let mockDiscriminatorContext = mock<DiscriminatorContext>(StubMode.ReturnsDefaults)
 
     // Helper method to create JsonObject with fields
     private func createJsonObject(fields: Map<String, JsonValue>): JsonObject {
@@ -50,6 +65,7 @@ public class BaseJsonValidatorTest {
         @Assert(result.isNone(), true)
     }
 
+    // cjlint-ignore -start !G.OTH.03
     // Tests for registerAndMergeDiscriminator
     @TestCase
     public func testRegisterAndMergeDiscriminatorWithPropertyName(): Unit {
@@ -68,7 +84,7 @@ public class BaseJsonValidatorTest {
                 mockDiscriminatorContext,
                 discriminatorNode,
                 mockSchema,
-                JsonNodePath.root(PathType.JSON_POINTER)
+                JsonNodePath.root(PathType.JsonPointer)
             )
             @Fail("Expected \"JsonSchemaException\" is not thrown")
         } catch (e: JsonSchemaException) {
@@ -95,7 +111,7 @@ public class BaseJsonValidatorTest {
                 mockDiscriminatorContext,
                 discriminatorNode,
                 mockSchema,
-                JsonNodePath.root(PathType.JSON_POINTER)
+                JsonNodePath.root(PathType.JsonPointer)
             )
             @Fail("Expected \"JsonSchemaException\" is not thrown")
         } catch (e: JsonSchemaException) {
@@ -124,7 +140,7 @@ public class BaseJsonValidatorTest {
             mockDiscriminatorContext,
             discriminatorNode,
             mockSchema,
-            JsonNodePath.root(PathType.JSON_POINTER)
+            JsonNodePath.root(PathType.JsonPointer)
         )
 
         let addedJsonNodeOpt = mappingNode.get("key2")
@@ -157,7 +173,7 @@ public class BaseJsonValidatorTest {
             mockDiscriminatorContext,
             discriminatorNode,
             mockSchema,
-            JsonNodePath.root(PathType.JSON_POINTER)
+            JsonNodePath.root(PathType.JsonPointer)
         )
 
         let addedJsonNodeOpt = discriminatorNode.get("mapping")
@@ -340,4 +356,5 @@ public class BaseJsonValidatorTest {
 
         @Assert(result, false)
     }
+    // cjlint-ignore -end !G.OTH.03
 }

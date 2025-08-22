@@ -18,8 +18,8 @@ public class MinPropertiesValidatorTest {
 
     // Test data constants
     private static let TEST_SCHEMA_LOCATION = SchemaLocation.of("test.json", "#/minProperties")
-    private static let TEST_EVALUATION_PATH = JsonNodePath.root(PathType.JSON_POINTER)
-    private static let TEST_INSTANCE_LOCATION = JsonNodePath.root(PathType.JSON_POINTER)
+    private static let TEST_EVALUATION_PATH = JsonNodePath.root(PathType.JsonPointer)
+    private static let TEST_INSTANCE_LOCATION = JsonNodePath.root(PathType.JsonPointer)
 
     @TestCase
     public func testValidObjectSizes(): Unit {
@@ -168,7 +168,7 @@ public class MinPropertiesValidatorTest {
         let config = SchemaValidatorsConfig.builder().build()
         let validationContext = ValidationContext(metaSchema, jsonSchemaFactory, config)
 
-        let validator = MinPropertiesValidator.newInstance(
+        let validator = MinPropertiesValidator.NEW_INSTANCE(
             TEST_SCHEMA_LOCATION,
             TEST_EVALUATION_PATH,
             schemaNode,

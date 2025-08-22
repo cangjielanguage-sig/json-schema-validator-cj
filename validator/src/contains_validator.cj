@@ -20,7 +20,7 @@ public class ContainsValidator <: BaseJsonValidator {
     private let max: ?Int64
     private var hasUnevaluatedItemsValidatorCached: ?Bool = None
 
-    public static let newInstance: ValidatorFactory = {
+    public static let NEW_INSTANCE: ValidatorFactory = {
         schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => ContainsValidator(
             ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.CONTAINS),
             schemaLocation,
@@ -30,9 +30,9 @@ public class ContainsValidator <: BaseJsonValidator {
             validationContext
         )
     }
-    public static let validatorKeyword: ValidatorKeyword = ValidatorKeyword(
+    public static let VALIDATOR_KEYWORD: ValidatorKeyword = ValidatorKeyword(
         ValidatorTypeCodeValues.CONTAINS,
-        newInstance
+        NEW_INSTANCE
     )
     // cjlint-ignore -start !G.FUN.02
     public init(
@@ -43,7 +43,7 @@ public class ContainsValidator <: BaseJsonValidator {
         parentSchema: ?JsonSchema,
         validationContext: ValidationContext
     ) {
-        super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, validatorKeyword,
+        super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, VALIDATOR_KEYWORD,
             validationContext)
 
         // Draft 6 added the contains keyword but maxContains and minContains first
@@ -105,7 +105,9 @@ public class ContainsValidator <: BaseJsonValidator {
         var nodeArrayIndex = 0
         let indexes = ArrayList<Int64>() // for the annotation
 
+        // cjlint-ignore -start !G.VAR.02
         if (let Some(schema) <- schema && node.isJsArray()) {
+            // cjlint-ignore -end !G.VAR.02
 
             // Save flag as nested schema evaluation shouldn't trigger fail fast
             // cjlint-ignore -start !G.VAR.02
@@ -115,7 +117,9 @@ public class ContainsValidator <: BaseJsonValidator {
                 let nodeArray = node.asArray()
                 nodeArrayIndex = nodeArray.size()
                 executionContext.setFailFast(false)
+                // cjlint-ignore -start !G.VAR.02
                 for (i in 0..nodeArray.size()) {
+                    // cjlint-ignore -end !G.VAR.02
                     if (let Some(iNode) <- nodeArray.get(i)) {
                         let path = instanceLocation.append(i.toString())
                         if (schema.validate(executionContext, iNode, rootNode, path).isEmpty()) {
@@ -142,7 +146,9 @@ public class ContainsValidator <: BaseJsonValidator {
                     }, executionContext.isFailFast(), node, instanceLocation, m)
             }
 
+            // cjlint-ignore -start !G.VAR.02
             if (let Some(maxValue) <- max && actual > maxValue) {
+                // cjlint-ignore -end !G.VAR.02
                 results = boundsViolated(
                     if (isMinV201909) {
                         ValidatorTypeCodeValues.MAX_CONTAINS
@@ -152,7 +158,9 @@ public class ContainsValidator <: BaseJsonValidator {
             }
         }
 
+        // cjlint-ignore -start !G.VAR.02
         let shouldCollectAnnotations = collectAnnotations()
+        // cjlint-ignore -end !G.VAR.02
         if (let Some(schema) <- schema) {
             // This keyword produces an annotation value which is an array of the indexes to
             // which this keyword validates successfully when applying its subschema, in
@@ -167,19 +175,21 @@ public class ContainsValidator <: BaseJsonValidator {
                     putAnnotation(executionContext) {
                         annotationBuilder => annotationBuilder
                             .setInstanceLocation(instanceLocation)
-                            .setValue(JsonNodeAnnotationValue.BoolValue(true))
+                            .setValue(JsonNodeAnnotationValue.ValueOfBool(true))
                     }
                 } else {
                     putAnnotation(executionContext) {
                         annotationBuilder => annotationBuilder
                             .setInstanceLocation(instanceLocation)
-                            .setValue(JsonNodeAnnotationValue.ArrayListOfIntValue(indexes))
+                            .setValue(JsonNodeAnnotationValue.ValueOfArrayListOfInt(indexes))
                     }
                 }
             }
 
             // Add minContains and maxContains annotations
+            // cjlint-ignore -start !G.VAR.02
             if (let Some(minValue) <- min) {
+                // cjlint-ignore -end !G.VAR.02
                 let minContainsKeyword = "minContains"
                 if (shouldCollectAnnotations || collectAnnotations(executionContext, minContainsKeyword)) {
                     // Omitted keywords MUST NOT produce annotation results. However, as described
@@ -191,12 +201,14 @@ public class ContainsValidator <: BaseJsonValidator {
                             .setEvaluationPath(evaluationPath.append(minContainsKeyword))
                             .setSchemaLocation(schemaLocation.append(minContainsKeyword))
                             .setKeyword(minContainsKeyword)
-                            .setValue(JsonNodeAnnotationValue.IntValue(minValue))
+                            .setValue(JsonNodeAnnotationValue.ValueOfInt(minValue))
                     }
                 }
             }
 
+            // cjlint-ignore -start !G.VAR.02
             if (let Some(maxValue) <- max) {
+                // cjlint-ignore -end !G.VAR.02
                 let maxContainsKeyword = "maxContains"
                 if (shouldCollectAnnotations || collectAnnotations(executionContext, maxContainsKeyword)) {
                     putAnnotation(executionContext) {
@@ -205,7 +217,7 @@ public class ContainsValidator <: BaseJsonValidator {
                             .setEvaluationPath(evaluationPath.append(maxContainsKeyword))
                             .setSchemaLocation(schemaLocation.append(maxContainsKeyword))
                             .setKeyword(maxContainsKeyword)
-                            .setValue(JsonNodeAnnotationValue.IntValue(maxValue))
+                            .setValue(JsonNodeAnnotationValue.ValueOfInt(maxValue))
                     }
                 }
             }

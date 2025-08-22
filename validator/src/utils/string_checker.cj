@@ -114,7 +114,9 @@ public class StringChecker {
         }
 
         // Check if remaining characters are digits or decimal point
+        // cjlint-ignore -start !G.VAR.02
         var hasDecimal = false
+        // cjlint-ignore -end !G.VAR.02
         var hasDigit = false
         for (i in start..runeArray.size) {
             let c = runeArray[i]

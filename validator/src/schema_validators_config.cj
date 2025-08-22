@@ -390,9 +390,11 @@ public class SchemaValidatorsConfig {
      * @param other the other SchemaValidatorsConfig to compare with
      * @return true if any configuration option differs, false if all are equal
      */
+    // cjlint-ignore -start !G.OPR.01
     public operator func !=(other: SchemaValidatorsConfig): Bool {
         !(this == other)
     }
+    // cjlint-ignore -end !G.OPR.01
 
     /**
      * @brief Creates a new SchemaValidatorsConfigBuilder with default settings.
@@ -435,7 +437,9 @@ public class SchemaValidatorsConfig {
         }
 
         // Copy walk listeners
+        // cjlint-ignore -start !G.VAR.02
         for ((keyword, listeners) in config.getWalkListeners()) {
+            // cjlint-ignore -end !G.VAR.02
             for (listener in listeners) {
                 builder.walkListener(keyword, listener)
             }

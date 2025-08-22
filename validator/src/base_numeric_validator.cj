@@ -18,7 +18,7 @@ public abstract class BaseNumericValidator <: BaseJsonValidator {
     protected let thresholdComparator: ThresholdComparator
 
     /**
-     * @throw JsonSchemaException if property value is not a number value
+     * @throws JsonSchemaException if property value is not a number value
      */
     public init(
         schemaLocation: SchemaLocation,
@@ -62,6 +62,9 @@ private class Int64ThresholdComparator <: ThresholdComparator {
         int64Threshold = schemaNode.asInt().getValue()
     }
 
+    /**
+     * @throws JsonSchemaException if node value is not a number (respecting isTypeLoose)
+     */
     public func compareThreshold(node: JsonValue, isTypeLoose: Bool): Ordering {
         match (node.kind()) {
             case JsonKind.JsInt =>
@@ -99,6 +102,9 @@ private class Float64ThresholdComparator <: ThresholdComparator {
         float64Threshold = schemaNode.asFloat().getValue()
     }
 
+    /**
+     * @throws JsonSchemaException if node value is not a number (respecting isTypeLoose)
+     */
     public func compareThreshold(node: JsonValue, isTypeLoose: Bool): Ordering {
         match (node.kind()) {
             case JsonKind.JsInt =>
@@ -136,6 +142,9 @@ private class NumericAsTextThresholdComparator <: ThresholdComparator {
         decimalThreshold = getDecimalFromJsonValue(schemaNode, true)
     }
 
+    /**
+     * @throws JsonSchemaException if node value is not a number (respecting isTypeLoose)
+     */
     public func compareThreshold(node: JsonValue, isTypeLoose: Bool): Ordering {
         let decimalNodeValue = getDecimalFromJsonValue(node, isTypeLoose)
         return decimalNodeValue.compare(decimalThreshold)
@@ -146,7 +155,7 @@ private class NumericAsTextThresholdComparator <: ThresholdComparator {
     }
 
     /**
-     * throw JsonSchemaException if property value is not a number value
+     * @throws JsonSchemaException if property value is not a number value
      */
     private static func getDecimalFromJsonValue(node: JsonValue, isTypeLoose: Bool): Decimal {
         match (node.kind()) {

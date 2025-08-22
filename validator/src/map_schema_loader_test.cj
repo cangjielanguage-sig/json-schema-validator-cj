@@ -40,7 +40,7 @@ public class MapSchemaLoaderTest {
 
     @TestCase
     public func mappingsWithOneFunction(): Unit {
-        let source = MapSchemaLoader({iri: String => "schema"})
+        let source = MapSchemaLoader({_: String => "schema"})
             .loadSchema(AbsoluteIri.of("http://ex.org/test.json"))
             .getOrThrow()
         @Assert("schema", StringReader(source()).readToEnd())

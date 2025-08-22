@@ -12,7 +12,7 @@ public class PathUtilsTest {
     public func testParseJsonPointer(): Unit {
         // Test basic JSON Pointer parsing
         let path = "/foo/bar/baz"
-        let segments = PathUtils.parsePath(PathType.JSON_POINTER, path)
+        let segments = PathUtils.parsePath(PathType.JsonPointer, path)
         @Assert(segments.size, 3)
         @Assert(segments.get(0), "foo")
         @Assert(segments.get(1), "bar")
@@ -20,12 +20,12 @@ public class PathUtilsTest {
 
         // Test empty path
         let emptyPath = ""
-        let emptySegments = PathUtils.parsePath(PathType.JSON_POINTER, emptyPath)
+        let emptySegments = PathUtils.parsePath(PathType.JsonPointer, emptyPath)
         @Assert(emptySegments.size, 0)
 
         // Test root path
         let rootPath = "/"
-        let rootSegments = PathUtils.parsePath(PathType.JSON_POINTER, rootPath)
+        let rootSegments = PathUtils.parsePath(PathType.JsonPointer, rootPath)
         @Assert(rootSegments.size, 0)
     }
 
@@ -33,7 +33,7 @@ public class PathUtilsTest {
     public func testParseJsonPath(): Unit {
         // Test basic JSON Path parsing
         let path = "$.foo.bar.baz"
-        let segments = PathUtils.parsePath(PathType.JSON_PATH, path)
+        let segments = PathUtils.parsePath(PathType.JsonPath, path)
         @Assert(segments.size, 3)
         @Assert(segments.get(0), "foo")
         @Assert(segments.get(1), "bar")
@@ -41,7 +41,7 @@ public class PathUtilsTest {
 
         // Test array access
         let arrayPath = "$.foo[0].bar[1]"
-        let arraySegments = PathUtils.parsePath(PathType.JSON_PATH, arrayPath)
+        let arraySegments = PathUtils.parsePath(PathType.JsonPath, arrayPath)
         @Assert(arraySegments.size, 4)
         @Assert(arraySegments.get(0), "foo")
         @Assert(arraySegments.get(1), "0")
@@ -56,12 +56,12 @@ public class PathUtilsTest {
         segments.add("bar")
         segments.add("baz")
 
-        let formatted = PathUtils.formatPath(PathType.JSON_POINTER, segments)
+        let formatted = PathUtils.formatPath(PathType.JsonPointer, segments)
         @Assert(formatted, "/foo/bar/baz")
 
         // Test empty segments
         let emptySegments = ArrayList<String>()
-        let emptyFormatted = PathUtils.formatPath(PathType.JSON_POINTER, emptySegments)
+        let emptyFormatted = PathUtils.formatPath(PathType.JsonPointer, emptySegments)
         @Assert(emptyFormatted, String.empty)
     }
 
@@ -72,7 +72,7 @@ public class PathUtilsTest {
         segments.add("bar")
         segments.add("baz")
 
-        let formatted = PathUtils.formatPath(PathType.JSON_PATH, segments)
+        let formatted = PathUtils.formatPath(PathType.JsonPath, segments)
         @Assert(formatted, "$.foo.bar.baz")
 
         // Test array segments
@@ -81,7 +81,7 @@ public class PathUtilsTest {
         arraySegments.add("0")
         arraySegments.add("bar")
         arraySegments.add("1")
-        let arrayFormatted = PathUtils.formatPath(PathType.JSON_PATH, arraySegments)
+        let arrayFormatted = PathUtils.formatPath(PathType.JsonPath, arraySegments)
         @Assert(arrayFormatted, "$.foo[0].bar[1]")
     }
 
@@ -91,27 +91,27 @@ public class PathUtilsTest {
         let segments = ArrayList<String>()
         segments.add("foo/bar")
         segments.add("baz~qux")
-        let formatted = PathUtils.formatPath(PathType.JSON_POINTER, segments)
+        let formatted = PathUtils.formatPath(PathType.JsonPointer, segments)
         @Assert(formatted, "/foo~1bar/baz~0qux")
 
         // Test JSON Path special characters
         let pathSegments = ArrayList<String>()
         pathSegments.add("foo.bar")
         pathSegments.add("baz[0]")
-        let pathFormatted = PathUtils.formatPath(PathType.JSON_PATH, pathSegments)
+        let pathFormatted = PathUtils.formatPath(PathType.JsonPath, pathSegments)
         @Assert(pathFormatted, "$.foo\\.bar.baz\\[0\\]")
     }
 
     @TestCase
     public func testParseJsonPathWithArray(): Unit {
-        let segments = PathUtils.parsePath(PathType.JSON_PATH, "$.store.book[0].title")
+        let segments = PathUtils.parsePath(PathType.JsonPath, "$.store.book[0].title")
         @Assert(segments.size, 4)
         @Assert(segments.get(0), "store")
         @Assert(segments.get(1), "book")
         @Assert(segments.get(2), "0")
         @Assert(segments.get(3), "title")
 
-        let segments2 = PathUtils.parsePath(PathType.JSON_PATH, "$.a[1].b[2].c")
+        let segments2 = PathUtils.parsePath(PathType.JsonPath, "$.a[1].b[2].c")
         @Assert(segments2.size, 5)
         @Assert(segments2.get(0), "a")
         @Assert(segments2.get(1), "1")

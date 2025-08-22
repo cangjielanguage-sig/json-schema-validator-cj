@@ -33,7 +33,7 @@ public interface Format {
      * Determines if the value matches the format.
      */
     // cjlint-ignore -start !G.FUN.02
-    func matches(executionContext: ExecutionContext, value: ?String): Bool {
+    func matches(_: ExecutionContext, _: ?String): Bool {
         return true
     }
     // cjlint-ignore -end !G.FUN.02
@@ -42,7 +42,7 @@ public interface Format {
      * Determines if the value matches the format.
      */
     // cjlint-ignore -start !G.FUN.02
-    func matches(executionContext: ExecutionContext, validationContext: ValidationContext, value: ?String): Bool {
+    func matches(executionContext: ExecutionContext, _: ValidationContext, value: ?String): Bool {
         return matches(executionContext, value)
     }
     // cjlint-ignore -end !G.FUN.02
@@ -69,10 +69,10 @@ public interface Format {
         executionContext: ExecutionContext,
         validationContext: ValidationContext,
         node: JsonValue,
-        rootNode: JsonValue,
-        instanceLocation: JsonNodePath,
-        assertionsEnabled: Bool,
-        formatValidator: FormatValidator
+        _: JsonValue,
+        _: JsonNodePath,
+        _: Bool,
+        _: FormatValidator
     ): Bool {
         return matches(executionContext, validationContext, node)
     }

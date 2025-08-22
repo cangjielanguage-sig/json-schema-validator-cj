@@ -29,8 +29,8 @@ public class PropertyNamesValidatorTest {
 
     // Test data constants
     private static let TEST_SCHEMA_LOCATION = SchemaLocation.of("test.json", "#/propertyNames")
-    private static let TEST_EVALUATION_PATH = JsonNodePath.fromString("/propertyNames", PathType.JSON_POINTER)
-    private static let TEST_INSTANCE_LOCATION = JsonNodePath.fromString("/test", PathType.JSON_POINTER)
+    private static let TEST_EVALUATION_PATH = JsonNodePath.fromString("/propertyNames", PathType.JsonPointer)
+    private static let TEST_INSTANCE_LOCATION = JsonNodePath.fromString("/test", PathType.JsonPointer)
 
     private func createValidator(schemaNode: JsonValue): PropertyNamesValidator {
         let jsonSchemaFactory = JsonSchemaFactory.getInstance(VersionFlag.V202012)

@@ -50,7 +50,9 @@ public class IDN {
             return "."
         }
         var p = 0
+        // cjlint-ignore -start !G.VAR.02
         var q = 0
+        // cjlint-ignore -end !G.VAR.02
         let out = StringBuilder()
         let runes = input.toRuneArray()
         while (p < runes.size) {
@@ -89,7 +91,9 @@ public class IDN {
             return "."
         }
         var p = 0
+        // cjlint-ignore -start !G.VAR.02
         var q = 0
+        // cjlint-ignore -end !G.VAR.02
         let out = StringBuilder()
         let runes = input.toRuneArray()
         while (p < runes.size) {
@@ -104,6 +108,9 @@ public class IDN {
         return out.toString()
     }
 
+    /**
+     * @throws IllegalArgumentException if the input label is invalid per RFC 3490 or encoding fails
+     */
     private static func toASCIIInternal(label: String): String {
         var dest = try {
             NamePrep.prepare(label)
@@ -127,18 +134,6 @@ public class IDN {
             if (runes.size == 0) {
                 return dest
             }
-            // Code below run only if STD-3 ASCII rules applied. By default it is false
-            // for (i in 0..runes.size) {
-            //     if (isNonLDHAsciiCodePoint(runes[i])) {
-            //         throw IllegalArgumentException("Contains non-LDH ASCII characters")
-            //     }
-            // }
-            // let firstRune = runes[0]
-            // let lastRune = runes[runes.size - 1]
-            // let hyphenRune = Rune(45)
-            // if (firstRune == hyphenRune || lastRune == hyphenRune) {
-            //     throw IllegalArgumentException("Has leading or trailing hyphen")
-            // }
         }
 
         if (dest.size > MAX_LABEL_LENGTH) {
@@ -147,6 +142,9 @@ public class IDN {
         return dest
     }
 
+    /**
+     * Converts a single label from ACE to Unicode. Never throws and returns input on error.
+     */
     private static func toUnicodeInternal(label: String): String {
         let isASCII = isAllASCII(label)
 
@@ -163,7 +161,9 @@ public class IDN {
 
         if (startsWithACEPrefix(dest)) {
             let runes = dest.toRuneArray()
+            // cjlint-ignore -start !G.VAR.02
             let temp = dest[ACE_PREFIX_LENGTH..runes.size]
+            // cjlint-ignore -end !G.VAR.02
             try {
                 let decodeOut = Punycode.decode(temp)
                 let toASCIIOut = toASCII(decodeOut)
@@ -177,12 +177,6 @@ public class IDN {
         }
 
         return dest
-    }
-
-    private static func isNonLDHAsciiCodePoint(ch: Rune): Bool {
-        let code = UInt32(ch)
-        return (0x0000 <= code && code <= 0x002C) || (0x002E <= code && code <= 0x002F) || (0x003A <= code && code <=
-            0x0040) || (0x005B <= code && code <= 0x0060) || (0x007B <= code && code <= 0x007F)
     }
 
     private static func startsWithACEPrefix(input: String): Bool {

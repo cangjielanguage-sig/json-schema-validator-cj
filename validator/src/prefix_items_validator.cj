@@ -11,7 +11,7 @@ import std.collection.ArrayList
  * JsonValidator for prefixItems.
  */
 public class PrefixItemsValidator <: BaseJsonValidator {
-    public static let newInstance: ValidatorFactory = {
+    public static let NEW_INSTANCE: ValidatorFactory = {
         schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => PrefixItemsValidator(
             ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.PREFIX_ITEMS),
             schemaLocation,
@@ -21,9 +21,9 @@ public class PrefixItemsValidator <: BaseJsonValidator {
             validationContext
         )
     }
-    public static let validatorKeyword: ValidatorKeyword = ValidatorKeyword(
+    public static let VALIDATOR_KEYWORD: ValidatorKeyword = ValidatorKeyword(
         ValidatorTypeCodeValues.PREFIX_ITEMS,
-        newInstance
+        NEW_INSTANCE
     )
 
     private let tupleSchema: List<JsonSchema>
@@ -31,6 +31,9 @@ public class PrefixItemsValidator <: BaseJsonValidator {
 
     // cjlint-ignore -start !G.FUN.01
     // cjlint-ignore -start !G.FUN.02
+    /**
+     * @throws IllegalArgumentException when 'prefixItems' is not a non-empty array of valid JSON Schemas
+     */
     public init(
         errorMessageType: ErrorMessageType,
         schemaLocation: SchemaLocation,
@@ -45,7 +48,7 @@ public class PrefixItemsValidator <: BaseJsonValidator {
             schemaNode,
             parentSchema,
             errorMessageType,
-            validatorKeyword,
+            VALIDATOR_KEYWORD,
             validationContext
         )
 
@@ -118,7 +121,7 @@ public class PrefixItemsValidator <: BaseJsonValidator {
                                 .setEvaluationPath(evaluationPath)
                                 .setSchemaLocation(schemaLocation)
                                 .setKeyword(getKeyword())
-                                .setValue(JsonNodeAnnotationValue.IntValue(schemas))
+                                .setValue(JsonNodeAnnotationValue.ValueOfInt(schemas))
                                 .build())
                 } else {
                     // Applies to all
@@ -130,7 +133,7 @@ public class PrefixItemsValidator <: BaseJsonValidator {
                                 .setEvaluationPath(evaluationPath)
                                 .setSchemaLocation(schemaLocation)
                                 .setKeyword(getKeyword())
-                                .setValue(JsonNodeAnnotationValue.BoolValue(true))
+                                .setValue(JsonNodeAnnotationValue.ValueOfBool(true))
                                 .build())
                 }
             }
@@ -151,11 +154,15 @@ public class PrefixItemsValidator <: BaseJsonValidator {
         let validationMessages = HashSet<ValidationMessage>()
 
         if (node.isJsArray()) {
+            // cjlint-ignore -start !G.VAR.02
             let nodeArray = node.asArray()
+            // cjlint-ignore -end !G.VAR.02
             let count = tupleSchema.size
 
             for (i in 0..count) {
+                // cjlint-ignore -start !G.VAR.02
                 var currentNode: ?JsonValue = nodeArray.get(i)
+                // cjlint-ignore -end !G.VAR.02
 
                 if (validationContext.getConfig().getApplyDefaultsStrategy().shouldApplyArrayDefaults()) {
                     if (let Some(n) <- currentNode && n.isJsNull()) {
@@ -198,7 +205,7 @@ public class PrefixItemsValidator <: BaseJsonValidator {
                                 .setEvaluationPath(evaluationPath)
                                 .setSchemaLocation(schemaLocation)
                                 .setKeyword(getKeyword())
-                                .setValue(JsonNodeAnnotationValue.IntValue(schemas))
+                                .setValue(JsonNodeAnnotationValue.ValueOfInt(schemas))
                                 .build())
                 } else {
                     // Applies to all
@@ -210,7 +217,7 @@ public class PrefixItemsValidator <: BaseJsonValidator {
                                 .setEvaluationPath(evaluationPath)
                                 .setSchemaLocation(schemaLocation)
                                 .setKeyword(getKeyword())
-                                .setValue(JsonNodeAnnotationValue.BoolValue(true))
+                                .setValue(JsonNodeAnnotationValue.ValueOfBool(true))
                                 .build())
                 }
             }

@@ -5,17 +5,14 @@ import std.collection.Set
 import std.collection.HashSet
 import std.collection.Map
 import std.collection.HashMap
-import stdx.log.Logger
-import stdx.log.getGlobalLogger
 import std.core.StringBuilder
 
 public class RefValidator <: BaseJsonValidator & ReferenceValidator {
-    private static let LOGGER: Logger = getGlobalLogger()
     private static let REF_CURRENT: String = "#"
 
     private let schema: JsonSchemaRef
 
-    public static let newInstance: ValidatorFactory = {
+    public static let NEW_INSTANCE: ValidatorFactory = {
         schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => RefValidator(
             ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.REF),
             schemaLocation,
@@ -25,11 +22,15 @@ public class RefValidator <: BaseJsonValidator & ReferenceValidator {
             validationContext
         )
     }
-    public static let validatorKeyword: ValidatorKeyword = ValidatorKeyword(
+    public static let VALIDATOR_KEYWORD: ValidatorKeyword = ValidatorKeyword(
         ValidatorTypeCodeValues.REF,
-        newInstance
+        NEW_INSTANCE
     )
+
     // cjlint-ignore -start !G.FUN.02
+    /**
+     * @throws JsonSchemaException when $ref cannot be resolved or is invalid
+     */
     public init(
         errorMessageType: ErrorMessageType,
         schemaLocation: SchemaLocation,
@@ -38,11 +39,12 @@ public class RefValidator <: BaseJsonValidator & ReferenceValidator {
         parentSchema: ?JsonSchema,
         validationContext: ValidationContext
     ) {
-        super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, validatorKeyword,
+        super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, VALIDATOR_KEYWORD,
             validationContext)
 
         let refValue = schemaNode.tryAsString() ?? ""
-        this.schema = getRefSchema(parentSchema.getOrThrow(), validationContext, refValue, evaluationPath)
+        this.schema = getRefSchema(parentSchema.getOrDefault({=> throw Exception("parentSchema is None")}),
+            validationContext, refValue, evaluationPath)
     }
 
     static func getRefSchema(parentSchema: JsonSchema, validationContext: ValidationContext, refValue: String,
@@ -55,6 +57,10 @@ public class RefValidator <: BaseJsonValidator & ReferenceValidator {
         }
     }
 
+    /**
+     * @throws Exception when schema resource is not found
+     */
+    // cjlint-ignore -start !G.FUN.01
     private static func getRefSchemaInternal(parentSchema: JsonSchema, validationContext: ValidationContext,
         refValue: String, evaluationPath: JsonNodePath): JsonSchemaRef {
         // The evaluationPath is used to derive the keywordLocation
@@ -66,7 +72,9 @@ public class RefValidator <: BaseJsonValidator & ReferenceValidator {
             // This will determine the correct absolute uri for the refUri. This decision will take into
             // account the current uri of the parent schema.
             let schemaUriFinal = resolve(parentSchema, refUri)
+            // cjlint-ignore -start !G.VAR.02
             let schemaLocation = SchemaLocation.of(schemaUriFinal)
+            // cjlint-ignore -end !G.VAR.02
             // This should retrieve schemas regardless of the protocol that is in the uri.
             return JsonSchemaRef(
                 {
@@ -98,12 +106,16 @@ public class RefValidator <: BaseJsonValidator & ReferenceValidator {
                                     }
                                 }
                             } else {
-                                return findSchemaResource.getOrThrow().fromRef(parentSchema, evaluationPath)
+                                return findSchemaResource
+                                    .getOrDefault({=> throw Exception("findSchemaResource is None")})
+                                    .fromRef(parentSchema, evaluationPath)
                             }
                         }
                     } else {
                         if (index < 0) {
-                            return schemaResource.getOrThrow().fromRef(parentSchema, evaluationPath)
+                            return schemaResource
+                                .getOrDefault({=> throw Exception("schemaResource is None")})
+                                .fromRef(parentSchema, evaluationPath)
                         } else {
                             let newRefValue = refValue[index..refValue.size]
                             let find = schemaLocation.getAbsoluteIri().toString() + newRefValue
@@ -113,8 +125,9 @@ public class RefValidator <: BaseJsonValidator & ReferenceValidator {
                                 if (let Some(dynamic) <- dynamicSchema) {
                                     return dynamic.fromRef(parentSchema, evaluationPath)
                                 } else {
-                                    let resolvedSchema = getJsonSchema(schemaResource.getOrThrow(), validationContext,
-                                        newRefValue, refValueOriginal, evaluationPath)
+                                    let resolvedSchema = getJsonSchema(
+                                        schemaResource.getOrDefault({=> throw Exception("schemaResource is None")}),
+                                        validationContext, newRefValue, refValueOriginal, evaluationPath)
                                     if (let Some(resolved) <- resolvedSchema) {
                                         return resolved.fromRef(parentSchema, evaluationPath)
                                     } else {
@@ -122,14 +135,18 @@ public class RefValidator <: BaseJsonValidator & ReferenceValidator {
                                     }
                                 }
                             } else {
-                                return findSchemaResource.getOrThrow().fromRef(parentSchema, evaluationPath)
+                                return findSchemaResource
+                                    .getOrDefault({=> throw Exception("findSchemaResource is None")})
+                                    .fromRef(parentSchema, evaluationPath)
                             }
                         }
                     }
                 }
             )
         } else if (PathUtils.isAnchorFragment(refValue)) {
+            // cjlint-ignore -start !G.VAR.02
             let absoluteIri = resolve(parentSchema, refValue)
+            // cjlint-ignore -end !G.VAR.02
             // Schema resource needs to update the parent and evaluation path
             return JsonSchemaRef(
                 {
@@ -170,33 +187,43 @@ public class RefValidator <: BaseJsonValidator & ReferenceValidator {
             }
         )
     }
+    // cjlint-ignore -end !G.FUN.01
 
     private static func copySchemaResources(validationContext: ValidationContext, schemaResource: JsonSchema): Unit {
         let resourceContext = schemaResource.getValidationContext()
         if (!resourceContext.getSchemaResources().isEmpty()) {
+            // cjlint-ignore -start !G.VAR.02
             let schemaResources = validationContext.getSchemaResources()
+            // cjlint-ignore -end !G.VAR.02
             for ((key, value) in resourceContext.getSchemaResources()) {
                 schemaResources.add(key, value)
             }
         }
         if (!resourceContext.getSchemaReferences().isEmpty()) {
+            // cjlint-ignore -start !G.VAR.02
             let schemaReferences = validationContext.getSchemaReferences()
+            // cjlint-ignore -end !G.VAR.02
             for ((key, value) in resourceContext.getSchemaReferences()) {
                 schemaReferences.add(key, value)
             }
         }
         if (!resourceContext.getDynamicAnchors().isEmpty()) {
+            // cjlint-ignore -start !G.VAR.02
             let dynamicAnchors = validationContext.getDynamicAnchors()
+            // cjlint-ignore -end !G.VAR.02
             for ((key, value) in resourceContext.getDynamicAnchors()) {
                 dynamicAnchors.add(key, value)
             }
         }
     }
 
+    /**
+     * @throws Exception when parentSchema is None
+     */
     private static func resolve(parentSchema: JsonSchema, refValue: String): String {
         // $ref prevents a sibling $id from changing the base uri
         let base = if (parentSchema.getId().isSome() && parentSchema.getParentSchema().isSome()) {
-            parentSchema.getParentSchema().getOrThrow()
+            parentSchema.getParentSchema().getOrDefault({=> throw Exception("parentSchema.getParentSchema() is None")})
         } else {
             parentSchema
         }
@@ -204,17 +231,17 @@ public class RefValidator <: BaseJsonValidator & ReferenceValidator {
     }
 
     private static func getJsonSchema(parent: JsonSchema, validationContext: ValidationContext, refValue: String,
-        refValueOriginal: String, evaluationPath: JsonNodePath): ?JsonSchema {
+        refValueOriginal: String, _: JsonNodePath): ?JsonSchema {
         // This should be processing json pointer fragments only
+        // cjlint-ignore -start !G.VAR.02
         let fragment = JsonNodePath.fromString(refValue)
+        // cjlint-ignore -end !G.VAR.02
         let schemaReference = resolve(parent, refValueOriginal)
         // ConcurrentHashMap computeIfAbsent does not allow calls that result in a
         // recursive update to the map.
         // The getSubSchema potentially recurses to call back to getJsonSchema again
         let result = validationContext.getSchemaReferences().get(schemaReference)
         if (result.isNone()) {
-            // acquire lock on shared factory object to prevent deadlock
-            let factory = validationContext.getJsonSchemaFactory()
             let resolvedResult = validationContext.getSchemaReferences().get(schemaReference)
             if (resolvedResult.isNone()) {
                 let subSchema = parent.getSubSchema(fragment)
@@ -230,6 +257,9 @@ public class RefValidator <: BaseJsonValidator & ReferenceValidator {
         return result
     }
 
+    /**
+     * @throws InvalidSchemaRefException when $ref cannot be resolved
+     */
     public override func validate(executionContext: ExecutionContext, node: JsonValue, rootNode: JsonValue,
         instanceLocation: JsonNodePath): Set<ValidationMessage> {
         logDebug(executionContext, node, rootNode, instanceLocation)
@@ -249,6 +279,9 @@ public class RefValidator <: BaseJsonValidator & ReferenceValidator {
         }
     }
 
+    /**
+     * @throws InvalidSchemaRefException when $ref cannot be resolved
+     */
     public override func walk(executionContext: ExecutionContext, node: JsonValue, rootNode: JsonValue,
         instanceLocation: JsonNodePath, shouldValidateSchema: Bool): Set<ValidationMessage> {
         logDebug(executionContext, node, rootNode, instanceLocation)
@@ -281,6 +314,9 @@ public class RefValidator <: BaseJsonValidator & ReferenceValidator {
         return this.schema
     }
 
+    /**
+     * @throws JsonSchemaException when preloading referenced schema fails
+     */
     public override func preloadJsonSchema(): Unit {
         try {
             let jsonSchema = this.schema.getSchema()
@@ -289,20 +325,24 @@ public class RefValidator <: BaseJsonValidator & ReferenceValidator {
                 // Only one cycle is pre-loaded
                 // The rest of the cycles will load at execution time depending on the input
                 // data
+                // cjlint-ignore -start !G.VAR.02
                 let schemaLocation = jsonSchema.getSchemaLocation()
+                // cjlint-ignore -end !G.VAR.02
                 var check = jsonSchema
                 var circularDependency = false
                 var depth = 0
                 while (check.getEvaluationParentSchema().isSome()) {
                     depth++
-                    check = check.getEvaluationParentSchema().getOrThrow()
+                    check = check
+                        .getEvaluationParentSchema()
+                        .getOrDefault({=> throw Exception("check.getEvaluationParentSchema() is None")})
                     if (check.getSchemaLocation() == schemaLocation) {
                         circularDependency = true
                         break
                     }
                 }
-                if (this.validationContext.getConfig().isCacheRefs() && !circularDependency
-                    && depth < this.validationContext.getConfig().getPreloadJsonSchemaRefMaxNestingDepth()) {
+                if (this.validationContext.getConfig().isCacheRefs() && !circularDependency && depth <
+                    this.validationContext.getConfig().getPreloadJsonSchemaRefMaxNestingDepth()) {
                     jsonSchema.initializeValidators()
                 }
             }

@@ -147,6 +147,9 @@ public class OutputUnit <: ToString & Hashable & Equatable<OutputUnit> & Seriali
         dataModel
     }
 
+    /**
+     * @throws Exception when provided data model is invalid or contains unexpected fields
+     */
     public static func deserialize(dataModel: DataModel): OutputUnit {
         let dms = match (dataModel) {
             case data: DataModelStruct => data

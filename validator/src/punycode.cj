@@ -34,6 +34,7 @@ public class Punycode {
      * @return The Punycode representation
      * @throws Exception if input is too long or contains invalid characters
      */
+    // cjlint-ignore -start !G.FUN.01
     public static func encode(input: String): String {
         if (input.size > ENCODE_MAX_CODE_UNITS) {
             throw Exception("Input too long: ${input.size} code units")
@@ -42,22 +43,24 @@ public class Punycode {
         // If only ASCII — return as is
         let asciiRunes = input.toRuneArray()
         var onlyAscii = true
-        var hasDigits = false
+        // var hasDigits = false
         for (i in 0..asciiRunes.size) {
             if (UInt32(asciiRunes[i]) > 0x7F) {
                 onlyAscii = false
                 break
             }
             if (asciiRunes[i] >= Rune(b'0') && asciiRunes[i] <= Rune(b'9')) {
-                hasDigits = true
+                // hasDigits = true
             }
         }
         if (onlyAscii) {
             return input
         }
 
+        // cjlint-ignore -start !G.VAR.02
         var delta: Int64 = 0
         var bias: Int64 = INITIAL_BIAS
+        // cjlint-ignore -end !G.VAR.02
         let output = StringBuilder()
         let runes = input.toRuneArray()
         var skipNext = false
@@ -96,14 +99,16 @@ public class Punycode {
         if (basicLength > 0) {
             output.append(String(DELIMITER))
         }
+        // cjlint-ignore -start !G.VAR.02
         var n: Int64 = INITIAL_N
+        // cjlint-ignore -end !G.VAR.02
         while (handledCPCount < runes.size) {
             // Find the next code point to encode
             var m: Int64 = 0x7fffffff
             if (hasNonBasicRune) {
                 for (maxN in cpBuffer) {
                     let q = maxN
-                    if (q >= n && q < m) {
+                    if (n <= q && m > q) {
                         m = q
                     }
                 }
@@ -128,7 +133,9 @@ public class Punycode {
                 } else if (Int64(UInt32(nextChar)) == n) {
                     // Encode delta
                     var q = delta
+                    // cjlint-ignore -start !G.VAR.02
                     var k = BASE
+                    // cjlint-ignore -end !G.VAR.02
                     while (true) {
                         let t = if (k <= bias + TMIN) {
                             TMIN
@@ -184,6 +191,7 @@ public class Punycode {
         var basicLength: Int64 = 0
         var j: Int64 = 0
         var inIndex: Int64 = 0
+        // cjlint-ignore -start !G.VAR.02
         var oldi: Int64 = 0
         var w: Int64 = 0
         var k: Int64 = 0
@@ -193,6 +201,7 @@ public class Punycode {
         var firstSupplementaryIndex: Int64 = 0
         var cpLength: Int64 = 0
         var b: Rune = Rune(0)
+        // cjlint-ignore -end !G.VAR.02
         let destCapacity: Int64 = 1000 // MAX_CP_COUNT equivalent
         var dest = Array<Rune>(destCapacity, {_ => Rune(0)})
 
@@ -399,16 +408,6 @@ public class Punycode {
         }
     }
 
-    private static func charToDigit(c: Rune): Int64 {
-        return if (c >= Rune(b'a') && c <= Rune(b'z')) {
-            Int64(UInt32(c)) - Int64(UInt32(b'a'))
-        } else if (c >= Rune(b'0') && c <= Rune(b'9')) {
-            Int64(UInt32(c)) - Int64(UInt32(b'0')) + 26
-        } else {
-            BASE
-        }
-    }
-
     private static func isSurrogate(c: Rune): Bool {
         return (UInt32(c) & SURROGATE_BITMASK) == SURROGATE_BITS
     }
@@ -421,7 +420,7 @@ public class Punycode {
         return (UInt32(c) & TRAIL_SURROGATE_BITMASK) == TRAIL_SURROGATE_BITS
     }
     private static func toSurrogatePair(lead: Rune, trail: Rune): Rune {
-        return Rune(UInt32(lead) << LEAD_SURROGATE_SHIFT_ + UInt32(trail) - UInt32(-SURROGATE_OFFSET_))
+        return Rune((UInt32(lead) << LEAD_SURROGATE_SHIFT_) + UInt32(trail) - UInt32(-SURROGATE_OFFSET_))
     }
 
     private static func getCharCount(c: Rune): UInt32 {
@@ -438,10 +437,6 @@ public class Punycode {
 
     private static func getTrailSurrogate(c: Rune): Rune {
         return Rune((UInt32(c) & 0x3FF) + 0xDC00)
-    }
-
-    private static func adaptBias(delta: Int64, numpoints: Int64, first: Bool): Int64 {
-        return adapt(delta, numpoints, first)
     }
 
     /**
@@ -511,6 +506,7 @@ public class Punycode {
         result -= start
         return result
     }
+    // cjlint-ignore -end !G.FUN.01
 
     /**
      * @return the numeric value of a basic code point (for use in representing integers)

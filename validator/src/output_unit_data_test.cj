@@ -50,20 +50,20 @@ public class OutputUnitDataTest {
         ctx.getExecutionConfig().setAnnotationCollectionFilter({_ => true})
 
         let annOk = JsonNodeAnnotation(
-            JsonNodePath.fromString("/ok", PathType.JSON_POINTER),
+            JsonNodePath.fromString("/ok", PathType.JsonPointer),
             SchemaLocation.of("id.json", "#/ok"),
-            JsonNodePath.fromString("/ok/eval", PathType.JSON_POINTER),
+            JsonNodePath.fromString("/ok/eval", PathType.JsonPointer),
             "title",
-            JsonNodeAnnotationValue.StringValue("v")
+            JsonNodeAnnotationValue.ValueOfString("v")
         )
         ctx.getAnnotations().add(annOk)
 
         let annDrop = JsonNodeAnnotation(
-            JsonNodePath.fromString("/drop", PathType.JSON_POINTER),
+            JsonNodePath.fromString("/drop", PathType.JsonPointer),
             SchemaLocation.of("id.json", "#/drop"),
-            JsonNodePath.fromString("/drop/eval", PathType.JSON_POINTER),
+            JsonNodePath.fromString("/drop/eval", PathType.JsonPointer),
             "title",
-            JsonNodeAnnotationValue.StringValue("v")
+            JsonNodeAnnotationValue.ValueOfString("v")
         )
         ctx.getAnnotations().add(annDrop)
 
@@ -71,9 +71,9 @@ public class OutputUnitDataTest {
             .getResults()
             .add(
                 JsonNodeResult(
-                    JsonNodePath.fromString("/ok", PathType.JSON_POINTER),
+                    JsonNodePath.fromString("/ok", PathType.JsonPointer),
                     SchemaLocation.of("id.json", "#/ok"),
-                    JsonNodePath.fromString("/ok/eval", PathType.JSON_POINTER),
+                    JsonNodePath.fromString("/ok/eval", PathType.JsonPointer),
                     true
                 )
             )
@@ -81,9 +81,9 @@ public class OutputUnitDataTest {
             .getResults()
             .add(
                 JsonNodeResult(
-                    JsonNodePath.fromString("/drop", PathType.JSON_POINTER),
+                    JsonNodePath.fromString("/drop", PathType.JsonPointer),
                     SchemaLocation.of("id.json", "#/drop"),
-                    JsonNodePath.fromString("/drop/eval", PathType.JSON_POINTER),
+                    JsonNodePath.fromString("/drop/eval", PathType.JsonPointer),
                     false
                 )
             )
@@ -102,8 +102,8 @@ public class OutputUnitDataTest {
     public func testErrorsAsListAccumulation(): Unit {
         let ctx = ExecutionContext()
 
-        let evalPath = JsonNodePath.fromString("/a/b", PathType.JSON_POINTER)
-        let instPath = JsonNodePath.fromString("/inst", PathType.JSON_POINTER)
+        let evalPath = JsonNodePath.fromString("/a/b", PathType.JsonPointer)
+        let instPath = JsonNodePath.fromString("/inst", PathType.JsonPointer)
         let schLoc = SchemaLocation.of("id.json", "#/sch/node")
 
         let vm1 = ValidationMessageBuilder()

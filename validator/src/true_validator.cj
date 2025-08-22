@@ -5,7 +5,7 @@ import std.collection.Set
 import std.collection.HashSet
 
 public class TrueValidator <: BaseJsonValidator {
-    public static let newInstance: ValidatorFactory = {
+    public static let NEW_INSTANCE: ValidatorFactory = {
         schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => TrueValidator(
             ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.TRUE),
             schemaLocation,
@@ -15,9 +15,9 @@ public class TrueValidator <: BaseJsonValidator {
             validationContext
         )
     }
-    public static let validatorKeyword: ValidatorKeyword = ValidatorKeyword(
+    public static let VALIDATOR_KEYWORD: ValidatorKeyword = ValidatorKeyword(
         ValidatorTypeCodeValues.TRUE,
-        newInstance
+        NEW_INSTANCE
     )
     // cjlint-ignore -start !G.FUN.02
     public init(
@@ -28,17 +28,12 @@ public class TrueValidator <: BaseJsonValidator {
         parentSchema: ?JsonSchema,
         validationContext: ValidationContext
     ) {
-        super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, validatorKeyword,
+        super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, VALIDATOR_KEYWORD,
             validationContext)
     }
 
     // cjlint-ignore -start !G.ITF.04
-    public func validate(
-        executionContext: ExecutionContext,
-        node: JsonValue,
-        rootNode: JsonValue,
-        instanceLocation: JsonNodePath
-    ): Set<ValidationMessage> {
+    public func validate(_: ExecutionContext, _: JsonValue, _: JsonValue, _: JsonNodePath): Set<ValidationMessage> {
         HashSet<ValidationMessage>()
     }
     // cjlint-ignore -end !G.ITF.04

@@ -48,8 +48,7 @@ public class NonValidationKeywordValidator <: AbstractJsonValidator {
     }
 
     // cjlint-ignore -start !G.FUN.02
-    public func validate(executionContext: ExecutionContext, node: JsonValue, rootNode: JsonValue,
-        instanceLocation: JsonNodePath): Set<ValidationMessage> {
+    public func validate(_: ExecutionContext, _: JsonValue, _: JsonValue, _: JsonNodePath): Set<ValidationMessage> {
         return HashSet<ValidationMessage>()
     }
     // cjlint-ignore -end !G.FUN.02

@@ -52,6 +52,11 @@ public abstract class AbstractJsonSchemaTest {
     }
     // cjlint-ignore -end !G.ITF.04
 
+    /**
+     * Resolve a JSON Schema from a data node referencing it via "$schema".
+     *
+     * @throws IllegalArgumentException if no "$schema" is present in the document
+     */
     private func getJsonSchemaFromDataNode(dataNode: JsonValue): JsonSchema {
         if (let Some(schemaPath) <- dataNode.asObject().get(SCHEMA)) {
             let path = schemaPath.asString().getValue()

@@ -16,7 +16,9 @@ public class TimeFormat <: Format {
 
     private static func isValid(value: ?String): Bool {
         try {
+            // cjlint-ignore -start !G.VAR.02
             if (let Some(time) <- value) {
+                // cjlint-ignore -end !G.VAR.02
                 DateTime.parse("${DATE_PREFIX}${time}")
                 true
             } else {

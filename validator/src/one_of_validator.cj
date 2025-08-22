@@ -9,7 +9,7 @@ import stdx.encoding.json.JsonObject
 import stdx.encoding.json.JsonKind
 
 public class OneOfValidator <: BaseJsonValidator {
-    public static let newInstance: ValidatorFactory = {
+    public static let NEW_INSTANCE: ValidatorFactory = {
         schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => OneOfValidator(
             ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.ONE_OF),
             schemaLocation,
@@ -19,9 +19,9 @@ public class OneOfValidator <: BaseJsonValidator {
             validationContext
         )
     }
-    public static let validatorKeyword: ValidatorKeyword = ValidatorKeyword(
+    public static let VALIDATOR_KEYWORD: ValidatorKeyword = ValidatorKeyword(
         ValidatorTypeCodeValues.ONE_OF,
-        newInstance
+        NEW_INSTANCE
     )
 
     private let schemas: ArrayList<JsonSchema>
@@ -40,7 +40,7 @@ public class OneOfValidator <: BaseJsonValidator {
         parentSchema: ?JsonSchema,
         validationContext: ValidationContext
     ) {
-        super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, validatorKeyword,
+        super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, VALIDATOR_KEYWORD,
             validationContext)
         if (!schemaNode.isJsArray()) {
             let nodeType = TypeFactory.getValueNodeType(schemaNode, validationContext.getConfig())
@@ -86,6 +86,7 @@ public class OneOfValidator <: BaseJsonValidator {
         walk: Bool
     ): Set<ValidationMessage> {
         var numberOfValidSchema: Int64 = 0
+        // cjlint-ignore -start !G.VAR.02
         var index: Int64 = 0
         var errors: ?HashSet<ValidationMessage> = Option<HashSet<ValidationMessage>>.None
         var childErrors: ?HashSet<ValidationMessage> = Option<HashSet<ValidationMessage>>.None
@@ -93,6 +94,7 @@ public class OneOfValidator <: BaseJsonValidator {
 
         // Save flag as nested schema evaluation shouldn't trigger fail fast
         var failFast = executionContext.isFailFast()
+        // cjlint-ignore -end !G.VAR.02
 
         try {
             var discriminatorValidatorOpt = Option<DiscriminatorValidator>.None
@@ -147,10 +149,14 @@ public class OneOfValidator <: BaseJsonValidator {
                     // The discriminator will cause all messages other than the one with the
                     // matching discriminator to be discarded. Note that the discriminator cannot
                     // affect the actual validation result.
+                    // cjlint-ignore -start !G.VAR.02
                     if (let Some(discriminator) <- discriminatorValidatorOpt &&
+                        // cjlint-ignore -end !G.VAR.02
                         !discriminator.getPropertyName().isEmpty()) {
                         if (let Some(dpv) <- node.tryStringField(discriminator.getPropertyName())) {
+                            // cjlint-ignore -start !G.VAR.02
                             let discriminatorPropertyValue: String = discriminator.getMapping().get(dpv) ?? dpv
+                            // cjlint-ignore -end !G.VAR.02
                             if (let Some(refNodeValue) <- schema.getSchemaNode().tryStringField("$ref")) {
                                 if ((refNodeValue == discriminatorPropertyValue || refNodeValue.endsWith(
                                     "/" + discriminatorPropertyValue)) && let Some(currentDiscriminatorContext) <- executionContext
@@ -195,7 +201,9 @@ public class OneOfValidator <: BaseJsonValidator {
                 }
                 index++
             }
+            // cjlint-ignore -start !G.VAR.02
             if (validationContext.getConfig().isDiscriminatorKeywordEnabled() && let Some(currentDiscriminatorContext) <- executionContext
+                // cjlint-ignore -end !G.VAR.02
                 .getCurrentDiscriminatorContext() && (discriminatorValidatorOpt.isSome() ||
                 currentDiscriminatorContext.isActive()) && !currentDiscriminatorContext.isDiscriminatorMatchFound() &&
                 !currentDiscriminatorContext.isDiscriminatorIgnore()) {

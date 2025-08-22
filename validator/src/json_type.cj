@@ -42,6 +42,7 @@ public enum JsonType {
         }
     }
 
+    // cjlint-ignore -start !G.OPR.01
     public operator func ==(right: JsonType): Bool {
         match ((this, right)) {
             case (OBJECT, OBJECT) => true
@@ -61,4 +62,5 @@ public enum JsonType {
     public operator func !=(right: JsonType): Bool {
         !(this == right)
     }
+    // cjlint-ignore -end !G.OPR.01
 }

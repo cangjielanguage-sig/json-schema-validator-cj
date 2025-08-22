@@ -17,9 +17,9 @@ public class ContentEncodingValidatorTest {
         let parentSchema = createTestParentSchema()
         let validationContext = createTestValidationContext()
 
-        let validator = ContentEncodingValidator.newInstance(
+        let validator = ContentEncodingValidator.NEW_INSTANCE(
             SchemaLocation.of("test"),
-            JsonNodePath.root(PathType.JSON_POINTER),
+            JsonNodePath.root(PathType.JsonPointer),
             schemaNode,
             parentSchema,
             validationContext
@@ -28,7 +28,7 @@ public class ContentEncodingValidatorTest {
         // Test with valid base64 content
         let testNode = JsonString("SGVsbG8gV29ybGQ=") // "Hello World" in base64
         let executionContext = ExecutionContext()
-        let messages = validator.validate(executionContext, testNode, testNode, JsonNodePath.root(PathType.JSON_POINTER))
+        let messages = validator.validate(executionContext, testNode, testNode, JsonNodePath.root(PathType.JsonPointer))
 
         @Assert(messages.size, 0) // Should be valid
     }
@@ -39,9 +39,9 @@ public class ContentEncodingValidatorTest {
         let parentSchema = createTestParentSchema()
         let validationContext = createTestValidationContext()
 
-        let validator = ContentEncodingValidator.newInstance(
+        let validator = ContentEncodingValidator.NEW_INSTANCE(
             SchemaLocation.of("test"),
-            JsonNodePath.root(PathType.JSON_POINTER),
+            JsonNodePath.root(PathType.JsonPointer),
             schemaNode,
             parentSchema,
             validationContext
@@ -50,7 +50,7 @@ public class ContentEncodingValidatorTest {
         // Test with invalid base64 content
         let testNode = JsonString("invalid@base64!")
         let executionContext = ExecutionContext()
-        let messages = validator.validate(executionContext, testNode, testNode, JsonNodePath.root(PathType.JSON_POINTER))
+        let messages = validator.validate(executionContext, testNode, testNode, JsonNodePath.root(PathType.JsonPointer))
 
         @Assert(messages.size > 0) // Should be invalid
         @Assert(messages.iterator().next().getOrThrow().getMessage(), ": does not match content encoding base64")
@@ -62,9 +62,9 @@ public class ContentEncodingValidatorTest {
         let parentSchema = createTestParentSchema()
         let validationContext = createTestValidationContext()
 
-        let validator = ContentEncodingValidator.newInstance(
+        let validator = ContentEncodingValidator.NEW_INSTANCE(
             SchemaLocation.of("test"),
-            JsonNodePath.root(PathType.JSON_POINTER),
+            JsonNodePath.root(PathType.JsonPointer),
             schemaNode,
             parentSchema,
             validationContext
@@ -73,7 +73,7 @@ public class ContentEncodingValidatorTest {
         // Test with any content - non-base64 encodings always pass
         let testNode = JsonString("any content here")
         let executionContext = ExecutionContext()
-        let messages = validator.validate(executionContext, testNode, testNode, JsonNodePath.root(PathType.JSON_POINTER))
+        let messages = validator.validate(executionContext, testNode, testNode, JsonNodePath.root(PathType.JsonPointer))
 
         @Assert(messages.size, 0) // Should be valid (non-base64 encodings are not validated)
     }
@@ -84,9 +84,9 @@ public class ContentEncodingValidatorTest {
         let parentSchema = createTestParentSchema()
         let validationContext = createTestValidationContext()
 
-        let validator = ContentEncodingValidator.newInstance(
+        let validator = ContentEncodingValidator.NEW_INSTANCE(
             SchemaLocation.of("test"),
-            JsonNodePath.root(PathType.JSON_POINTER),
+            JsonNodePath.root(PathType.JsonPointer),
             schemaNode,
             parentSchema,
             validationContext
@@ -95,7 +95,7 @@ public class ContentEncodingValidatorTest {
         // Test with non-string value (should be ignored)
         let testNode = JsonValue.fromStr("123")
         let executionContext = ExecutionContext()
-        let messages = validator.validate(executionContext, testNode, testNode, JsonNodePath.root(PathType.JSON_POINTER))
+        let messages = validator.validate(executionContext, testNode, testNode, JsonNodePath.root(PathType.JsonPointer))
 
         @Assert(messages.size, 0) // Should be ignored
     }
@@ -109,7 +109,7 @@ public class ContentEncodingValidatorTest {
         JsonSchema(
             validationContext,
             SchemaLocation.of("test"),
-            JsonNodePath.root(PathType.JSON_POINTER),
+            JsonNodePath.root(PathType.JsonPointer),
             schemaNode,
             Option.None,
             false

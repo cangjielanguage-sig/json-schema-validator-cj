@@ -21,7 +21,7 @@ public class PatternPropertiesValidator <: BaseJsonValidator {
     private let schemas: HashMap<String, (Regex, JsonSchema)>
     private var hasUnevaluatedPropertiesValidatorFlag: ?Bool = None
 
-    public static let newInstance: ValidatorFactory = {
+    public static let NEW_INSTANCE: ValidatorFactory = {
         schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => PatternPropertiesValidator(
             ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.PATTERN_PROPERTIES),
             schemaLocation,
@@ -31,10 +31,14 @@ public class PatternPropertiesValidator <: BaseJsonValidator {
             validationContext
         )
     }
-    public static let validatorKeyword: ValidatorKeyword = ValidatorKeyword(
+    public static let VALIDATOR_KEYWORD: ValidatorKeyword = ValidatorKeyword(
         ValidatorTypeCodeValues.PATTERN_PROPERTIES,
-        newInstance
+        NEW_INSTANCE
     )
+
+    /**
+     * @throws JsonSchemaException when 'patternProperties' is not an object
+     */
     public init(
         errorMessageType: ErrorMessageType,
         schemaLocation: SchemaLocation,
@@ -43,7 +47,7 @@ public class PatternPropertiesValidator <: BaseJsonValidator {
         parentSchema: ?JsonSchema,
         validationContext: ValidationContext
     ) {
-        super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, validatorKeyword,
+        super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, VALIDATOR_KEYWORD,
             validationContext)
 
         if (!schemaNode.isJsObject()) {
@@ -66,6 +70,7 @@ public class PatternPropertiesValidator <: BaseJsonValidator {
         }
     }
 
+    // cjlint-ignore -start !G.FUN.01
     public func validate(
         executionContext: ExecutionContext,
         node: JsonValue,
@@ -84,8 +89,10 @@ public class PatternPropertiesValidator <: BaseJsonValidator {
         let fields = object.getFields()
         let collectAnnotations = collectAnnotations() || collectAnnotations(executionContext)
 
+        // cjlint-ignore -start !G.VAR.02
         for ((name, n) in fields) {
             for ((patternText, (pattern, schema)) in this.schemas) {
+                // cjlint-ignore -end !G.VAR.02
                 if (pattern.matches(name)) {
                     let path = instanceLocation.append(name)
                     let results = schema.validate(executionContext, n, rootNode, path)
@@ -107,13 +114,14 @@ public class PatternPropertiesValidator <: BaseJsonValidator {
                 getSchemaLocation(),
                 getEvaluationPath(),
                 getKeyword(),
-                JsonNodeAnnotationValue.SetValue(matchedInstancePropertyNames)
+                JsonNodeAnnotationValue.ValueOfSet(matchedInstancePropertyNames)
             )
             executionContext.getAnnotations().add(annotation)
         }
 
         return errors
     }
+    // cjlint-ignore -end !G.FUN.01
 
     private func collectAnnotations(): Bool {
         return hasUnevaluatedPropertiesValidator()

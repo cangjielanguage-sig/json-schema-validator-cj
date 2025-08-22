@@ -9,7 +9,7 @@ import stdx.log.getGlobalLogger
 public class WriteOnlyValidator <: BaseJsonValidator {
     private static let LOGGER: Logger = getGlobalLogger()
 
-    public static let newInstance: ValidatorFactory = {
+    public static let NEW_INSTANCE: ValidatorFactory = {
         schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => WriteOnlyValidator(
             ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.WRITE_ONLY),
             schemaLocation,
@@ -19,9 +19,9 @@ public class WriteOnlyValidator <: BaseJsonValidator {
             validationContext
         )
     }
-    public static let validatorKeyword: ValidatorKeyword = ValidatorKeyword(
+    public static let VALIDATOR_KEYWORD: ValidatorKeyword = ValidatorKeyword(
         ValidatorTypeCodeValues.WRITE_ONLY,
-        newInstance
+        NEW_INSTANCE
     )
 
     private let writeOnly: Bool
@@ -35,7 +35,7 @@ public class WriteOnlyValidator <: BaseJsonValidator {
         parentSchema: ?JsonSchema,
         validationContext: ValidationContext
     ) {
-        super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, validatorKeyword,
+        super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, VALIDATOR_KEYWORD,
             validationContext)
 
         writeOnly = validationContext.getConfig().isWriteOnly()

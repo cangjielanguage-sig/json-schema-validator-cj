@@ -118,10 +118,9 @@ public class OutputFormatDetailed <: OutputFormat<Set<ValidationMessage>> {
 
     private func format(message: ValidationMessage): ValidationMessage {
         var text = StringBuilder("[")
-        text.append(
-            message.getInstanceLocation().getOrDefault({
-                => JsonNodePath.root(PathType.JSON_POINTER)
-            }).toString())
+        text.append(message.getInstanceLocation().getOrDefault({
+            => JsonNodePath.root(PathType.JsonPointer)
+        }).toString())
         text.append("] ")
         if (let Some(v) <- message.getInstanceNode()) {
             if (!v.isJsObject() && !v.isJsArray()) {

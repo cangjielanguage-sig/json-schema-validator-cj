@@ -16,12 +16,12 @@ public class RFC5892 {
     private static let MIN_LABEL_LENGTH = 1
 
     // Email validation regex pattern
-    private static let EMAIL_PATTERN = Regex(
-        "^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$")
+    // private static let EMAIL_PATTERN = Regex(
+    //     "^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$")
 
     // Hostname validation regex pattern (for ASCII-only hostnames)
-    private static let HOSTNAME_PATTERN = Regex(
-        "^[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$")
+    // private static let HOSTNAME_PATTERN = Regex(
+    //     "^[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$")
 
     /**
      * Validates if the given value is a valid RFC 5892 compliant hostname or email.

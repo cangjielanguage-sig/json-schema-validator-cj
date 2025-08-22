@@ -22,7 +22,7 @@ public class ReadOnlyValidatorTest {
 
         // Create validator manually
         let schemaLocation = SchemaLocation.of("test.json", "#/properties/firstName")
-        let evaluationPath = JsonNodePath.fromString("/properties/firstName", PathType.JSON_POINTER)
+        let evaluationPath = JsonNodePath.fromString("/properties/firstName", PathType.JsonPointer)
         let schemaNode = JsonValue.fromStr("{\"readOnly\": true}")
 
         let validator = ReadOnlyValidator(
@@ -38,7 +38,7 @@ public class ReadOnlyValidatorTest {
         let executionContext = ExecutionContext()
         let instanceNode = JsonValue.fromStr("\"John\"")
         let rootNode = JsonValue.fromStr("{\"firstName\": \"John\"}")
-        let instanceLocation = JsonNodePath.fromString("/firstName", PathType.JSON_POINTER)
+        let instanceLocation = JsonNodePath.fromString("/firstName", PathType.JsonPointer)
 
         let errors = validator.validate(executionContext, instanceNode, rootNode, instanceLocation)
 
@@ -57,7 +57,7 @@ public class ReadOnlyValidatorTest {
 
         // Create validator manually
         let schemaLocation = SchemaLocation.of("test.json", "#/properties/firstName")
-        let evaluationPath = JsonNodePath.fromString("/properties/firstName", PathType.JSON_POINTER)
+        let evaluationPath = JsonNodePath.fromString("/properties/firstName", PathType.JsonPointer)
         let schemaNode = JsonValue.fromStr("{\"readOnly\": true}")
 
         let validator = ReadOnlyValidator(
@@ -73,7 +73,7 @@ public class ReadOnlyValidatorTest {
         let executionContext = ExecutionContext()
         let instanceNode = JsonValue.fromStr("\"John\"")
         let rootNode = JsonValue.fromStr("{\"firstName\": \"John\"}")
-        let instanceLocation = JsonNodePath.fromString("/firstName", PathType.JSON_POINTER)
+        let instanceLocation = JsonNodePath.fromString("/firstName", PathType.JsonPointer)
 
         let errors = validator.validate(executionContext, instanceNode, rootNode, instanceLocation)
 

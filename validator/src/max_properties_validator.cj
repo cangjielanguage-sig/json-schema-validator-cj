@@ -8,7 +8,7 @@ import std.collection.HashSet
 public class MaxPropertiesValidator <: BaseJsonValidator {
     private let maxProperties: Int
 
-    public static let newInstance: ValidatorFactory = {
+    public static let NEW_INSTANCE: ValidatorFactory = {
         schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => MaxPropertiesValidator(
             ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.MAX_PROPERTIES),
             schemaLocation,
@@ -18,9 +18,9 @@ public class MaxPropertiesValidator <: BaseJsonValidator {
             validationContext
         )
     }
-    public static let validatorKeyword: ValidatorKeyword = ValidatorKeyword(
+    public static let VALIDATOR_KEYWORD: ValidatorKeyword = ValidatorKeyword(
         ValidatorTypeCodeValues.MAX_PROPERTIES,
-        newInstance
+        NEW_INSTANCE
     )
     // cjlint-ignore -start !G.FUN.02
     public init(
@@ -31,7 +31,7 @@ public class MaxPropertiesValidator <: BaseJsonValidator {
         parentSchema: ?JsonSchema,
         validationContext: ValidationContext
     ) {
-        super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, validatorKeyword,
+        super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, VALIDATOR_KEYWORD,
             validationContext)
         maxProperties = schemaNode.castNumericAsInt() ?? Int.Max
     }
@@ -40,9 +40,9 @@ public class MaxPropertiesValidator <: BaseJsonValidator {
     // cjlint-ignore -start !G.FUN.02
     // cjlint-ignore -start !G.ITF.04
     public func validate(
-        executionContext: ExecutionContext,
+        _: ExecutionContext,
         node: JsonValue,
-        rootNode: JsonValue,
+        _: JsonValue,
         instanceLocation: JsonNodePath
     ): Set<ValidationMessage> {
         if (node.isJsObject()) {
@@ -57,7 +57,7 @@ public class MaxPropertiesValidator <: BaseJsonValidator {
                         .build()])
             }
         }
-        return HashSet<ValidationMessage>()
+        HashSet<ValidationMessage>()
     }
     // cjlint-ignore -end !G.FUN.02
     // cjlint-ignore -start !G.ITF.04

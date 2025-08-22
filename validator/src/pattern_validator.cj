@@ -15,7 +15,7 @@ public class PatternValidator <: BaseJsonValidator {
     private let pattern: ?String
     private let compiledPattern: ?Regex
 
-    public static let newInstance: ValidatorFactory = {
+    public static let NEW_INSTANCE: ValidatorFactory = {
         schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => PatternValidator(
             ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.PATTERN),
             schemaLocation,
@@ -25,9 +25,9 @@ public class PatternValidator <: BaseJsonValidator {
             validationContext
         )
     }
-    public static let validatorKeyword: ValidatorKeyword = ValidatorKeyword(
+    public static let VALIDATOR_KEYWORD: ValidatorKeyword = ValidatorKeyword(
         ValidatorTypeCodeValues.PATTERN,
-        newInstance
+        NEW_INSTANCE
     )
     /**
      * Creates a new PatternValidator.
@@ -48,7 +48,7 @@ public class PatternValidator <: BaseJsonValidator {
         parentSchema: ?JsonSchema,
         validationContext: ValidationContext
     ) {
-        super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, validatorKeyword,
+        super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, VALIDATOR_KEYWORD,
             validationContext)
 
         this.pattern = schemaNode.tryAsString()
@@ -85,11 +85,12 @@ public class PatternValidator <: BaseJsonValidator {
      * @param rootNode the root JSON node
      * @param instanceLocation the location of the node in the instance document
      * @return a set of validation messages (empty if validation passes)
+     * @throws JsonSchemaException when applying pattern fails unexpectedly
      */
     public func validate(
-        executionContext: ExecutionContext,
+        _: ExecutionContext,
         node: JsonValue,
-        rootNode: JsonValue,
+        _: JsonValue,
         instanceLocation: JsonNodePath
     ): Set<ValidationMessage> {
         if (!node.isJsString()) {
@@ -117,6 +118,6 @@ public class PatternValidator <: BaseJsonValidator {
                     .message)
         }
 
-        return HashSet<ValidationMessage>()
+        HashSet<ValidationMessage>()
     }
 }

@@ -1,7 +1,17 @@
 package jsonschemavalidator
 
+import std.unittest.AssertException
+import std.unittest.AssertIntermediateException
+import std.unittest.Configuration
+import std.unittest.TestClass
+import std.unittest.TestPackage
+import std.unittest.TestSuite
+import std.unittest.UnitTestCase
+import std.unittest.assertEqual
+import std.unittest.fail
 import std.unittest.testmacro.Test
 import std.unittest.testmacro.Assert
+import std.unittest.testmacro.AssertThrows
 import std.unittest.testmacro.TestCase
 import std.unittest.testmacro.Fail
 import std.collection.Set
@@ -19,9 +29,10 @@ public class DynamicRefValidatorTest {
 
     // Test data constants
     private static let TEST_SCHEMA_LOCATION = SchemaLocation.of("test.json", "#/properties/name")
-    private static let TEST_EVALUATION_PATH = JsonNodePath.fromString("/properties/name", PathType.JSON_POINTER)
-    private static let TEST_INSTANCE_LOCATION = JsonNodePath.fromString("/name", PathType.JSON_POINTER)
+    private static let TEST_EVALUATION_PATH = JsonNodePath.fromString("/properties/name", PathType.JsonPointer)
+    private static let TEST_INSTANCE_LOCATION = JsonNodePath.fromString("/name", PathType.JsonPointer)
 
+    // cjlint-ignore -start !G.OTH.03
     @TestCase
     public func testDynamicAnchorReference(): Unit {
         // Test dynamic reference to a dynamic anchor
@@ -29,7 +40,7 @@ public class DynamicRefValidatorTest {
 
         // Create a simple schema with dynamic anchors using fromStr
         let schemaNode = JsonValue.fromStr(
-            ###"
+            ##"
         {
             "$dynamicAnchor": "user",
             "type": "string",
@@ -39,7 +50,7 @@ public class DynamicRefValidatorTest {
                 "minLength": 1
             }
         }
-        "###)
+        "##)
         let validator = createValidator(refValue, schemaNode)
 
         // Test valid input
@@ -60,7 +71,7 @@ public class DynamicRefValidatorTest {
 
         // Create a simple schema with definitions using fromStr
         let schemaNode = JsonValue.fromStr(
-            ###"
+            ##"
         {
             "definitions": {
                 "User": {
@@ -69,7 +80,7 @@ public class DynamicRefValidatorTest {
                 }
             }
         }
-        "###)
+        "##)
         let validator = createValidator(refValue, schemaNode)
 
         // Test valid input
@@ -90,7 +101,7 @@ public class DynamicRefValidatorTest {
 
         // Mock external schema with dynamic anchor using fromStr
         let userSchema = JsonValue.fromStr(
-            ###"
+            ##"
         {
             "$dynamicAnchor": "user",
             "type": "object",
@@ -106,29 +117,28 @@ public class DynamicRefValidatorTest {
             },
             "required": ["name"]
         }
-        "###)
+        "##)
         let schemas = HashMap<String, String>()
         schemas.add("http://example.com/schema.json", userSchema.toJsonString())
         let validator = createValidator(refValue, userSchema, schemas: schemas)
 
         // Test valid user object using fromStr
         let validUser = JsonValue.fromStr(
-            ###"
+            ##"
         {
             "name": "John Doe",
             "email": "john@example.com"
         }
-        "###)
+        "##)
         let validResult = validate(validator, validUser)
         @Assert(validResult.size, 0)
 
         // Test invalid user object (missing required name) using fromStr
-        let invalidUser = JsonValue.fromStr(
-            ###"
+        let invalidUser = JsonValue.fromStr(##"
         {
             "email": "john@example.com"
         }
-        "###)
+        "##)
         let invalidResult = validate(validator, invalidUser)
         @Assert(invalidResult.size, 1)
     }
@@ -156,7 +166,7 @@ public class DynamicRefValidatorTest {
 
         // Test that validation throws an exception for unresolved reference
         try {
-            let result = validate(validator, input)
+            validate(validator, input)
             @Fail("Expected InvalidSchemaRefException for unresolved reference")
         } catch (e: InvalidSchemaRefException) {
             // Expected exception
@@ -170,7 +180,7 @@ public class DynamicRefValidatorTest {
     public func testWalkWithValidationEnabled(): Unit {
         let refValue = JsonString("#user")
         let schemaNode = JsonValue.fromStr(
-            ###"
+            ##"
         {
             "$dynamicAnchor": "user",
             "type": "string",
@@ -180,15 +190,15 @@ public class DynamicRefValidatorTest {
                 "minLength": 1
             }
         }
-        "###)
+        "##)
         let validator = createValidator(refValue, schemaNode)
 
         let input = JsonString("test")
-        let rootNode = JsonValue.fromStr(###"
+        let rootNode = JsonValue.fromStr(##"
         {
             "name": "test"
         }
-        "###)
+        "##)
 
         let result = validator.walk(ExecutionContext(), input, rootNode, TEST_INSTANCE_LOCATION, true)
         @Assert(result.size >= 0, true) // Should not throw
@@ -198,7 +208,7 @@ public class DynamicRefValidatorTest {
     public func testWalkWithValidationDisabled(): Unit {
         let refValue = JsonString("#user")
         let schemaNode = JsonValue.fromStr(
-            ###"
+            ##"
         {
             "$dynamicAnchor": "user",
             "type": "string",
@@ -208,15 +218,15 @@ public class DynamicRefValidatorTest {
                 "minLength": 1
             }
         }
-        "###)
+        "##)
         let validator = createValidator(refValue, schemaNode)
 
         let input = JsonString("test")
-        let rootNode = JsonValue.fromStr(###"
+        let rootNode = JsonValue.fromStr(##"
         {
             "name": "test"
         }
-        "###)
+        "##)
 
         let result = validator.walk(ExecutionContext(), input, rootNode, TEST_INSTANCE_LOCATION, false)
         @Assert(result.size, 0) // Should return empty set when validation is disabled
@@ -226,7 +236,7 @@ public class DynamicRefValidatorTest {
     public func testPreloadJsonSchema(): Unit {
         let refValue = JsonString("#user")
         let schemaNode = JsonValue.fromStr(
-            ###"
+            ##"
         {
             "$dynamicAnchor": "user",
             "type": "string",
@@ -236,7 +246,7 @@ public class DynamicRefValidatorTest {
                 "minLength": 1
             }
         }
-        "###)
+        "##)
         let validator = createValidator(refValue, schemaNode)
 
         // Test that preload doesn't throw an exception
@@ -252,7 +262,7 @@ public class DynamicRefValidatorTest {
     public func testGetSchemaRef(): Unit {
         let refValue = JsonString("#user")
         let schemaNode = JsonValue.fromStr(
-            ###"
+            ##"
         {
             "$dynamicAnchor": "user",
             "type": "string",
@@ -262,7 +272,7 @@ public class DynamicRefValidatorTest {
                 "minLength": 1
             }
         }
-        "###)
+        "##)
         let validator = createValidator(refValue, schemaNode)
 
         let schemaRef = validator.getSchemaRef()
@@ -274,13 +284,13 @@ public class DynamicRefValidatorTest {
         // Test reference with fragment that needs to be resolved
         let refValue = JsonString("http://example.com/schema.json#user")
         let schemas = HashMap<String, String>()
-        let stringSchema = ###"
+        let stringSchema = ##"
         {
             "$dynamicAnchor": "user",
             "type": "string",
             "minLength": 1
         }
-        "###
+        "##
         schemas.add("http://example.com/schema.json", stringSchema)
         let validator = createValidator(refValue, JsonObject(), schemas: schemas)
 
@@ -293,13 +303,13 @@ public class DynamicRefValidatorTest {
     public func testRelativeReference(): Unit {
         // Test relative reference
         let refValue = JsonString("other-schema.json#user")
-        let stringSchema = ###"
+        let stringSchema = ##"
         {
             "$dynamicAnchor": "user",
             "type": "string",
             "minLength": 1
         }
-        "###
+        "##
         let schemas = HashMap<String, String>()
         schemas.add("other-schema.json", stringSchema)
         let validator = createValidator(refValue, JsonObject(), schemas: schemas)
@@ -319,7 +329,7 @@ public class DynamicRefValidatorTest {
         let config = SchemaValidatorsConfig.builder().build()
         let validationContext = ValidationContext(metaSchema, jsonSchemaFactory, config)
 
-        let validator = DynamicRefValidator.newInstance(
+        let validator = DynamicRefValidator.NEW_INSTANCE(
             TEST_SCHEMA_LOCATION,
             TEST_EVALUATION_PATH,
             schemaNode,
@@ -333,24 +343,24 @@ public class DynamicRefValidatorTest {
     @TestCase
     public func testValidatorKeyword(): Unit {
         // Test that the validator keyword is properly set
-        let keyword = DynamicRefValidator.validatorKeyword
+        let keyword = DynamicRefValidator.VALIDATOR_KEYWORD
         @Assert(keyword.getValue(), ValidatorTypeCodeValues.DYNAMIC_REF)
     }
 
     @TestCase
     public func testResolveSamePathDotSlash(): Unit {
-        let mainSchema = ###"
+        let mainSchema = ##"
         {
             "$id": "https://www.example.com/schema/test.json",
             "$dynamicRef": "./integer.json#value"
         }
-        "###
-        let otherSchema = ###"
+        "##
+        let otherSchema = ##"
         {
             "$dynamicAnchor": "value",
             "type": "integer"
         }
-        "###
+        "##
         let schemas = HashMap<String, String>()
         schemas.add("https://www.example.com/schema/integer.json", otherSchema)
 
@@ -362,18 +372,18 @@ public class DynamicRefValidatorTest {
 
     @TestCase
     public func testResolveSamePath(): Unit {
-        let mainSchema = ###"
+        let mainSchema = ##"
         {
             "$id": "https://www.example.com/schema/test.json",
             "$dynamicRef": "integer.json#value"
         }
-        "###
-        let otherSchema = ###"
+        "##
+        let otherSchema = ##"
         {
             "$dynamicAnchor": "value",
             "type": "integer"
         }
-        "###
+        "##
         let schemas = HashMap<String, String>()
         schemas.add("https://www.example.com/schema/integer.json", otherSchema)
 
@@ -385,18 +395,18 @@ public class DynamicRefValidatorTest {
 
     @TestCase
     public func testResolveParent(): Unit {
-        let mainSchema = ###"
+        let mainSchema = ##"
         {
             "$id": "https://www.example.com/schema/test.json",
             "$dynamicRef": "../integer.json#value"
         }
-        "###
-        let otherSchema = ###"
+        "##
+        let otherSchema = ##"
         {
             "$dynamicAnchor": "value",
             "type": "integer"
         }
-        "###
+        "##
         let schemas = HashMap<String, String>()
         schemas.add("https://www.example.com/integer.json", otherSchema)
 
@@ -408,18 +418,18 @@ public class DynamicRefValidatorTest {
 
     @TestCase
     public func testResolveComplex(): Unit {
-        let mainSchema = ###"
+        let mainSchema = ##"
         {
             "$id": "https://www.example.com/schema/test.json",
             "$dynamicRef": "./hello/././world/../integer.json#value"
         }
-        "###
-        let otherSchema = ###"
+        "##
+        let otherSchema = ##"
         {
             "$dynamicAnchor": "value",
             "type": "integer"
         }
-        "###
+        "##
         let schemas = HashMap<String, String>()
         schemas.add("https://www.example.com/schema/hello/integer.json", otherSchema)
 
@@ -432,50 +442,11 @@ public class DynamicRefValidatorTest {
     @TestCase
     public func testCircularDynamicReference(): Unit {
         // Test circular dynamic reference detection and handling
-        let mainSchema = ###"
-        {
-            "$id": "https://example.com/main.json",
-            "$dynamicAnchor": "main",
-            "type": "object",
-            "properties": {
-                "user": {
-                    "$dynamicRef": "https://example.com/user.json#user"
-                }
-            }
-        }
-        "###
+        let mainSchema = ##" { "$id": "https://example.com/main.json", "$dynamicAnchor": "main", "type": "object", "properties": { "user": { "$dynamicRef": "https://example.com/user.json#user" } } } "##
 
-        let userSchema = ###"
-        {
-            "$id": "https://example.com/user.json",
-            "$dynamicAnchor": "user",
-            "type": "object",
-            "properties": {
-                "name": {
-                    "type": "string"
-                },
-                "profile": {
-                    "$dynamicRef": "https://example.com/profile.json#profile"
-                }
-            }
-        }
-        "###
+        let userSchema = ##" { "$id": "https://example.com/user.json", "$dynamicAnchor": "user", "type": "object", "properties": { "name": { "type": "string" }, "profile": { "$dynamicRef": "https://example.com/profile.json#profile" } } } "##
 
-        let profileSchema = ###"
-        {
-            "$id": "https://example.com/profile.json",
-            "$dynamicAnchor": "profile",
-            "type": "object",
-            "properties": {
-                "avatar": {
-                    "type": "string"
-                },
-                "user": {
-                    "$dynamicRef": "https://example.com/user.json#user"
-                }
-            }
-        }
-        "###
+        let profileSchema = ##" { "$id": "https://example.com/profile.json", "$dynamicAnchor": "profile", "type": "object", "properties": { "avatar": { "type": "string" }, "user": { "$dynamicRef": "https://example.com/user.json#user" } } } "##
 
         let schemas = HashMap<String, String>()
         schemas.add("https://example.com/main.json", mainSchema)
@@ -486,21 +457,12 @@ public class DynamicRefValidatorTest {
         let jsonSchema = factory.getSchema(mainSchema)
 
         // Test that circular references are handled gracefully
-        let validInput = ###"
-        {
-            "user": {
-                "name": "John Doe",
-                "profile": {
-                    "avatar": "https://example.com/avatar.jpg"
-                }
-            }
-        }
-        "###
+        let validInput = ##" { "user": { "name": "John Doe", "profile": { "avatar": "https://example.com/avatar.jpg" } } } "##
 
         let inputNode = JsonValue.fromStr(validInput)
         let rootNode = inputNode
         let executionContext = ExecutionContext()
-        let instanceLocation = JsonNodePath.fromString("", PathType.JSON_POINTER)
+        let instanceLocation = JsonNodePath.fromString("", PathType.JsonPointer)
         let messages = jsonSchema.walk(executionContext, inputNode, rootNode, instanceLocation, true)
         @Assert(messages.size >= 0, true) // Should not throw or cause infinite recursion
     }
@@ -508,7 +470,7 @@ public class DynamicRefValidatorTest {
     @TestCase
     public func testSelfReferencingDynamicAnchor(): Unit {
         // Test self-referencing dynamic anchor
-        let selfReferencingSchema = ###"
+        let selfReferencingSchema = ##"
         {
             "$id": "https://example.com/self.json",
             "$dynamicAnchor": "self",
@@ -522,7 +484,7 @@ public class DynamicRefValidatorTest {
                 }
             }
         }
-        "###
+        "##
 
         let schemas = HashMap<String, String>()
         schemas.add("https://example.com/self.json", selfReferencingSchema)
@@ -531,19 +493,19 @@ public class DynamicRefValidatorTest {
         let jsonSchema = factory.getSchema(selfReferencingSchema)
 
         // Test that self-reference is handled gracefully
-        let validInput = ###"
+        let validInput = ##"
         {
             "data": "first level",
             "next": {
                 "data": "second level"
             }
         }
-        "###
+        "##
 
         let inputNode = JsonValue.fromStr(validInput)
         let rootNode = inputNode
         let executionContext = ExecutionContext()
-        let instanceLocation = JsonNodePath.fromString("", PathType.JSON_POINTER)
+        let instanceLocation = JsonNodePath.fromString("", PathType.JsonPointer)
 
         let messages = jsonSchema.walk(executionContext, inputNode, rootNode, instanceLocation, true)
         @Assert(messages.size >= 0, true) // Should not throw or cause infinite recursion
@@ -552,37 +514,9 @@ public class DynamicRefValidatorTest {
     @TestCase
     public func testCircularDynamicReferenceWithFragment(): Unit {
         // Test circular dynamic reference with fragment paths
-        let mainSchema = ###"
-        {
-            "$id": "https://example.com/main.json",
-            "$dynamicAnchor": "main",
-            "type": "object",
-            "properties": {
-                "items": {
-                    "type": "array",
-                    "items": {
-                        "$dynamicRef": "https://example.com/item.json#item"
-                    }
-                }
-            }
-        }
-        "###
+        let mainSchema = ##" { "$id": "https://example.com/main.json", "$dynamicAnchor": "main", "type": "object", "properties": { "items": { "type": "array", "items": { "$dynamicRef": "https://example.com/item.json#item" } } } } "##
 
-        let itemSchema = ###"
-        {
-            "$id": "https://example.com/item.json",
-            "$dynamicAnchor": "item",
-            "type": "object",
-            "properties": {
-                "id": {
-                    "type": "string"
-                },
-                "parent": {
-                    "$dynamicRef": "https://example.com/main.json#main"
-                }
-            }
-        }
-        "###
+        let itemSchema = ##" { "$id": "https://example.com/item.json", "$dynamicAnchor": "item", "type": "object", "properties": { "id": { "type": "string" }, "parent": { "$dynamicRef": "https://example.com/main.json#main" } } } "##
 
         let schemas = HashMap<String, String>()
         schemas.add("https://example.com/main.json", mainSchema)
@@ -592,20 +526,12 @@ public class DynamicRefValidatorTest {
         let jsonSchema = factory.getSchema(mainSchema)
 
         // Test that circular references with fragments are handled gracefully
-        let validInput = ###"
-        {
-            "items": [
-                {
-                    "id": "item1"
-                }
-            ]
-        }
-        "###
+        let validInput = ##" { "items": [ { "id": "item1" } ] } "##
 
         let inputNode = JsonValue.fromStr(validInput)
         let rootNode = inputNode
         let executionContext = ExecutionContext()
-        let instanceLocation = JsonNodePath.fromString("", PathType.JSON_POINTER)
+        let instanceLocation = JsonNodePath.fromString("", PathType.JsonPointer)
 
         let messages = jsonSchema.walk(executionContext, inputNode, rootNode, instanceLocation, true)
         @Assert(messages.size >= 0, true) // Should not throw or cause infinite recursion
@@ -614,37 +540,9 @@ public class DynamicRefValidatorTest {
     @TestCase
     public func testCircularDynamicReferenceDetection(): Unit {
         // Test detection of circular dynamic references
-        let schemaA = ###"
-        {
-            "$id": "https://example.com/a.json",
-            "$dynamicAnchor": "a",
-            "type": "object",
-            "properties": {
-                "value": {
-                    "type": "string"
-                },
-                "b": {
-                    "$dynamicRef": "https://example.com/b.json#b"
-                }
-            }
-        }
-        "###
+        let schemaA = ##" { "$id": "https://example.com/a.json", "$dynamicAnchor": "a", "type": "object", "properties": { "value": { "type": "string" }, "b": { "$dynamicRef": "https://example.com/b.json#b" } } } "##
 
-        let schemaB = ###"
-        {
-            "$id": "https://example.com/b.json",
-            "$dynamicAnchor": "b",
-            "type": "object",
-            "properties": {
-                "value": {
-                    "type": "number"
-                },
-                "a": {
-                    "$dynamicRef": "https://example.com/a.json#a"
-                }
-            }
-        }
-        "###
+        let schemaB = ##" { "$id": "https://example.com/b.json", "$dynamicAnchor": "b", "type": "object", "properties": { "value": { "type": "number" }, "a": { "$dynamicRef": "https://example.com/a.json#a" } } } "##
 
         let schemas = HashMap<String, String>()
         schemas.add("https://example.com/a.json", schemaA)
@@ -654,40 +552,23 @@ public class DynamicRefValidatorTest {
         let jsonSchema = factory.getSchema(schemaA)
 
         // Test that circular references are detected and handled
-        let validInput = ###"
-        {
-            "value": "test",
-            "b": {
-                "value": 42
-            }
-        }
-        "###
+        let validInput = ##" { "value": "test", "b": { "value": 42 } } "##
 
         let inputNode = JsonValue.fromStr(validInput)
         let rootNode = inputNode
         let executionContext = ExecutionContext()
-        let instanceLocation = JsonNodePath.fromString("", PathType.JSON_POINTER)
+        let instanceLocation = JsonNodePath.fromString("", PathType.JsonPointer)
 
         let messages = jsonSchema.walk(executionContext, inputNode, rootNode, instanceLocation, true)
         @Assert(messages.size >= 0, true) // Should not throw or cause infinite recursion
 
         // Test with deeper nesting
-        let nestedInput = ###"
-        {
-            "value": "test",
-            "b": {
-                "value": 42,
-                "a": {
-                    "value": "nested"
-                }
-            }
-        }
-        "###
+        let nestedInput = ##" { "value": "test", "b": { "value": 42, "a": { "value": "nested" } } } "##
 
         let nestedInputNode = JsonValue.fromStr(nestedInput)
         let nestedRootNode = nestedInputNode
         let nestedExecutionContext = ExecutionContext()
-        let nestedInstanceLocation = JsonNodePath.fromString("", PathType.JSON_POINTER)
+        let nestedInstanceLocation = JsonNodePath.fromString("", PathType.JsonPointer)
 
         let nestedMessages = jsonSchema.walk(nestedExecutionContext, nestedInputNode, nestedRootNode,
             nestedInstanceLocation, true)
@@ -699,34 +580,11 @@ public class DynamicRefValidatorTest {
         // Test circular dynamic references with validation enabled
         let refValue = JsonString("#circular")
         let schemaNode = JsonValue.fromStr(
-            ###"
-        {
-            "$dynamicAnchor": "circular",
-            "type": "object",
-            "properties": {
-                "name": {
-                    "type": "string",
-                    "minLength": 1
-                },
-                "next": {
-                    "$dynamicRef": "#circular"
-                }
-            },
-            "required": ["name"]
-        }
-        "###)
+            ##" { "$dynamicAnchor": "circular", "type": "object", "properties": { "name": { "type": "string", "minLength": 1 }, "next": { "$dynamicRef": "#circular" } }, "required": ["name"] } "##)
         let validator = createValidator(refValue, schemaNode)
 
         // Test valid input with circular reference
-        let validInput = JsonValue.fromStr(
-            ###"
-        {
-            "name": "First",
-            "next": {
-                "name": "Second"
-            }
-        }
-        "###)
+        let validInput = JsonValue.fromStr(##" { "name": "First", "next": { "name": "Second" } } "##)
 
         // Test that circular references are handled gracefully (may throw exception or validate)
         try {
@@ -740,17 +598,7 @@ public class DynamicRefValidatorTest {
         }
 
         // Test invalid input (missing required name in nested object)
-        let invalidInput = JsonValue.fromStr(
-            ###"
-        {
-            "name": "First",
-            "next": {
-                "next": {
-                    "name": "Third"
-                }
-            }
-        }
-        "###)
+        let invalidInput = JsonValue.fromStr(##" { "name": "First", "next": { "next": { "name": "Third" } } } "##)
 
         try {
             let invalidResult = validate(validator, invalidInput)
@@ -766,11 +614,11 @@ public class DynamicRefValidatorTest {
     // Helper methods
     private func validate(validator: JsonValidator, node: JsonValue): Set<ValidationMessage> {
         let executionContext = ExecutionContext()
-        let rootNode = JsonValue.fromStr(###"
+        let rootNode = JsonValue.fromStr(##"
         {
             "test": null
         }
-        "###)
+        "##)
         // Replace the null value with the actual test node
         if (rootNode is JsonObject) {
             (rootNode as JsonObject).getOrThrow().put("test", node)
@@ -805,4 +653,5 @@ public class DynamicRefValidatorTest {
         let schemaLoaders = SchemaLoaders.builder().schemas(schemas)
         return JsonSchemaFactory.builder(jsonSchemaFactory).schemaLoaders(schemaLoaders).build()
     }
+    // cjlint-ignore -end !G.OTH.03
 }

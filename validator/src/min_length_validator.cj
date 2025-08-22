@@ -5,7 +5,7 @@ import std.collection.Set
 import std.collection.HashSet
 
 public class MinLengthValidator <: BaseJsonValidator {
-    public static let newInstance: ValidatorFactory = {
+    public static let NEW_INSTANCE: ValidatorFactory = {
         schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => MinLengthValidator(
             ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.MIN_LENGTH),
             schemaLocation,
@@ -15,9 +15,9 @@ public class MinLengthValidator <: BaseJsonValidator {
             validationContext
         )
     }
-    public static let validatorKeyword: ValidatorKeyword = ValidatorKeyword(
+    public static let VALIDATOR_KEYWORD: ValidatorKeyword = ValidatorKeyword(
         ValidatorTypeCodeValues.MIN_LENGTH,
-        newInstance
+        NEW_INSTANCE
     )
     private let minLength: Int64
 
@@ -29,7 +29,7 @@ public class MinLengthValidator <: BaseJsonValidator {
         parentSchema: ?JsonSchema,
         validationContext: ValidationContext
     ) {
-        super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, validatorKeyword,
+        super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, VALIDATOR_KEYWORD,
             validationContext)
 
         minLength = if (let Some(intValue) <- schemaNode.castNumericAsInt()) {

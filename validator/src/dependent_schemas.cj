@@ -6,7 +6,7 @@ import std.collection.HashSet
 import std.collection.HashMap
 
 public class DependentSchemas <: BaseJsonValidator & JsonValidator {
-    public static let newInstance: ValidatorFactory = {
+    public static let NEW_INSTANCE: ValidatorFactory = {
         schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => DependentSchemas(
             ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.DEPENDENT_SCHEMAS),
             schemaLocation,
@@ -16,9 +16,9 @@ public class DependentSchemas <: BaseJsonValidator & JsonValidator {
             validationContext
         )
     }
-    public static let validatorKeyword: ValidatorKeyword = ValidatorKeyword(
+    public static let VALIDATOR_KEYWORD: ValidatorKeyword = ValidatorKeyword(
         ValidatorTypeCodeValues.DEPENDENT_SCHEMAS,
-        newInstance
+        NEW_INSTANCE
     )
     private let schemaDependencies: HashMap<String, JsonSchema>
 
@@ -30,7 +30,7 @@ public class DependentSchemas <: BaseJsonValidator & JsonValidator {
         parentSchema: ?JsonSchema,
         validationContext: ValidationContext
     ) {
-        super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, validatorKeyword,
+        super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, VALIDATOR_KEYWORD,
             validationContext)
 
         schemaDependencies = HashMap<String, JsonSchema>()

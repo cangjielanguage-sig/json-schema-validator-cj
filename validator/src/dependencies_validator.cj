@@ -14,7 +14,7 @@ import stdx.log.getGlobalLogger
 public class DependenciesValidator <: BaseJsonValidator {
     private static let LOGGER: Logger = getGlobalLogger()
 
-    public static let newInstance: ValidatorFactory = {
+    public static let NEW_INSTANCE: ValidatorFactory = {
         schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => DependenciesValidator(
             ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.DEPENDENCIES),
             schemaLocation,
@@ -24,9 +24,9 @@ public class DependenciesValidator <: BaseJsonValidator {
             validationContext
         )
     }
-    public static let validatorKeyword: ValidatorKeyword = ValidatorKeyword(
+    public static let VALIDATOR_KEYWORD: ValidatorKeyword = ValidatorKeyword(
         ValidatorTypeCodeValues.DEPENDENCIES,
-        newInstance
+        NEW_INSTANCE
     )
     private let propertyDeps: HashMap<String, ArrayList<String>> = HashMap<String, ArrayList<String>>()
     private let schemaDeps: HashMap<String, JsonSchema> = HashMap<String, JsonSchema>()
@@ -41,7 +41,7 @@ public class DependenciesValidator <: BaseJsonValidator {
         parentSchema: ?JsonSchema,
         validationContext: ValidationContext
     ) {
-        super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, validatorKeyword,
+        super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, VALIDATOR_KEYWORD,
             validationContext)
 
         if (schemaNode.isJsObject()) {
@@ -61,7 +61,7 @@ public class DependenciesValidator <: BaseJsonValidator {
                     for (i in 0..pvalueArray.size()) {
                         let dependentProperty = pvalueArray[i]
                         if (let Some(propName) <- dependentProperty.tryAsString()) {
-                            depsProps.getOrThrow().add(propName)
+                            depsProps?.add(propName)
                         }
                     }
                 } else if (pvalue.isJsObject() || pvalue.isJsBool()) {
@@ -106,6 +106,7 @@ public class DependenciesValidator <: BaseJsonValidator {
                             if (errors.isNone()) {
                                 errors = HashSet<ValidationMessage>()
                             }
+                            // cjlint-ignore -start !G.VAR.02
                             let validationMessage = message()
                                 .setInstanceNode(node)
                                 .setProperty(pname)
@@ -113,7 +114,8 @@ public class DependenciesValidator <: BaseJsonValidator {
                                 .setFailFast(executionContext.isFailFast())
                                 .setArguments([propertyDeps.toString()])
                                 .build()
-                            errors.getOrThrow().add(validationMessage)
+                            // cjlint-ignore -end !G.VAR.02
+                            errors?.add(validationMessage)
                         }
                     }
                 }
@@ -126,7 +128,7 @@ public class DependenciesValidator <: BaseJsonValidator {
                         if (errors.isNone()) {
                             errors = HashSet<ValidationMessage>()
                         }
-                        errors.getOrThrow().add(all: schemaDepsErrors)
+                        errors?.add(all: schemaDepsErrors)
                     }
                 }
             }

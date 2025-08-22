@@ -19,8 +19,8 @@ public class JsonSchemaWalkTest {
 
     // Test data constants
     private static let TEST_SCHEMA_LOCATION = SchemaLocation.of("test.json", "#/test")
-    private static let TEST_EVALUATION_PATH = JsonNodePath.fromString("/test", PathType.JSON_POINTER)
-    private static let TEST_INSTANCE_LOCATION = JsonNodePath.fromString("/test", PathType.JSON_POINTER)
+    private static let TEST_EVALUATION_PATH = JsonNodePath.fromString("/test", PathType.JsonPointer)
+    private static let TEST_INSTANCE_LOCATION = JsonNodePath.fromString("/test", PathType.JsonPointer)
 
     private func createJsonSchema(schemaNode: JsonValue): JsonSchema {
         let jsonSchemaFactory = JsonSchemaFactory.getInstance(VersionFlag.V202012)
@@ -201,8 +201,7 @@ public class JsonSchemaWalkTest {
                 ]
             ))])
 
-        let userNode = rootObject.get("user").getOrThrow()
-        let userPath = JsonNodePath.fromString("/user", PathType.JSON_POINTER)
+        let userPath = JsonNodePath.fromString("/user", PathType.JsonPointer)
 
         let result = jsonSchema.walkAtNode(executionContext, rootObject, rootObject, userPath, true)
         @Assert(result.getValidationMessages().isEmpty(), true)

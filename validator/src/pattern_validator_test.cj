@@ -1,7 +1,16 @@
 package jsonschemavalidator
 
-import std.unittest.*
-import std.unittest.testmacro.*
+import std.unittest.Configuration
+import std.unittest.TestClass
+import std.unittest.TestPackage
+import std.unittest.TestSuite
+import std.unittest.UnitTestCase
+import std.unittest.assertEqual
+import std.unittest.fail
+import std.unittest.testmacro.Assert
+import std.unittest.testmacro.Fail
+import std.unittest.testmacro.Test
+import std.unittest.testmacro.TestCase
 import stdx.encoding.json.JsonString
 import stdx.encoding.json.JsonInt
 import stdx.encoding.json.JsonBool
@@ -13,9 +22,10 @@ import std.collection.HashSet
 @Test
 public class PatternValidatorTest {
     private static let TEST_SCHEMA_LOCATION = SchemaLocation.of("urn:test:schema", "/pattern")
-    private static let TEST_EVALUATION_PATH = JsonNodePath.fromString("/pattern", PathType.JSON_POINTER)
-    private static let TEST_INSTANCE_LOCATION = JsonNodePath.fromString("/test", PathType.JSON_POINTER)
+    private static let TEST_EVALUATION_PATH = JsonNodePath.fromString("/pattern", PathType.JsonPointer)
+    private static let TEST_INSTANCE_LOCATION = JsonNodePath.fromString("/test", PathType.JsonPointer)
 
+    // cjlint-ignore -start !G.OTH.03
     private func createValidator(pattern: String): PatternValidator {
         let schemaNode = JsonString(pattern)
         let metaSchema = JsonMetaSchemaBuilder("https://json-schema.org/draft/2020-12/schema").build()
@@ -296,7 +306,7 @@ public class PatternValidatorTest {
         let config = SchemaValidatorsConfig.builder().build()
         let validationContext = ValidationContext(metaSchema, jsonSchemaFactory, config)
 
-        let validator = PatternValidator.newInstance(
+        let validator = PatternValidator.NEW_INSTANCE(
             TEST_SCHEMA_LOCATION,
             TEST_EVALUATION_PATH,
             schemaNode,
@@ -310,4 +320,5 @@ public class PatternValidatorTest {
         let result = validate(validator, JsonString("test"))
         @Assert(result.isEmpty(), true)
     }
+    // cjlint-ignore -end !G.OTH.03
 }

@@ -5,7 +5,7 @@ import std.collection.HashSet
 import stdx.encoding.json.JsonValue
 
 public class NotValidator <: BaseJsonValidator {
-    public static let newInstance: ValidatorFactory = {
+    public static let NEW_INSTANCE: ValidatorFactory = {
         schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => NotValidator(
             ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.NOT),
             schemaLocation,
@@ -15,9 +15,9 @@ public class NotValidator <: BaseJsonValidator {
             validationContext
         )
     }
-    public static let validatorKeyword: ValidatorKeyword = ValidatorKeyword(
+    public static let VALIDATOR_KEYWORD: ValidatorKeyword = ValidatorKeyword(
         ValidatorTypeCodeValues.NOT,
-        newInstance
+        NEW_INSTANCE
     )
     private let schema: JsonSchema
 
@@ -30,7 +30,7 @@ public class NotValidator <: BaseJsonValidator {
         parentSchema: ?JsonSchema,
         validationContext: ValidationContext
     ) {
-        super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, validatorKeyword,
+        super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, VALIDATOR_KEYWORD,
             validationContext)
         this.schema = validationContext.newSchema(schemaLocation, evaluationPath, schemaNode, parentSchema)
     }
@@ -57,7 +57,9 @@ public class NotValidator <: BaseJsonValidator {
         logDebug(executionContext, node, rootNode, instanceLocation)
 
         // Save flag as nested schema evaluation shouldn't trigger fail fast
+        // cjlint-ignore -start !G.VAR.02
         let failFast = executionContext.isFailFast()
+        // cjlint-ignore -end !G.VAR.02
         try {
             executionContext.setFailFast(false)
             errors = if (!walk) {

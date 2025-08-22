@@ -14,7 +14,7 @@ import std.collection.collectArray
  * JsonValidator for unevaluatedItems.
  */
 public class UnevaluatedItemsValidator <: BaseJsonValidator {
-    public static let newInstance: ValidatorFactory = {
+    public static let NEW_INSTANCE: ValidatorFactory = {
         schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => UnevaluatedItemsValidator(
             ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.UNEVALUATED_ITEMS),
             schemaLocation,
@@ -24,9 +24,9 @@ public class UnevaluatedItemsValidator <: BaseJsonValidator {
             validationContext
         )
     }
-    public static let validatorKeyword: ValidatorKeyword = ValidatorKeyword(
+    public static let VALIDATOR_KEYWORD: ValidatorKeyword = ValidatorKeyword(
         ValidatorTypeCodeValues.UNEVALUATED_ITEMS,
-        newInstance
+        NEW_INSTANCE
     )
 
     private let schema: JsonSchema
@@ -36,6 +36,9 @@ public class UnevaluatedItemsValidator <: BaseJsonValidator {
     // cjlint-ignore -start !G.FUN.01
     // cjlint-ignore -start !G.FUN.02
     // cjlint-ignore -start !G.ITF.04
+    /**
+     * @throws IllegalArgumentException when 'unevaluatedItems' is not a valid JSON Schema
+     */
     public init(
         errorMessageType: ErrorMessageType,
         schemaLocation: SchemaLocation,
@@ -50,7 +53,7 @@ public class UnevaluatedItemsValidator <: BaseJsonValidator {
             schemaNode,
             parentSchema,
             errorMessageType,
-            validatorKeyword,
+            VALIDATOR_KEYWORD,
             validationContext
         )
 
@@ -83,6 +86,7 @@ public class UnevaluatedItemsValidator <: BaseJsonValidator {
          *
          * items -> prefixItems additionalItems -> items
          */
+        // cjlint-ignore -start !G.VAR.02
         let itemsKeyword = if (isMinV202012) {
             "prefixItems"
         } else {
@@ -93,6 +97,7 @@ public class UnevaluatedItemsValidator <: BaseJsonValidator {
         } else {
             "additionalItems"
         }
+        // cjlint-ignore -end !G.VAR.02
 
         let valid: Box<Bool> = Box<Bool>(false)
         let validCount: Box<Int64> = Box<Int64>(0)
@@ -136,11 +141,11 @@ public class UnevaluatedItemsValidator <: BaseJsonValidator {
                 items |>
                     forEach {
                     annotation: JsonNodeAnnotation => match (annotation.getValue()) {
-                        case JsonNodeAnnotationValue.IntValue(value) =>
-                            if (value > validCount.value) {
+                        case JsonNodeAnnotationValue.ValueOfInt(value) =>
+                            if (validCount.value < value) {
                                 validCount.value = value
                             }
-                        case JsonNodeAnnotationValue.BoolValue(true) =>
+                        case JsonNodeAnnotationValue.ValueOfBool(true) =>
                             // The annotation "items: true"
                             valid.value = true
                         case _ => ()
@@ -163,7 +168,7 @@ public class UnevaluatedItemsValidator <: BaseJsonValidator {
                 additionalItems |>
                     forEach {
                     annotation: JsonNodeAnnotation => match (annotation.getValue()) {
-                        case JsonNodeAnnotationValue.BoolValue(true) =>
+                        case JsonNodeAnnotationValue.ValueOfBool(true) =>
                             // The annotation "additionalItems: true"
                             valid.value = true
                         case _ => ()
@@ -181,7 +186,7 @@ public class UnevaluatedItemsValidator <: BaseJsonValidator {
                 unevaluatedItems |>
                     forEach {
                     annotation: JsonNodeAnnotation => match (annotation.getValue()) {
-                        case JsonNodeAnnotationValue.BoolValue(true) =>
+                        case JsonNodeAnnotationValue.ValueOfBool(true) =>
                             // The annotation "unevaluatedItems: true"
                             valid.value = true
                         case _ => ()
@@ -202,9 +207,9 @@ public class UnevaluatedItemsValidator <: BaseJsonValidator {
             contains |>
                 forEach {
                 a: JsonNodeAnnotation => match (a.getValue()) {
-                    case JsonNodeAnnotationValue.ArrayListOfIntValue(values) => values |>
+                    case JsonNodeAnnotationValue.ValueOfArrayListOfInt(values) => values |>
                         forEach {v => containsEvaluated.add(v)}
-                    case JsonNodeAnnotationValue.BoolValue(true) => containsEvaluatedAll.value = true
+                    case JsonNodeAnnotationValue.ValueOfBool(true) => containsEvaluatedAll.value = true
                     case _ => ()
                 }
             }
@@ -242,9 +247,11 @@ public class UnevaluatedItemsValidator <: BaseJsonValidator {
                     }
                 }
             }
+            // cjlint-ignore -start !G.VAR.02
             if (messages?.isEmpty() == true) {
                 valid.value = true
             }
+            // cjlint-ignore -end !G.VAR.02
         }
 
         // If the "unevaluatedItems" subschema is applied to any positions within the
@@ -262,7 +269,7 @@ public class UnevaluatedItemsValidator <: BaseJsonValidator {
                         .setEvaluationPath(evaluationPath)
                         .setSchemaLocation(schemaLocation)
                         .setKeyword("unevaluatedItems")
-                        .setValue(JsonNodeAnnotationValue.BoolValue(true))
+                        .setValue(JsonNodeAnnotationValue.ValueOfBool(true))
                         .build())
         }
 

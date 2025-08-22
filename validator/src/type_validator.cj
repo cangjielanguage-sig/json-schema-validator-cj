@@ -5,7 +5,7 @@ import std.collection.Set
 import std.collection.HashSet
 
 public class TypeValidator <: BaseJsonValidator {
-    public static let newInstance: ValidatorFactory = {
+    public static let NEW_INSTANCE: ValidatorFactory = {
         schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => TypeValidator(
             ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.TYPE),
             schemaLocation,
@@ -15,9 +15,9 @@ public class TypeValidator <: BaseJsonValidator {
             validationContext
         )
     }
-    public static let validatorKeyword: ValidatorKeyword = ValidatorKeyword(
+    public static let VALIDATOR_KEYWORD: ValidatorKeyword = ValidatorKeyword(
         ValidatorTypeCodeValues.TYPE,
-        newInstance
+        NEW_INSTANCE
     )
     private let schemaType: JsonType
     private let unionTypeValidator: ?JsonValidator
@@ -31,14 +31,14 @@ public class TypeValidator <: BaseJsonValidator {
         parentSchema: ?JsonSchema,
         validationContext: ValidationContext
     ) {
-        super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, validatorKeyword,
+        super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, VALIDATOR_KEYWORD,
             validationContext)
 
         schemaType = TypeFactory.getSchemaNodeType(schemaNode)
 
         if (schemaType == JsonType.UNION) {
-            unionTypeValidator = UnionTypeValidator.newInstance(schemaLocation, evaluationPath, schemaNode, parentSchema,
-                validationContext)
+            unionTypeValidator = UnionTypeValidator.NEW_INSTANCE(schemaLocation, evaluationPath, schemaNode,
+                parentSchema, validationContext)
         } else {
             unionTypeValidator = None
         }

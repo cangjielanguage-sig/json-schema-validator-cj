@@ -1,9 +1,9 @@
 package jsonschemavalidator
 
 public class DefaultMessageSource {
-    private static let instance = ResourceBundleMessageSource()
+    private static let INSTANCE = ResourceBundleMessageSource()
 
     public static func getInstance(): MessageSource {
-        instance
+        INSTANCE
     }
 }

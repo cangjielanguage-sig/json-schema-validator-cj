@@ -17,7 +17,7 @@ public class PropertiesValidator <: BaseJsonValidator {
     private let schemas: HashMap<String, JsonSchema>
     private var hasUnevaluatedPropertiesValidator: ?Bool = None
 
-    public static let newInstance: ValidatorFactory = {
+    public static let NEW_INSTANCE: ValidatorFactory = {
         schemaLocation: SchemaLocation, evaluationPath: JsonNodePath, schemaNode: JsonValue, parentSchema: ?JsonSchema, 
         validationContext: ValidationContext => PropertiesValidator(
             ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.PROPERTIES),
@@ -29,9 +29,9 @@ public class PropertiesValidator <: BaseJsonValidator {
         )
     }
 
-    public static let validatorKeyword: ValidatorKeyword = ValidatorKeyword(
+    public static let VALIDATOR_KEYWORD: ValidatorKeyword = ValidatorKeyword(
         ValidatorTypeCodeValues.PROPERTIES,
-        newInstance
+        NEW_INSTANCE
     )
 
     public init(
@@ -42,7 +42,7 @@ public class PropertiesValidator <: BaseJsonValidator {
         parentSchema: ?JsonSchema,
         validationContext: ValidationContext
     ) {
-        super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, validatorKeyword,
+        super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, VALIDATOR_KEYWORD,
             validationContext)
 
         schemas = HashMap<String, JsonSchema>()
@@ -60,6 +60,7 @@ public class PropertiesValidator <: BaseJsonValidator {
         }
     }
 
+    // cjlint-ignore -start !G.FUN.01
     public func validate(
         executionContext: ExecutionContext,
         node: JsonValue,
@@ -122,11 +123,12 @@ public class PropertiesValidator <: BaseJsonValidator {
                         .setEvaluationPath(evaluationPath)
                         .setSchemaLocation(schemaLocation)
                         .setKeyword(getKeyword())
-                        .setValue(JsonNodeAnnotationValue.SetValue(matchedInstancePropertyNames))
+                        .setValue(JsonNodeAnnotationValue.ValueOfSet(matchedInstancePropertyNames))
                         .build())
         }
         errors
     }
+    // cjlint-ignore -end !G.FUN.01
 
     public override func walk(
         executionContext: ExecutionContext,
@@ -183,10 +185,8 @@ public class PropertiesValidator <: BaseJsonValidator {
                 continue
             }
 
-            let applyDefault = propertyNode.isNone() || (node.tryNullField(propertyName).isSome() &&
-                validationContext.getConfig().getApplyDefaultsStrategy().shouldApplyPropertyDefaultsIfNull())
-
-            if (applyDefault) {
+            if (propertyNode.isNone() || (node.tryNullField(propertyName).isSome() &&
+                validationContext.getConfig().getApplyDefaultsStrategy().shouldApplyPropertyDefaultsIfNull())) {
                 (node as JsonObject).getOrThrow().put(propertyName, defaultNode.getOrThrow())
             }
         }

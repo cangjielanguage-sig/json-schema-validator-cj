@@ -24,9 +24,9 @@ import std.collection.collectString
  * let uriPath = JsonNodePath.fromString("foo/bar/baz", PathType.URI_REFERENCE)
  */
 public class JsonNodePath <: Comparable<JsonNodePath> & Hashable & ToString {
-    public static let NULL_POINTER_ROOT: JsonNodePath = JsonNodePath.root(PathType.JSON_POINTER)
-    public static let NULL_PATH_ROOT: JsonNodePath = JsonNodePath.root(PathType.JSON_PATH)
-    public static let NULL_REFERENCE_ROOT: JsonNodePath = JsonNodePath.root(PathType.URI_REFERENCE)
+    public static let NULL_POINTER_ROOT: JsonNodePath = JsonNodePath.root(PathType.JsonPointer)
+    public static let NULL_PATH_ROOT: JsonNodePath = JsonNodePath.root(PathType.JsonPath)
+    public static let NULL_REFERENCE_ROOT: JsonNodePath = JsonNodePath.root(PathType.UriReference)
 
     private let segments: ArrayList<String>
     private let pathType: PathType
@@ -75,7 +75,7 @@ public class JsonNodePath <: Comparable<JsonNodePath> & Hashable & ToString {
      * let newPath = path.append("foo").append("bar")  // "/foo/bar"
      */
     public func append(segment: String): JsonNodePath {
-        if (segment.isEmpty() && this.pathType != PathType.JSON_POINTER) {
+        if (segment.isEmpty() && this.pathType != PathType.JsonPointer) {
             return this
         }
         let newSegments = ArrayList<String>(this.segments)
@@ -161,7 +161,7 @@ public class JsonNodePath <: Comparable<JsonNodePath> & Hashable & ToString {
      * @Assert(path.isRoot(), false)
      */
     public func isRoot(): Bool {
-        return this.segments.isEmpty() || (this.pathType == PathType.JSON_POINTER && this.segments[0] == String.empty)
+        return this.segments.isEmpty() || (this.pathType == PathType.JsonPointer && this.segments[0] == String.empty)
     }
 
     /**
@@ -372,9 +372,11 @@ public class JsonNodePath <: Comparable<JsonNodePath> & Hashable & ToString {
      * let path3 = JsonNodePath.fromString("/foo/baz", PathType.JSON_POINTER)
      * @Assert(path1 == path3, false)
      */
+    // cjlint-ignore -start !G.OPR.01
     public operator func ==(other: JsonNodePath): Bool {
         return listEquals(this.segments, other.segments) && pathTypeEquals(this.pathType, other.pathType)
     }
+    // cjlint-ignore -end !G.OPR.01
 
     private static func listEquals(a: List<String>, b: List<String>): Bool {
         if (a.size != b.size) {
@@ -517,9 +519,9 @@ public class JsonNodePath <: Comparable<JsonNodePath> & Hashable & ToString {
             path
         }
         let pathType = if (withoutAnchor.startsWith("/")) {
-            PathType.JSON_POINTER
+            PathType.JsonPointer
         } else {
-            PathType.URI_REFERENCE
+            PathType.UriReference
         }
         return fromString(withoutAnchor, pathType)
     }
@@ -534,9 +536,9 @@ public class JsonNodePath <: Comparable<JsonNodePath> & Hashable & ToString {
 
     private func getNullNode(): JsonNodePath {
         return match (this.pathType) {
-            case PathType.JSON_POINTER => NULL_POINTER_ROOT
-            case PathType.JSON_PATH => NULL_PATH_ROOT
-            case PathType.URI_REFERENCE => NULL_REFERENCE_ROOT
+            case PathType.JsonPointer => NULL_POINTER_ROOT
+            case PathType.JsonPath => NULL_PATH_ROOT
+            case PathType.UriReference => NULL_REFERENCE_ROOT
         }
     }
 }

@@ -5,17 +5,14 @@ import std.collection.Set
 import std.collection.HashSet
 import std.collection.Map
 import std.collection.HashMap
-import stdx.log.Logger
-import stdx.log.getGlobalLogger
 import std.core.StringBuilder
 
 public class RecursiveRefValidator <: BaseJsonValidator & ReferenceValidator {
-    private static let LOGGER: Logger = getGlobalLogger()
     private static let RECURSIVE_REF_VALUE: String = "#"
 
     private let schema: JsonSchemaRef
 
-    public static let newInstance: ValidatorFactory = {
+    public static let NEW_INSTANCE: ValidatorFactory = {
         schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => RecursiveRefValidator(
             ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.RECURSIVE_REF),
             schemaLocation,
@@ -25,11 +22,14 @@ public class RecursiveRefValidator <: BaseJsonValidator & ReferenceValidator {
             validationContext
         )
     }
-    public static let validatorKeyword: ValidatorKeyword = ValidatorKeyword(
+    public static let VALIDATOR_KEYWORD: ValidatorKeyword = ValidatorKeyword(
         ValidatorTypeCodeValues.RECURSIVE_REF,
-        newInstance
+        NEW_INSTANCE
     )
 
+    /**
+     * @throws JsonSchemaException when $recursiveRef value is invalid
+     */
     public init(
         errorMessageType: ErrorMessageType,
         schemaLocation: SchemaLocation,
@@ -38,11 +38,12 @@ public class RecursiveRefValidator <: BaseJsonValidator & ReferenceValidator {
         parentSchema: ?JsonSchema,
         validationContext: ValidationContext
     ) {
-        super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, validatorKeyword,
+        super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, VALIDATOR_KEYWORD,
             validationContext)
 
         let refValue = schemaNode.tryAsString() ?? String.empty
-        this.schema = getRefSchema(parentSchema.getOrThrow(), validationContext, refValue, evaluationPath)
+        this.schema = getRefSchema(parentSchema.getOrDefault({=> throw Exception("parentSchema is None")}),
+            validationContext, refValue, evaluationPath)
         if (refValue != RECURSIVE_REF_VALUE) {
             let validationMessage = message()
                 .setType(
@@ -77,18 +78,24 @@ public class RecursiveRefValidator <: BaseJsonValidator & ReferenceValidator {
         })
     }
 
-    static func getSchema(parentSchema: JsonSchema, validationContext: ValidationContext, refValue: String,
-        evaluationPath: JsonNodePath): ?JsonSchema {
+    /**
+     * @throws Exception when parentSchema is None
+     */
+    static func getSchema(parentSchema: JsonSchema, _: ValidationContext, _: String, evaluationPath: JsonNodePath): ?JsonSchema {
         let refSchema = parentSchema.findSchemaResourceRoot() // Get the document
 
         var current = refSchema
+        // cjlint-ignore -start !G.VAR.02
         var base = current.getSchemaLocation().getAbsoluteIri().toString()
         var baseCheck: String = ""
+        // cjlint-ignore -end !G.VAR.02
 
         if (current.isRecursiveAnchor()) {
             // Check dynamic scope
             while (current.getEvaluationParentSchema().isSome()) {
-                current = current.getEvaluationParentSchema().getOrThrow()
+                current = current
+                    .getEvaluationParentSchema()
+                    .getOrDefault({=> throw Exception("current.getEvaluationParentSchema() is None")})
                 baseCheck = current.getSchemaLocation().getAbsoluteIri().toString()
                 if (base != baseCheck) {
                     base = baseCheck
@@ -104,6 +111,9 @@ public class RecursiveRefValidator <: BaseJsonValidator & ReferenceValidator {
         refSchema.fromRef(parentSchema, evaluationPath)
     }
 
+    /**
+     * @throws InvalidSchemaRefException when $recursiveRef cannot be resolved
+     */
     public override func validate(executionContext: ExecutionContext, node: JsonValue, rootNode: JsonValue,
         instanceLocation: JsonNodePath): Set<ValidationMessage> {
         logDebug(executionContext, node, rootNode, instanceLocation)
@@ -126,6 +136,9 @@ public class RecursiveRefValidator <: BaseJsonValidator & ReferenceValidator {
         }
     }
 
+    /**
+     * @throws InvalidSchemaRefException when $recursiveRef cannot be resolved
+     */
     public override func walk(executionContext: ExecutionContext, node: JsonValue, rootNode: JsonValue,
         instanceLocation: JsonNodePath, shouldValidateSchema: Bool): Set<ValidationMessage> {
         logDebug(executionContext, node, rootNode, instanceLocation)
@@ -161,6 +174,9 @@ public class RecursiveRefValidator <: BaseJsonValidator & ReferenceValidator {
         return this.schema
     }
 
+    /**
+     * @throws JsonSchemaException when preloading referenced schema fails
+     */
     public override func preloadJsonSchema(): Unit {
         try {
             if (let Some(jsonSchema) <- this.schema.getSchema()) {
@@ -168,20 +184,24 @@ public class RecursiveRefValidator <: BaseJsonValidator & ReferenceValidator {
                 // Only one cycle is pre-loaded
                 // The rest of the cycles will load at execution time depending on the input
                 // data
+                // cjlint-ignore -start !G.VAR.02
                 let schemaLocation = jsonSchema.getSchemaLocation()
+                // cjlint-ignore -end !G.VAR.02
                 var check = jsonSchema
                 var circularDependency = false
                 var depth = 0
                 while (check.getEvaluationParentSchema().isSome()) {
                     depth++
-                    check = check.getEvaluationParentSchema().getOrThrow()
+                    check = check
+                        .getEvaluationParentSchema()
+                        .getOrDefault({=> throw Exception("check.getEvaluationParentSchema() is None")})
                     if (check.getSchemaLocation() == schemaLocation) {
                         circularDependency = true
                         break
                     }
                 }
-                if (this.validationContext.getConfig().isCacheRefs() && !circularDependency
-                    && depth < this.validationContext.getConfig().getPreloadJsonSchemaRefMaxNestingDepth()) {
+                if (this.validationContext.getConfig().isCacheRefs() && !circularDependency && depth <
+                    this.validationContext.getConfig().getPreloadJsonSchemaRefMaxNestingDepth()) {
                     jsonSchema.initializeValidators()
                 }
             }

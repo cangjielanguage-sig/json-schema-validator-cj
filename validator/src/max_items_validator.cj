@@ -8,7 +8,7 @@ import std.collection.HashSet
 public class MaxItemsValidator <: BaseJsonValidator & JsonValidator {
     private let max: Int
 
-    public static let newInstance: ValidatorFactory = {
+    public static let NEW_INSTANCE: ValidatorFactory = {
         schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => MaxItemsValidator(
             ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.MAX_ITEMS),
             schemaLocation,
@@ -18,9 +18,9 @@ public class MaxItemsValidator <: BaseJsonValidator & JsonValidator {
             validationContext
         )
     }
-    public static let validatorKeyword: ValidatorKeyword = ValidatorKeyword(
+    public static let VALIDATOR_KEYWORD: ValidatorKeyword = ValidatorKeyword(
         ValidatorTypeCodeValues.MAX_ITEMS,
-        newInstance
+        NEW_INSTANCE
     )
 
     // cjlint-ignore -start !G.FUN.01
@@ -34,7 +34,7 @@ public class MaxItemsValidator <: BaseJsonValidator & JsonValidator {
         parentSchema: ?JsonSchema,
         validationContext: ValidationContext
     ) {
-        super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, validatorKeyword,
+        super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, VALIDATOR_KEYWORD,
             validationContext)
 
         max = schemaNode.castNumericAsInt() ?? 0

@@ -44,65 +44,84 @@ public class JsonNodeUtil {
      */
     public static func equalsToSchemaType(node: JsonValue, schemaType: JsonType, parentSchema: ?JsonSchema,
         validationContext: ValidationContext): Bool {
+        // cjlint-ignore -start !G.VAR.02
         let config = validationContext.getConfig()
+        // cjlint-ignore -end !G.VAR.02
         let nodeType = TypeFactory.getValueNodeType(node, config)
 
         // In the case that node type is not the same as schema type, try to convert node to the
         // same type of schema. In REST API, query parameters, path parameters and headers are all
         // string type and we must convert, otherwise, all schema validations will fail.
-        if (nodeType != schemaType) {
-            if (schemaType == JsonType.ANY) {
+        if (nodeType == schemaType) {
+            return true
+        }
+
+        if (schemaType == JsonType.ANY) {
+            return true
+        }
+
+        if (schemaType == JsonType.NUMBER && nodeType == JsonType.INTEGER) {
+            return true
+        }
+
+        if (schemaType == JsonType.INTEGER && nodeType == JsonType.NUMBER && node.isNumericIntValue()) {
+            if (isV6OrLater(validationContext)) {
                 return true
             }
+        }
 
-            if (schemaType == JsonType.NUMBER && nodeType == JsonType.INTEGER) {
+        if (nodeType == JsonType.NULL) {
+            if (isNullCompatible(parentSchema, config)) {
                 return true
             }
+        }
 
-            if (schemaType == JsonType.INTEGER && nodeType == JsonType.NUMBER && node.isNumericIntValue() &&
-                isV6OrLater(validationContext)) {
+        // Skip the type validation when the schema is an enum object schema. Since the current type
+        // of node itself can be used for type validation.
+        if (isEnumObjectSchema(parentSchema)) {
+            return true
+        }
+
+        if (config.isTypeLoose()) {
+            if (isLooseTypeCompatible(schemaType, nodeType, node)) {
                 return true
             }
+        }
 
-            if (nodeType == JsonType.NULL) {
-                if (let Some(parent) <- parentSchema && config.isNullableKeywordEnabled()) {
-                    if (let Some(grandParent) <- parent.getParentSchema()) {
-                        if (isNodeNullable(grandParent.getSchemaNode()) || isNodeNullable(parent.getSchemaNode())) {
-                            return true
-                        }
-                    } else if (isNodeNullable(parent.getSchemaNode())) {
-                        return true
-                    }
-                }
-            }
+        return false
+    }
 
-            // Skip the type validation when the schema is an enum object schema. Since the current type
-            // of node itself can be used for type validation.
-            if (isEnumObjectSchema(parentSchema)) {
-                return true
-            }
-
-            if (config.isTypeLoose()) {
-                // if typeLoose is true, everything can be a size 1 array
-                if (schemaType == JsonType.ARRAY) {
-                    return true
-                }
-                if (nodeType == JsonType.STRING) {
-                    if (let Some(textValue) <- node.tryAsString()) {
-                        if (schemaType == JsonType.INTEGER) {
-                            return StringChecker.isInteger(textValue)
-                        } else if (schemaType == JsonType.BOOLEAN) {
-                            return StringChecker.isBoolean(textValue)
-                        } else if (schemaType == JsonType.NUMBER) {
-                            return StringChecker.isNumeric(textValue)
-                        }
-                    }
-                }
-            }
-
+    private static func isNullCompatible(parentSchema: ?JsonSchema, config: SchemaValidatorsConfig): Bool {
+        if (!config.isNullableKeywordEnabled()) {
             return false
         }
-        return true
+        if (let Some(parent) <- parentSchema) {
+            if (let Some(grandParent) <- parent.getParentSchema()) {
+                return isNodeNullable(grandParent.getSchemaNode()) || isNodeNullable(parent.getSchemaNode())
+            }
+            return isNodeNullable(parent.getSchemaNode())
+        }
+        return false
+    }
+
+    private static func isLooseTypeCompatible(schemaType: JsonType, nodeType: JsonType, node: JsonValue): Bool {
+        if (schemaType == JsonType.ARRAY) {
+            return true
+        }
+        if (nodeType == JsonType.STRING) {
+            if (let Some(textValue) <- node.tryAsString()) {
+                if (schemaType == JsonType.INTEGER) {
+                    return StringChecker.isInteger(textValue)
+                }
+                if (schemaType == JsonType.BOOLEAN) {
+                    return StringChecker.isBoolean(textValue)
+                }
+                if (schemaType == JsonType.NUMBER) {
+                    return StringChecker.isNumeric(textValue)
+                }
+            }
+        }
+        return false
     }
 
     /**
@@ -120,7 +139,7 @@ public class JsonNodeUtil {
      */
     public static func isNodeNullable(schemaNode: JsonValue): Bool {
         if (let Some(nullableValue) <- schemaNode.tryObjectField(NULLABLE)) {
-            return nullableValue.tryAsBool().getOrDefault {=> false}
+            return nullableValue.tryAsBool() ?? false
         }
         return false
     }
@@ -164,7 +183,9 @@ public class JsonNodeUtil {
      */
     public static func get(node: JsonValue, path: JsonNodePath): ?JsonValue {
         let nameCount = path.size()
+        // cjlint-ignore -start !G.VAR.02
         var current = node
+        // cjlint-ignore -end !G.VAR.02
 
         for (x in 0..nameCount) {
             let segment = path.getElement(x)

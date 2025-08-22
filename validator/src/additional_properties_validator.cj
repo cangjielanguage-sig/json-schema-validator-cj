@@ -10,7 +10,7 @@ import std.collection.List
 import std.regex.Regex
 
 public class AdditionalPropertiesValidator <: BaseJsonValidator {
-    public static let newInstance: ValidatorFactory = {
+    public static let NEW_INSTANCE: ValidatorFactory = {
         schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => AdditionalPropertiesValidator(
             ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.ADDITIONAL_PROPERTIES),
             schemaLocation,
@@ -21,9 +21,9 @@ public class AdditionalPropertiesValidator <: BaseJsonValidator {
         )
     }
 
-    public static let validatorKeyword: ValidatorKeyword = ValidatorKeyword(
+    public static let VALIDATOR_KEYWORD: ValidatorKeyword = ValidatorKeyword(
         ValidatorTypeCodeValues.ADDITIONAL_PROPERTIES,
-        newInstance
+        NEW_INSTANCE
     )
 
     private let allowAdditionalProperties: Bool
@@ -41,7 +41,7 @@ public class AdditionalPropertiesValidator <: BaseJsonValidator {
         parentSchema: ?JsonSchema,
         validationContext: ValidationContext
     ) {
-        super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, validatorKeyword,
+        super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, VALIDATOR_KEYWORD,
             validationContext)
 
         if (schemaNode.isJsBool()) {
@@ -76,7 +76,7 @@ public class AdditionalPropertiesValidator <: BaseJsonValidator {
         }
 
         let patternPropertiesNode = if (let Some(parent) <- parentSchema) {
-            parent.getSchemaNode().tryObjectField("patternProperties")
+            parent.getSchemaNode().tryObjectField(PatternPropertiesValidator.PROPERTY)
         } else {
             Option<JsonObject>.None
         }
@@ -117,13 +117,15 @@ public class AdditionalPropertiesValidator <: BaseJsonValidator {
             return HashSet<ValidationMessage>()
         }
 
+        // cjlint-ignore -start !G.VAR.02
         let matchedInstancePropertyNames: Box<?Set<String>> = Box(Option<Set<String>>.None)
+        // cjlint-ignore -end !G.VAR.02
 
         let collectAnnotations = collectAnnotations() || collectAnnotations(executionContext)
         // if allowAdditionalProperties is true, add all the properties as evaluated.
         if (allowAdditionalProperties && collectAnnotations) {
             node.tryObjectFields {
-                key: String, value: JsonValue =>
+                key: String, _: JsonValue =>
                 if (let Some(propertyNames) <- matchedInstancePropertyNames.value) {
                     propertyNames.add(key)
                 } else {
@@ -137,12 +139,16 @@ public class AdditionalPropertiesValidator <: BaseJsonValidator {
 
         var errors = HashSet<ValidationMessage>()
 
+        // cjlint-ignore -start !G.VAR.02
         for ((pname, entry) in node.asObject().getFields()) {
+            // cjlint-ignore -end !G.VAR.02
             // skip the context items
             if (pname.startsWith("#")) {
                 continue
             }
-            if (!allowedProperties.contains(pname) && !handledByPatternProperties(pname)) {
+            // Disable linter issue G.EXP.03: "Right operand '...' include side effect"
+            // Splitting && operation to two "if" opeartions reduces code readability.
+            if (!allowedProperties.contains(pname) && !handledByPatternProperties(pname)) { // cjlint-ignore !G.EXP.03
                 if (!allowAdditionalProperties) {
                     errors.add(
                         message()
@@ -173,7 +179,7 @@ public class AdditionalPropertiesValidator <: BaseJsonValidator {
                 annotationBuilder => annotationBuilder
                     .setInstanceLocation(instanceLocation)
                     .setValue(
-                        JsonNodeAnnotationValue.SetValue(
+                        JsonNodeAnnotationValue.ValueOfSet(
                             matchedInstancePropertyNames.value.getOrDefault({=> HashSet<String>()})))
             }
         }
@@ -203,9 +209,13 @@ public class AdditionalPropertiesValidator <: BaseJsonValidator {
             if (pname.startsWith("#")) {
                 continue
             }
-            if (!allowedProperties.contains(pname) && !handledByPatternProperties(pname)) {
+            // Disable linter issue G.EXP.03: "Right operand '...' include side effect"
+            // Splitting && operation to two "if" opeartions reduces code readability.
+            if (!allowedProperties.contains(pname) && !handledByPatternProperties(pname)) { // cjlint-ignore !G.EXP.03
                 if (allowAdditionalProperties) {
+                    // cjlint-ignore -start !G.VAR.02
                     if (let Some(additionalSchema) <- additionalPropertiesSchema) {
+                        // cjlint-ignore -end !G.VAR.02
                         if (let Some(entry) <- node.tryObjectField(pname)) {
                             additionalSchema.walk(
                                 executionContext,

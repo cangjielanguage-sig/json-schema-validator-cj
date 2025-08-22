@@ -7,7 +7,7 @@ import std.collection.HashSet
 import std.collection.ArrayList
 
 public class RequiredValidator <: BaseJsonValidator {
-    public static let newInstance: ValidatorFactory = {
+    public static let NEW_INSTANCE: ValidatorFactory = {
         schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => RequiredValidator(
             ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.REQUIRED),
             schemaLocation,
@@ -17,9 +17,9 @@ public class RequiredValidator <: BaseJsonValidator {
             validationContext
         )
     }
-    public static let validatorKeyword: ValidatorKeyword = ValidatorKeyword(
+    public static let VALIDATOR_KEYWORD: ValidatorKeyword = ValidatorKeyword(
         ValidatorTypeCodeValues.REQUIRED,
-        newInstance
+        NEW_INSTANCE
     )
     private let fieldNames: ArrayList<String>
 
@@ -32,7 +32,7 @@ public class RequiredValidator <: BaseJsonValidator {
         parentSchema: ?JsonSchema,
         validationContext: ValidationContext
     ) {
-        super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, validatorKeyword,
+        super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, VALIDATOR_KEYWORD,
             validationContext)
 
         fieldNames = ArrayList<String>()

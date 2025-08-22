@@ -11,7 +11,7 @@ public interface MessageSource {
         return getMessage(key, Option.None, args)
     }
 
-    func getMessage(pattern: String, args: ?Array<ToString>): String {
+    func getMessage(_: String, _: ?Array<ToString>): String {
         String.empty
     }
 }
