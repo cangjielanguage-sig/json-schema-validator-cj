@@ -2,12 +2,8 @@
 
 set -eu
 
-# Directory variables
-script_home_directory=$(cd -P -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
-repo_root_directory=$(cd "$script_home_directory/../.." && pwd)
+cd -P -- "$(dirname -- "${BASH_SOURCE[0]}")" # cd to the directory of the script
 
-# PowerShell detection
-powershell_cmd=$("$repo_root_directory/scripts/detect-powershell.sh")
+source ./../../scripts/bash-functions.sh # Load common clean functions
 
-# Execute PowerShell script
-$powershell_cmd -ExecutionPolicy Bypass -File "$script_home_directory/Invoke-Clean.ps1"
+clean_cangjie_project_directory --directory "./.." --name "validator"

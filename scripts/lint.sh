@@ -12,9 +12,9 @@ remove_file() {
     local file_path="$1"
     local description="$2"
     if [ -f "$file_path" ]; then
-        echo "Removing $description..."
+        echo "$description removing..."
         rm "$file_path"
-        echo -e "${G}[OK]${N} $description removed"
+        echo -e "${G}[OK] $description removed${N}"
     fi
 }
 
@@ -34,7 +34,7 @@ while [[ $# -gt 0 ]]; do
 done
 
 if [ -z "$project_directory" ]; then
-    echo -e "${R}[FAIL]${N}: --project-directory is not set"
+    echo -e "${R}[FAIL] --project-directory is not set${N}"
     exit 1
 fi
 

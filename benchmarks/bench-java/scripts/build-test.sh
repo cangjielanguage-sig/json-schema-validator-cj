@@ -1,14 +1,20 @@
 #!/usr/bin/env bash
 
 set -eu
+cd -P -- "$(dirname -- "${BASH_SOURCE[0]}")" # cd to the directory of the script
+source ./../../../scripts/bash-functions.sh # Load common clean functions
 
-# Directory variables
-script_home_directory=$(cd -P -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
-repo_root_directory=$(cd "$script_home_directory/../../.." && pwd)
+project_name="benchmarks-java"
 
-# PowerShell detection
-powershell_cmd=$("$repo_root_directory/scripts/detect-powershell.sh")
+./clean.sh
+cd ..
 
-# Execute PowerShell scripts
-$powershell_cmd -ExecutionPolicy Bypass -File "$script_home_directory/Invoke-Clean.ps1"
-$powershell_cmd -ExecutionPolicy Bypass -File "$script_home_directory/Invoke-BuildAndTest.ps1" 
+echo "$project_name - running benchmarks as 'gradlew run'..."
+run_command "./gradlew" "clean run"
+echo -e "${G}[OK] $project_name - benchmarks as 'gradlew run' succeeded${N}"
+
+echo "$project_name - running benchmarks as 'gradlew jmh'..."
+run_command "./gradlew" "clean jmh"
+echo -e "${G}[OK] $project_name - benchmarks as 'gradlew jmh' succeeded${N}"
+
+print_status "$project_name build and bencmarks succeeded"

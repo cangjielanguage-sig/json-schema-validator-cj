@@ -6,26 +6,23 @@ set -eu
 G='\033[0;32m' # Green
 N='\033[0m'    # No color
 
-script_home_directory=$(cd -P -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
-cd "$script_home_directory"
+cd -P -- "$(dirname -- "${BASH_SOURCE[0]}")" # cd to the directory of the script
 
-"$script_home_directory/clean.sh"
+./clean.sh
 
-# validator
-"$script_home_directory/validator/scripts/build-test.sh"
-"$script_home_directory/validator/scripts/lint.sh"
+./validator/scripts/build-test.sh
+./validator/scripts/lint.sh
 
-# examples
-"$script_home_directory/examples/hello-world/scripts/build-test.sh"
-"$script_home_directory/examples/hello-world/scripts/lint.sh"
-"$script_home_directory/examples/quick-start/scripts/build-test.sh"
-"$script_home_directory/examples/quick-start/scripts/lint.sh"
+./examples/hello-world/scripts/build-test.sh
+./examples/hello-world/scripts/lint.sh
+./examples/quick-start/scripts/build-test.sh
+./examples/quick-start/scripts/lint.sh
 
-# benchmarks
-"$script_home_directory/benchmarks/bench-cangjie/scripts/build-test.sh"
-"$script_home_directory/benchmarks/bench-cangjie/scripts/lint.sh"
-# benchmarks - JAVA
-"$script_home_directory/benchmarks/bench-java/scripts/build-test.sh"
+# benchmarks - Cangjie
+./benchmarks/bench-cangjie/scripts/build-test.sh
+./benchmarks/bench-cangjie/scripts/lint.sh
+# benchmarks - Java
+./benchmarks/bench-java/scripts/build-test.sh
 
 echo ""
 echo -e "${G}[STATUS] Pre-commit checks succeeded${N}"

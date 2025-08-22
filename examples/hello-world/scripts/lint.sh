@@ -1,13 +1,7 @@
 #!/usr/bin/env bash
 
 set -eu
+cd -P -- "$(dirname -- "${BASH_SOURCE[0]}")" # cd to the directory of the script
+source ./../../../scripts/bash-functions.sh # Load common clean functions
 
-# Directory variables
-script_home_directory=$(cd -P -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
-repo_root_directory=$(cd "$script_home_directory/../../.." && pwd)
-
-# PowerShell detection
-powershell_cmd=$("$repo_root_directory/scripts/detect-powershell.sh")
-
-# Execute PowerShell script
-$powershell_cmd -ExecutionPolicy Bypass -File "$script_home_directory/Invoke-Lint.ps1"
+lint_cangjie_project --directory "./.." --name "hello-world"
