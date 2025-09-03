@@ -6,27 +6,27 @@ import std.collection.ArrayList
  * Punycode converter implementation based on RFC 3492.
  */
 public class Punycode {
-    private static let BASE: Int64 = 36
-    private static let TMIN: Int64 = 1
-    private static let TMAX: Int64 = 26
-    private static let SKEW: Int64 = 38
-    private static let DAMP: Int64 = 700
-    private static let INITIAL_BIAS: Int64 = 72
-    private static let INITIAL_N: Int64 = 128
+    private static const BASE: Int64 = 36
+    private static const TMIN: Int64 = 1
+    private static const TMAX: Int64 = 26
+    private static const SKEW: Int64 = 38
+    private static const DAMP: Int64 = 700
+    private static const INITIAL_BIAS: Int64 = 72
+    private static const INITIAL_N: Int64 = 128
     private static let DELIMITER: Rune = Rune(45)
-    private static let SURROGATE_BITMASK: UInt32 = 0xFFFFF800
-    private static let SURROGATE_BITS: UInt32 = 0xD800
-    private static let LEAD_SURROGATE_BITMASK: UInt32 = 0xFFFFFC00
-    private static let LEAD_SURROGATE_BITS: UInt32 = 0xD800
-    private static let TRAIL_SURROGATE_BITMASK: UInt32 = 0xFFFFFC00
-    private static let TRAIL_SURROGATE_BITS: UInt32 = 0xDC00
-    private static let LEAD_SURROGATE_SHIFT_: UInt32 = 10
-    private static let SURROGATE_OFFSET_: Int32 = 0x10000 - (0xD800 << LEAD_SURROGATE_SHIFT_) - 0xDC00
-    private static let SUPPLEMENTARY_MIN_VALUE: UInt32 = 0x10000
+    private static const SURROGATE_BITMASK: UInt32 = 0xFFFFF800
+    private static const SURROGATE_BITS: UInt32 = 0xD800
+    private static const LEAD_SURROGATE_BITMASK: UInt32 = 0xFFFFFC00
+    private static const LEAD_SURROGATE_BITS: UInt32 = 0xD800
+    private static const TRAIL_SURROGATE_BITMASK: UInt32 = 0xFFFFFC00
+    private static const TRAIL_SURROGATE_BITS: UInt32 = 0xDC00
+    private static const LEAD_SURROGATE_SHIFT_: UInt32 = 10
+    private static const SURROGATE_OFFSET_: Int32 = 0x10000 - (0xD800 << LEAD_SURROGATE_SHIFT_) - 0xDC00
+    private static const SUPPLEMENTARY_MIN_VALUE: UInt32 = 0x10000
 
     // Maximum input length limits
-    private static let ENCODE_MAX_CODE_UNITS: Int64 = 1000
-    private static let DECODE_MAX_CHARS: Int64 = 2000
+    private static const ENCODE_MAX_CODE_UNITS: Int64 = 1000
+    private static const DECODE_MAX_CHARS: Int64 = 2000
 
     /**
      * Converts a Unicode string to Punycode.

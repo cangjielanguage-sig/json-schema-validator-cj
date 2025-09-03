@@ -9,10 +9,10 @@ import std.regex.RegexFlag
 public class DurationFormat <: Format {
 
     // Strict pattern for ISO 8601 duration format
-    private static let STRICT_PATTERN: String = "^(?:P\\d+W)|(?:P(?:\\d+Y)?(?:\\d+M)?(?:\\d+D)?(?:T(?:\\d+H)?(?:\\d+M)?(?:\\d+S)?)?)$"
+    private static const STRICT_PATTERN = "^(?:P\\d+W)|(?:P(?:\\d+Y)?(?:\\d+M)?(?:\\d+D)?(?:T(?:\\d+H)?(?:\\d+M)?(?:\\d+S)?)?)$"
 
     // Lax pattern allowing more flexible duration format
-    private static let LAX_PATTERN: String = "^(?:[-+]?)P(?:[-+]?[0-9]+Y)?(?:[-+]?[0-9]+M)?(?:[-+]?[0-9]+W)?(?:[-+]?[0-9]+D)?(?:T(?:[-+]?[0-9]+H)?(?:[-+]?[0-9]+M)?(?:[-+]?[0-9]+(?:[.,][0-9]{0,9})?S)?)?$"
+    private static const LAX_PATTERN = "^(?:[-+]?)P(?:[-+]?[0-9]+Y)?(?:[-+]?[0-9]+M)?(?:[-+]?[0-9]+W)?(?:[-+]?[0-9]+D)?(?:T(?:[-+]?[0-9]+H)?(?:[-+]?[0-9]+M)?(?:[-+]?[0-9]+(?:[.,][0-9]{0,9})?S)?)?$"
 
     private static let STRICT_REGEX: Regex = Regex(STRICT_PATTERN, RegexFlag.IgnoreCase)
     private static let LAX_REGEX: Regex = Regex(LAX_PATTERN, RegexFlag.IgnoreCase)

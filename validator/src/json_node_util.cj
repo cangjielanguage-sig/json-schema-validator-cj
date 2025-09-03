@@ -10,10 +10,10 @@ import jsonschemavalidator.utils.StringChecker
  * Provides utility methods for working with JsonValue objects.
  */
 public class JsonNodeUtil {
-    private static let TYPE = "type"
-    private static let ENUM = "enum"
-    private static let REF = "$ref"
-    private static let NULLABLE = "nullable"
+    private static const TYPE = "type"
+    private static const ENUM = "enum"
+    private static const REF = "$ref"
+    private static const NULLABLE = "nullable"
 
     /**
      * Checks if a JsonValue represents a number (integer or float).

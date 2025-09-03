@@ -58,7 +58,7 @@ public enum AssertionErrorValue <: Hashable & Equatable<AssertionErrorValue> & S
 
             case _ => try {
                 AsList(ArrayList<AssertionErrorValue>.deserialize(dataModel))
-            } catch (e: Exception) {
+            } catch (_: Exception) {
                 throw Exception("Invalid data model for AssertionErrorValue")
             }
         }

@@ -108,14 +108,13 @@ public class PatternValidator <: BaseJsonValidator {
                             .build()])
                 }
             }
-        } catch (e: JsonSchemaException) {
-            throw e
-        } catch (e: FailFastAssertionException) {
-            throw e
         } catch (e: Exception) {
-            throw JsonSchemaException(
-                "Failed to apply pattern '" + (this.pattern ?? "") + "' at " + instanceLocation.toString() + ": " + e
-                    .message)
+            throw if (e is JsonSchemaException || e is FailFastAssertionException) {
+                e
+            } else {
+                JsonSchemaException(
+                    "Failed to apply pattern '${this.pattern ?? ""}' at ${instanceLocation.toString()}: ${e.message}")
+            }
         }
 
         HashSet<ValidationMessage>()

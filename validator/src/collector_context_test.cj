@@ -25,8 +25,8 @@ import stdx.encoding.json.JsonKind
 
 @Test
 public class CollectorContextTest {
-    public static let SAMPLE_COLLECTOR: String = "sampleCollector"
-    public static let SAMPLE_COLLECTOR_OTHER: String = "sampleCollectorOther"
+    public static const SAMPLE_COLLECTOR: String = "sampleCollector"
+    public static const SAMPLE_COLLECTOR_OTHER: String = "sampleCollectorOther"
 
     private var jsonSchema: ?JsonSchema = Option<JsonSchema>.None
     private var jsonSchemaForCombine: ?JsonSchema = Option<JsonSchema>.None

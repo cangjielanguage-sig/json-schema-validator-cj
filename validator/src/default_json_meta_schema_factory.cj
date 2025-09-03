@@ -49,16 +49,16 @@ public class DefaultJsonMetaSchemaFactory <: JsonMetaSchemaFactory {
         try {
             let result = loadMetaSchemaBuilder(iri, schemaFactory, config).build()
             return result
-        } catch (e: InvalidSchemaException) {
-            // e.printStackTrace()
-            throw e
         } catch (e: Exception) {
-            // e.printStackTrace()
-            let validationMessage = ValidationMessageBuilder()
-                .setMessage("Failed to load meta-schema '{0}'")
-                .setArguments([iri])
-                .build()
-            throw InvalidSchemaException(validationMessage)
+            if (e is InvalidSchemaException) {
+                throw e
+            } else {
+                let validationMessage = ValidationMessageBuilder()
+                    .setMessage("Failed to load meta-schema '{0}'")
+                    .setArguments([iri])
+                    .build()
+                throw InvalidSchemaException(validationMessage)
+            }
         }
     }
 

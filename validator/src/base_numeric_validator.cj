@@ -82,7 +82,7 @@ private class Int64ThresholdComparator <: ThresholdComparator {
                 try {
                     let decimalNodeValue = Decimal.parse(node.asString().getValue())
                     return decimalNodeValue.compare(Decimal(int64Threshold))
-                } catch (e: IllegalArgumentException) {
+                } catch (_: IllegalArgumentException) {
                     throw JsonSchemaException("Property value is not a number: ${node.toString()}")
                 }
 
@@ -122,7 +122,7 @@ private class Float64ThresholdComparator <: ThresholdComparator {
                 try {
                     let decimalNodeValue = Decimal.parse(node.asString().getValue())
                     return decimalNodeValue.compare(Decimal.parse(float64Threshold.toString()))
-                } catch (e: IllegalArgumentException) {
+                } catch (_: IllegalArgumentException) {
                     throw JsonSchemaException("Property value is not a number: ${node.toString()}")
                 }
 
@@ -167,7 +167,7 @@ private class NumericAsTextThresholdComparator <: ThresholdComparator {
                 }
                 try {
                     return Decimal.parse(node.asString().getValue())
-                } catch (e: IllegalArgumentException) {
+                } catch (_: IllegalArgumentException) {
                     throw JsonSchemaException("Property value is not a number: ${node.toString()}")
                 }
 

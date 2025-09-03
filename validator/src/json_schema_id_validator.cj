@@ -80,7 +80,7 @@ public class DefaultJsonSchemaIdValidator <: JsonSchemaIdValidator {
         try {
             URL.parse(iri)
             return true
-        } catch (e: UrlSyntaxException) {
+        } catch (_: UrlSyntaxException) {
             return false
         }
     }

@@ -209,11 +209,13 @@ public class JsonMetaSchema <: ToString {
                 return kw.newValidator(schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext)
             }
             return Option<JsonValidator>.None
-        } catch (e: JsonSchemaException) {
-            throw e
         } catch (e: Exception) {
-            LOGGER.warn("Could not load validator ${keywordStr}")
-            throw JsonSchemaException(e.message)
+            if (e is JsonSchemaException) {
+                throw e
+            } else {
+                LOGGER.warn("Could not load validator ${keywordStr}")
+                throw JsonSchemaException(e.message)
+            }
         }
     }
 

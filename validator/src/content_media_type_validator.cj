@@ -67,7 +67,7 @@ public class ContentMediaTypeValidator <: BaseJsonValidator {
                     case Option<Array<UInt8>>.None => return false
                     case Option<Array<UInt8>>.Some(decoded: Array<UInt8>) => try {
                         dataOpt = String.fromUtf8(decoded)
-                    } catch (e: Exception) {
+                    } catch (_: Exception) {
                         dataOpt = Option<String>.None
                     }
                 }

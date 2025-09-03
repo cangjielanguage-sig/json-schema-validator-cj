@@ -218,10 +218,12 @@ public class DynamicRefValidator <: BaseJsonValidator & ReferenceValidator {
                     jsonSchema.initializeValidators()
                 }
             }
-        } catch (e: JsonSchemaException) {
-            throw e
         } catch (e: Exception) {
-            throw JsonSchemaException(e.message)
+            throw if (e is JsonSchemaException) {
+                e
+            } else {
+                JsonSchemaException(e.message)
+            }
         }
     }
     // cjlint-ignore -end !G.ITF.04

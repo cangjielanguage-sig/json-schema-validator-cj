@@ -18,8 +18,8 @@ class TestSourceJsonFactory {
             let jsonValue = JsonValue.fromStr(jsonText)
             create(jsonValue, fileName)
         } catch (e: Exception) {
-            // We use println, for some strange reasons, logger is not output this message
-            println("ERROR: Failed to parse JSON file ${fileName}. ${e.message}")
+            // We use println, for some strange reasons, logger is not output this message while running tests
+            println("ERROR: Failed to parse JSON file ${fileName}: ${e.message}")
             throw e
         }
     }

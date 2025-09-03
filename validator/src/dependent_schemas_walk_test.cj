@@ -39,7 +39,7 @@ public class DependentSchemasWalkTest {
     }
 
     // cjlint-ignore -start !G.OTH.03
-    private static let SCHEMA_DATA = ##"
+    private static const SCHEMA_DATA = ##"
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
@@ -62,7 +62,7 @@ public class DependentSchemasWalkTest {
 "##
     // cjlint-ignore -end !G.OTH.03
 
-    private static let TEST_DATA = ##"
+    private static const TEST_DATA = ##"
 {
   "credit_card": "my_credit_card",
   "billing_address": "my_billing_address"

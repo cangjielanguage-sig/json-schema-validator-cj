@@ -11,9 +11,9 @@ package jsonschemavalidator
  * @see JsonSchemaFactory
  */
 class SpecVersion {
-    public static let V4: VersionFlag = VersionFlag.V4
-    public static let V6: VersionFlag = VersionFlag.V6
-    public static let V7: VersionFlag = VersionFlag.V7
-    public static let V201909: VersionFlag = VersionFlag.V201909
-    public static let V202012: VersionFlag = VersionFlag.V202012
+    public static const V4: VersionFlag = VersionFlag.V4
+    public static const V6: VersionFlag = VersionFlag.V6
+    public static const V7: VersionFlag = VersionFlag.V7
+    public static const V201909: VersionFlag = VersionFlag.V201909
+    public static const V202012: VersionFlag = VersionFlag.V202012
 }

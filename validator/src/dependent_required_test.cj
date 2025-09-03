@@ -10,7 +10,7 @@ import std.collection.HashSet
 @Test
 public class DependentRequiredTest {
     // cjlint-ignore -start !G.OTH.03
-    private static let SCHEMA = ##"{
+    private static const SCHEMA = ##"{
    "$schema":"https://json-schema.org/draft/2019-09/schema",
    "type": "object",
    "properties": {

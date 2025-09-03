@@ -15,7 +15,7 @@ public class DateFormat <: Format {
             } else {
                 false
             }
-        } catch (e: Exception) {
+        } catch (_: Exception) {
             false
         }
     }

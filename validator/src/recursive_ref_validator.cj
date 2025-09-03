@@ -8,7 +8,7 @@ import std.collection.HashMap
 import std.core.StringBuilder
 
 public class RecursiveRefValidator <: BaseJsonValidator & ReferenceValidator {
-    private static let RECURSIVE_REF_VALUE: String = "#"
+    private static const RECURSIVE_REF_VALUE = "#"
 
     private let schema: JsonSchemaRef
 
@@ -205,10 +205,12 @@ public class RecursiveRefValidator <: BaseJsonValidator & ReferenceValidator {
                     jsonSchema.initializeValidators()
                 }
             }
-        } catch (e: JsonSchemaException) {
-            throw e
         } catch (e: Exception) {
-            throw JsonSchemaException(e.message)
+            throw if (e is JsonSchemaException) {
+                e
+            } else {
+                JsonSchemaException(e.message)
+            }
         }
     }
 }

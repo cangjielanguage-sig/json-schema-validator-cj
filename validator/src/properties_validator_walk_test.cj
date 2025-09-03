@@ -78,7 +78,7 @@ public class PropertiesValidatorWalkTest {
     }
 
     // cjlint-ignore -start !G.OTH.03
-    private static let SCHEMA_DATA_1 = ##"
+    private static const SCHEMA_DATA_1 = ##"
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "type": "object",
@@ -106,7 +106,7 @@ public class PropertiesValidatorWalkTest {
   "required": [ "tags" ]
 }
 "##
-    private static let TEST_DATA_1 = ##"
+    private static const TEST_DATA_1 = ##"
 {
 "tags": [
   {
@@ -128,7 +128,7 @@ public class PropertiesValidatorWalkTest {
 }
 "##
 
-    private static let SCHEMA_DATA_2 = ##"
+    private static const SCHEMA_DATA_2 = ##"
 {
     "$schema": "http://json-schema.org/draft-07/schema#",
     "$id": "http://json-schema.org/draft-07/schema#",
@@ -303,7 +303,7 @@ public class PropertiesValidatorWalkTest {
 }
 "##
 
-    private static let TEST_DATA_2 = ##"
+    private static const TEST_DATA_2 = ##"
 {
     "type": "object",
     "properties": {

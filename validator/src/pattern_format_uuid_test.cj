@@ -16,7 +16,7 @@ import std.collection.map
 
 @Test
 public class PatternFormatUuidTest {
-    private static let UUID_FORMAT_NAME = "uuid"
+    private static const UUID_FORMAT_NAME = "uuid"
 
     /**
      * Find the UUID format in Formats.DEFAULT by name

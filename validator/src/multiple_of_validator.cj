@@ -24,7 +24,7 @@ public class MultipleOfValidator <: BaseJsonValidator {
 
     private static let DECIMAL_ZERO = Decimal(0)
     private static let DECIMAL_ONE = Decimal(1)
-    private static let PRECISION = 16
+    private static const PRECISION = 16
     private let divisor: Option<Decimal>
 
     // cjlint-ignore -start !G.FUN.02
@@ -100,7 +100,7 @@ public class MultipleOfValidator <: BaseJsonValidator {
                         } else {
                             Option<Decimal>.None
                         }
-                    } catch (e: IllegalArgumentException) {
+                    } catch (_: IllegalArgumentException) {
                         Option<Decimal>.None
                     }
                 } else {
