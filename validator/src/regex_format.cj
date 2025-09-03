@@ -13,7 +13,7 @@ public class RegexFormat <: Format {
             try {
                 Regex(v)
                 return true
-            } catch (e: Exception) {
+            } catch (_: Exception) {
                 return false
             }
         }

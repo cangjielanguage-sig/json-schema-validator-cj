@@ -18,7 +18,7 @@ import stdx.encoding.json.JsonValue
 
 @Test
 public class AnyOfWalkerTest {
-    public static let COLLECTOR_ID: String = "collector-451"
+    public static const COLLECTOR_ID = "collector-451"
 
     @TestCase
     public func shouldWalkAnyOfProperties(): Unit {
@@ -55,7 +55,7 @@ public class AnyOfWalkerTest {
         }
     }
 
-    private static let SCHEMA_DATA = ##"
+    private static const SCHEMA_DATA = ##"
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://example.com/issue-451.json",

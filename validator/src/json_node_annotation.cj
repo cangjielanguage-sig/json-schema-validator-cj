@@ -106,7 +106,7 @@ public enum JsonNodeAnnotationValue <: Hashable & Equatable<JsonNodeAnnotationVa
             case nullModel: DataModelNull => Null
             case _ => try {
                 Value(dataModel.toJson())
-            } catch (e: Exception) {
+            } catch (_: Exception) {
                 try {
                     ValueOfArrayListOfInt(ArrayList<Int64>.deserialize(dataModel))
                 } catch (e: Exception) {

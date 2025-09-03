@@ -4,17 +4,17 @@ public class IDN {
     /**
      * Flag to allow processing of unassigned code points
      */
-    public static let ALLOW_UNASSIGNED: Int = 0x01
+    public static const ALLOW_UNASSIGNED: Int = 0x01
 
     /**
      * Flag to turn on the check against STD-3 ASCII rules
      */
-    public static let USE_STD3_ASCII_RULES: Int = 0x02
+    public static const USE_STD3_ASCII_RULES: Int = 0x02
 
     // ACE Prefix is "xn--"
-    private static let ACE_PREFIX: String = "xn--"
+    private static const ACE_PREFIX = "xn--"
     private static let ACE_PREFIX_LENGTH: Int = ACE_PREFIX.size
-    private static let MAX_LABEL_LENGTH: Int = 63
+    private static const MAX_LABEL_LENGTH: Int = 63
     private static let DOT_RUNE = Rune(46)
     private static let IDEOGRAPHIC_FULL_STOP = Rune(0x3002)
     private static let FULLWIDTH_FULL_STOP = Rune(0xFF0E)
@@ -123,7 +123,7 @@ public class IDN {
                 try {
                     dest = Punycode.encode(dest)
                     dest = ACE_PREFIX + dest
-                } catch (e: Exception) {
+                } catch (_: Exception) {
                     throw IllegalArgumentException("Failed to encode with Punycode")
                 }
             } else {
@@ -151,7 +151,7 @@ public class IDN {
         let dest = if (!isASCII) {
             try {
                 NamePrep.prepare(label)
-            } catch (e: Exception) {
+            } catch (_: Exception) {
                 // Return input if any step fails
                 return label
             }
@@ -170,7 +170,7 @@ public class IDN {
                 if (dest == toASCIIOut) {
                     return decodeOut
                 }
-            } catch (e: Exception) {
+            } catch (_: Exception) {
                 // Return input if any step fails
                 return String(runes)
             }

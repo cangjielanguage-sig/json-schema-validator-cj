@@ -138,7 +138,7 @@ public class AbsoluteIris {
                 return ascii + "."
             }
             return ascii
-        } catch (e: Exception) {
+        } catch (_: Exception) {
             return value
         }
     }

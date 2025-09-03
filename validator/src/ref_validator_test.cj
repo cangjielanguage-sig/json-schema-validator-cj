@@ -124,7 +124,7 @@ public class RefValidatorTest {
         try {
             validate(validator, input)
             @Fail("Expected InvalidSchemaRefException for unresolved reference")
-        } catch (e: InvalidSchemaRefException) {
+        } catch (_: InvalidSchemaRefException) {
             // Expected exception
             @Assert(true, true)
         } catch (e: Exception) {

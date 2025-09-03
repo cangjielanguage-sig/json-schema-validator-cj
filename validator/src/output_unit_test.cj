@@ -37,7 +37,7 @@ public class OutputUnitTest {
 
     // cjlint-ignore -start !G.FUN.01
     // cjlint-ignore -start !G.OTH.03
-    private static let SCHEMA_DATA = ##"{
+    private static const SCHEMA_DATA = ##"{
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://json-schema.org/schemas/example",
   "type": "object",
@@ -76,12 +76,12 @@ public class OutputUnitTest {
   }
 }"##
 
-    private static let INPUT_DATA1 = ##"{
+    private static const INPUT_DATA1 = ##"{
   "foo": { "foo-prop": "not 1", "other-prop": false },
   "bar": { "bar-prop": 2 }
 }"##
 
-    private static let INPUT_DATA2 = ##"{
+    private static const INPUT_DATA2 = ##"{
   "foo": {
     "foo-prop": 1,
     "unspecified-prop": true

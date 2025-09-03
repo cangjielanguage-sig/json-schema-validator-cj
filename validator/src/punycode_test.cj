@@ -158,19 +158,19 @@ public class PunycodeTest {
         try {
             Punycode.encode("测试-пример-🆕");
             @Fail("Should have thrown exception for invalid format 测试-пример-🆕")
-        } catch (e: Exception) {
+        } catch (_: Exception) {
             @Assert(true, true)
         }
         try {
             Punycode.encode("🆕-🚀-🎉-❤️");
             @Fail("Should have thrown exception for invalid format 🆕-🚀-🎉-❤️")
-        } catch (e: Exception) {
+        } catch (_: Exception) {
             @Assert(true, true)
         }
         try {
             Punycode.encode("café-测试-пример-🆕");
             @Fail("Should have thrown exception for invalid format café-测试-пример-🆕")
-        } catch (e: Exception) {
+        } catch (_: Exception) {
             @Assert(true, true)
         }
     }
@@ -181,19 +181,19 @@ public class PunycodeTest {
         try {
             Punycode.encode("bücher-例-演示-🚀");
             @Fail("Should have thrown exception for invalid format bücher-例-演示-🚀")
-        } catch (e: Exception) {
+        } catch (_: Exception) {
             @Assert(true, true)
         }
         try {
             Punycode.encode("test🆕");
             @Fail("Should have thrown exception for invalid format test🆕")
-        } catch (e: Exception) {
+        } catch (_: Exception) {
             @Assert(true, true)
         }
         try {
             Punycode.encode("example🚀");
             @Fail("Should have thrown exception for invalid format example🚀")
-        } catch (e: Exception) {
+        } catch (_: Exception) {
             @Assert(true, true)
         }
     }
@@ -204,19 +204,19 @@ public class PunycodeTest {
         try {
             Punycode.encode("demo🎉");
             @Fail("Should have thrown exception for invalid format demo🎉")
-        } catch (e: Exception) {
+        } catch (_: Exception) {
             @Assert(true, true)
         }
         try {
             Punycode.encode("🆕");
             @Fail("Should have thrown exception for invalid format 🆕")
-        } catch (e: Exception) {
+        } catch (_: Exception) {
             @Assert(true, true)
         }
         try {
             Punycode.encode("��");
             @Fail("Should have thrown exception for invalid format ��")
-        } catch (e: Exception) {
+        } catch (_: Exception) {
             @Assert(true, true)
         }
     }
@@ -227,7 +227,7 @@ public class PunycodeTest {
         try {
             Punycode.decode("��");
             @Fail("Should have thrown exception for invalid format ��")
-        } catch (e: Exception) {
+        } catch (_: Exception) {
             @Assert(true, true)
         }
     }

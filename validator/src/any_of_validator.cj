@@ -9,7 +9,7 @@ import stdx.encoding.json.JsonObject
 import stdx.encoding.json.JsonKind
 
 public class AnyOfValidator <: BaseJsonValidator {
-    private static let DISCRIMINATOR_REMARK = "and the discriminator-selected candidate schema didn't pass validation"
+    private static const DISCRIMINATOR_REMARK = "and the discriminator-selected candidate schema didn't pass validation"
 
     public static let NEW_INSTANCE: ValidatorFactory = {
         schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => AnyOfValidator(

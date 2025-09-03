@@ -121,10 +121,10 @@ public class RecursiveRefValidatorTest {
             let validator = createValidator(refValue, JsonObject())
             validate(validator, input)
             @Fail("Expected InvalidSchemaRefException for unresolved reference")
-        } catch (e: InvalidSchemaRefException) {
+        } catch (_: InvalidSchemaRefException) {
             // Expected exception
             @Assert(true, true)
-        } catch (e: JsonSchemaException) {
+        } catch (_: JsonSchemaException) {
             // Also acceptable for recursive ref
             @Assert(true, true)
         } catch (e: Exception) {
@@ -517,10 +517,10 @@ public class RecursiveRefValidatorTest {
         try {
             let validResult = validate(validator, validInput)
             @Assert(validResult.size >= 0, true) // Should not cause infinite recursion
-        } catch (e: InvalidSchemaRefException) {
+        } catch (_: InvalidSchemaRefException) {
             // Expected for some circular reference scenarios
             @Assert(true, true)
-        } catch (e: JsonSchemaException) {
+        } catch (_: JsonSchemaException) {
             // Also acceptable for recursive ref
             @Assert(true, true)
         } catch (e: Exception) {
@@ -533,10 +533,10 @@ public class RecursiveRefValidatorTest {
         try {
             let invalidResult = validate(validator, invalidInput)
             @Assert(invalidResult.size >= 0, true) // Should handle gracefully
-        } catch (e: InvalidSchemaRefException) {
+        } catch (_: InvalidSchemaRefException) {
             // Expected for some circular reference scenarios
             @Assert(true, true)
-        } catch (e: JsonSchemaException) {
+        } catch (_: JsonSchemaException) {
             // Also acceptable for recursive ref
             @Assert(true, true)
         } catch (e: Exception) {

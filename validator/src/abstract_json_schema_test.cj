@@ -16,13 +16,13 @@ import std.fs.File
 
 @TestTemplate
 public abstract class AbstractJsonSchemaTest {
-    private static let SCHEMA = "$schema"
+    private static const SCHEMA = "$schema"
 
-    private static let DEFAULT_VERSION_FLAG = VersionFlag.V202012
+    private static const DEFAULT_VERSION_FLAG = VersionFlag.V202012
 
-    private static let ASSERT_MSG_ERROR_CODE = "Validation result should contain {0} error code"
+    private static const ASSERT_MSG_ERROR_CODE = "Validation result should contain {0} error code"
 
-    private static let ASSERT_MSG_TYPE = "Validation result should contain {0} type"
+    private static const ASSERT_MSG_TYPE = "Validation result should contain {0} type"
 
     protected func validate(dataPath: String) {
         let dataNode = getJsonNodeFromPath(dataPath)

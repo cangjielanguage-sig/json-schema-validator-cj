@@ -168,7 +168,7 @@ public class DynamicRefValidatorTest {
         try {
             validate(validator, input)
             @Fail("Expected InvalidSchemaRefException for unresolved reference")
-        } catch (e: InvalidSchemaRefException) {
+        } catch (_: InvalidSchemaRefException) {
             // Expected exception
             @Assert(true, true)
         } catch (e: Exception) {
@@ -590,7 +590,7 @@ public class DynamicRefValidatorTest {
         try {
             let validResult = validate(validator, validInput)
             @Assert(validResult.size >= 0, true) // Should not cause infinite recursion
-        } catch (e: InvalidSchemaRefException) {
+        } catch (_: InvalidSchemaRefException) {
             // Expected for some circular reference scenarios
             @Assert(true, true)
         } catch (e: Exception) {
@@ -603,7 +603,7 @@ public class DynamicRefValidatorTest {
         try {
             let invalidResult = validate(validator, invalidInput)
             @Assert(invalidResult.size >= 0, true) // Should handle gracefully
-        } catch (e: InvalidSchemaRefException) {
+        } catch (_: InvalidSchemaRefException) {
             // Expected for some circular reference scenarios
             @Assert(true, true)
         } catch (e: Exception) {

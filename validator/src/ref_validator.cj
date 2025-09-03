@@ -8,7 +8,7 @@ import std.collection.HashMap
 import std.core.StringBuilder
 
 public class RefValidator <: BaseJsonValidator & ReferenceValidator {
-    private static let REF_CURRENT: String = "#"
+    private static const REF_CURRENT = "#"
 
     private let schema: JsonSchemaRef
 
@@ -346,10 +346,12 @@ public class RefValidator <: BaseJsonValidator & ReferenceValidator {
                     jsonSchema.initializeValidators()
                 }
             }
-        } catch (e: JsonSchemaException) {
-            throw e
         } catch (e: Exception) {
-            throw JsonSchemaException(e.message)
+            throw if (e is JsonSchemaException) {
+                e
+            } else {
+                JsonSchemaException(e.message)
+            }
         }
     }
 }

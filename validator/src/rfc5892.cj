@@ -11,9 +11,9 @@ import std.regex.MatchData
 public class RFC5892 {
 
     // RFC 5892 constants
-    private static let MAX_DOMAIN_LENGTH = 253
-    private static let MAX_LABEL_LENGTH = 63
-    private static let MIN_LABEL_LENGTH = 1
+    private static const MAX_DOMAIN_LENGTH = 253
+    private static const MAX_LABEL_LENGTH = 63
+    private static const MIN_LABEL_LENGTH = 1
 
     // Email validation regex pattern
     // private static let EMAIL_PATTERN = Regex(
@@ -225,7 +225,7 @@ public class RFC5892 {
 
             // The ASCII label should also be valid
             return isValidASCIILabel(asciiLabel)
-        } catch (e: Exception) {
+        } catch (_: Exception) {
             return false
         }
     }

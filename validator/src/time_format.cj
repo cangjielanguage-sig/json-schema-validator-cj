@@ -8,7 +8,7 @@ import stdx.log.getGlobalLogger
 
 public class TimeFormat <: Format {
     private static let LOGGER: Logger = getGlobalLogger()
-    private static let DATE_PREFIX = "1970-12-01T"
+    private static const DATE_PREFIX = "1970-12-01T"
 
     public override func matches(_: ExecutionContext, value: ?String): Bool {
         isValid(value)
@@ -25,7 +25,7 @@ public class TimeFormat <: Format {
                 false
             }
         } catch (e: Exception) {
-            LOGGER.error("Invalid time ${value}: ${e.toString()}")
+            LOGGER.error("Invalid time ${value}: ${e.message}")
             false
         }
     }

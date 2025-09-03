@@ -15,7 +15,7 @@ import std.collection.forEach
 
 @Test
 public class PatternFormatUriTemplateTest {
-    private static let URI_TEMPLATE_FORMAT_NAME = "uri-template"
+    private static const URI_TEMPLATE_FORMAT_NAME = "uri-template"
 
     /**
      * Find the URI template format in Formats.DEFAULT by name

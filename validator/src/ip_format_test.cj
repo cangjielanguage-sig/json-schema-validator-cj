@@ -15,7 +15,7 @@ import std.collection.forEach
 
 @Test
 public class IPFormatTest {
-    private static let IPV4_FORMAT_NAME = "ipv4"
+    private static const IPV4_FORMAT_NAME = "ipv4"
 
     /**
      * Find the IPv4 format in Formats.DEFAULT by name

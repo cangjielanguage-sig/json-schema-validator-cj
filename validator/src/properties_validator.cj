@@ -12,7 +12,7 @@ import stdx.encoding.json.JsonObject
 // cjlint-ignore -start !G.ITF.04
 // cjlint-ignore -start !G.VAR.02
 public class PropertiesValidator <: BaseJsonValidator {
-    public static let PROPERTY: String = "properties"
+    public static const PROPERTY = "properties"
 
     private let schemas: HashMap<String, JsonSchema>
     private var hasUnevaluatedPropertiesValidator: ?Bool = None

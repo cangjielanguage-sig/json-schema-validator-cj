@@ -22,8 +22,8 @@ import stdx.encoding.json.JsonObject
 public class JsonWalkTest {
     private var jsonSchema: JsonSchema
     private var jsonSchema1: JsonSchema
-    public static let SAMPLE_WALK_COLLECTOR_TYPE: String = "sampleWalkCollectorType"
-    public static let CUSTOM_KEYWORD: String = "custom-keyword"
+    public static const SAMPLE_WALK_COLLECTOR_TYPE = "sampleWalkCollectorType"
+    public static const CUSTOM_KEYWORD = "custom-keyword"
 
     init() {
         // Initialize member variables first
@@ -145,7 +145,7 @@ public class JsonWalkTest {
     }
 
     // cjlint-ignore -start !G.OTH.03
-    private static let WALK_SCHEMA_1 = ##"
+    private static const WALK_SCHEMA_1 = ##"
 {
     "definitions": {
         "phone-number": {
@@ -223,7 +223,7 @@ public class JsonWalkTest {
 }"##
     // cjlint-ignore -end !G.OTH.03
 
-    private static let WALK_SCHEMA_2 = ##"
+    private static const WALK_SCHEMA_2 = ##"
 {
     "type": "object",
     "properties": {

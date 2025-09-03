@@ -147,7 +147,7 @@ public class DomainValidator {
                         case _ => return Option<String>.Some(ascii)
                     }
             }
-        } catch (e: IllegalArgumentException) {
+        } catch (_: IllegalArgumentException) {
             return input
         }
     }
