@@ -20,10 +20,8 @@ import stdx.log.getGlobalLogger
 public class UriSchemaLoader <: SchemaLoader {
     private static let LOGGER: Logger = getGlobalLogger()
     private static let HTTP_CLIENT = ClientBuilder().tlsConfig(TlsClientConfig()) // Use default TLS config
-        //.readTimeout(1 * Duration.second) //TODO: remove this later (default is 60 seconds)
         .build()
     private static let HTTPS_CLIENT = ClientBuilder().tlsConfig(getTlsConfig()) // Use custom TLS config
-        //.readTimeout(1 * Duration.second) //TODO: remove this later (default is 60 seconds)
         .build()
 
     /**

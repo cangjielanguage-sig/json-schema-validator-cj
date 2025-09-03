@@ -88,11 +88,6 @@ public class JsonSchemaSuiteDraft2020Test <: AbstractJsonSchemaSuiteTest {
                 )
             ]
 
-            // TODO: Uncomment this to enable all tests
-            // for (i in 0..testSuiteParams.size) {
-            //     testSuiteParams[i].skipTests.clear()
-            // }
-
             for (i in 0..testSuiteParams.size) {
                 // "bignum.json" is skipped because native Cangjie JSON parser does not support such a big numbers
                 testSuiteParams[i].skipTests.add(SkipFile("optional/bignum.json", []))
