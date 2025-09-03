@@ -55,11 +55,6 @@ public class JsonSchemaSuiteExtrasTest <: AbstractJsonSchemaSuiteTest {
                 )
             ]
 
-            // TODO: Uncomment this to enable all tests
-            // for (i in 0..testSuiteParams.size) {
-            //     testSuiteParams[i].skipTests.clear()
-            // }
-
             return testSuiteParams
         }
         // cjlint-ignore -end !G.FUN.01
