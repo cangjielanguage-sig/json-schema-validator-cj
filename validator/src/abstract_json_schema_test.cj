@@ -13,6 +13,7 @@ import std.unittest.testmacro.Fail
 import std.unittest.testmacro.TestTemplate
 import stdx.encoding.json.JsonValue
 import std.fs.File
+import jsonschemavalidator.utils.FileUtil
 
 @TestTemplate
 public abstract class AbstractJsonSchemaTest {
@@ -67,7 +68,7 @@ public abstract class AbstractJsonSchemaTest {
     }
 
     private func getJsonNodeFromPath(path: String): JsonValue {
-        JsonValue.fromStr(File.readAllText(path).getOrThrow())
+        JsonValue.fromStr(FileUtil.readAllText(path).getOrThrow())
     }
 
     private func getJsonSchema(node: JsonValue): JsonSchema {

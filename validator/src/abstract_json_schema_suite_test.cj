@@ -30,6 +30,10 @@ import stdx.log.Logger
 import stdx.log.getGlobalLogger
 import stdx.log.setGlobalLogger
 import stdx.logger.SimpleLogger
+import jsonschemavalidator.testing.TestSpecJson
+import jsonschemavalidator.testing.TestCaseJson
+import jsonschemavalidator.testing.TestSourceJson
+import jsonschemavalidator.testing.TestSourceJsonFactory
 
 /**
  * Factory for the JSON Schema test suites.

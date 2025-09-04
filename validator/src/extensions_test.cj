@@ -17,21 +17,6 @@ import std.fs.File
 @Test
 public class ExtensionsTest {
     @TestCase
-    public func fileReadAllTextSuccess(): Unit {
-        let path = "../test/suite/remotes/unknownKeyword/my_identifier.json"
-        let content = File.readAllText(path)
-        @Assert(true, content.isSome())
-        @Assert(true, content.getOrThrow().size > 0)
-    }
-
-    @TestCase
-    public func fileReadAllTextMissingReturnsNone(): Unit {
-        let path = "../test/suite/remotes/unknownKeyword/__missing__.json"
-        let content = File.readAllText(path)
-        @Assert(true, content.isNone())
-    }
-
-    @TestCase
     public func arrayHashCodeDeterministicAndChangesOnMutation(): Unit {
         let a = ["a", "b", "c"]
         let h1 = a.hashCode()

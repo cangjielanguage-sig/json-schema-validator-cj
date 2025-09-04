@@ -11,6 +11,7 @@ import std.collection.List
 import std.collection.HashMap
 import stdx.encoding.json.JsonValue
 import stdx.encoding.json.JsonObject
+import jsonschemavalidator.walk.WalkFlow
 
 @Test
 public class DefaultKeywordWalkListenerRunnerTest {

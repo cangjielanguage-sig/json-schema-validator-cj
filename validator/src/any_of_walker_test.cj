@@ -15,6 +15,7 @@ import std.collection.Set
 import std.collection.HashSet
 import std.collection.HashMap
 import stdx.encoding.json.JsonValue
+import jsonschemavalidator.walk.WalkFlow
 
 @Test
 public class AnyOfWalkerTest {

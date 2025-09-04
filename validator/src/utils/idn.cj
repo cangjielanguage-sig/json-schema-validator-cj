@@ -1,4 +1,4 @@
-package jsonschemavalidator
+package jsonschemavalidator.utils
 
 public class IDN {
     /**

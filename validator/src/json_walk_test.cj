@@ -17,6 +17,7 @@ import std.collection.HashMap
 import std.unicode.UnicodeStringExtension
 import stdx.encoding.json.JsonValue
 import stdx.encoding.json.JsonObject
+import jsonschemavalidator.walk.WalkFlow
 
 @Test
 public class JsonWalkTest {

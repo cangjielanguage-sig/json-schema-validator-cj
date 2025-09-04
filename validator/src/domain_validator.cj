@@ -4,6 +4,8 @@ import std.collection.ArrayList
 import std.collection.List
 import std.deriving.Derive
 import std.sort.sort
+import jsonschemavalidator.utils.IDN
+import jsonschemavalidator.utils.toLowerCase
 
 // cjlint-ignore -start !G.VAR.02
 private const EMPTY_STRING_ARRAY = Array<String>()
@@ -161,7 +163,7 @@ public class DomainValidator {
             throw IllegalStateException("Can only invoke this method before calling getInstance");
         }
 
-        let updatedTLDs: Array<String> = tlds.map<String>({tld => tld.toLowerCase()})
+        let updatedTLDs: Array<String> = tlds.map<String>({tld => toLowerCase(tld)})
         sort(updatedTLDs)
 
         match (table) {

@@ -15,6 +15,7 @@ import stdx.encoding.json.JsonValue
 import std.collection.Set
 import std.collection.HashMap
 import std.collection.ArrayList
+import jsonschemavalidator.walk.WalkFlow
 
 @Test
 public class JsonSchemaWalkListenerMissingRequiredTest {

@@ -13,6 +13,7 @@ import std.unittest.testmacro.Fail
 import std.unittest.testmacro.Skip
 import std.unittest.testmacro.Test
 import std.unittest.testmacro.TestCase
+import jsonschemavalidator.utils.IDN
 
 @Test
 public class IDNTest {

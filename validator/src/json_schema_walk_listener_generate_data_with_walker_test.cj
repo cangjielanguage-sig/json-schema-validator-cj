@@ -14,6 +14,7 @@ import std.unittest.testmacro.Fail
 import stdx.encoding.json.JsonValue
 import std.collection.Set
 import std.collection.HashMap
+import jsonschemavalidator.walk.WalkFlow
 
 @Test
 public class JsonSchemaWalkListenerGenerateDataWithWalkerTest {

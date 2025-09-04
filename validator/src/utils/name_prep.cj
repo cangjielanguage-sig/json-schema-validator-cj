@@ -1,4 +1,4 @@
-package jsonschemavalidator
+package jsonschemavalidator.utils
 
 /**
  * Implements string preparation according to RFC 3491.

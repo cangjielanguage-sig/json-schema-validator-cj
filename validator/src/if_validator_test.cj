@@ -15,6 +15,7 @@ import std.collection.Set
 import std.collection.ArrayList
 import stdx.encoding.json.JsonNull
 import stdx.encoding.json.JsonValue
+import jsonschemavalidator.walk.WalkFlow
 
 @Test
 public class IfValidatorTest {

@@ -9,6 +9,7 @@ import stdx.net.http.ServerBuilder
 import stdx.net.http.HttpContext
 import stdx.log.LogLevel
 import std.fs.File
+import jsonschemavalidator.utils.FileUtil
 
 public class HttpServiceSupport {
     private let server: Server
@@ -55,11 +56,11 @@ private class JsonFilesHandler <: HttpRequestHandler {
 
     public func handle(httpContext: HttpContext): Unit {
         if (path.endsWith(".json") || path.startsWith("/draft") || path.endsWith("/schema")) {
-            if (let Some(body) <- File.readAllText("../test/suite/remotes/${path}")) {
+            if (let Some(body) <- FileUtil.readAllText("../test/suite/remotes/${path}")) {
                 httpContext.responseBuilder.header("content-type", "application/json").status(200).body(body)
                 return ()
             }
-            if (let Some(body) <- File.readAllText("../test/resources/${path}")) {
+            if (let Some(body) <- FileUtil.readAllText("../test/resources/${path}")) {
                 httpContext.responseBuilder.header("content-type", "application/json").status(200).body(body)
                 return ()
             }

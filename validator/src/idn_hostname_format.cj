@@ -1,5 +1,7 @@
 package jsonschemavalidator
 
+import jsonschemavalidator.utils.RFC5892
+
 /**
  * Format for idn-hostname.
  */
