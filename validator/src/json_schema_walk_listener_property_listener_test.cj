@@ -13,6 +13,7 @@ import std.unittest.testmacro.TestCase
 import std.unittest.testmacro.Fail
 import std.collection.Set
 import std.collection.ArrayList
+import jsonschemavalidator.walk.WalkFlow
 
 @Test
 public class JsonSchemaWalkListenerPropertyListenerTest {

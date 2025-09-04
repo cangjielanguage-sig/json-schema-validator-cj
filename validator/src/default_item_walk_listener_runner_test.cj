@@ -16,6 +16,7 @@ import std.collection.Set
 import std.collection.ArrayList
 import stdx.encoding.json.JsonValue
 import stdx.encoding.json.JsonObject
+import jsonschemavalidator.walk.WalkFlow
 
 @Test
 public class DefaultItemWalkListenerRunnerTest {

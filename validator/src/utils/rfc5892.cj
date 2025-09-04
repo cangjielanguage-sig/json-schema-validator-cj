@@ -1,4 +1,4 @@
-package jsonschemavalidator
+package jsonschemavalidator.utils
 
 import std.regex.Regex
 import std.regex.MatchData

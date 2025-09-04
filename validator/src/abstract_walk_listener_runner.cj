@@ -3,6 +3,7 @@ package jsonschemavalidator
 import std.collection.Set
 import std.collection.List
 import stdx.encoding.json.JsonValue
+import jsonschemavalidator.walk.WalkFlow
 
 /**
  * Abstract implementation of WalkListenerRunner that provides common functionality

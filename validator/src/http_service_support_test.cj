@@ -18,6 +18,7 @@ import std.unittest.testmacro.Skip
 import std.unittest.testmacro.Test
 import std.unittest.testmacro.TestCase
 import std.fs.File
+import jsonschemavalidator.utils.FileUtil
 
 @Test
 public class HttpServiceSupportTest {
@@ -39,7 +40,7 @@ public class HttpServiceSupportTest {
         let path = "/draft7/detached-ref.json"
         let url = "http://127.0.0.1:1235${path}"
         let body = HttpServiceSupport.test(url)
-        let expected = File.readAllText("../test/suite/remotes/${path}").getOrThrow()
+        let expected = FileUtil.readAllText("../test/suite/remotes/${path}").getOrThrow()
         @Assert(expected, body)
     }
 
@@ -48,7 +49,7 @@ public class HttpServiceSupportTest {
         let path = "/unknownKeyword/my_identifier.json"
         let url = "http://127.0.0.1:1235${path}"
         let body = HttpServiceSupport.test(url)
-        let expected = File.readAllText("../test/suite/remotes/${path}").getOrThrow()
+        let expected = FileUtil.readAllText("../test/suite/remotes/${path}").getOrThrow()
         @Assert(expected, body)
     }
 

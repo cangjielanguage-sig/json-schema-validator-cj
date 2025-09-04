@@ -1,6 +1,7 @@
 package jsonschemavalidator
 
 import std.collection.Set
+import jsonschemavalidator.output.OutputFlag
 
 /**
  * @brief Formats the validation results.

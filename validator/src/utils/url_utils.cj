@@ -1,4 +1,4 @@
-package jsonschemavalidator
+package jsonschemavalidator.utils
 
 import std.unicode.UnicodeStringExtension
 import stdx.encoding.hex.toHexString

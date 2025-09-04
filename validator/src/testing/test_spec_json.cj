@@ -1,4 +1,4 @@
-package jsonschemavalidator
+package jsonschemavalidator.testing
 
 import stdx.encoding.json.JsonValue
 

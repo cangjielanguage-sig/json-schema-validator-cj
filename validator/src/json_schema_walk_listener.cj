@@ -2,6 +2,7 @@ package jsonschemavalidator
 
 import std.collection.Set
 import stdx.encoding.json.JsonValue
+import jsonschemavalidator.walk.WalkFlow
 
 /**
  * Interface for listeners that can be notified during JSON schema walking.

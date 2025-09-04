@@ -9,6 +9,7 @@ import std.unittest.assertEqual
 import std.unittest.testmacro.Test
 import std.unittest.testmacro.Assert
 import std.unittest.testmacro.TestCase
+import jsonschemavalidator.walk.WalkFlow
 import std.collection.Set
 import std.collection.HashSet
 import stdx.encoding.json.JsonValue

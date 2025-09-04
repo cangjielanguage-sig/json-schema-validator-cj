@@ -1,4 +1,4 @@
-package jsonschemavalidator
+package jsonschemavalidator.output
 
 import std.unittest.Configuration
 import std.unittest.TestClass

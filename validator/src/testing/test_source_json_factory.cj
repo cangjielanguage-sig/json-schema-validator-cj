@@ -1,19 +1,24 @@
-package jsonschemavalidator
+package jsonschemavalidator.testing
 
 import std.collection.ArrayList
 import std.collection.collectArray
 import std.collection.map
 import std.fs.File
+import std.fs.Path
+import std.fs.OpenMode
 import stdx.encoding.json.JsonKind
 import stdx.encoding.json.JsonValue
 import stdx.encoding.json.JsonObject
+import jsonschemavalidator.utils.FileUtil
 
-class TestSourceJsonFactory {
+public class TestSourceJsonFactory {
     /**
      * @throws Exception when reading or parsing the test JSON fails
      */
     public static func load(fileName: String): TestSourceJson {
-        let jsonText = File.readAllText(fileName).getOrDefault({=> throw Exception("Failed to read file ${fileName}")})
+        let jsonText = FileUtil
+            .readAllText(fileName)
+            .getOrDefault({=> throw Exception("Failed to read file ${fileName}")})
         try {
             let jsonValue = JsonValue.fromStr(jsonText)
             create(jsonValue, fileName)

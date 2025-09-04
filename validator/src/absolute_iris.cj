@@ -2,6 +2,8 @@ package jsonschemavalidator
 
 import stdx.encoding.url.Form
 import stdx.encoding.url
+import jsonschemavalidator.utils.IDN
+import jsonschemavalidator.utils.UrlUtils
 
 /**
  * Utility functions for AbsoluteIri.

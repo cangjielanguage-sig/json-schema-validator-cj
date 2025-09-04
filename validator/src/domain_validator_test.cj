@@ -12,18 +12,10 @@ import std.unittest.testmacro.Fail
 import std.unittest.testmacro.Test
 import std.unittest.testmacro.TestCase
 import std.unicode.UnicodeRuneExtension
+import jsonschemavalidator.utils.toLowerCase
 
 @Test
 public class DomainValidatorTest {
-    @TestCase
-    public func testLowerCase(): Unit {
-        let russianUpperCasedText = "бумЙтрЁ"
-        @Assert("бумйтрё", russianUpperCasedText.toLowerCase())
-
-        let germanUpperCasedText = "\u{00c4}\u{00d6}\u{00dc}"
-        @Assert("äöü", germanUpperCasedText.toLowerCase())
-    }
-
     // cjlint-ignore -start !G.OTH.03
     @TestCase
     public static func testValidDomains(): Unit {

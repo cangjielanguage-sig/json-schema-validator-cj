@@ -1,4 +1,4 @@
-package jsonschemavalidator
+package jsonschemavalidator.output
 
 /**
  * The Flag output results.

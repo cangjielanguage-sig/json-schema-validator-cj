@@ -13,6 +13,7 @@ import std.unittest.testmacro.TestCase
 import std.unittest.testmacro.Fail
 import stdx.encoding.json.JsonValue
 import std.collection.Set
+import jsonschemavalidator.walk.WalkFlow
 
 @Test
 public class JsonSchemaWalkListenerApplyDefaultsWithWalkerTest {
