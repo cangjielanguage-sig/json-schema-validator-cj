@@ -34,7 +34,7 @@ public class ContainsValidator <: BaseJsonValidator {
         ValidatorTypeCodeValues.CONTAINS,
         NEW_INSTANCE
     )
-    // cjlint-ignore -start !G.FUN.02
+
     public init(
         errorMessageType: ErrorMessageType,
         schemaLocation: SchemaLocation,
@@ -88,10 +88,7 @@ public class ContainsValidator <: BaseJsonValidator {
             [])
     }
 
-    // cjlint-ignore -start !G.ITF.04
-    // cjlint-ignore -start !G.FUN.01
-    // cjlint-ignore -start !G.FUN.02
-    public func validate(
+    public func validate( // cjlint-ignore !G.FUN.01 The function is recommended to have no more than 50 lines of code.
         executionContext: ExecutionContext,
         node: JsonValue,
         rootNode: JsonValue,
@@ -281,7 +278,4 @@ public class ContainsValidator <: BaseJsonValidator {
         hasUnevaluatedItemsValidatorCached = result
         return result
     }
-    // cjlint-ignore -end !G.FUN.01
-    // cjlint-ignore -end !G.FUN.02
-    // cjlint-ignore -end !G.ITF.04
 }

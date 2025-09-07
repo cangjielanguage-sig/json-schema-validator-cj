@@ -41,8 +41,6 @@ public class ItemsValidator <: BaseJsonValidator {
     )
 
     // cjlint-ignore -start !G.FUN.01
-    // cjlint-ignore -start !G.FUN.02
-    // cjlint-ignore -start !G.ITF.04
     public init(
         errorMessageType: ErrorMessageType,
         schemaLocation: SchemaLocation,
@@ -565,7 +563,5 @@ public class ItemsValidator <: BaseJsonValidator {
         }
         collectAnnotations() // cache the flag
     }
-    // cjlint-ignore -end !G.ITF.04
-    // cjlint-ignore -end !G.FUN.02
     // cjlint-ignore -end !G.FUN.01
 }

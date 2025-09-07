@@ -12,6 +12,7 @@ import jsonschemavalidator.SchemaLocation
 import jsonschemavalidator.ExecutionContext
 import jsonschemavalidator.JsonSchemaFactory
 import jsonschemavalidator.ValidationMessage
+import jsonschemavalidator.utils.FileUtil
 
 /*
  * This test demonstrates a workaround for Cangjie HTTP client critical issue.
@@ -24,7 +25,7 @@ private func createGeoJsonSchema(): JsonSchema {
     // The file "resources/geojson.org/schema/Feature.json"
     // is downloaded from https://geojson.org/schema/Feature.json
     let schemaUrl = "https://geojson.org/schema/Feature.json"
-    let schemaAsString = readAllTextFromFile("resources/geojson.org/schema/Feature.json")
+    let schemaAsString = FileUtil.readAllText("resources/geojson.org/schema/Feature.json").getOrThrow()
 
     let factory = JsonSchemaFactory
         .builder(JsonSchemaFactory.getInstance(VersionFlag.V202012))

@@ -27,7 +27,6 @@ public class AllOfValidator <: BaseJsonValidator {
     private let schemas: ArrayList<JsonSchema>
     private let jsonArray: JsonArray
 
-    // cjlint-ignore -start !G.FUN.02
     /**
      * @throw JsonSchemaException
      */
@@ -64,7 +63,6 @@ public class AllOfValidator <: BaseJsonValidator {
             }
         }
     }
-    // cjlint-ignore -end !G.FUN.02
 
     public func validate(executionContext: ExecutionContext, node: JsonValue, rootNode: JsonValue,
         instanceLocation: JsonNodePath): Set<ValidationMessage> {
@@ -74,8 +72,6 @@ public class AllOfValidator <: BaseJsonValidator {
     /**
      * @throw JsonSchemaException
      */
-    // cjlint-ignore -start !G.FUN.01
-    // cjlint-ignore -start !G.ITF.04
     protected func validate(
         executionContext: ExecutionContext,
         node: JsonValue,
@@ -84,16 +80,14 @@ public class AllOfValidator <: BaseJsonValidator {
         walk: Bool
     ): Set<ValidationMessage> {
         var childSchemaErrors: ?Set<ValidationMessage> = Option<Set<ValidationMessage>>.None
-        for (schema in schemas) {
+        for (schema in schemas) { // cjlint-ignore !G.FUN.01 The maximum depth of nested code blocks in a function is recommended to be no more than 4 levels.
             var localErrors: ?Set<ValidationMessage> = Option<Set<ValidationMessage>>.None
             if (walk) {
                 localErrors = schema.walk(executionContext, node, rootNode, instanceLocation, true)
             } else {
                 localErrors = schema.validate(executionContext, node, rootNode, instanceLocation)
             }
-            // cjlint-ignore -start !G.VAR.02
-            if (let Some(localErrors) <- localErrors && localErrors.size > 0) {
-                // cjlint-ignore -end !G.VAR.02
+            if (let Some(localErrors) <- localErrors && localErrors.size > 0) { // cjlint-ignore !G.VAR.02 Prefer variable to follow the principle of minimizing scope.
                 if (childSchemaErrors.isNone()) {
                     childSchemaErrors = HashSet<ValidationMessage>()
                 }
@@ -131,8 +125,6 @@ public class AllOfValidator <: BaseJsonValidator {
 
         childSchemaErrors.getOrDefault({=> HashSet<ValidationMessage>()})
     }
-    // cjlint-ignore -end !G.ITF.04
-    // cjlint-ignore -end !G.FUN.01
 
     public func walk(executionContext: ExecutionContext, node: JsonValue, rootNode: JsonValue,
         instanceLocation: JsonNodePath, shouldValidateSchema: Bool): Set<ValidationMessage> {

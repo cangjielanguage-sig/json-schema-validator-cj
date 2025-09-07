@@ -56,9 +56,7 @@ public abstract class ValidationMessageHandler {
     public init(
         errorMessageType: ErrorMessageType,
         errorMessageKeyword: ?String,
-        // cjlint-ignore -start !G.ITF.04
         keyword: ?Keyword,
-        // cjlint-ignore -end !G.ITF.04
         parentSchema: ?JsonSchema,
         schemaLocation: SchemaLocation,
         evaluationPath: JsonNodePath,
@@ -75,11 +73,9 @@ public abstract class ValidationMessageHandler {
         this.errorMessage = errorMessage
     }
 
-    // cjlint-ignore -start !G.ITF.04
     public func getErrorMessage(errorMessageKeyword: String, schemaNode: JsonValue, keyword: String): Map<String, String> {
         return getErrorMessageInternal(errorMessageKeyword, schemaNode, this.parentSchema, keyword)
     }
-    // cjlint-ignore -end !G.ITF.04
 
     /**
      * Creates a MessageSourceValidationMessageBuilder for building validation messages.
@@ -110,8 +106,6 @@ public abstract class ValidationMessageHandler {
      * Gets the error message for the given key.
      * Returns the message from the schema or errorMessage map, or the key itself if not found.
      */
-    // cjlint-ignore -start !G.FUN.01
-    // cjlint-ignore -start !G.ITF.04
     private static func getErrorMessageInternal(errorMessageKeyword: String, schemaNode: JsonValue,
         parentSchema: ?JsonSchema, keyword: String): Map<String, String> {
         // First try to get message from schema using getMessageNode
@@ -139,9 +133,6 @@ public abstract class ValidationMessageHandler {
         }
         return HashMap<String, String>()
     }
-
-    // cjlint-ignore -end
-    // cjlint-ignore -end !G.ITF.04
 
     /**
      * Gets the message node for the given key.

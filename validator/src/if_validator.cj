@@ -28,11 +28,10 @@ public class IfValidator <: BaseJsonValidator {
     private let thenSchema: ?JsonSchema
     private let elseSchema: ?JsonSchema
 
-    // cjlint-ignore -start !G.FUN.01
-    // cjlint-ignore -start !G.FUN.02
     /**
      * @throws JsonSchemaException when required 'if' subschema is missing in parent schema
      */
+    // cjlint-ignore -start !G.FUN.01 The function is recommended to have no more than 50 lines of code
     public init(
         errorMessageType: ErrorMessageType,
         schemaLocation: SchemaLocation,
@@ -95,8 +94,8 @@ public class IfValidator <: BaseJsonValidator {
             "Loaded IfThenElseValidator with if=${ifSchema.toString()}, then=${thenSchema?.toString() ?? ""}, else=${elseSchema?.toString() ?? ""}",
             [])
     }
+    // cjlint-ignore -end !G.FUN.01 The function is recommended to have no more than 50 lines of code
 
-    // cjlint-ignore -start !G.ITF.04
     public func validate(
         executionContext: ExecutionContext,
         node: JsonValue,
@@ -181,7 +180,4 @@ public class IfValidator <: BaseJsonValidator {
 
         return HashSet<ValidationMessage>()
     }
-    // cjlint-ignore -end !G.ITF.04
-    // cjlint-ignore -end !G.FUN.02
-    // cjlint-ignore -end !G.FUN.01
 }

@@ -6,8 +6,6 @@ import std.collection.HashSet
 import std.core.Ordering
 
 abstract class BaseNumericCompareValidator <: BaseNumericValidator {
-
-    // cjlint-ignore -start !G.FUN.02
     public init(
         errorMessageType: ErrorMessageType,
         keyword: Keyword,
@@ -20,8 +18,6 @@ abstract class BaseNumericCompareValidator <: BaseNumericValidator {
         super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, keyword, validationContext)
     }
 
-    // cjlint-ignore -start !G.FUN.01
-    // cjlint-ignore -start !G.ITF.04
     public func validate(
         _: ExecutionContext,
         node: JsonValue,
@@ -45,8 +41,6 @@ abstract class BaseNumericCompareValidator <: BaseNumericValidator {
         }
         return HashSet<ValidationMessage>()
     }
-    // cjlint-ignore -end !G.ITF.04
-    // cjlint-ignore -end !G.FUN.01`
 
     protected func thresholdPredicate(ordering: Ordering): Bool
 }

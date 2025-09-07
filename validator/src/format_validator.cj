@@ -37,8 +37,6 @@ public class FormatValidator <: BaseFormatJsonValidator & JsonValidator {
         return JsonNodeAnnotationValue.Null
     }
 
-    // cjlint-ignore -start !G.FUN.02
-    // cjlint-ignore -start !G.ITF.04
     public func validate(
         executionContext: ExecutionContext,
         node: JsonValue,
@@ -116,6 +114,4 @@ public class FormatValidator <: BaseFormatJsonValidator & JsonValidator {
     protected func isStrict(_: ExecutionContext): Bool {
         validationContext.getConfig().isStrict(getKeyword(), false)
     }
-    // cjlint-ignore -end !G.ITF.04
-    // cjlint-ignore -end !G.FUN.02
 }

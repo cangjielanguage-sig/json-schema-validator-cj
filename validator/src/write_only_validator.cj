@@ -26,7 +26,6 @@ public class WriteOnlyValidator <: BaseJsonValidator {
 
     private let writeOnly: Bool
 
-    // cjlint-ignore -start !G.FUN.02
     public init(
         errorMessageType: ErrorMessageType,
         schemaLocation: SchemaLocation,
@@ -42,7 +41,6 @@ public class WriteOnlyValidator <: BaseJsonValidator {
         LOGGER.debug("Loaded WriteOnlyValidator for property ${parentSchema?.toString() ?? ""} as write mode", [])
     }
 
-    // cjlint-ignore -start !G.ITF.04
     public func validate(
         executionContext: ExecutionContext,
         node: JsonValue,
@@ -59,6 +57,4 @@ public class WriteOnlyValidator <: BaseJsonValidator {
 
         return HashSet<ValidationMessage>()
     }
-    // cjlint-ignore -end !G.ITF.04
-    // cjlint-ignore -end !G.FUN.02
 }

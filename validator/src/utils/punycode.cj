@@ -2,6 +2,82 @@ package jsonschemavalidator.utils
 
 import std.collection.ArrayList
 
+private const INITIAL_BIAS: Int64 = 72
+
+private class PunycodeEncodeContext {
+    public var input: String
+    public var runes: Array<Rune>
+    public var output: StringBuilder
+    public var basicLength: Int64
+    public var delta: Int64 = 0
+    public var bias: Int64 = INITIAL_BIAS
+    public var skipNext: Bool = false
+    public var hasNonBasicRune: Bool = false
+    public var cpBuffer: ArrayList<Int64> = ArrayList<Int64>()
+    public var handledCPCount: Int64
+
+    public init(input: String) {
+        this.input = input
+        this.runes = input.toRuneArray()
+        this.output = StringBuilder()
+        this.basicLength = this.output.size
+        this.handledCPCount = this.basicLength
+    }
+}
+
+private class PunycodeDecodeContext {
+    public var input: String
+    public var runes: Array<Rune>
+    public var srcLength: Int64
+    public var output: StringBuilder
+    public var n: Int64 = 0
+    public var destLength: Int64 = 0
+    public var i: Int64 = 0
+    public var bias: Int64 = 0
+    public var basicLength: Int64 = 0
+    public var j: Int64 = 0
+    public var inIndex: Int64 = 0
+    public var oldi: Int64 = 0
+    public var w: Int64 = 0
+    public var k: Int64 = 0
+    public var digit: Int64 = 0
+    public var t: Int64 = 0
+    public var destCPCount: Int64 = 0
+    public var firstSupplementaryIndex: Int64 = 0
+    public var cpLength: Int64 = 0
+    public var b: Rune = Rune(0)
+    public let destCapacity: Int64 = 1000 // MAX_CP_COUNT equivalent
+    public var dest: Array<Rune> = Array<Rune>(destCapacity, {_ => Rune(0)})
+
+    public init(input: String) {
+        this.input = input
+        this.runes = input.toRuneArray()
+        this.output = StringBuilder()
+        this.srcLength = runes.size
+    }
+}
+
+private class PunycodeMoveCodePointOffset {
+    public var source: Array<Rune>
+    public var start: Int64
+    public var limit: Int64
+    public var offset16: Int64
+    public var shift32: Int64
+    public var size: Int64
+    public var count: Int64 = 0
+    public var result: Int64
+
+    public init(source: Array<Rune>, start: Int64, limit: Int64, offset16: Int64, shift32: Int64) {
+        this.source = source
+        this.size = source.size
+        this.result = offset16 + start
+        this.start = start
+        this.limit = limit
+        this.offset16 = offset16
+        this.shift32 = shift32
+    }
+}
+
 /**
  * Punycode converter implementation based on RFC 3492.
  */
@@ -11,7 +87,6 @@ public class Punycode {
     private static const TMAX: Int64 = 26
     private static const SKEW: Int64 = 38
     private static const DAMP: Int64 = 700
-    private static const INITIAL_BIAS: Int64 = 72
     private static const INITIAL_N: Int64 = 128
     private static let DELIMITER: Rune = Rune(45)
     private static const SURROGATE_BITMASK: UInt32 = 0xFFFFF800
@@ -28,19 +103,7 @@ public class Punycode {
     private static const ENCODE_MAX_CODE_UNITS: Int64 = 1000
     private static const DECODE_MAX_CHARS: Int64 = 2000
 
-    /**
-     * Converts a Unicode string to Punycode.
-     * @param input The Unicode string to convert
-     * @return The Punycode representation
-     * @throws Exception if input is too long or contains invalid characters
-     */
-    // cjlint-ignore -start !G.FUN.01
-    public static func encode(input: String): String {
-        if (input.size > ENCODE_MAX_CODE_UNITS) {
-            throw Exception("Input too long: ${input.size} code units")
-        }
-
-        // If only ASCII — return as is
+    private static func isOnlyAscii(input: String): Bool {
         let asciiRunes = input.toRuneArray()
         var onlyAscii = true
         // var hasDigits = false
@@ -53,158 +116,148 @@ public class Punycode {
                 // hasDigits = true
             }
         }
-        if (onlyAscii) {
-            return input
-        }
+        return onlyAscii
+    }
 
-        // cjlint-ignore -start !G.VAR.02
-        var delta: Int64 = 0
-        var bias: Int64 = INITIAL_BIAS
-        // cjlint-ignore -end !G.VAR.02
-        let output = StringBuilder()
-        let runes = input.toRuneArray()
-        var skipNext = false
-        var hasNonBasicRune = false
-        let cpBuffer = ArrayList<Int64>()
-
-        // Handle basic code points
-        for (i in 0..runes.size) {
-            if (skipNext) {
-                skipNext = false
+    /**
+     * Processes basic code points and builds buffer for non-basic code points.
+     * @param context The encoding context
+     * @throws Exception if input contains unmatched surrogate pairs
+     */
+    private static func encodeBasicCodePoints(context: PunycodeEncodeContext): Unit {
+        for (i in 0..context.runes.size) {
+            if (context.skipNext) {
+                context.skipNext = false
                 continue
             }
-            let c = runes[i]
+            let c = context.runes[i]
             if (isBasic(c)) {
-                output.append(String(c))
+                context.output.append(String(c))
             } else {
-                hasNonBasicRune = true
+                context.hasNonBasicRune = true
                 var n: UInt32 = 0
                 if (!isSurrogate(c)) {
                     n |= UInt32(c)
-                } else if (isLeadSurrogate(c) && (i + 1 < runes.size) && isTrailSurrogate(runes[i + 1])) {
-                    n |= UInt32(toSurrogatePair(c, runes[i + 1]))
-                    skipNext = true
+                } else if (isLeadSurrogate(c) && (i + 1 < context.runes.size) && isTrailSurrogate(context.runes[i + 1])) {
+                    n |= UInt32(toSurrogatePair(c, context.runes[i + 1]))
+                    context.skipNext = true
                 } else {
                     /* error: unmatched surrogate */
-                    throw Exception("Illegal char found ${c} in input ${input}",);
+                    throw Exception("Illegal char found ${c} in input ${context.input}",);
                 }
-                cpBuffer.add(Int64(n))
+                context.cpBuffer.add(Int64(n))
             }
         }
+    }
 
-        let basicLength = output.size
-        var handledCPCount = basicLength
-
-        // Handle non-basic code points
-        if (basicLength > 0) {
-            output.append(String(DELIMITER))
+    private static func encodeNonBasicCodePoints(context: PunycodeEncodeContext): Unit {
+        if (context.basicLength > 0) {
+            context.output.append(String(DELIMITER))
         }
         // cjlint-ignore -start !G.VAR.02
         var n: Int64 = INITIAL_N
         // cjlint-ignore -end !G.VAR.02
-        while (handledCPCount < runes.size) {
+        while (context.handledCPCount < context.runes.size) {
             // Find the next code point to encode
             var m: Int64 = 0x7fffffff
-            if (hasNonBasicRune) {
-                for (maxN in cpBuffer) {
+            if (context.hasNonBasicRune) {
+                for (maxN in context.cpBuffer) {
                     let q = maxN
                     if (n <= q && m > q) {
                         m = q
                     }
                 }
             }
-            delta = delta + (m - n) * (handledCPCount + 1)
+            context.delta = context.delta + (m - n) * (context.handledCPCount + 1)
             n = m
-            skipNext = false
-            for (i in 0..runes.size) {
-                if (skipNext) {
-                    skipNext = false
+            context.skipNext = false
+            for (i in 0..context.runes.size) {
+                if (context.skipNext) {
+                    context.skipNext = false
                     continue
                 }
-                let c = runes[i]
-                let nextChar = if (isLeadSurrogate(c) && i + 1 < runes.size && isTrailSurrogate(runes[i + 1])) {
-                    skipNext = true
-                    toSurrogatePair(c, runes[i + 1])
+                let c = context.runes[i]
+                let nextChar = if (isLeadSurrogate(c) && i + 1 < context.runes.size && isTrailSurrogate(
+                    context.runes[i + 1])) {
+                    context.skipNext = true
+                    toSurrogatePair(c, context.runes[i + 1])
                 } else {
                     c
                 }
                 if (Int64(UInt32(nextChar)) < n) {
-                    delta = delta + 1
+                    context.delta = context.delta + 1
                 } else if (Int64(UInt32(nextChar)) == n) {
-                    // Encode delta
-                    var q = delta
-                    // cjlint-ignore -start !G.VAR.02
-                    var k = BASE
-                    // cjlint-ignore -end !G.VAR.02
-                    while (true) {
-                        let t = if (k <= bias + TMIN) {
-                            TMIN
-                        } else if (k >= bias + TMAX) {
-                            TMAX
-                        } else {
-                            k - bias
-                        }
-
-                        if (q < t) {
-                            break
-                        }
-
-                        output.append(String(digitToChar(t + (q - t) % (BASE - t))))
-                        q = (q - t) / (BASE - t)
-                        k = k + BASE
-                    }
-
-                    output.append(String(digitToChar(q)))
-                    bias = adapt(delta, handledCPCount + 1, handledCPCount == basicLength)
-                    delta = 0
-                    handledCPCount = handledCPCount + 1
+                    encodeDelta(context)
                 }
             }
 
-            delta = delta + 1
+            context.delta = context.delta + 1
             n = n + 1
         }
+    }
 
-        return output.toString()
+    private static func encodeDelta(context: PunycodeEncodeContext): Unit {
+        // Encode delta
+        var q = context.delta
+        // cjlint-ignore -start !G.VAR.02
+        var k = BASE
+        // cjlint-ignore -end !G.VAR.02
+        while (true) {
+            let t = if (k <= context.bias + TMIN) {
+                TMIN
+            } else if (k >= context.bias + TMAX) {
+                TMAX
+            } else {
+                k - context.bias
+            }
+
+            if (q < t) {
+                break
+            }
+
+            context.output.append(String(digitToChar(t + (q - t) % (BASE - t))))
+            q = (q - t) / (BASE - t)
+            k = k + BASE
+        }
+
+        context.output.append(String(digitToChar(q)))
+        context.bias = adapt(context.delta, context.handledCPCount + 1, context.handledCPCount == context.basicLength)
+        context.delta = 0
+        context.handledCPCount = context.handledCPCount + 1
     }
 
     /**
-     * Converts Punycode to Unicode.
-     * The Unicode string will be at most as long as the Punycode string.
-     *
-     * @param src The Punycode string to convert
-     * @return The Unicode representation
+     * Converts a Unicode string to Punycode.
+     * @param input The Unicode string to convert
+     * @return The Punycode representation
      * @throws Exception if input is too long or contains invalid characters
      */
-    public static func decode(src: String): String {
-        let runes = src.toRuneArray()
-        let srcLength = runes.size
-        if (srcLength > DECODE_MAX_CHARS) {
-            throw Exception("input too long: ${srcLength} characters")
+    public static func encode(input: String): String {
+        if (input.size > ENCODE_MAX_CODE_UNITS) {
+            throw Exception("Input too long: ${input.size} code units")
         }
 
-        let result = StringBuilder()
-        var n: Int64 = 0
-        var destLength: Int64 = 0
-        var i: Int64 = 0
-        var bias: Int64 = 0
-        var basicLength: Int64 = 0
-        var j: Int64 = 0
-        var inIndex: Int64 = 0
-        // cjlint-ignore -start !G.VAR.02
-        var oldi: Int64 = 0
-        var w: Int64 = 0
-        var k: Int64 = 0
-        var digit: Int64 = 0
-        var t: Int64 = 0
-        var destCPCount: Int64 = 0
-        var firstSupplementaryIndex: Int64 = 0
-        var cpLength: Int64 = 0
-        var b: Rune = Rune(0)
-        // cjlint-ignore -end !G.VAR.02
-        let destCapacity: Int64 = 1000 // MAX_CP_COUNT equivalent
-        var dest = Array<Rune>(destCapacity, {_ => Rune(0)})
+        if (isOnlyAscii(input)) {
+            return input
+        }
 
+        let context = PunycodeEncodeContext(input)
+        encodeBasicCodePoints(context)
+
+        context.basicLength = context.output.size
+        context.handledCPCount = context.basicLength
+
+        encodeNonBasicCodePoints(context)
+
+        return context.output.toString()
+    }
+
+    /**
+     * Extracts and validates basic code points from input.
+     * @param context The decoding context
+     * @throws Exception if basic code points contain non-ASCII characters
+     */
+    private static func decodeBasicCodePoints(context: PunycodeDecodeContext): Unit {
         /*
          * Handle the basic code points:
          * Let basicLength be the number of input code points
@@ -213,46 +266,88 @@ public class Punycode {
          *
          * The two following loops iterate backward.
          */
-        j = srcLength
-        while (j > 0) {
-            j -= 1
-            if (runes[j] == DELIMITER) {
+        context.j = context.srcLength
+        while (context.j > 0) {
+            context.j -= 1
+            if (context.runes[context.j] == DELIMITER) {
                 break
             }
         }
-        destLength = j
-        basicLength = j
-        destCPCount = j
+        context.destLength = context.j
+        context.basicLength = context.j
+        context.destCPCount = context.j
 
-        while (j > 0) {
-            j -= 1
-            b = runes[j]
-            if (!isBasic(b)) {
+        while (context.j > 0) {
+            context.j -= 1
+            context.b = context.runes[context.j]
+            if (!isBasic(context.b)) {
                 throw Exception("Illegal char found")
             }
 
-            if (j < destCapacity) {
-                dest[j] = b
+            if (context.j < context.destCapacity) {
+                context.dest[context.j] = context.b
             }
         }
+    }
 
-        /* Initialize the state: */
-        n = INITIAL_N
-        i = 0
-        bias = INITIAL_BIAS
-        firstSupplementaryIndex = 1000000000
+    private static func insertDecodedChar(context: PunycodeDecodeContext): Unit {
+        /* Insert n at position i of the output: */
+        context.cpLength = Int64(getCharCount(Rune(context.n)))
+        if ((context.destLength + context.cpLength) < context.destCapacity) {
+            var codeUnitIndex: Int64
 
-        /*
-         * Main decoding loop:
-         * Start just after the last delimiter if any
-         * basic code points were copied; start at the beginning otherwise.
-         */
-        inIndex = if (basicLength > 0) {
-            basicLength + 1
-        } else {
-            0
+            /*
+             * Handle indexes when supplementary code points are present.
+             *
+             * In almost all cases, there will be only BMP code points before i
+             * and even in the entire string.
+             * This is handled with the same efficiency as with UTF-32.
+             *
+             * Only the rare cases with supplementary code points are handled
+             * more slowly - but not too bad since this is an insertion anyway.
+             */
+            if (context.i <= context.firstSupplementaryIndex) {
+                codeUnitIndex = context.i
+                if (context.cpLength > 1) {
+                    context.firstSupplementaryIndex = codeUnitIndex
+                } else {
+                    context.firstSupplementaryIndex += 1
+                }
+            } else {
+                codeUnitIndex = context.firstSupplementaryIndex
+                codeUnitIndex = moveCodePointOffset(context.dest, 0, context.destLength, codeUnitIndex,
+                    context.i - codeUnitIndex)
+            }
+
+            /* use the UChar index codeUnitIndex instead of the code point index i */
+            if (codeUnitIndex < context.destLength) {
+                // Shift elements to make room for insertion
+                context
+                    .dest
+                    .copyTo(context.dest, codeUnitIndex, codeUnitIndex + context.cpLength,
+                        context.destLength - codeUnitIndex)
+            }
+            if (context.cpLength == 1) {
+                /* BMP, insert one code unit */
+                context.dest[codeUnitIndex] = Rune(context.n)
+            } else {
+                /* supplementary character, insert two code units */
+                context.dest[codeUnitIndex] = getLeadSurrogate(Rune(context.n))
+                context.dest[codeUnitIndex + 1] = getTrailSurrogate(Rune(context.n))
+            }
         }
-        while (inIndex < srcLength) {
+        context.destLength += context.cpLength
+        context.i += 1
+    }
+
+    /**
+     * Main decoding loop that processes encoded delta values.
+     * @param context The decoding context
+     * @throws Exception if input is malformed, contains invalid characters,
+     *                  causes integer overflow, or contains invalid Unicode code points
+     */
+    private static func decodeMainLoop(context: PunycodeDecodeContext): Unit {
+        while (context.inIndex < context.srcLength) {
             /*
              * in is the index of the next character to be consumed, and
              * destCPCount is the number of code points in the output array.
@@ -262,41 +357,41 @@ public class Punycode {
              * if we increase i as we go, then subtract off its starting
              * value at the end to obtain delta.
              */
-            oldi = i
-            w = 1
-            k = BASE
+            context.oldi = context.i
+            context.w = 1
+            context.k = BASE
             while (true) {
-                if (inIndex >= srcLength) {
+                if (context.inIndex >= context.srcLength) {
                     throw Exception("Illegal char found")
                 }
 
-                digit = decodeDigit(Int64(UInt32(runes[inIndex])))
-                inIndex += 1
-                if (digit < 0) {
+                context.digit = decodeDigit(Int64(UInt32(context.runes[context.inIndex])))
+                context.inIndex += 1
+                if (context.digit < 0) {
                     throw Exception("Invalid char found")
                 }
-                if (digit > (0x7fffffff - i) / w) {
+                if (context.digit > (0x7fffffff - context.i) / context.w) {
                     /* integer overflow */
                     throw Exception("Illegal char found")
                 }
 
-                i += digit * w
-                t = k - bias
-                if (t < TMIN) {
-                    t = TMIN
-                } else if (k >= (bias + TMAX)) {
-                    t = TMAX
+                context.i += context.digit * context.w
+                context.t = context.k - context.bias
+                if (context.t < TMIN) {
+                    context.t = TMIN
+                } else if (context.k >= (context.bias + TMAX)) {
+                    context.t = TMAX
                 }
-                if (digit < t) {
+                if (context.digit < context.t) {
                     break
                 }
 
-                if (w > 0x7fffffff / (BASE - t)) {
+                if (context.w > 0x7fffffff / (BASE - context.t)) {
                     /* integer overflow */
                     throw Exception("Illegal char found")
                 }
-                w *= (BASE - t)
-                k += BASE
+                context.w *= (BASE - context.t)
+                context.k += BASE
             }
 
             /*
@@ -304,78 +399,66 @@ public class Punycode {
              * Increments destCPCount here,
              * where needed instead of in for() loop tail.
              */
-            destCPCount += 1
-            bias = adapt(i - oldi, destCPCount, (oldi == 0))
+            context.destCPCount += 1
+            context.bias = adapt(context.i - context.oldi, context.destCPCount, (context.oldi == 0))
 
-            if (i / destCPCount > (0x7fffffff - n)) {
+            if (context.i / context.destCPCount > (0x7fffffff - context.n)) {
                 /* integer overflow */
                 throw Exception("Illegal char found")
             }
 
-            n += i / destCPCount
-            i %= destCPCount
+            context.n += context.i / context.destCPCount
+            context.i %= context.destCPCount
 
-            if (n > 0x10ffff || isSurrogate(Rune(n))) {
+            if (context.n > 0x10ffff || isSurrogate(Rune(context.n))) {
                 /* Unicode code point overflow */
                 throw Exception("Illegal char found")
             }
 
-            /* Insert n at position i of the output: */
-            cpLength = Int64(getCharCount(Rune(n)))
-            if ((destLength + cpLength) < destCapacity) {
-                var codeUnitIndex: Int64
-
-                /*
-                 * Handle indexes when supplementary code points are present.
-                 *
-                 * In almost all cases, there will be only BMP code points before i
-                 * and even in the entire string.
-                 * This is handled with the same efficiency as with UTF-32.
-                 *
-                 * Only the rare cases with supplementary code points are handled
-                 * more slowly - but not too bad since this is an insertion anyway.
-                 */
-                if (i <= firstSupplementaryIndex) {
-                    codeUnitIndex = i
-                    if (cpLength > 1) {
-                        firstSupplementaryIndex = codeUnitIndex
-                    } else {
-                        firstSupplementaryIndex += 1
-                    }
-                } else {
-                    codeUnitIndex = firstSupplementaryIndex
-                    codeUnitIndex = moveCodePointOffset(dest, 0, destLength, codeUnitIndex, i - codeUnitIndex)
-                }
-
-                /* use the UChar index codeUnitIndex instead of the code point index i */
-                if (codeUnitIndex < destLength) {
-                    // Shift elements to make room for insertion
-                    dest.copyTo(dest, codeUnitIndex, codeUnitIndex + cpLength, destLength - codeUnitIndex)
-                    // System.arraycopy(dest, codeUnitIndex,
-                    //                  dest, codeUnitIndex+cpLength,
-                    //                 (destLength-codeUnitIndex));
-                    // for (shiftIndex in (codeUnitIndex + cpLength)..destLength) {
-                    //     dest[shiftIndex] = dest[shiftIndex - cpLength]
-                    // }
-                }
-                if (cpLength == 1) {
-                    /* BMP, insert one code unit */
-                    dest[codeUnitIndex] = Rune(n)
-                } else {
-                    /* supplementary character, insert two code units */
-                    dest[codeUnitIndex] = getLeadSurrogate(Rune(n))
-                    dest[codeUnitIndex + 1] = getTrailSurrogate(Rune(n))
-                }
-            }
-            destLength += cpLength
-            i += 1
+            insertDecodedChar(context)
         }
+    }
+
+    /**
+     * Converts Punycode to Unicode.
+     * The Unicode string will be at most as long as the Punycode string.
+     *
+     * @param input The Punycode string to convert
+     * @return The Unicode representation
+     * @throws Exception if input is too long or contains invalid characters
+     */
+    public static func decode(input: String): String {
+        let context = PunycodeDecodeContext(input)
+        if (context.srcLength > DECODE_MAX_CHARS) {
+            throw Exception("input too long: ${context.srcLength} characters")
+        }
+
+        decodeBasicCodePoints(context)
+
+        /* Initialize the state: */
+        context.n = INITIAL_N
+        context.i = 0
+        context.bias = INITIAL_BIAS
+        context.firstSupplementaryIndex = 1000000000
+
+        /*
+         * Main decoding loop:
+         * Start just after the last delimiter if any
+         * basic code points were copied; start at the beginning otherwise.
+         */
+        context.inIndex = if (context.basicLength > 0) {
+            context.basicLength + 1
+        } else {
+            0
+        }
+
+        decodeMainLoop(context)
 
         // Convert dest array to string
-        for (index in 0..destLength) {
-            result.append(dest[index])
+        for (index in 0..context.destLength) {
+            context.output.append(context.dest[index])
         }
-        return result.toString()
+        return context.output.toString()
     }
 
     private static func adapt(delta: Int64, numpoints: Int64, first: Bool): Int64 {
@@ -440,24 +523,9 @@ public class Punycode {
     }
 
     /**
-     * Shifts offset16 by the argument number of codepoints within a subarray.
-     * @param source char array
-     * @param start position of the subarray to be performed on
-     * @param limit position of the subarray to be performed on
-     * @param offset16 UTF16 position to shift relative to start
-     * @param shift32 number of codepoints to shift
-     * @return new shifted offset16 relative to start
-     * @exception IndexOutOfBoundsException if the new offset16 is out of
-     *            bounds with respect to the subarray or the subarray bounds
-     *            are out of range.
+     * @throws Exception if parameters are invalid
      */
-    public static func moveCodePointOffset(source: Array<Rune>, start: Int64, limit: Int64, offset16: Int64,
-        shift32: Int64): Int64 {
-        let size = source.size
-        var count: Int64
-        var ch: Rune
-        var result = offset16 + start
-
+    private static func validateMoveParameters(start: Int64, limit: Int64, offset16: Int64, size: Int64, result: Int64): Unit {
         if (start < 0 || limit < start) {
             throw Exception("StringIndexOutOfBoundsException: ${start}")
         }
@@ -467,46 +535,79 @@ public class Punycode {
         if (offset16 < 0 || result > limit) {
             throw Exception("StringIndexOutOfBoundsException: ${offset16}")
         }
+    }
+
+    /**
+     * @throws Exception if parameters are invalid
+     */
+    private static func moveForwardInCodePoints(context: PunycodeMoveCodePointOffset) {
+        if (context.shift32 + context.result > context.size) {
+            throw Exception("StringIndexOutOfBoundsException: ${context.result}")
+        }
+        context.count = context.shift32
+        while (context.result < context.limit && context.count > 0) {
+            let ch = context.source[context.result]
+            if (isLeadSurrogate(ch) && (context.result + 1 < context.limit) && isTrailSurrogate(
+                context.source[context.result + 1])) {
+                context.result += 1
+            }
+            context.count -= 1
+            context.result += 1
+        }
+    }
+
+    /**
+     * @throws Exception if parameters are invalid
+     */
+    private static func moveBackwardInCodePoints(context: PunycodeMoveCodePointOffset) {
+        if (context.result + context.shift32 < context.start) {
+            throw Exception("StringIndexOutOfBoundsException: ${context.result}")
+        }
+        context.count = -context.shift32
+        while (context.count > 0) {
+            context.result -= 1
+            if (context.result < context.start) {
+                break
+            }
+            let ch = context.source[context.result]
+            if (isTrailSurrogate(ch) && context.result > context.start && isLeadSurrogate(
+                context.source[context.result - 1])) {
+                context.result -= 1
+            }
+            context.count -= 1
+        }
+    }
+
+    /**
+     * Shifts offset16 by the argument number of codepoints within a subarray.
+     * @param source char array
+     * @param start position of the subarray to be performed on
+     * @param limit position of the subarray to be performed on
+     * @param offset16 UTF16 position to shift relative to start
+     * @param shift32 number of codepoints to shift
+     * @return new shifted offset16 relative to start
+     * @throws Exception if parameters are invalid, array bounds are exceeded,
+     *                  or shift operation cannot be completed within bounds
+     */
+    public static func moveCodePointOffset(source: Array<Rune>, start: Int64, limit: Int64, offset16: Int64,
+        shift32: Int64): Int64 {
+        let context = PunycodeMoveCodePointOffset(source, start, limit, offset16, shift32)
+
+        validateMoveParameters(start, limit, offset16, context.size, context.result)
 
         if (shift32 > 0) {
-            if (shift32 + result > size) {
-                throw Exception("StringIndexOutOfBoundsException: ${result}")
-            }
-            count = shift32
-            while (result < limit && count > 0) {
-                ch = source[result]
-                if (isLeadSurrogate(ch) && (result + 1 < limit) && isTrailSurrogate(source[result + 1])) {
-                    result += 1
-                }
-                count -= 1
-                result += 1
-            }
+            moveForwardInCodePoints(context)
         } else {
-            if (result + shift32 < start) {
-                throw Exception("StringIndexOutOfBoundsException: ${result}")
-            }
-            count = -shift32
-            while (count > 0) {
-                result -= 1
-                if (result < start) {
-                    break
-                }
-                ch = source[result]
-                if (isTrailSurrogate(ch) && result > start && isLeadSurrogate(source[result - 1])) {
-                    result -= 1
-                }
-                count -= 1
-            }
+            moveBackwardInCodePoints(context)
         }
 
-        if (count != 0) {
+        if (context.count != 0) {
             throw Exception("StringIndexOutOfBoundsException: ${shift32}")
         }
 
-        result -= start
-        return result
+        context.result -= start
+        return context.result
     }
-    // cjlint-ignore -end !G.FUN.01
 
     /**
      * @return the numeric value of a basic code point (for use in representing integers)

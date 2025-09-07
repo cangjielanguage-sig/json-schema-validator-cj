@@ -21,7 +21,7 @@ public class ExclusiveMinimumValidator <: BaseNumericCompareValidator {
         ValidatorTypeCodeValues.EXCLUSIVE_MINIMUM,
         NEW_INSTANCE
     )
-    // cjlint-ignore -start !G.FUN.01
+
     /**
      * Creates a new ExclusiveMinimumValidator.
      *
@@ -33,7 +33,7 @@ public class ExclusiveMinimumValidator <: BaseNumericCompareValidator {
      * @param validationContext the validation context
      * @throws JsonSchemaException if the schema node is not a number
      */
-    public init(
+    public init( // cjlint-ignore !G.FUN.01 The function is recommended to have no more than 5 parameters.
         errorMessageType: ErrorMessageType,
         schemaLocation: SchemaLocation,
         evaluationPath: JsonNodePath,
@@ -47,7 +47,6 @@ public class ExclusiveMinimumValidator <: BaseNumericCompareValidator {
             throw JsonSchemaException("exclusiveMinimum value is not a number")
         }
     }
-    // cjlint-ignore -start !G.FUN.01
 
     protected func thresholdPredicate(ordering: Ordering): Bool {
         return ordering == Ordering.EQ || ordering == Ordering.LT

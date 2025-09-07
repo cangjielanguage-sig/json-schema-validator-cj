@@ -23,9 +23,6 @@ public class MaxItemsValidator <: BaseJsonValidator & JsonValidator {
         NEW_INSTANCE
     )
 
-    // cjlint-ignore -start !G.FUN.01
-    // cjlint-ignore -start !G.FUN.02
-    // cjlint-ignore -start !G.ITF.04
     public init(
         errorMessageType: ErrorMessageType,
         schemaLocation: SchemaLocation,
@@ -73,7 +70,4 @@ public class MaxItemsValidator <: BaseJsonValidator & JsonValidator {
 
         return HashSet<ValidationMessage>()
     }
-    // cjlint-ignore -end !G.ITF.04
-    // cjlint-ignore -end !G.FUN.02
-    // cjlint-ignore -end !G.FUN.01
 }

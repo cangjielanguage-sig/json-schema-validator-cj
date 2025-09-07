@@ -34,7 +34,6 @@ public class AbsoluteIris {
     /**
      * Converts IRI to URI with proper encoding
      */
-    // cjlint-ignore -start !G.FUN.01
     public static func toUri(iri: AbsoluteIri): String {
         let iriString: String = iri.toString()
         if (iriString.isAscii()) {
@@ -82,40 +81,47 @@ public class AbsoluteIris {
                 }
             }
 
-            let result = StringBuilder()
-            result.append(scheme)
-            result.append("://")
-            result.append(IDN.toASCII(authority))
-            if (path.size > 0) {
-                let pathSegments = path.split("/")
-                if (path.startsWith("/")) {
-                    result.append("/")
-                }
-                // cjlint-ignore -start !G.VAR.02
-                var isFirst = true
-                // cjlint-ignore -end !G.VAR.02
-                for (i in 0..pathSegments.size) {
-                    if (pathSegments[i].size > 0) {
-                        if (!isFirst) {
-                            result.append("/")
-                        }
-                        result.append(UrlUtils.encode(pathSegments[i]))
-                        isFirst = false
-                    }
-                }
-                if (path.endsWith("/") && !result.toString().endsWith("/")) {
-                    result.append("/")
-                }
-            }
-            if (query.size > 0) {
-                result.append("?")
-                handleQuery(result, query)
-            }
-            return result.toString()
+            return buildUri(scheme, authority, path, query)
         }
         iriString
     }
-    // cjlint-ignore -end !G.FUN.01
+
+    /**
+     * Builds URI from components with proper encoding
+     */
+    private static func buildUri(scheme: String, authority: String, path: String, query: String): String {
+        let result = StringBuilder()
+        result.append(scheme)
+        result.append("://")
+        result.append(IDN.toASCII(authority))
+        if (path.size > 0) {
+            let pathSegments = path.split("/")
+            if (path.startsWith("/")) {
+                result.append("/")
+            }
+            // TODO: Remove cjling-ignore after fixing the Cangjie compiler issue
+            // https://gitcode.com/Cangjie-TPC/json-schema-validator-cj/issues/85
+            // Cangjie: cjlint generates misleading warning for the variable before the for loop
+            var isFirst = true // cjlint-ignore !G.VAR.02 Prefer variable to follow the principle of minimizing scope.
+            for (i in 0..pathSegments.size) {
+                if (pathSegments[i].size > 0) {
+                    if (!isFirst) {
+                        result.append("/")
+                    }
+                    result.append(UrlUtils.encode(pathSegments[i]))
+                    isFirst = false
+                }
+            }
+            if (path.endsWith("/") && !result.toString().endsWith("/")) {
+                result.append("/")
+            }
+        }
+        if (query.size > 0) {
+            result.append("?")
+            handleQuery(result, query)
+        }
+        return result.toString()
+    }
 
     static func unicodeToAscii(value: String): String {
         try {

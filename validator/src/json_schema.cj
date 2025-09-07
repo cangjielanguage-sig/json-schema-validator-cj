@@ -73,9 +73,6 @@ class CachedJsonSchemaRef <: JsonSchemaRef {
 }
 
 // cjlint-ignore -start !G.ERR.01
-// cjlint-ignore -start !G.FUN.01
-// cjlint-ignore -start !G.FUN.02
-// cjlint-ignore -start !G.ITF.04
 // cjlint-ignore -start !G.VAR.02
 /**
  * @brief Represents a JSON schema for validation.
@@ -114,8 +111,7 @@ public class JsonSchema <: BaseJsonValidator & ToString {
     /**
      * @throws InvalidSchemaException when $id is invalid per the configured SchemaIdValidator
      */
-    // cjlint-ignore -start !G.FUN.01
-    public init(
+    public init( // cjlint-ignore !G.FUN.01 The function is recommended to have no more than 50 lines of code.
         validationContext: ValidationContext,
         schemaLocation: SchemaLocation,
         evaluationPath: JsonNodePath,
@@ -174,7 +170,6 @@ public class JsonSchema <: BaseJsonValidator & ToString {
         }
         getValidators()
     }
-    // cjlint-ignore -end !G.FUN.01
 
     /**
      * Checks if the schema location has no fragment.
@@ -346,8 +341,6 @@ public class JsonSchema <: BaseJsonValidator & ToString {
      * @param jsonString the JSON string to validate
      * @return a set of validation messages (empty if validation passes)
      */
-    // cjlint-ignore -start !G.ITF.04
-    // cjlint-ignore -start !G.FUN.02
     public func validate(jsonString: String): Set<ValidationMessage> {
         let node = JsonValue.fromStr(jsonString)
         return this.validate(createExecutionContext(), node, node, JsonNodePath.root(PathType.JsonPointer))
@@ -708,8 +701,7 @@ public class JsonSchema <: BaseJsonValidator & ToString {
         var evaluationPath = document.getEvaluationPath()
         let nameCount = fragment.size()
 
-        // cjlint-ignore -start !G.FUN.01
-        for (x in 0..nameCount) {
+        for (x in 0..nameCount) { // cjlint-ignore !G.FUN.01 The maximum depth of nested code blocks in a function is recommended to be no more than 4 levels.
             /*
              * The sub schema is created by iterating through the parents in order to
              * maintain the lexical parent schema context.
@@ -765,7 +757,7 @@ public class JsonSchema <: BaseJsonValidator & ToString {
                 throw InvalidSchemaRefException(validationMessage)
             }
         }
-        // cjlint-ignore -end !G.FUN.01
+
         return subSchema
     }
 
@@ -776,11 +768,10 @@ public class JsonSchema <: BaseJsonValidator & ToString {
     /**
      * @throws JsonSchemaException when schema contains invalid constructs (e.g. invalid $recursiveAnchor)
      */
-    // cjlint-ignore -start !G.FUN.01
-    private func read(schemaNode: JsonValue): ArrayList<JsonValidator> {
+    private func read(schemaNode: JsonValue): ArrayList<JsonValidator> { // cjlint-ignore !G.FUN.01 The function is recommended to have no more than 50 lines of code.
         let validatorsList: ArrayList<JsonValidator>
 
-        if (schemaNode.isJsBool()) {
+        if (schemaNode.isJsBool()) { // cjlint-ignore !G.FUN.01 The maximum depth of nested code blocks in a function is recommended to be no more than 4 levels.
             validatorsList = ArrayList<JsonValidator>(1)
             let boolValue = schemaNode.tryAsBool() ?? false
             let path = getEvaluationPath().append(boolValue.toString())
@@ -847,7 +838,6 @@ public class JsonSchema <: BaseJsonValidator & ToString {
         sort(validatorsList, by: BaseJsonValidator.COMPARATOR)
         validatorsList
     }
-    // cjlint-ignore -end !G.FUN.01
 
     /**
      * Gets the active dialect version flag value.
@@ -1013,7 +1003,6 @@ public class JsonSchema <: BaseJsonValidator & ToString {
      *
      * @return the validation result
      */
-    // cjlint-ignore -start !G.FUN.01
     public func walk(
         executionContext: ExecutionContext,
         node: JsonValue,
@@ -1147,7 +1136,8 @@ public class JsonSchema <: BaseJsonValidator & ToString {
      * @param executionCustomizer the customizer
      * @return the validation result
      */
-    public func walk<T>(executionContext: ExecutionContext, input: String, inputFormat: InputFormat,
+    public func walk<T>( // cjlint-ignore !G.FUN.01 The function is recommended to have no more than 5 parameters.
+        executionContext: ExecutionContext, input: String, inputFormat: InputFormat,
         outputFormat: OutputFormat<T>, validate: Bool,
         executionCustomizer: ?((ExecutionContext, ValidationContext) -> Unit)): T {
         let node = deserialize(input, inputFormat)
@@ -1233,7 +1223,8 @@ public class JsonSchema <: BaseJsonValidator & ToString {
             Option.None)
     }
 
-    private func walkAtNodeInternal<T>(executionContext: ExecutionContext, node: JsonValue, rootNode: JsonValue,
+    private func walkAtNodeInternal<T>( // cjlint-ignore !G.FUN.01 The function is recommended to have no more than 5 parameters.
+        executionContext: ExecutionContext, node: JsonValue, rootNode: JsonValue,
         instanceLocation: JsonNodePath, validate: Bool, format: OutputFormat<T>,
         executionCustomizer: ?((ExecutionContext, ValidationContext) -> Unit)): T {
         if (let Some(executionCustomizer) <- executionCustomizer) {
@@ -1293,7 +1284,6 @@ public class JsonSchema <: BaseJsonValidator & ToString {
         }
         return errors
     }
-    // cjlint-ignore -end !G.FUN.01
 
     /**
      * @brief Creates an ExecutionContext with configuration copied from the validation context.
@@ -1325,7 +1315,4 @@ public class JsonSchema <: BaseJsonValidator & ToString {
     }
 }
 // cjlint-ignore -end !G.VAR.02
-// cjlint-ignore -end !G.ITF.04
-// cjlint-ignore -end !G.FUN.02
-// cjlint-ignore -end !G.FUN.01
 // cjlint-ignore -end !G.ERR.01

@@ -319,14 +319,6 @@ extend JsonValue {
         }
     }
 
-    // cjlint-ignore -start !G.OPR.01
-    public operator func !=(right: JsonValue): Bool {
-        return !(this == right)
-    }
-    // cjlint-ignore -end !G.OPR.01
-
-    // cjlint-ignore -start !G.OPR.01
-    // cjlint-ignore -start !G.FUN.01
     public operator func ==(right: JsonValue): Bool {
         if (this.kind() != right.kind()) {
             return false
@@ -372,8 +364,6 @@ extend JsonValue {
         }
         return true
     }
-    // cjlint-ignore -end !G.OPR.01
-    // cjlint-ignore -end !G.FUN.01
 
     func equalsJsonArray(leftValue: JsonArray, rightValue: JsonArray): Bool {
         if (leftValue.size() != rightValue.size()) {
@@ -381,7 +371,7 @@ extend JsonValue {
         }
         for (i in 0..leftValue.size()) {
             if (let Some(leftValueItem) <- leftValue.get(i) && let Some(rightValueItem) <- rightValue.get(i) &&
-                leftValueItem != rightValueItem) {
+                !(leftValueItem == rightValueItem)) {
                 return false
             }
         }
@@ -400,7 +390,7 @@ extend JsonValue {
         for ((fieldName, leftField) in fields) {
             // cjlint-ignore -end !G.VAR.02
             if (let Some(rightField) <- rightValue.get(fieldName)) {
-                if (leftField != rightField) {
+                if (!(leftField == rightField)) {
                     return false
                 }
             } else {

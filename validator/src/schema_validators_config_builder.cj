@@ -4,7 +4,6 @@ import std.collection.HashMap
 import std.collection.ArrayList
 import std.collection.List
 
-// cjlint-ignore -start !G.ITF.04 - G.ITF.04: The type of parameter '...' is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
 /**
  * @brief Builder class for creating SchemaValidatorsConfig instances with fluent API.
  *
@@ -420,4 +419,3 @@ public class SchemaValidatorsConfigBuilder {
         )
     }
 }
-// cjlint-ignore -end !G.ITF.04

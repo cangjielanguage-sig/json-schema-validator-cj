@@ -25,7 +25,6 @@ public class ReadOnlyValidator <: BaseJsonValidator {
     )
     private let readOnly: Bool
 
-    // cjlint-ignore -start !G.FUN.02
     public init(
         errorMessageType: ErrorMessageType,
         schemaLocation: SchemaLocation,
@@ -41,7 +40,6 @@ public class ReadOnlyValidator <: BaseJsonValidator {
         LOGGER.debug("Loaded ReadOnlyValidator for property ${parentSchema?.toString() ?? ""} as read mode", [])
     }
 
-    // cjlint-ignore -start !G.ITF.04
     public func validate(
         executionContext: ExecutionContext,
         node: JsonValue,
@@ -62,6 +60,4 @@ public class ReadOnlyValidator <: BaseJsonValidator {
 
         return result
     }
-    // cjlint-ignore -end !G.ITF.04
-    // cjlint-ignore -end !G.FUN.02
 }

@@ -21,7 +21,6 @@ public class NotValidator <: BaseJsonValidator {
     )
     private let schema: JsonSchema
 
-    // cjlint-ignore -start !G.FUN.02
     public init(
         errorMessageType: ErrorMessageType,
         schemaLocation: SchemaLocation,
@@ -34,9 +33,7 @@ public class NotValidator <: BaseJsonValidator {
             validationContext)
         this.schema = validationContext.newSchema(schemaLocation, evaluationPath, schemaNode, parentSchema)
     }
-    // cjlint-ignore -end !G.FUN.02
 
-    // cjlint-ignore -start !G.ITF.04
     public func validate(
         executionContext: ExecutionContext,
         node: JsonValue,
@@ -100,7 +97,6 @@ public class NotValidator <: BaseJsonValidator {
 
         return schema.walk(executionContext, node, rootNode, instanceLocation, false)
     }
-    // cjlint-ignore -end !G.ITF.04
 
     public func preloadJsonSchema(): Unit {
         schema.initializeValidators()

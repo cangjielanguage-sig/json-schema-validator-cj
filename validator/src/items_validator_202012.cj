@@ -29,8 +29,6 @@ public class ItemsValidator202012 <: BaseJsonValidator {
     private let additionalItems: Bool
     private var hasUnevaluatedItemsValidator: ?Bool = None
 
-    // cjlint-ignore -start !G.FUN.01
-    // cjlint-ignore -start !G.FUN.02
     /**
      * @throws IllegalArgumentException when 'prefixItems' is not an array or when 'items' is not a valid JSON Schema
      */
@@ -67,7 +65,7 @@ public class ItemsValidator202012 <: BaseJsonValidator {
         additionalItems = schemaNode.tryAsBool() ?? true
     }
 
-    // cjlint-ignore -start !G.ITF.04
+    // cjlint-ignore -start !G.FUN.01 The function is recommended to have no more than 50 lines of code.
     public func validate(
         executionContext: ExecutionContext,
         node: JsonValue,
@@ -135,6 +133,7 @@ public class ItemsValidator202012 <: BaseJsonValidator {
 
         return HashSet<ValidationMessage>()
     }
+    // cjlint-ignore -end !G.FUN.01 The function is recommended to have no more than 50 lines of code.
 
     public override func walk(
         executionContext: ExecutionContext,
@@ -193,7 +192,6 @@ public class ItemsValidator202012 <: BaseJsonValidator {
 
         return validationMessages
     }
-    // cjlint-ignore -end !G.ITF.04
 
     private static func getDefaultNode(schema: JsonSchema): ?JsonValue {
         var result = schema.getSchemaNode().tryNestedField("default")
@@ -205,7 +203,7 @@ public class ItemsValidator202012 <: BaseJsonValidator {
         result
     }
 
-    private func walkSchema(
+    private func walkSchema( // cjlint-ignore !G.FUN.01 The function is recommended to have no more than 5 parameters.
         executionContext: ExecutionContext,
         walkSchema: JsonSchema,
         node: JsonValue,
@@ -276,6 +274,4 @@ public class ItemsValidator202012 <: BaseJsonValidator {
         hasUnevaluatedItemsValidator = result
         return result
     }
-    // cjlint-ignore -end !G.FUN.02
-    // cjlint-ignore -end !G.FUN.01
 }

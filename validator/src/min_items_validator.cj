@@ -22,7 +22,7 @@ public class MinItemsValidator <: BaseJsonValidator {
         ValidatorTypeCodeValues.MIN_ITEMS,
         NEW_INSTANCE
     )
-    // cjlint-ignore -start !G.FUN.02
+
     public init(
         errorMessageType: ErrorMessageType,
         schemaLocation: SchemaLocation,
@@ -35,10 +35,7 @@ public class MinItemsValidator <: BaseJsonValidator {
             validationContext)
         minItems = schemaNode.castNumericAsInt() ?? 0
     }
-    // cjlint-ignore -end !G.FUN.02
 
-    // cjlint-ignore -start !G.FUN.02
-    // cjlint-ignore -start !G.ITF.04
     public func validate(
         _: ExecutionContext,
         node: JsonValue,
@@ -67,6 +64,4 @@ public class MinItemsValidator <: BaseJsonValidator {
         }
         HashSet<ValidationMessage>()
     }
-    // cjlint-ignore -end !G.FUN.02
-    // cjlint-ignore -start !G.ITF.04
 }

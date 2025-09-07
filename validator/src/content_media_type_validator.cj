@@ -51,7 +51,6 @@ public class ContentMediaTypeValidator <: BaseJsonValidator {
         contentMediaType = schemaNode.tryAsString() ?? String.empty
     }
 
-    // cjlint-ignore -start !G.FUN.01
     private func matches(value: String): Bool {
         if (contentMediaType == "application/json") {
             // Validate content
@@ -227,7 +226,6 @@ public class ContentMediaTypeValidator <: BaseJsonValidator {
         }
         -1
     }
-    // cjlint-ignore -end !G.FUN.01
 
     /**
      * Tail-recursive parameter parser that validates name=value pairs separated by ';'.
@@ -299,7 +297,6 @@ public class ContentMediaTypeValidator <: BaseJsonValidator {
         parseParamsAt(paramString, 0, 0)
     }
 
-    // cjlint-ignore -start !G.ITF.04
     public func validate(
         executionContext: ExecutionContext,
         node: JsonValue,
@@ -335,5 +332,4 @@ public class ContentMediaTypeValidator <: BaseJsonValidator {
         }
         HashSet<ValidationMessage>()
     }
-    // cjlint-ignore -end !G.ITF.04
 }

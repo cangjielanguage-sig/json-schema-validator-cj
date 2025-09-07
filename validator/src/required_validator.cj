@@ -23,7 +23,6 @@ public class RequiredValidator <: BaseJsonValidator {
     )
     private let fieldNames: ArrayList<String>
 
-    // cjlint-ignore -start !G.FUN.02
     public init(
         errorMessageType: ErrorMessageType,
         schemaLocation: SchemaLocation,
@@ -47,7 +46,6 @@ public class RequiredValidator <: BaseJsonValidator {
         }
     }
 
-    // cjlint-ignore -start !G.ITF.04
     public func validate(
         executionContext: ExecutionContext,
         node: JsonValue,
@@ -81,6 +79,4 @@ public class RequiredValidator <: BaseJsonValidator {
 
         return errors
     }
-    // cjlint-ignore -end !G.ITF.04
-    // cjlint-ignore -end !G.FUN.02
 }

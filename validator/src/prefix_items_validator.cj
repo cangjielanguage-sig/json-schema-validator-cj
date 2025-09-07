@@ -29,8 +29,6 @@ public class PrefixItemsValidator <: BaseJsonValidator {
     private let tupleSchema: List<JsonSchema>
     private var hasUnevaluatedItemsValidator: ?Bool = None
 
-    // cjlint-ignore -start !G.FUN.01
-    // cjlint-ignore -start !G.FUN.02
     /**
      * @throws IllegalArgumentException when 'prefixItems' is not a non-empty array of valid JSON Schemas
      */
@@ -73,7 +71,7 @@ public class PrefixItemsValidator <: BaseJsonValidator {
         throw IllegalArgumentException("The value of 'prefixItems' MUST be a non-empty array of valid JSON Schemas.")
     }
 
-    // cjlint-ignore -start !G.ITF.04
+    // cjlint-ignore -start !G.FUN.01 The maximum depth of nested code blocks in a function is recommended to be no more than 4 levels.
     public func validate(
         executionContext: ExecutionContext,
         node: JsonValue,
@@ -101,49 +99,16 @@ public class PrefixItemsValidator <: BaseJsonValidator {
                 }
             }
 
-            // Add annotation
-            if (collectAnnotations() || collectAnnotations(executionContext)) {
-                // Tuples
-                let items = if (node.isJsArray()) {
-                    node.asArray().size()
-                } else {
-                    1
-                }
-                let schemas = tupleSchema.size
-
-                if (items > schemas) {
-                    // More items than schemas so the keyword only applied to the number of schemas
-                    executionContext
-                        .getAnnotations()
-                        .add(
-                            JsonNodeAnnotationBuilder()
-                                .setInstanceLocation(instanceLocation)
-                                .setEvaluationPath(evaluationPath)
-                                .setSchemaLocation(schemaLocation)
-                                .setKeyword(getKeyword())
-                                .setValue(JsonNodeAnnotationValue.ValueOfInt(schemas))
-                                .build())
-                } else {
-                    // Applies to all
-                    executionContext
-                        .getAnnotations()
-                        .add(
-                            JsonNodeAnnotationBuilder()
-                                .setInstanceLocation(instanceLocation)
-                                .setEvaluationPath(evaluationPath)
-                                .setSchemaLocation(schemaLocation)
-                                .setKeyword(getKeyword())
-                                .setValue(JsonNodeAnnotationValue.ValueOfBool(true))
-                                .build())
-                }
-            }
+            addAnnotation(executionContext, node, instanceLocation)
 
             return errors.getOrDefault({=> HashSet<ValidationMessage>()})
         }
 
         return HashSet<ValidationMessage>()
     }
+    // cjlint-ignore -end !G.FUN.01 The maximum depth of nested code blocks in a function is recommended to be no more than 4 levels.
 
+    // cjlint-ignore -start !G.FUN.01 The maximum depth of nested code blocks in a function is recommended to be no more than 4 levels.
     public override func walk(
         executionContext: ExecutionContext,
         node: JsonValue,
@@ -185,42 +150,7 @@ public class PrefixItemsValidator <: BaseJsonValidator {
                 )
             }
 
-            // Add annotation
-            if (collectAnnotations() || collectAnnotations(executionContext)) {
-                // Tuples
-                let items = if (node.isJsArray()) {
-                    node.asArray().size()
-                } else {
-                    1
-                }
-                let schemas = tupleSchema.size
-
-                if (items > schemas) {
-                    // More items than schemas so the keyword only applied to the number of schemas
-                    executionContext
-                        .getAnnotations()
-                        .add(
-                            JsonNodeAnnotationBuilder()
-                                .setInstanceLocation(instanceLocation)
-                                .setEvaluationPath(evaluationPath)
-                                .setSchemaLocation(schemaLocation)
-                                .setKeyword(getKeyword())
-                                .setValue(JsonNodeAnnotationValue.ValueOfInt(schemas))
-                                .build())
-                } else {
-                    // Applies to all
-                    executionContext
-                        .getAnnotations()
-                        .add(
-                            JsonNodeAnnotationBuilder()
-                                .setInstanceLocation(instanceLocation)
-                                .setEvaluationPath(evaluationPath)
-                                .setSchemaLocation(schemaLocation)
-                                .setKeyword(getKeyword())
-                                .setValue(JsonNodeAnnotationValue.ValueOfBool(true))
-                                .build())
-                }
-            }
+            addAnnotation(executionContext, node, instanceLocation)
         } else {
             for (i in 0..tupleSchema.size) {
                 doWalk(executionContext, validationMessages, i, NULL_NODE, rootNode, instanceLocation,
@@ -230,7 +160,7 @@ public class PrefixItemsValidator <: BaseJsonValidator {
 
         return validationMessages
     }
-    // cjlint-ignore -end !G.ITF.04
+    // cjlint-ignore -end !G.FUN.01 The maximum depth of nested code blocks in a function is recommended to be no more than 4 levels.
 
     private static func getDefaultNode(schema: JsonSchema): ?JsonValue {
         var result = schema.getSchemaNode().tryNestedField("default")
@@ -242,7 +172,7 @@ public class PrefixItemsValidator <: BaseJsonValidator {
         result
     }
 
-    private func doWalk(
+    private func doWalk( // cjlint-ignore !G.FUN.01 The function is recommended to have no more than 5 parameters.
         executionContext: ExecutionContext,
         validationMessages: Set<ValidationMessage>,
         i: Int64,
@@ -264,7 +194,7 @@ public class PrefixItemsValidator <: BaseJsonValidator {
         )
     }
 
-    private func walkSchema(
+    private func walkSchema( // cjlint-ignore !G.FUN.01 The function is recommended to have no more than 5 parameters.
         executionContext: ExecutionContext,
         walkSchema: JsonSchema,
         node: JsonValue,
@@ -332,8 +262,6 @@ public class PrefixItemsValidator <: BaseJsonValidator {
         preloadJsonSchemas(tupleSchema)
         collectAnnotations() // cache the flag
     }
-    // cjlint-ignore -end !G.FUN.02
-    // cjlint-ignore -end !G.FUN.01
 
     private func getValidator(): JsonValidator {
         return PrefixItemsValidator(
@@ -344,5 +272,43 @@ public class PrefixItemsValidator <: BaseJsonValidator {
             parentSchema,
             validationContext
         )
+    }
+
+    private func addAnnotation(executionContext: ExecutionContext, node: JsonValue, instanceLocation: JsonNodePath): Unit {
+        if (collectAnnotations() || collectAnnotations(executionContext)) {
+            // Tuples
+            let items = if (node.isJsArray()) {
+                node.asArray().size()
+            } else {
+                1
+            }
+            let schemas = tupleSchema.size
+
+            if (items > schemas) {
+                // More items than schemas so the keyword only applied to the number of schemas
+                executionContext
+                    .getAnnotations()
+                    .add(
+                        JsonNodeAnnotationBuilder()
+                            .setInstanceLocation(instanceLocation)
+                            .setEvaluationPath(evaluationPath)
+                            .setSchemaLocation(schemaLocation)
+                            .setKeyword(getKeyword())
+                            .setValue(JsonNodeAnnotationValue.ValueOfInt(schemas))
+                            .build())
+            } else {
+                // Applies to all
+                executionContext
+                    .getAnnotations()
+                    .add(
+                        JsonNodeAnnotationBuilder()
+                            .setInstanceLocation(instanceLocation)
+                            .setEvaluationPath(evaluationPath)
+                            .setSchemaLocation(schemaLocation)
+                            .setKeyword(getKeyword())
+                            .setValue(JsonNodeAnnotationValue.ValueOfBool(true))
+                            .build())
+            }
+        }
     }
 }

@@ -41,8 +41,7 @@ public class DefaultKeywordWalkListenerRunner <: AbstractWalkListenerRunner {
      * @param validator the validator being used
      * @return true if walking should continue, false if it should stop
      */
-    // cjlint-ignore -start !G.FUN.01
-    public override func runPreWalkListeners(
+    public override func runPreWalkListeners( // cjlint-ignore !G.FUN.01 The function is recommended to have no more than 5 parameters.
         executionContext: ExecutionContext,
         keyword: String,
         instanceNode: JsonValue,
@@ -81,7 +80,7 @@ public class DefaultKeywordWalkListenerRunner <: AbstractWalkListenerRunner {
      * @param validator the validator being used
      * @param validationMessages the validation messages from the walk
      */
-    public override func runPostWalkListeners(
+    public override func runPostWalkListeners( // cjlint-ignore !G.FUN.01 The function is recommended to have no more than 5 parameters.
         executionContext: ExecutionContext,
         keyword: String,
         instanceNode: JsonValue,
@@ -104,5 +103,4 @@ public class DefaultKeywordWalkListenerRunner <: AbstractWalkListenerRunner {
         runPostWalkListeners(walkListeners.get(keyword), walkEvent, validationMessages)
         runPostWalkListeners(walkListeners.get(SchemaValidatorsConfig.ALL_KEYWORD), walkEvent, validationMessages)
     }
-    // cjlint-ignore -end !G.FUN.01
 }

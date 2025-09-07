@@ -9,9 +9,6 @@ import stdx.encoding.json.JsonKind
 import stdx.log.Logger
 import stdx.log.getGlobalLogger
 
-// cjlint-ignore -start !G.ITF.04
-// cjlint-ignore -start !G.FUN.02
-// cjlint-ignore -start !G.FUN.01
 // cjlint-ignore -start !G.ERR.01
 public class JsonMetaSchema <: ToString {
     private static let LOGGER: Logger = getGlobalLogger()
@@ -169,7 +166,8 @@ public class JsonMetaSchema <: ToString {
      * @param parentSchema the parent schema
      * @return the validator
      */
-    public func newValidator(validationContext: ValidationContext, schemaLocation: SchemaLocation,
+    public func newValidator( // cjlint-ignore !G.FUN.01 The function is recommended to have no more than 5 parameters.
+        validationContext: ValidationContext, schemaLocation: SchemaLocation,
         evaluationPath: JsonNodePath, keywordStr: String, schemaNode: JsonValue, parentSchema: ?JsonSchema): ?JsonValidator {
         try {
             var keyword = keywords.get(keywordStr)
@@ -256,7 +254,7 @@ public class JsonMetaSchemaBuilder {
         // cjlint-ignore -start !G.VAR.02
         for ((keywordName, keyword) in keywords) {
             // cjlint-ignore -end !G.VAR.02
-            if (ValidatorTypeCodeValues.FORMAT == keywordName) {
+            if (keywordName == ValidatorTypeCodeValues.FORMAT) {
                 // Indicate that the format keyword needs to be created
                 formatKeywordPresent = true
             } else {
@@ -452,7 +450,7 @@ public class JsonMetaSchemaBuilder {
         // create builtin keywords with (custom) formats.
         var keywords: HashMap<String, Keyword> = _keywords
 
-        if (let Some(specification) <- _specification) {
+        if (let Some(specification) <- _specification) { // cjlint-ignore !G.FUN.01 The maximum depth of nested code blocks in a function is recommended to be no more than 4 levels.
             if (specification.getVersionFlagValue() >= SpecVersion.V201909.getVersionFlagValue()) {
                 keywords = HashMap<String, Keyword>(_keywords)
                 for ((id, required) in _vocabularies) {
@@ -498,7 +496,4 @@ public class JsonMetaSchemaBuilder {
         return formats(aformats)
     }
 }
-// cjlint-ignore -end !G.ITF.04
-// cjlint-ignore -end !G.FUN.02
-// cjlint-ignore -end !G.FUN.01
 // cjlint-ignore -end !G.ERR.01

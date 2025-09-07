@@ -39,7 +39,6 @@ public class MinLengthValidator <: BaseJsonValidator {
         }
     }
 
-    // cjlint-ignore -start !G.ITF.04
     public func validate(
         executionContext: ExecutionContext,
         node: JsonValue,
@@ -66,5 +65,4 @@ public class MinLengthValidator <: BaseJsonValidator {
         }
         return HashSet<ValidationMessage>()
     }
-    // cjlint-ignore -end !G.ITF.04
 }
