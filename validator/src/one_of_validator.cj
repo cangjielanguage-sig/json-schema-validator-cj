@@ -8,6 +8,15 @@ import stdx.encoding.json.JsonArray
 import stdx.encoding.json.JsonObject
 import stdx.encoding.json.JsonKind
 
+private class OneOfValidatorValidationContext {
+    var numberOfValidSchema: Int64 = 0
+    var index: Int64 = 0
+    var errors: ?HashSet<ValidationMessage> = Option<HashSet<ValidationMessage>>.None
+    var childErrors: ?HashSet<ValidationMessage> = Option<HashSet<ValidationMessage>>.None
+    var indexes: ?ArrayList<String> = Option<ArrayList<String>>.None
+    var discriminatorValidatorOpt: ?DiscriminatorValidator = Option<DiscriminatorValidator>.None
+}
+
 public class OneOfValidator <: BaseJsonValidator {
     public static let NEW_INSTANCE: ValidatorFactory = {
         schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => OneOfValidator(
@@ -72,28 +81,21 @@ public class OneOfValidator <: BaseJsonValidator {
     /**
      * @throw JsonSchemaException
      */
-    // TODO: split function
-    // cjlint-ignore -start !G.FUN.01 The function is recommended to have no more than 50 lines of code.
-    protected func validate(
+    protected func validate( // cjlint-ignore !G.FUN.01 The function is recommended to have no more than 50 lines of code.
         executionContext: ExecutionContext,
         node: JsonValue,
         rootNode: JsonValue,
         instanceLocation: JsonNodePath,
         walk: Bool
     ): Set<ValidationMessage> {
-        var numberOfValidSchema: Int64 = 0
-        // cjlint-ignore -start !G.VAR.02
-        var index: Int64 = 0
-        var errors: ?HashSet<ValidationMessage> = Option<HashSet<ValidationMessage>>.None
-        var childErrors: ?HashSet<ValidationMessage> = Option<HashSet<ValidationMessage>>.None
-        var indexes: ?ArrayList<String> = Option<ArrayList<String>>.None
+        let context = OneOfValidatorValidationContext()
 
         // Save flag as nested schema evaluation shouldn't trigger fail fast
-        var failFast = executionContext.isFailFast()
-        // cjlint-ignore -end !G.VAR.02
-
+        // TODO: Remove cjling-ignore after fixing the Cangjie compiler issue
+        // https://gitcode.com/Cangjie-TPC/json-schema-validator-cj/issues/86
+        // Cangjie: cjlint generates misleading warning for the variable before the try block
+        var failFast = executionContext.isFailFast() // cjlint-ignore !G.VAR.02 Prefer variable to follow the principle of minimizing scope.
         try {
-            var discriminatorValidatorOpt = Option<DiscriminatorValidator>.None
             if (validationContext.getConfig().isDiscriminatorKeywordEnabled()) {
                 let discriminatorContext = DiscriminatorContext()
                 executionContext.enterDiscriminatorContext(discriminatorContext, instanceLocation)
@@ -106,8 +108,8 @@ public class OneOfValidator <: BaseJsonValidator {
                         .filter({v => v.getKeyword() == "discriminator"})
                         .first()
                     if (let Some(jv) <- jvOpt) {
-                        discriminatorValidatorOpt = jv as DiscriminatorValidator
-                        if (let Some(discriminatorValidator) <- discriminatorValidatorOpt) {
+                        context.discriminatorValidatorOpt = jv as DiscriminatorValidator
+                        if (let Some(discriminatorValidator) <- context.discriminatorValidatorOpt) {
                             // this is just to make the discriminator context active
                             discriminatorContext.registerDiscriminator(discriminatorValidator.getSchemaLocation(),
                                 discriminatorValidator.getSchemaNode().asObject())
@@ -116,94 +118,15 @@ public class OneOfValidator <: BaseJsonValidator {
                 }
             }
             executionContext.setFailFast(false)
-            for (schema in schemas) {
-                var schemaErrors: Set<ValidationMessage> = HashSet<ValidationMessage>()
-                if (walk) {
-                    schemaErrors = schema.walk(executionContext, node, rootNode, instanceLocation, true)
-                } else {
-                    schemaErrors = schema.validate(executionContext, node, rootNode, instanceLocation)
-                }
+            validateSchemas(executionContext, node, rootNode, instanceLocation, walk, context, schemas)
 
-                // check if any validation errors have occurred
-                if (schemaErrors.isEmpty()) {
-                    numberOfValidSchema++
-                    if (indexes.isNone()) {
-                        indexes = ArrayList<String>()
-                    }
-                    indexes?.add(index.toString())
-                }
-
-                // cjlint-ignore -start !G.EXP.03
-                if (numberOfValidSchema > 1 && canShortCircuit()) {
-                    // cjlint-ignore -end !G.EXP.03
-                    // short-circuit
-                    // note that the short circuit means that only 2 valid schemas are reported even if could be more
-                    break
-                }
-
-                if (validationContext.getConfig().isDiscriminatorKeywordEnabled()) {
-                    // The discriminator will cause all messages other than the one with the
-                    // matching discriminator to be discarded. Note that the discriminator cannot
-                    // affect the actual validation result.
-                    // cjlint-ignore -start !G.VAR.02
-                    if (let Some(discriminator) <- discriminatorValidatorOpt &&
-                        // cjlint-ignore -end !G.VAR.02
-                        !discriminator.getPropertyName().isEmpty()) {
-                        if (let Some(dpv) <- node.tryStringField(discriminator.getPropertyName())) {
-                            // cjlint-ignore -start !G.VAR.02
-                            let discriminatorPropertyValue: String = discriminator.getMapping().get(dpv) ?? dpv
-                            // cjlint-ignore -end !G.VAR.02
-                            if (let Some(refNodeValue) <- schema.getSchemaNode().tryStringField("$ref")) {
-                                if ((refNodeValue == discriminatorPropertyValue || refNodeValue.endsWith(
-                                    "/" + discriminatorPropertyValue)) && let Some(currentDiscriminatorContext) <- executionContext
-                                    .getCurrentDiscriminatorContext()) {
-                                    currentDiscriminatorContext.markMatch()
-                                }
-                            }
-                        } else if (let Some(currentDiscriminatorContext) <- executionContext
-                            .getCurrentDiscriminatorContext()) {
-                            // Condition was relaxed to not cause an assertion due to missing discriminator property value.
-                            // Also see BaseJsonValidator#checkDiscriminatorMatch
-                            currentDiscriminatorContext.markIgnore()
-                        }
-                    }
-                    if (let Some(currentDiscriminatorContext) <- executionContext.getCurrentDiscriminatorContext()) {
-                        if (currentDiscriminatorContext.isDiscriminatorMatchFound() && childErrors.isNone()) {
-                            // Note that the match is set if found and not reset so checking if childErrors
-                            // found is empty triggers on the correct schema
-                            childErrors = HashSet<ValidationMessage>()
-                            if (schemaErrors.size > 0) {
-                                childErrors?.add(all: schemaErrors)
-                            }
-                        } else if (currentDiscriminatorContext.isDiscriminatorIgnore() ||
-                            !currentDiscriminatorContext.isActive()) {
-                            // This is the normal handling when discriminators aren't enabled
-                            if (childErrors.isNone()) {
-                                childErrors = HashSet<ValidationMessage>()
-                            }
-                            if (schemaErrors.size > 0) {
-                                childErrors?.add(all: schemaErrors)
-                            }
-                        }
-                    }
-                } else if (!schemaErrors.isEmpty() && reportChildErrors(executionContext)) {
-                    // This is the normal handling when discriminators aren't enabled
-                    if (childErrors.isNone()) {
-                        childErrors = HashSet<ValidationMessage>()
-                    }
-                    if (schemaErrors.size > 0) {
-                        childErrors?.add(all: schemaErrors)
-                    }
-                }
-                index++
-            }
             // cjlint-ignore -start !G.VAR.02
             if (validationContext.getConfig().isDiscriminatorKeywordEnabled() && let Some(currentDiscriminatorContext) <- executionContext
                 // cjlint-ignore -end !G.VAR.02
-                .getCurrentDiscriminatorContext() && (discriminatorValidatorOpt.isSome() ||
+                .getCurrentDiscriminatorContext() && (context.discriminatorValidatorOpt.isSome() ||
                 currentDiscriminatorContext.isActive()) && !currentDiscriminatorContext.isDiscriminatorMatchFound() &&
                 !currentDiscriminatorContext.isDiscriminatorIgnore()) {
-                errors = HashSet<ValidationMessage>(
+                context.errors = HashSet<ValidationMessage>(
                     [ValidationMessageBuilder()
                         .setInstanceNode(node)
                         .setInstanceLocation(instanceLocation)
@@ -223,36 +146,122 @@ public class OneOfValidator <: BaseJsonValidator {
         // ensure there is always an "OneOf" error reported if number of valid schemas
         // is not equal to 1.
         // errors will only not be null in the discriminator case where no match is found
-        if (numberOfValidSchema != 1 && errors.isNone()) {
+        if (context.numberOfValidSchema != 1 && context.errors.isNone()) {
             let validationMessage = message()
                 .setInstanceNode(node)
                 .setInstanceLocation(instanceLocation)
                 .setFailFast(executionContext.isFailFast())
-                .setMessageKey(if (numberOfValidSchema > 1) {
+                .setMessageKey(if (context.numberOfValidSchema > 1) {
                     "oneOf.indexes"
                 } else {
                     "oneOf"
                 })
                 .setArguments(
-                    [numberOfValidSchema.toString(),
-                        if (numberOfValidSchema > 1 && let Some(indexes) <- indexes) {
+                    [context.numberOfValidSchema.toString(),
+                        if (context.numberOfValidSchema > 1 && let Some(indexes) <- context.indexes) {
                         String.join(indexes.toArray(), delimiter: ", ")
                     } else {
                         ""
                     }])
                 .build()
 
-            errors = HashSet<ValidationMessage>([validationMessage])
-            if (let Some(childErrors) <- childErrors) {
+            context.errors = HashSet<ValidationMessage>([validationMessage])
+            if (let Some(childErrors) <- context.childErrors) {
                 if (childErrors.size > 0) {
-                    errors?.add(all: childErrors)
+                    context.errors?.add(all: childErrors)
                 }
             }
         }
 
-        return errors.getOrDefault({=> HashSet<ValidationMessage>()})
+        return context.errors.getOrDefault({=> HashSet<ValidationMessage>()})
     }
-    // cjlint-ignore -end !G.FUN.01 The function 'validate' is recommended to have no more than 50 lines of code.
+
+    private func validateSchemas( // cjlint-ignore !G.FUN.01 The function is recommended to have no more than 50 lines of code.
+        executionContext: ExecutionContext, node: JsonValue, rootNode: JsonValue,
+        instanceLocation: JsonNodePath, walk: Bool, context: OneOfValidatorValidationContext,
+        schemas: ArrayList<JsonSchema>): Unit {
+        for (schema in schemas) { // cjlint-ignore !G.FUN.01 The maximum depth of nested code blocks in a function is recommended to be no more than 4 levels.
+            var schemaErrors: Set<ValidationMessage> = HashSet<ValidationMessage>()
+            if (walk) {
+                schemaErrors = schema.walk(executionContext, node, rootNode, instanceLocation, true)
+            } else {
+                schemaErrors = schema.validate(executionContext, node, rootNode, instanceLocation)
+            }
+
+            // check if any validation errors have occurred
+            if (schemaErrors.isEmpty()) {
+                context.numberOfValidSchema++
+                if (context.indexes.isNone()) {
+                    context.indexes = ArrayList<String>()
+                }
+                context.indexes?.add(context.index.toString())
+            }
+
+            // cjlint-ignore -start !G.EXP.03
+            if (context.numberOfValidSchema > 1 && canShortCircuit()) {
+                // cjlint-ignore -end !G.EXP.03
+                // short-circuit
+                // note that the short circuit means that only 2 valid schemas are reported even if could be more
+                break
+            }
+
+            if (validationContext.getConfig().isDiscriminatorKeywordEnabled()) {
+                // The discriminator will cause all messages other than the one with the
+                // matching discriminator to be discarded. Note that the discriminator cannot
+                // affect the actual validation result.
+                // cjlint-ignore -start !G.VAR.02
+                if (let Some(discriminator) <- context.discriminatorValidatorOpt &&
+                    // cjlint-ignore -end !G.VAR.02
+                    !discriminator.getPropertyName().isEmpty()) {
+                    if (let Some(dpv) <- node.tryStringField(discriminator.getPropertyName())) {
+                        // cjlint-ignore -start !G.VAR.02
+                        let discriminatorPropertyValue: String = discriminator.getMapping().get(dpv) ?? dpv
+                        // cjlint-ignore -end !G.VAR.02
+                        if (let Some(refNodeValue) <- schema.getSchemaNode().tryStringField("$ref")) {
+                            if ((refNodeValue == discriminatorPropertyValue || refNodeValue.endsWith(
+                                "/" + discriminatorPropertyValue)) && let Some(currentDiscriminatorContext) <- executionContext
+                                .getCurrentDiscriminatorContext()) {
+                                currentDiscriminatorContext.markMatch()
+                            }
+                        }
+                    } else if (let Some(currentDiscriminatorContext) <- executionContext
+                        .getCurrentDiscriminatorContext()) {
+                        // Condition was relaxed to not cause an assertion due to missing discriminator property value.
+                        // Also see BaseJsonValidator#checkDiscriminatorMatch
+                        currentDiscriminatorContext.markIgnore()
+                    }
+                }
+                if (let Some(currentDiscriminatorContext) <- executionContext.getCurrentDiscriminatorContext()) {
+                    if (currentDiscriminatorContext.isDiscriminatorMatchFound() && context.childErrors.isNone()) {
+                        // Note that the match is set if found and not reset so checking if childErrors
+                        // found is empty triggers on the correct schema
+                        context.childErrors = HashSet<ValidationMessage>()
+                        if (schemaErrors.size > 0) {
+                            context.childErrors?.add(all: schemaErrors)
+                        }
+                    } else if (currentDiscriminatorContext.isDiscriminatorIgnore() ||
+                        !currentDiscriminatorContext.isActive()) {
+                        // This is the normal handling when discriminators aren't enabled
+                        if (context.childErrors.isNone()) {
+                            context.childErrors = HashSet<ValidationMessage>()
+                        }
+                        if (schemaErrors.size > 0) {
+                            context.childErrors?.add(all: schemaErrors)
+                        }
+                    }
+                }
+            } else if (!schemaErrors.isEmpty() && reportChildErrors(executionContext)) {
+                // This is the normal handling when discriminators aren't enabled
+                if (context.childErrors.isNone()) {
+                    context.childErrors = HashSet<ValidationMessage>()
+                }
+                if (schemaErrors.size > 0) {
+                    context.childErrors?.add(all: schemaErrors)
+                }
+            }
+            context.index++
+        }
+    }
 
     /**
      * Determines if child errors should be reported.
