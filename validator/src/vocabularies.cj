@@ -37,7 +37,6 @@ public class Vocabularies {
         return VALUES.get(uri)
     }
 
-    // cjlint-ignore -start !G.ITF.04
     public static func getAllVocabularies(): Collection<Vocabulary> {
         return VALUES.values()
     }
@@ -45,7 +44,6 @@ public class Vocabularies {
     public static func getAllIris(): Collection<String> {
         return VALUES.keys()
     }
-    // cjlint-ignore -end !G.ITF.04
 
     public static func hasVocabulary(uri: String): Bool {
         return VALUES.contains(uri)

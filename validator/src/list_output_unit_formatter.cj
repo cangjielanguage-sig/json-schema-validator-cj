@@ -9,13 +9,14 @@ import std.collection.Set
  * ListOutputUnitFormatter.
  */
 public class ListOutputUnitFormatter {
-    // cjlint-ignore -start !G.FUN.01
-    // cjlint-ignore -start !G.VAR.02
     public static func format(root: OutputUnit, data: OutputUnitData): OutputUnit {
         let valid = data.getValid()
-        let errors = data.getErrors()
-        let annotations = data.getAnnotations()
-        let droppedAnnotations = data.getDroppedAnnotations()
+        // TODO: Remove cjling-ignore after fixing the Cangjie compiler issue
+        // https://gitcode.com/Cangjie-TPC/json-schema-validator-cj/issues/85
+        // Cangjie: cjlint generates misleading warning for the variable before the for loop
+        let errors = data.getErrors() // cjlint-ignore !G.VAR.02 Prefer variable to follow the principle of minimizing scope.
+        let annotations = data.getAnnotations() // cjlint-ignore !G.VAR.02 Prefer variable to follow the principle of minimizing scope.
+        let droppedAnnotations = data.getDroppedAnnotations() // cjlint-ignore !G.VAR.02 Prefer variable to follow the principle of minimizing scope.
 
         // Process the list
         for (entry in valid) {
@@ -32,35 +33,9 @@ public class ListOutputUnitFormatter {
                 output.setInstanceLocation(il.toString())
             }
 
-            // Errors
-            if (let Some(errorMap) <- errors.get(key) && !errorMap.isEmpty()) {
-                if (output.getErrors().isNone()) {
-                    output.setErrors(HashMap<String, AssertionErrorValue>())
-                }
-                for (e in errorMap) {
-                    output.getErrors()?.add(e[0], e[1])
-                }
-            }
-
-            // Annotations
-            if (let Some(annotationsMap) <- annotations.get(key) && !annotationsMap.isEmpty()) {
-                if (output.getAnnotations().isNone()) {
-                    output.setAnnotations(HashMap<String, JsonNodeAnnotationValue>())
-                }
-                for (e in annotationsMap) {
-                    output.getAnnotations()?.add(e[0], e[1])
-                }
-            }
-
-            // Dropped Annotations
-            if (let Some(droppedAnnotationsMap) <- droppedAnnotations.get(key) && !droppedAnnotationsMap.isEmpty()) {
-                if (output.getDroppedAnnotations().isNone()) {
-                    output.setDroppedAnnotations(HashMap<String, JsonNodeAnnotationValue>())
-                }
-                for (e in droppedAnnotationsMap) {
-                    output.getDroppedAnnotations()?.add(e[0], e[1])
-                }
-            }
+            handleErrors(key, errors, output)
+            handleAnnotations(key, annotations, output)
+            handleDroppedAnnotations(key, droppedAnnotations, output)
 
             if (let Some(details) <- root.getDetails()) {
                 details.add(output)
@@ -74,6 +49,51 @@ public class ListOutputUnitFormatter {
         return root
     }
 
+    private static func handleErrors(key: OutputUnitKey,
+        errors: HashMap<OutputUnitKey, HashMap<String, AssertionErrorValue>>, output: OutputUnit): Unit {
+        if (let Some(errorMap) <- errors.get(key) && !errorMap.isEmpty()) {
+            if (output.getErrors().isNone()) {
+                output.setErrors(HashMap<String, AssertionErrorValue>())
+            }
+            // TODO: Remove cjling-ignore after fixing the Cangjie compiler issue
+            // https://gitcode.com/Cangjie-TPC/json-schema-validator-cj/issues/87
+            // Cangjie: cjlint generates misleading warning for the variable inside for loop for collection
+            for (e in errorMap) { // cjlint-ignore !G.VAR.02 Prefer variable to follow the principle of minimizing scope.
+                output.getErrors()?.add(e[0], e[1])
+            }
+        }
+    }
+
+    private static func handleAnnotations(key: OutputUnitKey,
+        annotations: HashMap<OutputUnitKey, HashMap<String, JsonNodeAnnotationValue>>, output: OutputUnit): Unit {
+        if (let Some(annotationsMap) <- annotations.get(key) && !annotationsMap.isEmpty()) {
+            if (output.getAnnotations().isNone()) {
+                output.setAnnotations(HashMap<String, JsonNodeAnnotationValue>())
+            }
+            // TODO: Remove cjling-ignore after fixing the Cangjie compiler issue
+            // https://gitcode.com/Cangjie-TPC/json-schema-validator-cj/issues/87
+            // Cangjie: cjlint generates misleading warning for the variable inside for loop for collection
+            for (e in annotationsMap) { // cjlint-ignore !G.VAR.02 Prefer variable to follow the principle of minimizing scope.
+                output.getAnnotations()?.add(e[0], e[1])
+            }
+        }
+    }
+
+    private static func handleDroppedAnnotations(key: OutputUnitKey,
+        droppedAnnotations: HashMap<OutputUnitKey, HashMap<String, JsonNodeAnnotationValue>>, output: OutputUnit): Unit {
+        if (let Some(droppedAnnotationsMap) <- droppedAnnotations.get(key) && !droppedAnnotationsMap.isEmpty()) {
+            if (output.getDroppedAnnotations().isNone()) {
+                output.setDroppedAnnotations(HashMap<String, JsonNodeAnnotationValue>())
+            }
+            // TODO: Remove cjling-ignore after fixing the Cangjie compiler issue
+            // https://gitcode.com/Cangjie-TPC/json-schema-validator-cj/issues/87
+            // Cangjie: cjlint generates misleading warning for the variable inside for loop for collection
+            for (e in droppedAnnotationsMap) { // cjlint-ignore !G.VAR.02 Prefer variable to follow the principle of minimizing scope.
+                output.getDroppedAnnotations()?.add(e[0], e[1])
+            }
+        }
+    }
+
     public static func format(
         validationMessages: Set<ValidationMessage>,
         executionContext: ExecutionContext,
@@ -84,6 +104,4 @@ public class ListOutputUnitFormatter {
         root.setValid(validationMessages.isEmpty())
         return format(root, OutputUnitData.from(validationMessages, executionContext, assertionMapper))
     }
-    // cjlint-ignore -end !G.VAR.02
-    // cjlint-ignore -end !G.FUN.01
 }

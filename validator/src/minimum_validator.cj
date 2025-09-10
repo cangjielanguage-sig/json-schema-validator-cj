@@ -23,7 +23,7 @@ public class MinimumValidator <: BaseNumericCompareValidator {
         ValidatorTypeCodeValues.MINIMUM,
         NEW_INSTANCE
     )
-    // cjlint-ignore -start !G.FUN.01
+
     /**
      * Creates a new MinimumValidator.
      *
@@ -54,7 +54,6 @@ public class MinimumValidator <: BaseNumericCompareValidator {
             false
         }
     }
-    // cjlint-ignore -start !G.FUN.01
 
     protected func thresholdPredicate(ordering: Ordering): Bool {
         return (this.excludeEqual && ordering == Ordering.EQ) || ordering == Ordering.LT

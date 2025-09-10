@@ -28,7 +28,6 @@ public open class MinMaxContainsValidator <: BaseJsonValidator {
         NEW_INSTANCE
     )
 
-    // cjlint-ignore -start !G.FUN.02
     public init(
         errorMessageType: ErrorMessageType,
         schemaLocation: SchemaLocation,
@@ -82,10 +81,7 @@ public open class MinMaxContainsValidator <: BaseJsonValidator {
             }
         }
     }
-    // cjlint-ignore -end !G.FUN.02
 
-    // cjlint-ignore -start !G.FUN.02
-    // cjlint-ignore -start !G.ITF.04
     public func validate(
         executionContext: ExecutionContext,
         node: JsonValue,
@@ -106,6 +102,4 @@ public open class MinMaxContainsValidator <: BaseJsonValidator {
                 .build()
         } |> collectHashSet
     }
-    // cjlint-ignore -end !G.ITF.04
-    // cjlint-ignore -end !G.FUN.02
 }

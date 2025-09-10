@@ -173,8 +173,8 @@ public class JsonSchemaFactory {
      * @param suppressSubSchemaRetrieval whether to suppress sub-schema retrieval
      * @return the created JsonSchema instance
      */
-    // cjlint-ignore -start !G.FUN.01
-    private func doCreate(validationContext: ValidationContext, schemaLocation: SchemaLocation,
+    private func doCreate( // cjlint-ignore !G.FUN.01 The function is recommended to have no more than 5 parameters.
+        validationContext: ValidationContext, schemaLocation: SchemaLocation,
         evaluationPath: JsonNodePath, schemaNode: JsonValue, parentSchema: ?JsonSchema, suppressSubSchemaRetrieval: Bool): JsonSchema {
         return JsonSchema(
             withMetaSchema(validationContext, schemaNode),
@@ -185,7 +185,6 @@ public class JsonSchemaFactory {
             suppressSubSchemaRetrieval
         )
     }
-    // cjlint-ignore -end !G.FUN.01
 
     /**
      * Gets the base IRI from the schema retrieval IRI if present otherwise return
@@ -231,7 +230,7 @@ public class JsonSchemaFactory {
     private func getMetaSchema(schemaNode: JsonValue, config: SchemaValidatorsConfig): ?JsonMetaSchema {
         let iriNode = schemaNode.tryStringField("$schema")
         if (let Some(iri) <- iriNode) {
-            return getMetaSchema(iri, config)
+            return Some(getMetaSchema(iri, config))
         }
         return Option.None
     }
@@ -249,10 +248,14 @@ public class JsonSchemaFactory {
         if (let Some(iri) <- iriNode && !iri.isJsNull() && !iri.isJsString()) {
             throw JsonSchemaException("Unknown MetaSchema: " + iri.toString())
         }
-        let iri = if (iriNode.isNone() || iriNode.getOrThrow().isJsNull()) {
-            defaultMetaSchemaIri
-        } else {
-            iriNode.getOrThrow().tryAsString().getOrThrow()
+        let iri = match (iriNode) {
+            case None => defaultMetaSchemaIri
+            case Some(node) =>
+                if (node.isJsNull()) {
+                    defaultMetaSchemaIri
+                } else {
+                    node.tryAsString().getOrThrow()
+                }
         }
         return getMetaSchema(iri, config)
     }
@@ -610,15 +613,13 @@ public class JsonSchemaFactory {
      * @return the version
      */
     public static func checkVersion(versionFlag: ?VersionFlag): ?JsonSchemaVersion {
-        if (versionFlag.isNone()) {
-            return Option.None
-        }
-        return match (versionFlag.getOrThrow()) {
-            case VersionFlag.V202012 => Version202012()
-            case VersionFlag.V201909 => Version201909()
-            case VersionFlag.V7 => Version7()
-            case VersionFlag.V6 => Version6()
-            case VersionFlag.V4 => Version4()
+        return match (versionFlag) {
+            case Some(VersionFlag.V202012) => Some(Version202012())
+            case Some(VersionFlag.V201909) => Some(Version201909())
+            case Some(VersionFlag.V7) => Some(Version7())
+            case Some(VersionFlag.V6) => Some(Version6())
+            case Some(VersionFlag.V4) => Some(Version4())
+            case None => Option.None
         }
     }
 

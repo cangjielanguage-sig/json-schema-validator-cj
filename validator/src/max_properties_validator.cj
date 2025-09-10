@@ -22,7 +22,7 @@ public class MaxPropertiesValidator <: BaseJsonValidator {
         ValidatorTypeCodeValues.MAX_PROPERTIES,
         NEW_INSTANCE
     )
-    // cjlint-ignore -start !G.FUN.02
+
     public init(
         errorMessageType: ErrorMessageType,
         schemaLocation: SchemaLocation,
@@ -35,10 +35,7 @@ public class MaxPropertiesValidator <: BaseJsonValidator {
             validationContext)
         maxProperties = schemaNode.castNumericAsInt() ?? Int.Max
     }
-    // cjlint-ignore -end !G.FUN.02
 
-    // cjlint-ignore -start !G.FUN.02
-    // cjlint-ignore -start !G.ITF.04
     public func validate(
         _: ExecutionContext,
         node: JsonValue,
@@ -59,6 +56,4 @@ public class MaxPropertiesValidator <: BaseJsonValidator {
         }
         HashSet<ValidationMessage>()
     }
-    // cjlint-ignore -end !G.FUN.02
-    // cjlint-ignore -start !G.ITF.04
 }

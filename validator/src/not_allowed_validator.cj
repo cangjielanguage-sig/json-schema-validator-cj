@@ -23,7 +23,6 @@ public class NotAllowedValidator <: BaseJsonValidator {
     )
     private let fieldNames: ArrayList<String>
 
-    // cjlint-ignore -start !G.FUN.02
     public init(
         errorMessageType: ErrorMessageType,
         schemaLocation: SchemaLocation,
@@ -47,7 +46,6 @@ public class NotAllowedValidator <: BaseJsonValidator {
         }
     }
 
-    // cjlint-ignore -start !G.ITF.04
     public func validate(
         executionContext: ExecutionContext,
         node: JsonValue,
@@ -84,6 +82,4 @@ public class NotAllowedValidator <: BaseJsonValidator {
 
         errors.getOrDefault({=> HashSet<ValidationMessage>()})
     }
-    // cjlint-ignore -end !G.ITF.04
-    // cjlint-ignore -end !G.FUN.02
 }

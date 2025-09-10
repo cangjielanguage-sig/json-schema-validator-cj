@@ -28,7 +28,6 @@ public class OneOfValidator <: BaseJsonValidator {
     private let jsonArray: JsonArray
     private var m_canShortCircuit = Option<Bool>.None
 
-    // cjlint-ignore -start !G.FUN.02
     /**
      * @throw JsonSchemaException
      */
@@ -64,20 +63,19 @@ public class OneOfValidator <: BaseJsonValidator {
             }
         }
     }
-    // cjlint-ignore -end !G.FUN.02
 
-    // cjlint-ignore -start !G.ITF.04
     public func validate(executionContext: ExecutionContext, node: JsonValue, rootNode: JsonValue,
         instanceLocation: JsonNodePath): Set<ValidationMessage> {
         return validate(executionContext, node, rootNode, instanceLocation, false)
     }
-    // cjlint-ignore -end !G.ITF.04
 
     /**
      * @throw JsonSchemaException
      */
-    // cjlint-ignore -start !G.FUN.01
-    // cjlint-ignore -start !G.ITF.04
+    // TODO: Refactor this function after fixing the Cangjie compiler issue
+    // https://gitcode.com/Cangjie-TPC/json-schema-validator-cj/issues/89
+    // Cangjie: error: validation of ast file 'jsonschemavalidator' failed, please confirm it was created by compiler whose version is '1.0.0'
+    // cjlint-ignore -start !G.FUN.01 The function is recommended to have no more than 50 lines of code.
     protected func validate(
         executionContext: ExecutionContext,
         node: JsonValue,
@@ -256,8 +254,7 @@ public class OneOfValidator <: BaseJsonValidator {
 
         return errors.getOrDefault({=> HashSet<ValidationMessage>()})
     }
-    // cjlint-ignore -end !G.FUN.01
-    // cjlint-ignore -end !G.ITF.04
+    // cjlint-ignore -end !G.FUN.01 The function 'validate' is recommended to have no more than 50 lines of code.
 
     /**
      * Determines if child errors should be reported.
@@ -289,7 +286,6 @@ public class OneOfValidator <: BaseJsonValidator {
         m_canShortCircuit.getOrDefault({=> true})
     }
 
-    // cjlint-ignore -start !G.ITF.04
     public func walk(executionContext: ExecutionContext, node: JsonValue, rootNode: JsonValue,
         instanceLocation: JsonNodePath, shouldValidateSchema: Bool): Set<ValidationMessage> {
         if (shouldValidateSchema && !refEq(node, NULL_NODE)) {
@@ -301,7 +297,6 @@ public class OneOfValidator <: BaseJsonValidator {
         }
         return HashSet<ValidationMessage>()
     }
-    // cjlint-ignore -end !G.ITF.04
 
     public override func preloadJsonSchema(): Unit {
         preloadJsonSchemas(schemas)

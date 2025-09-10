@@ -27,7 +27,6 @@ public class RefValidator <: BaseJsonValidator & ReferenceValidator {
         NEW_INSTANCE
     )
 
-    // cjlint-ignore -start !G.FUN.02
     /**
      * @throws JsonSchemaException when $ref cannot be resolved or is invalid
      */
@@ -60,8 +59,8 @@ public class RefValidator <: BaseJsonValidator & ReferenceValidator {
     /**
      * @throws Exception when schema resource is not found
      */
-    // cjlint-ignore -start !G.FUN.01
-    private static func getRefSchemaInternal(parentSchema: JsonSchema, validationContext: ValidationContext,
+    private static func getRefSchemaInternal( // cjlint-ignore !G.FUN.01 The function is recommended to have no more than 50 lines of code.
+        parentSchema: JsonSchema, validationContext: ValidationContext,
         refValue: String, evaluationPath: JsonNodePath): JsonSchemaRef {
         // The evaluationPath is used to derive the keywordLocation
         let refValueOriginal = refValue
@@ -72,81 +71,23 @@ public class RefValidator <: BaseJsonValidator & ReferenceValidator {
             // This will determine the correct absolute uri for the refUri. This decision will take into
             // account the current uri of the parent schema.
             let schemaUriFinal = resolve(parentSchema, refUri)
-            // cjlint-ignore -start !G.VAR.02
-            let schemaLocation = SchemaLocation.of(schemaUriFinal)
-            // cjlint-ignore -end !G.VAR.02
+            // TODO: Remove cjling-ignore after fixing the Cangjie compiler issue
+            // https://gitcode.com/Cangjie-TPC/json-schema-validator-cj/issues/88
+            // Cangjie: cjlint generates misleading warning for the variable before lambda
+            let schemaLocation = SchemaLocation.of(schemaUriFinal) // cjlint-ignore !G.VAR.02 Prefer variable to follow the principle of minimizing scope.
+
             // This should retrieve schemas regardless of the protocol that is in the uri.
             return JsonSchemaRef(
                 {
-                    =>
-                    let index = refValue.indexOf(REF_CURRENT) ?? -1
-                    var schemaResource = validationContext.getSchemaResources().get(schemaUriFinal)
-                    if (schemaResource.isNone()) {
-                        let schemaResource = validationContext
-                            .getJsonSchemaFactory()
-                            .loadSchema(schemaLocation, validationContext.getConfig())
-                        copySchemaResources(validationContext, schemaResource)
-                        if (index < 0) {
-                            return schemaResource.fromRef(parentSchema, evaluationPath)
-                        } else {
-                            let newRefValue = refValue[index..refValue.size]
-                            let find = schemaLocation.getAbsoluteIri().toString() + newRefValue
-                            let findSchemaResource = validationContext.getSchemaResources().get(find)
-                            if (findSchemaResource.isNone()) {
-                                let dynamicSchema = validationContext.getDynamicAnchors().get(find)
-                                if (let Some(dynamic) <- dynamicSchema) {
-                                    return dynamic.fromRef(parentSchema, evaluationPath)
-                                } else {
-                                    let resolvedSchema = getJsonSchema(schemaResource, validationContext, newRefValue,
-                                        refValueOriginal, evaluationPath)
-                                    if (let Some(resolved) <- resolvedSchema) {
-                                        return resolved.fromRef(parentSchema, evaluationPath)
-                                    } else {
-                                        return None
-                                    }
-                                }
-                            } else {
-                                return findSchemaResource
-                                    .getOrDefault({=> throw Exception("findSchemaResource is None")})
-                                    .fromRef(parentSchema, evaluationPath)
-                            }
-                        }
-                    } else {
-                        if (index < 0) {
-                            return schemaResource
-                                .getOrDefault({=> throw Exception("schemaResource is None")})
-                                .fromRef(parentSchema, evaluationPath)
-                        } else {
-                            let newRefValue = refValue[index..refValue.size]
-                            let find = schemaLocation.getAbsoluteIri().toString() + newRefValue
-                            let findSchemaResource = validationContext.getSchemaResources().get(find)
-                            if (findSchemaResource.isNone()) {
-                                let dynamicSchema = validationContext.getDynamicAnchors().get(find)
-                                if (let Some(dynamic) <- dynamicSchema) {
-                                    return dynamic.fromRef(parentSchema, evaluationPath)
-                                } else {
-                                    let resolvedSchema = getJsonSchema(
-                                        schemaResource.getOrDefault({=> throw Exception("schemaResource is None")}),
-                                        validationContext, newRefValue, refValueOriginal, evaluationPath)
-                                    if (let Some(resolved) <- resolvedSchema) {
-                                        return resolved.fromRef(parentSchema, evaluationPath)
-                                    } else {
-                                        return None
-                                    }
-                                }
-                            } else {
-                                return findSchemaResource
-                                    .getOrDefault({=> throw Exception("findSchemaResource is None")})
-                                    .fromRef(parentSchema, evaluationPath)
-                            }
-                        }
-                    }
-                }
-            )
+                    => return getRefSchemaInternalLambda(parentSchema, validationContext, refValueOriginal, refValue,
+                        evaluationPath, schemaUriFinal, schemaLocation)
+                })
         } else if (PathUtils.isAnchorFragment(refValue)) {
-            // cjlint-ignore -start !G.VAR.02
-            let absoluteIri = resolve(parentSchema, refValue)
-            // cjlint-ignore -end !G.VAR.02
+            // TODO: Remove cjling-ignore after fixing the Cangjie compiler issue
+            // https://gitcode.com/Cangjie-TPC/json-schema-validator-cj/issues/88
+            // Cangjie: cjlint generates misleading warning for the variable before lambda
+            let absoluteIri = resolve(parentSchema, refValue) // cjlint-ignore !G.VAR.02 Prefer variable to follow the principle of minimizing scope.
+
             // Schema resource needs to update the parent and evaluation path
             return JsonSchemaRef(
                 {
@@ -187,7 +128,77 @@ public class RefValidator <: BaseJsonValidator & ReferenceValidator {
             }
         )
     }
-    // cjlint-ignore -end !G.FUN.01
+
+    /*
+     * @throws Exception if resource is not found.
+     */
+    private static func getRefSchemaInternalLambda( // cjlint-ignore !G.FUN.01 The function is recommended to have no more than 5 parameters.
+        parentSchema: JsonSchema, validationContext: ValidationContext,
+        refValueOriginal: String, refValue: String, evaluationPath: JsonNodePath, schemaUriFinal: String,
+        schemaLocation: SchemaLocation): ?JsonSchema {
+        let index = refValue.indexOf(REF_CURRENT) ?? -1
+        var schemaResource = validationContext.getSchemaResources().get(schemaUriFinal)
+        if (schemaResource.isNone()) { // cjlint-ignore !G.FUN.01 The maximum depth of nested code blocks in a function is recommended to be no more than 4 levels.
+            let schemaResource = validationContext
+                .getJsonSchemaFactory()
+                .loadSchema(schemaLocation, validationContext.getConfig())
+            copySchemaResources(validationContext, schemaResource)
+            if (index < 0) {
+                return schemaResource.fromRef(parentSchema, evaluationPath)
+            } else {
+                let newRefValue = refValue[index..refValue.size]
+                let find = schemaLocation.getAbsoluteIri().toString() + newRefValue
+                let findSchemaResource = validationContext.getSchemaResources().get(find)
+                if (findSchemaResource.isNone()) {
+                    let dynamicSchema = validationContext.getDynamicAnchors().get(find)
+                    if (let Some(dynamic) <- dynamicSchema) {
+                        return dynamic.fromRef(parentSchema, evaluationPath)
+                    } else {
+                        let resolvedSchema = getJsonSchema(schemaResource, validationContext, newRefValue,
+                            refValueOriginal, evaluationPath)
+                        if (let Some(resolved) <- resolvedSchema) {
+                            return resolved.fromRef(parentSchema, evaluationPath)
+                        } else {
+                            return None
+                        }
+                    }
+                } else {
+                    return findSchemaResource
+                        .getOrDefault({=> throw Exception("findSchemaResource is None")})
+                        .fromRef(parentSchema, evaluationPath)
+                }
+            }
+        } else {
+            if (index < 0) {
+                return schemaResource
+                    .getOrDefault({=> throw Exception("schemaResource is None")})
+                    .fromRef(parentSchema, evaluationPath)
+            } else {
+                let newRefValue = refValue[index..refValue.size]
+                let find = schemaLocation.getAbsoluteIri().toString() + newRefValue
+                let findSchemaResource = validationContext.getSchemaResources().get(find)
+                if (findSchemaResource.isNone()) {
+                    let dynamicSchema = validationContext.getDynamicAnchors().get(find)
+                    if (let Some(dynamic) <- dynamicSchema) {
+                        return dynamic.fromRef(parentSchema, evaluationPath)
+                    } else {
+                        let resolvedSchema = getJsonSchema(
+                            schemaResource.getOrDefault({=> throw Exception("schemaResource is None")}),
+                            validationContext, newRefValue, refValueOriginal, evaluationPath)
+                        if (let Some(resolved) <- resolvedSchema) {
+                            return resolved.fromRef(parentSchema, evaluationPath)
+                        } else {
+                            return None
+                        }
+                    }
+                } else {
+                    return findSchemaResource
+                        .getOrDefault({=> throw Exception("findSchemaResource is None")})
+                        .fromRef(parentSchema, evaluationPath)
+                }
+            }
+        }
+    }
 
     private static func copySchemaResources(validationContext: ValidationContext, schemaResource: JsonSchema): Unit {
         let resourceContext = schemaResource.getValidationContext()

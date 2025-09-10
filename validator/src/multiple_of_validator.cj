@@ -27,7 +27,6 @@ public class MultipleOfValidator <: BaseJsonValidator {
     private static const PRECISION = 16
     private let divisor: Option<Decimal>
 
-    // cjlint-ignore -start !G.FUN.02
     /**
      * @throw JsonSchemaException
      */
@@ -43,9 +42,7 @@ public class MultipleOfValidator <: BaseJsonValidator {
             validationContext)
         this.divisor = getDecimalFromJsonValue(schemaNode, validationContext, false, false)
     }
-    // cjlint-ignore -end !G.FUN.02
 
-    // cjlint-ignore -start !G.FUN.02
     public override func validate(executionContext: ExecutionContext, node: JsonValue, _: JsonValue,
         instanceLocation: JsonNodePath): Set<ValidationMessage> {
         if (let Some(_divisor) <- divisor && let Some(dividend) <- getDecimalFromJsonValue(node, this.validationContext,
@@ -65,7 +62,6 @@ public class MultipleOfValidator <: BaseJsonValidator {
         }
         HashSet<ValidationMessage>()
     }
-    // cjlint-ignore -end !G.FUN.02
 
     /**
      * Gets the divisor to use.

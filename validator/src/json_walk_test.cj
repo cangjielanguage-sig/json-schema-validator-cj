@@ -23,8 +23,8 @@ import jsonschemavalidator.walk.WalkFlow
 public class JsonWalkTest {
     private var jsonSchema: JsonSchema
     private var jsonSchema1: JsonSchema
-    public static const SAMPLE_WALK_COLLECTOR_TYPE = "sampleWalkCollectorType"
-    public static const CUSTOM_KEYWORD = "custom-keyword"
+    public static const SAMPLE_WALK_COLLECTOR_TYPE: String = "sampleWalkCollectorType"
+    public static const CUSTOM_KEYWORD: String = "custom-keyword"
 
     init() {
         // Initialize member variables first

@@ -22,7 +22,6 @@ public class TypeValidator <: BaseJsonValidator {
     private let schemaType: JsonType
     private let unionTypeValidator: ?JsonValidator
 
-    // cjlint-ignore -start !G.FUN.02
     public init(
         errorMessageType: ErrorMessageType,
         schemaLocation: SchemaLocation,
@@ -52,7 +51,6 @@ public class TypeValidator <: BaseJsonValidator {
         JsonNodeUtil.equalsToSchemaType(node, schemaType, parentSchema, validationContext)
     }
 
-    // cjlint-ignore -start !G.ITF.04
     public func validate(
         executionContext: ExecutionContext,
         node: JsonValue,
@@ -80,6 +78,4 @@ public class TypeValidator <: BaseJsonValidator {
 
         return HashSet<ValidationMessage>()
     }
-    // cjlint-ignore -end !G.ITF.04
-    // cjlint-ignore -end !G.FUN.02
 }

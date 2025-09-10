@@ -22,7 +22,6 @@ public class ConstValidator <: BaseJsonValidator {
         NEW_INSTANCE
     )
 
-    // cjlint-ignore -start !G.FUN.02
     public init(
         errorMessageType: ErrorMessageType,
         schemaLocation: SchemaLocation,
@@ -35,7 +34,6 @@ public class ConstValidator <: BaseJsonValidator {
             validationContext)
     }
 
-    // cjlint-ignore -start !G.ITF.04
     public func validate(
         executionContext: ExecutionContext,
         node: JsonValue,
@@ -56,7 +54,7 @@ public class ConstValidator <: BaseJsonValidator {
                         .setArguments(schemaNode.toString(), node.toString())
                         .build())
             }
-        } else if (schemaNode != node) {
+        } else if (!(schemaNode == node)) {
             result.add(
                 message()
                     .setInstanceNode(node)
@@ -66,6 +64,4 @@ public class ConstValidator <: BaseJsonValidator {
         }
         return result
     }
-    // cjlint-ignore -end !G.ITF.04
-    // cjlint-ignore -end !G.FUN.02
 }

@@ -32,8 +32,7 @@ public class AdditionalPropertiesValidator <: BaseJsonValidator {
     private let patternProperties: ArrayList<Regex>
     private var hasUnevaluatedPropertiesValidator: ?Bool = None
 
-    // cjlint-ignore -start !G.FUN.01
-    public init(
+    public init( // cjlint-ignore !G.FUN.01 The function is recommended to have no more than 50 lines of code.
         errorMessageType: ErrorMessageType,
         schemaLocation: SchemaLocation,
         evaluationPath: JsonNodePath,
@@ -93,7 +92,6 @@ public class AdditionalPropertiesValidator <: BaseJsonValidator {
         }
     }
 
-    // cjlint-ignore -start !G.ITF.04
     public func validate(
         executionContext: ExecutionContext,
         node: JsonValue,
@@ -117,11 +115,9 @@ public class AdditionalPropertiesValidator <: BaseJsonValidator {
             return HashSet<ValidationMessage>()
         }
 
-        // cjlint-ignore -start !G.VAR.02
-        let matchedInstancePropertyNames: Box<?Set<String>> = Box(Option<Set<String>>.None)
-        // cjlint-ignore -end !G.VAR.02
-
         let collectAnnotations = collectAnnotations() || collectAnnotations(executionContext)
+        let matchedInstancePropertyNames: Box<?Set<String>> = Box(Option<Set<String>>.None) // cjlint-ignore !G.VAR.02 Prefer variable to follow the principle of minimizing scope.
+
         // if allowAdditionalProperties is true, add all the properties as evaluated.
         if (allowAdditionalProperties && collectAnnotations) {
             node.tryObjectFields {
@@ -137,42 +133,7 @@ public class AdditionalPropertiesValidator <: BaseJsonValidator {
             }
         }
 
-        var errors = HashSet<ValidationMessage>()
-
-        // cjlint-ignore -start !G.VAR.02
-        for ((pname, entry) in node.asObject().getFields()) {
-            // cjlint-ignore -end !G.VAR.02
-            // skip the context items
-            if (pname.startsWith("#")) {
-                continue
-            }
-            // Disable linter issue G.EXP.03: "Right operand '...' include side effect"
-            // Splitting && operation to two "if" opeartions reduces code readability.
-            if (!allowedProperties.contains(pname) && !handledByPatternProperties(pname)) { // cjlint-ignore !G.EXP.03
-                if (!allowAdditionalProperties) {
-                    errors.add(
-                        message()
-                            .setInstanceNode(node)
-                            .setProperty(pname)
-                            .setInstanceLocation(instanceLocation)
-                            .setFailFast(executionContext.isFailFast())
-                            .setArguments([pname])
-                            .build())
-                } else {
-                    if (let Some(additionalSchema) <- additionalPropertiesSchema) {
-                        let results = if (!walk) {
-                            additionalSchema.validate(executionContext, entry, rootNode, instanceLocation.append(pname))
-                        } else {
-                            additionalSchema.walk(executionContext, entry, rootNode, instanceLocation.append(pname),
-                                true)
-                        }
-                        if (!results.isEmpty()) {
-                            errors.add(all: results)
-                        }
-                    }
-                }
-            }
-        }
+        let errors = validateProperties(executionContext, node, rootNode, instanceLocation, walk)
 
         if (collectAnnotations) {
             putAnnotation(executionContext) {
@@ -204,7 +165,7 @@ public class AdditionalPropertiesValidator <: BaseJsonValidator {
         }
 
         // Else continue walking.
-        for ((pname, _) in node.asObject().getFields()) {
+        for ((pname, _) in node.asObject().getFields()) { // cjlint-ignore !G.FUN.01 The maximum depth of nested code blocks in a function is recommended to be no more than 4 levels.
             // skip the context items
             if (pname.startsWith("#")) {
                 continue
@@ -230,6 +191,52 @@ public class AdditionalPropertiesValidator <: BaseJsonValidator {
             }
         }
         return HashSet<ValidationMessage>()
+    }
+
+    private func validateProperties(
+        executionContext: ExecutionContext,
+        node: JsonValue,
+        rootNode: JsonValue,
+        instanceLocation: JsonNodePath,
+        walk: Bool
+    ): HashSet<ValidationMessage> {
+        var errors = HashSet<ValidationMessage>()
+
+        // cjlint-ignore -start !G.FUN.01 The maximum depth of nested code blocks in a function is recommended to be no more than 4 levels.
+        for ((pname, entry) in node.asObject().getFields()) { // cjlint-ignore !G.VAR.02 Prefer variable to follow the principle of minimizing scope.
+            // cjlint-ignore -end !G.FUN.01 The maximum depth of nested code blocks in a function is recommended to be no more than 4 levels.
+            // skip the context items
+            if (pname.startsWith("#")) {
+                continue
+            }
+            // Disable linter issue G.EXP.03: "Right operand '...' include side effect"
+            // Splitting && operation to two "if" opeartions reduces code readability.
+            if (!allowedProperties.contains(pname) && !handledByPatternProperties(pname)) { // cjlint-ignore !G.EXP.03
+                if (!allowAdditionalProperties) {
+                    errors.add(
+                        message()
+                            .setInstanceNode(node)
+                            .setProperty(pname)
+                            .setInstanceLocation(instanceLocation)
+                            .setFailFast(executionContext.isFailFast())
+                            .setArguments([pname])
+                            .build())
+                } else {
+                    if (let Some(additionalSchema) <- additionalPropertiesSchema) {
+                        let results = if (!walk) {
+                            additionalSchema.validate(executionContext, entry, rootNode, instanceLocation.append(pname))
+                        } else {
+                            additionalSchema.walk(executionContext, entry, rootNode, instanceLocation.append(pname),
+                                true)
+                        }
+                        if (!results.isEmpty()) {
+                            errors.add(all: results)
+                        }
+                    }
+                }
+            }
+        }
+        return errors
     }
 
     private func handledByPatternProperties(pname: String): Bool {
@@ -261,6 +268,4 @@ public class AdditionalPropertiesValidator <: BaseJsonValidator {
         }
         collectAnnotations() // cache the flag
     }
-    // cjlint-ignore -end !G.ITF.04
-    // cjlint-ignore -end !G.FUN.01
 }

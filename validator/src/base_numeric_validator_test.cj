@@ -69,15 +69,6 @@ public class BaseNumericValidatorTest {
         })
     }
 
-    // TODO: Discuss with Maksim - why we should use zero values when schema node is incorrect?
-    // @TestCase
-    // public func thresholdsFromNonNumericDefaultsZero(): Unit {
-    //     let validator = TestNumericValidator(LOC, PATH, JsonObject(), Option<JsonSchema>.None, vc())
-    //     let (i, f) = validator.getThresholds()
-    //     @Assert(0, i)
-    //     @Assert(0.0f64, f)
-    // }
-
     @TestCase
     public func getNodeFieldTypeOfSchemaNodeSome(): Unit {
         let factory = JsonSchemaFactory.getInstance(VersionFlag.V202012)

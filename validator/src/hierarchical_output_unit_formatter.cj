@@ -10,12 +10,11 @@ import std.collection.Set
  * HierarchicalOutputUnitFormatter.
  */
 public class HierarchicalOutputUnitFormatter {
-    // cjlint-ignore -start !G.FUN.01
-
     /**
      * @throws IllegalArgumentException if output unit state conflicts (duplicate instance/schema locations)
      */
-    public static func format(root: OutputUnit, data: OutputUnitData, rootPath: JsonNodePath): OutputUnit {
+    public static func format( // cjlint-ignore !G.FUN.01 The function is recommended to have no more than 50 lines of code.
+        root: OutputUnit, data: OutputUnitData, rootPath: JsonNodePath): OutputUnit {
         let valid = data.getValid()
         let errors = data.getErrors()
         let annotations = data.getAnnotations()
@@ -67,6 +66,17 @@ public class HierarchicalOutputUnitFormatter {
             }
         }
 
+        handleAnnotations(annotations, index, valid)
+        handleDroppedAnnotations(droppedAnnotations, index, valid)
+
+        return root
+    }
+
+    /**
+     * @throws IllegalArgumentException if output unit state conflicts (duplicate instance/schema locations)
+     */
+    private static func handleAnnotations(annotations: HashMap<OutputUnitKey, HashMap<String, JsonNodeAnnotationValue>>,
+        index: HashMap<JsonNodePath, HashMap<JsonNodePath, OutputUnit>>, valid: HashMap<OutputUnitKey, Bool>): Unit {
         // cjlint-ignore -start !G.VAR.02
         for ((key, annotationValue) in annotations) {
             if (let Some(evaluationPath) <- key.getEvaluationPath() && let Some(instanceLocation) <- key
@@ -90,7 +100,14 @@ public class HierarchicalOutputUnitFormatter {
                 }
             }
         }
+    }
 
+    /**
+     * @throws IllegalArgumentException if output unit state conflicts (duplicate instance/schema locations)
+     */
+    private static func handleDroppedAnnotations(
+        droppedAnnotations: HashMap<OutputUnitKey, HashMap<String, JsonNodeAnnotationValue>>,
+        index: HashMap<JsonNodePath, HashMap<JsonNodePath, OutputUnit>>, valid: HashMap<OutputUnitKey, Bool>): Unit {
         // cjlint-ignore -start !G.VAR.02
         for ((key, droppedAnnotationValue) in droppedAnnotations) {
             if (let Some(evaluationPath) <- key.getEvaluationPath() && let Some(instanceLocation) <- key
@@ -114,8 +131,6 @@ public class HierarchicalOutputUnitFormatter {
                 }
             }
         }
-
-        return root
     }
 
     private static func collectInstanceLocations(key: OutputUnitKey, keys: HashMap<JsonNodePath, HashSet<JsonNodePath>>): Unit {
@@ -154,6 +169,7 @@ public class HierarchicalOutputUnitFormatter {
      * @param keys  that contain all the evaluation paths with instance data
      * @param root  the root output unit
      */
+    // cjlint-ignore -start !G.FUN.01 The function is recommended to have no more than 50 lines of code.
     protected static func buildIndex(
         key: OutputUnitKey,
         index: HashMap<JsonNodePath, HashMap<JsonNodePath, OutputUnit>>,
@@ -224,5 +240,6 @@ public class HierarchicalOutputUnitFormatter {
             }
         }
     }
-    // cjlint-ignore -end !G.FUN.01
+    // cjlint-ignore -end !G.FUN.01 The function is recommended to have no more than 50 lines of code.
+
 }

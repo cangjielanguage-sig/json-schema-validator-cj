@@ -54,7 +54,6 @@ public class DependentRequired <: BaseJsonValidator & JsonValidator {
         }
     }
 
-    // cjlint-ignore -start !G.ITF.04
     public func validate(
         executionContext: ExecutionContext,
         node: JsonValue,
@@ -84,5 +83,4 @@ public class DependentRequired <: BaseJsonValidator & JsonValidator {
 
         return errors
     }
-    // cjlint-ignore -end !G.ITF.04
 }

@@ -31,8 +31,6 @@ public class DependenciesValidator <: BaseJsonValidator {
     private let propertyDeps: HashMap<String, ArrayList<String>> = HashMap<String, ArrayList<String>>()
     private let schemaDeps: HashMap<String, JsonSchema> = HashMap<String, JsonSchema>()
 
-    // cjlint-ignore -start !G.FUN.02
-    // cjlint-ignore -start !G.FUN.01
     public init(
         errorMessageType: ErrorMessageType,
         schemaLocation: SchemaLocation,
@@ -44,7 +42,7 @@ public class DependenciesValidator <: BaseJsonValidator {
         super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, VALIDATOR_KEYWORD,
             validationContext)
 
-        if (schemaNode.isJsObject()) {
+        if (schemaNode.isJsObject()) { // cjlint-ignore !G.FUN.01 The maximum depth of nested code blocks in a function is recommended to be no more than 4 levels.
             let schemaObject = schemaNode.asObject()
             let fields = schemaObject.getFields()
 
@@ -82,7 +80,6 @@ public class DependenciesValidator <: BaseJsonValidator {
             [])
     }
 
-    // cjlint-ignore -start !G.ITF.04
     public func validate(
         executionContext: ExecutionContext,
         node: JsonValue,
@@ -93,7 +90,7 @@ public class DependenciesValidator <: BaseJsonValidator {
 
         var errors: ?Set<ValidationMessage> = None
 
-        if (node.isJsObject()) {
+        if (node.isJsObject()) { // // cjlint-ignore !G.FUN.01 The maximum depth of nested code blocks in a function is recommended to be no more than 4 levels.
             let nodeObject = node.asObject()
             let fields = nodeObject.getFields()
 
@@ -146,7 +143,4 @@ public class DependenciesValidator <: BaseJsonValidator {
     public override func getKeyword(): String {
         return "dependencies"
     }
-    // cjlint-ignore -end !G.ITF.04
-    // cjlint-ignore -end !G.FUN.01
-    // cjlint-ignore -end !G.FUN.02
 }
