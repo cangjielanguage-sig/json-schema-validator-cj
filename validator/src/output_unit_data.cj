@@ -54,7 +54,6 @@ public class OutputUnitData {
         }
     }
 
-    // cjlint-ignore -start !G.FUN.01
     /**
      * @throws Exception when required fields of ValidationMessage are missing or when schema location is invalid
      */
@@ -65,12 +64,13 @@ public class OutputUnitData {
     ): OutputUnitData {
         let data = OutputUnitData()
 
-        let valid = data.valid
-        // cjlint-ignore -start !G.VAR.02
-        let errors = data.errors
+        // TODO: Remove cjling-ignore after fixing the Cangjie compiler issue
+        // https://gitcode.com/Cangjie-TPC/json-schema-validator-cj/issues/85
+        // Cangjie: cjlint generates misleading warning for the variable before the for loop
+        let valid = data.valid // cjlint-ignore !G.VAR.02 Prefer variable to follow the principle of minimizing scope.
+        let errors = data.errors // cjlint-ignore !G.VAR.02 Prefer variable to follow the principle of minimizing scope.
         let annotations = data.annotations
         let droppedAnnotations = data.droppedAnnotations
-        // cjlint-ignore -end !G.VAR.02
 
         for (assertion in validationMessages) {
             let assertionSchemaLocation = SchemaLocation(
@@ -101,7 +101,12 @@ public class OutputUnitData {
             errors[key] = errorMap
         }
 
-        // Process annotations from execution context
+        processAnnotationsFromExecutionContext(executionContext, data)
+
+        data
+    }
+
+    private static func processAnnotationsFromExecutionContext(executionContext: ExecutionContext, data: OutputUnitData): Unit {
         for (annotationsList in executionContext.getAnnotations().asMap().values()) {
             for (annotation in annotationsList) {
                 if (executionContext.getExecutionConfig().getAnnotationCollectionFilter()(annotation.getKeyword())) {
@@ -119,28 +124,27 @@ public class OutputUnitData {
                             annotation.getInstanceLocation(),
                             annotation.getEvaluationPath()
                         )
-                    valid[key] = validResult
+                    data.valid[key] = validResult
 
                     if (validResult) {
                         // annotations
-                        let annotationMap = annotations
+                        let annotationMap = data
+                            .annotations
                             .get(key)
                             .getOrDefault {=> HashMap<String, JsonNodeAnnotationValue>()}
-                        annotations[key] = annotationMap
+                        data.annotations[key] = annotationMap
                         annotationMap[annotation.getKeyword()] = annotation.getValue()
                     } else {
                         // dropped annotations
-                        let droppedAnnotationMap = droppedAnnotations
+                        let droppedAnnotationMap = data
+                            .droppedAnnotations
                             .get(key)
                             .getOrDefault {=> HashMap<String, JsonNodeAnnotationValue>()}
-                        droppedAnnotations[key] = droppedAnnotationMap
+                        data.droppedAnnotations[key] = droppedAnnotationMap
                         droppedAnnotationMap[annotation.getKeyword()] = annotation.getValue()
                     }
                 }
             }
         }
-
-        data
     }
-    // cjlint-ignore -end !G.FUN.01
 }

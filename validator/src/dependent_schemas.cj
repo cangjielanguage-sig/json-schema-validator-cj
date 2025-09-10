@@ -49,7 +49,6 @@ public class DependentSchemas <: BaseJsonValidator & JsonValidator {
         }
     }
 
-    // cjlint-ignore -start !G.ITF.04
     public func validate(
         executionContext: ExecutionContext,
         node: JsonValue,
@@ -106,5 +105,4 @@ public class DependentSchemas <: BaseJsonValidator & JsonValidator {
 
         return HashSet<ValidationMessage>()
     }
-    // cjlint-ignore -end !G.ITF.04
 }

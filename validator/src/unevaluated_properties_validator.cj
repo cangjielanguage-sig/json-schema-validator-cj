@@ -5,6 +5,7 @@ import std.collection.Set
 import std.collection.HashSet
 import std.collection.List
 import std.collection.ArrayList
+import std.collection.List
 import std.collection.filter
 
 public class UnevaluatedPropertiesValidator <: BaseJsonValidator {
@@ -47,8 +48,6 @@ public class UnevaluatedPropertiesValidator <: BaseJsonValidator {
         }
     }
 
-    // cjlint-ignore -start !G.ITF.04
-    // cjlint-ignore -start !G.FUN.01
     public func validate(
         executionContext: ExecutionContext,
         node: JsonValue,
@@ -71,15 +70,41 @@ public class UnevaluatedPropertiesValidator <: BaseJsonValidator {
         }
 
         let instanceLocationAnnotations = executionContext.getAnnotations().asMap().get(instanceLocation) ??
-            ArrayList<JsonNodeAnnotation>()
+            ArrayList<JsonNodeAnnotation>() // cjlint-ignore !G.EXP.03 Right operand include side effect
 
         var evaluatedProperties = HashSet<String>() // The properties that unevaluatedProperties schema
+        var existingEvaluatedProperties = getExistingEvaluatedProperties(instanceLocationAnnotations,
+            validEvaluationPathFilter, adjacentEvaluationPathFilter)
+        var messages = getValidationMessages(executionContext, node, instanceLocation, evaluatedProperties,
+            existingEvaluatedProperties)
+        executionContext
+            .getAnnotations()
+            .add(
+                JsonNodeAnnotationBuilder()
+                    .setInstanceLocation(instanceLocation)
+                    .setEvaluationPath(evaluationPath)
+                    .setSchemaLocation(schemaLocation)
+                    .setKeyword(getKeyword())
+                    .setValue(JsonNodeAnnotationValue.ValueOfSet(evaluatedProperties))
+                    .build())
+
+        return if (messages.isEmpty()) {
+            HashSet<ValidationMessage>()
+        } else {
+            messages
+        }
+    }
+
+    private func getExistingEvaluatedProperties(instanceLocationAnnotations: List<JsonNodeAnnotation>,
+        validEvaluationPathFilter: (JsonNodeAnnotation) -> Bool,
+        adjacentEvaluationPathFilter: (JsonNodeAnnotation) -> Bool): HashSet<String> {
         var existingEvaluatedProperties = HashSet<String>()
 
         // Get all the "properties" for the instanceLocation
         let properties = instanceLocationAnnotations |>
             filter {
-            a => a.getKeyword() == "properties" && adjacentEvaluationPathFilter(a) && validEvaluationPathFilter(a)
+            a: JsonNodeAnnotation => a.getKeyword() == "properties" && adjacentEvaluationPathFilter(a) &&
+                validEvaluationPathFilter(a)
         }
         for (annotation in properties) {
             match (annotation.getValue()) {
@@ -91,8 +116,8 @@ public class UnevaluatedPropertiesValidator <: BaseJsonValidator {
         // Get all the "patternProperties" for the instanceLocation
         let patternProperties = instanceLocationAnnotations |>
             filter {
-            a => a.getKeyword() == "patternProperties" && adjacentEvaluationPathFilter(a) && validEvaluationPathFilter(
-                a)
+            a: JsonNodeAnnotation => a.getKeyword() == "patternProperties" && adjacentEvaluationPathFilter(a) &&
+                validEvaluationPathFilter(a)
         }
         for (annotation in patternProperties) {
             match (annotation.getValue()) {
@@ -104,7 +129,7 @@ public class UnevaluatedPropertiesValidator <: BaseJsonValidator {
         // Get all the "additionalProperties" for the instanceLocation
         let additionalProperties = instanceLocationAnnotations |>
             filter {
-            a => a.getKeyword() == "additionalProperties" && adjacentEvaluationPathFilter(a) &&
+            a: JsonNodeAnnotation => a.getKeyword() == "additionalProperties" && adjacentEvaluationPathFilter(a) &&
                 validEvaluationPathFilter(a)
         }
         for (annotation in additionalProperties) {
@@ -117,7 +142,7 @@ public class UnevaluatedPropertiesValidator <: BaseJsonValidator {
         // Get all the "unevaluatedProperties" for the instanceLocation
         let unevaluatedProperties = instanceLocationAnnotations |>
             filter {
-            a => a.getKeyword() == "unevaluatedProperties" && adjacentEvaluationPathFilter(a) &&
+            a: JsonNodeAnnotation => a.getKeyword() == "unevaluatedProperties" && adjacentEvaluationPathFilter(a) &&
                 validEvaluationPathFilter(a)
         }
         for (annotation in unevaluatedProperties) {
@@ -127,11 +152,18 @@ public class UnevaluatedPropertiesValidator <: BaseJsonValidator {
             }
         }
 
-        var messages = HashSet<ValidationMessage>()
+        return existingEvaluatedProperties
+    }
+
+    private func getValidationMessages(executionContext: ExecutionContext, node: JsonValue,
+        instanceLocation: JsonNodePath, evaluatedProperties: HashSet<String>,
+        existingEvaluatedProperties: HashSet<String>): HashSet<ValidationMessage> {
+        let messages = HashSet<ValidationMessage>()
         // Save flag as nested schema evaluation shouldn't trigger fail fast
-        // cjlint-ignore -start !G.VAR.02
-        let failFast = executionContext.isFailFast()
-        // cjlint-ignore -end !G.VAR.02
+        // TODO: Remove cjling-ignore after fixing the Cangjie compiler issue
+        // https://gitcode.com/Cangjie-TPC/json-schema-validator-cj/issues/86
+        // Cangjie: cjlint generates misleading warning for the variable before the try block
+        let failFast = executionContext.isFailFast() // cjlint-ignore !G.VAR.02 Prefer variable to follow the principle of minimizing scope.
         try {
             executionContext.setFailFast(false)
             for ((fieldName, _) in node.asObject().getFields()) {
@@ -160,24 +192,6 @@ public class UnevaluatedPropertiesValidator <: BaseJsonValidator {
         } finally {
             executionContext.setFailFast(failFast) // restore flag
         }
-
-        executionContext
-            .getAnnotations()
-            .add(
-                JsonNodeAnnotationBuilder()
-                    .setInstanceLocation(instanceLocation)
-                    .setEvaluationPath(evaluationPath)
-                    .setSchemaLocation(schemaLocation)
-                    .setKeyword(getKeyword())
-                    .setValue(JsonNodeAnnotationValue.ValueOfSet(evaluatedProperties))
-                    .build())
-
-        return if (messages.isEmpty()) {
-            HashSet<ValidationMessage>()
-        } else {
-            messages
-        }
+        return messages
     }
-    // cjlint-ignore -end !G.FUN.01
-    // cjlint-ignore -end !G.ITF.04
 }

@@ -4,7 +4,6 @@ import std.collection.HashMap
 import std.collection.ArrayList
 import std.collection.List
 
-// cjlint-ignore -start !G.ITF.04 - G.ITF.04: The type of parameter '...' is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
 /**
  * @brief Configuration for schema validators.
  *
@@ -62,7 +61,6 @@ public class SchemaValidatorsConfig {
     private let itemWalkListenerRunner: WalkListenerRunner
     private let itemWalkListeners: ArrayList<JsonSchemaWalkListener>
 
-    // cjlint-ignore -start !G.FUN.01 - The function 'init' is recommended to have no more than 50 lines of code.
     /**
      * @brief Creates a new SchemaValidatorsConfig with the specified configuration options.
      * @param errorMessageKeyword the error message keyword to use, or None to disable
@@ -94,7 +92,7 @@ public class SchemaValidatorsConfig {
      * @param schemaIdValidator the schema ID validator to use, or None to disable
      * @param applyDefaultsStrategy the strategy for applying default values
      */
-    public init(
+    public init( // cjlint-ignore !G.FUN.01 The function is recommended to have no more than 50 lines of code.
         errorMessageKeyword: ?String,
         messageSource: MessageSource,
         strictness: HashMap<String, Bool>,
@@ -156,7 +154,6 @@ public class SchemaValidatorsConfig {
         this.keywordWalkListenerRunner = DefaultKeywordWalkListenerRunner(keywordWalkListenersMap)
         this.propertyWalkListenerRunner = DefaultPropertyWalkListenerRunner(propertyWalkListeners)
     }
-    // cjlint-ignore -end !G.FUN.01
 
     /**
      * @brief Gets the array item walk listeners.
@@ -448,4 +445,3 @@ public class SchemaValidatorsConfig {
         return builder
     }
 }
-// cjlint-ignore -end !G.ITF.04

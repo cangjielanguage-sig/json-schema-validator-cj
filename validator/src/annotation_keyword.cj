@@ -13,16 +13,13 @@ public class AnnotationKeyword <: AbstractKeyword {
         super(value)
     }
 
-    // cjlint-ignore -start !G.ITF.04
     public func newValidator(schemaLocation: SchemaLocation, evaluationPath: JsonNodePath, schemaNode: JsonValue,
         parentSchema: ?JsonSchema, validationContext: ValidationContext): ?JsonValidator {
-        // cjlint-ignore -end !G.ITF.04
         AnnotationKeywordValidator(schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext, this)
     }
 }
 
 public class AnnotationKeywordValidator <: AbstractJsonValidator {
-    // cjlint-ignore -start !G.ITF.04
     public init(
         schemaLocation: SchemaLocation,
         evaluationPath: JsonNodePath,
@@ -52,7 +49,6 @@ public class AnnotationKeywordValidator <: AbstractJsonValidator {
         }
         return HashSet<ValidationMessage>()
     }
-    // cjlint-ignore -end !G.ITF.04
 
     private func getAnnotationValue(schemaNode: JsonValue): JsonNodeAnnotationValue {
         if (schemaNode.isJsObject() || schemaNode.isJsString() || schemaNode.isJsInt()) {

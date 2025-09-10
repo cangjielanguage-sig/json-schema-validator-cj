@@ -23,7 +23,7 @@ public class MaximumValidator <: BaseNumericCompareValidator {
         ValidatorTypeCodeValues.MAXIMUM,
         NEW_INSTANCE
     )
-    // cjlint-ignore -start !G.FUN.01
+
     /**
      * Creates a new MaximumValidator.
      *
@@ -54,7 +54,6 @@ public class MaximumValidator <: BaseNumericCompareValidator {
             false
         }
     }
-    // cjlint-ignore -start !G.FUN.01
 
     protected func thresholdPredicate(ordering: Ordering): Bool {
         return (this.excludeEqual && ordering == Ordering.EQ) || ordering == Ordering.GT

@@ -32,25 +32,20 @@ public interface Format {
     /**
      * Determines if the value matches the format.
      */
-    // cjlint-ignore -start !G.FUN.02
     func matches(_: ExecutionContext, _: ?String): Bool {
         return true
     }
-    // cjlint-ignore -end !G.FUN.02
 
     /**
      * Determines if the value matches the format.
      */
-    // cjlint-ignore -start !G.FUN.02
     func matches(executionContext: ExecutionContext, _: ValidationContext, value: ?String): Bool {
         return matches(executionContext, value)
     }
-    // cjlint-ignore -end !G.FUN.02
 
     /**
      * Determines if the value matches the format.
      */
-    // cjlint-ignore -start !G.FUN.02
     func matches(executionContext: ExecutionContext, validationContext: ValidationContext, value: JsonValue): Bool {
         let nodeType = TypeFactory.getValueNodeType(value, validationContext.getConfig())
         if (nodeType != JsonType.STRING) {
@@ -58,14 +53,11 @@ public interface Format {
         }
         return matches(executionContext, validationContext, value.tryAsString())
     }
-    // cjlint-ignore -end !G.FUN.02
 
     /**
      * Determines if the value matches the format.
      */
-    // cjlint-ignore -start !G.FUN.01
-    // cjlint-ignore -start !G.FUN.02
-    func matches(
+    func matches( // cjlint-ignore !G.FUN.01 The function is recommended to have no more than 5 parameters.
         executionContext: ExecutionContext,
         validationContext: ValidationContext,
         node: JsonValue,
@@ -76,15 +68,12 @@ public interface Format {
     ): Bool {
         return matches(executionContext, validationContext, node)
     }
-    // cjlint-ignore -end !G.FUN.01
-    // cjlint-ignore -end !G.FUN.02
 
     /**
      * Validates the format.
      */
-    // cjlint-ignore -start !G.FUN.01
-    // cjlint-ignore -start !G.FUN.02
-    func validate(
+    // 
+    func validate( // cjlint-ignore !G.FUN.01 The function is recommended to have no more than 5 parameters.
         executionContext: ExecutionContext,
         validationContext: ValidationContext,
         node: JsonValue,
@@ -114,6 +103,4 @@ public interface Format {
         }
         return HashSet<ValidationMessage>()
     }
-    // cjlint-ignore -end !G.FUN.01
-    // cjlint-ignore -end !G.FUN.02
 }

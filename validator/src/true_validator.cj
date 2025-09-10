@@ -19,7 +19,7 @@ public class TrueValidator <: BaseJsonValidator {
         ValidatorTypeCodeValues.TRUE,
         NEW_INSTANCE
     )
-    // cjlint-ignore -start !G.FUN.02
+
     public init(
         errorMessageType: ErrorMessageType,
         schemaLocation: SchemaLocation,
@@ -32,10 +32,7 @@ public class TrueValidator <: BaseJsonValidator {
             validationContext)
     }
 
-    // cjlint-ignore -start !G.ITF.04
     public func validate(_: ExecutionContext, _: JsonValue, _: JsonValue, _: JsonNodePath): Set<ValidationMessage> {
         HashSet<ValidationMessage>()
     }
-    // cjlint-ignore -end !G.ITF.04
-    // cjlint-ignore -end !G.FUN.02
 }

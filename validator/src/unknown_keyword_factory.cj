@@ -10,7 +10,6 @@ public class UnknownKeywordFactory <: KeywordFactory {
 
     private let keywords = ConcurrentHashMap<String, Keyword>()
 
-    // cjlint-ignore -start !G.ITF.04
     public func getKeyword(value: String, _: ValidationContext): Keyword {
         if (keywords.get(value).isNone()) {
             LOGGER.warn(
@@ -19,5 +18,4 @@ public class UnknownKeywordFactory <: KeywordFactory {
         keywords.addIfAbsent(value, AnnotationKeyword(value))
         return keywords[value]
     }
-    // cjlint-ignore -end !G.ITF.04
 }

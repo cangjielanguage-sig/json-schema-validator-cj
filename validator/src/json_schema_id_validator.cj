@@ -43,7 +43,6 @@ public class DefaultJsonSchemaIdValidator <: JsonSchemaIdValidator {
     public init() {
     }
 
-    // cjlint-ignore -start !G.FUN.02
     public func validate(
         id: String,
         _: Bool,
@@ -59,7 +58,6 @@ public class DefaultJsonSchemaIdValidator <: JsonSchemaIdValidator {
         }
         return isAbsoluteIri(resolvedSchemaLocation.getAbsoluteIri().toString())
     }
-    // cjlint-ignore -end !G.FUN.02
 
     protected func startsWithSlash(id: String): Bool {
         id.startsWith("/")

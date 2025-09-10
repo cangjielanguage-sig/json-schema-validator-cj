@@ -144,8 +144,6 @@ abstract class BaseJsonValidator <: ValidationMessageHandler & JsonValidator {
         }
     }
 
-    // cjlint-ignore -start !G.ITF.04
-    // cjlint-ignore -start !G.FUN.02
     public open func validate(_: ExecutionContext, _: JsonValue, _: JsonValue, _: JsonNodePath): Set<ValidationMessage> {
         return HashSet<ValidationMessage>()
     }
@@ -153,8 +151,6 @@ abstract class BaseJsonValidator <: ValidationMessageHandler & JsonValidator {
     public open func validate(executionContext: ExecutionContext, jsonNode: JsonValue): Set<ValidationMessage> {
         validate(executionContext, jsonNode, jsonNode, atRoot())
     }
-    // cjlint-ignore -end !G.ITF.04
-    // cjlint-ignore -end !G.FUN.02
 
     /**
      * Preloads multiple JSON schemas from a collection. This method is used to preload schemas
@@ -376,8 +372,11 @@ abstract class BaseJsonValidator <: ValidationMessageHandler & JsonValidator {
             checkForExplicitDiscriminatorMappingMatch(currentDiscriminatorContext, discriminatorPropertyValueOpt,
                 discriminatorMapping, jsonSchema)
 
+            // cjlint-ignore -start !G.EXP.03 Right operand include side effect.
             if (!currentDiscriminatorContext.isDiscriminatorMatchFound() && noExplicitDiscriminatorKeyOverride(
                 discriminatorMapping, jsonSchema)) {
+                // cjlint-ignore -end !G.EXP.03 Right operand include side effect.
+
                 checkForImplicitDiscriminatorMappingMatch(currentDiscriminatorContext, discriminatorPropertyValueOpt,
                     jsonSchema)
             }

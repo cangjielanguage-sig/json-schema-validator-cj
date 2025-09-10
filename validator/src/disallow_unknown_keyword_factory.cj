@@ -6,7 +6,6 @@ import stdx.log.getGlobalLogger
 public class DisallowUnknownKeywordFactory <: KeywordFactory {
     private static let LOGGER: Logger = getGlobalLogger()
 
-    // cjlint-ignore -start !G.ITF.04
     /**
      * @throws InvalidSchemaException when an unknown keyword is encountered
      */
@@ -18,5 +17,4 @@ public class DisallowUnknownKeywordFactory <: KeywordFactory {
                 .setArguments(value)
                 .build())
     }
-    // cjlint-ignore -end !G.ITF.04
 }

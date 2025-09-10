@@ -207,7 +207,6 @@ public class Vocabulary <: Hashable & Equatable<Vocabulary> {
     private let iri: String
     private let keywords: Set<Keyword>
 
-    // cjlint-ignore -start !G.ITF.04
     public init(iri: String, keywords: Array<Keyword>) {
         this.iri = iri
         this.keywords = HashSet<Keyword>()
@@ -215,17 +214,14 @@ public class Vocabulary <: Hashable & Equatable<Vocabulary> {
             this.keywords.add(keyword)
         }
     }
-    // cjlint-ignore -end !G.ITF.04
 
     public func getIri(): String {
         return iri
     }
 
-    // cjlint-ignore -start !G.ITF.04
     public func getKeywords(): Set<Keyword> {
         return keywords
     }
-    // cjlint-ignore -end !G.ITF.04
 
     public func hashCode(): Int64 {
         var hasher = DefaultHasher(res: iri.hashCode())

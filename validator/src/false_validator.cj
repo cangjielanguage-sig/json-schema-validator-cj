@@ -21,7 +21,6 @@ public class FalseValidator <: BaseJsonValidator {
     )
     private let reason: String
 
-    // cjlint-ignore -start !G.FUN.02
     public init(
         errorMessageType: ErrorMessageType,
         schemaLocation: SchemaLocation,
@@ -34,9 +33,7 @@ public class FalseValidator <: BaseJsonValidator {
             validationContext)
         reason = evaluationPath.parent().last()
     }
-    // cjlint-ignore -end !G.FUN.02
 
-    // cjlint-ignore -start !G.ITF.04
     public func validate(
         executionContext: ExecutionContext,
         node: JsonValue,
@@ -52,5 +49,4 @@ public class FalseValidator <: BaseJsonValidator {
                 .setArguments(reason)
                 .build())
     }
-    // cjlint-ignore -end !G.ITF.04
 }

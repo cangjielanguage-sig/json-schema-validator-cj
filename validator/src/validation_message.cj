@@ -248,7 +248,6 @@ public class ValidationMessage <: ToString & Hashable & Equatable<ValidationMess
      * @param other the other validation message to compare with
      * @return true if the messages are equal, false otherwise
      */
-    // cjlint-ignore -start !G.FUN.01
     public operator func ==(other: ValidationMessage): Bool {
         if (this.hashCode() == other.hashCode()) {
             return true
@@ -285,7 +284,6 @@ public class ValidationMessage <: ToString & Hashable & Equatable<ValidationMess
         }
         return true
     }
-    // cjlint-ignore -end !G.FUN.01
 
     /**
      * @brief Serializes this validation message to a DataModel for JSON output.

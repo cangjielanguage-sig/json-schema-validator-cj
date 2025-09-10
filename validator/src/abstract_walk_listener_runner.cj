@@ -43,7 +43,6 @@ public abstract class AbstractWalkListenerRunner <: WalkListenerRunner {
         continueToWalkMethod
     }
 
-    // cjlint-ignore -start !G.ITF.04
     /**
      * Runs all registered listeners after walking a schema.
      * This method iterates through all registered listeners and calls their
@@ -80,8 +79,7 @@ public abstract class AbstractWalkListenerRunner <: WalkListenerRunner {
      * @param validator the validator being used
      * @return a new WalkEvent instance
      */
-    // cjlint-ignore -start !G.FUN.01
-    protected func constructWalkEvent(
+    protected func constructWalkEvent( // cjlint-ignore !G.FUN.01 The function is recommended to have no more than 5 parameters.
         executionContext: ExecutionContext,
         keyword: String,
         instanceNode: JsonValue,
@@ -92,6 +90,4 @@ public abstract class AbstractWalkListenerRunner <: WalkListenerRunner {
     ): WalkEvent {
         WalkEvent(executionContext, keyword, instanceNode, rootNode, instanceLocation, schema, validator)
     }
-    // cjlint-ignore -end !G.FUN.01
-    // cjlint-ignore -end !G.ITF.04
 }

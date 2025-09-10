@@ -39,7 +39,8 @@ public class DomainValidator {
     private static var IN_USE = false
 
     /**
-     * TODO: Possible performance improvement
+     * TODO: Next phase - possible performance improvement
+     * https://gitcode.com/Cangjie-TPC/json-schema-validator-cj/issues/83
      * Investigate performance of Array<String>.contains() vs. binarySearch
      * on the sorted array
      */
@@ -49,7 +50,7 @@ public class DomainValidator {
 
     /**
      * Returns the singleton instance of this validator. It
-     *  will not consider local addresses as valid.
+     * will not consider local addresses as valid.
      * @return the singleton instance of this validator
      */
     public static func getInstance(): DomainValidator {
@@ -86,12 +87,10 @@ public class DomainValidator {
      * @return an instance of this validator
      * @throws IllegalArgumentException
      */
-    // cjlint-ignore -start !G.ITF.04
     public static func getInstance(allowLocal: Bool, items: List<DomainValidatorItem>): DomainValidator {
         IN_USE = true
         return DomainValidator(allowLocal, items)
     }
-    // cjlint-ignore -end !G.ITF.04
 
     public static func getTLDEntries(table: DomainValidatorArrayType): Array<String> {
         return match (table) {
@@ -242,7 +241,6 @@ public class DomainValidator {
         domainRegex = RegexValidator(DOMAIN_NAME_REGEX)
     }
 
-    // cjlint-ignore -start !G.ITF.04
     private init(allowLocal: Bool, items: List<DomainValidatorItem>) {
         this.allowLocal = allowLocal
 
@@ -278,7 +276,6 @@ public class DomainValidator {
 
         domainRegex = RegexValidator(DOMAIN_NAME_REGEX)
     }
-    // cjlint-ignore -end !G.ITF.04
 
     private func chompLeadingDot(str: String): String {
         return str.removePrefix(".")

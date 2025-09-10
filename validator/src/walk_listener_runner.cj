@@ -9,7 +9,6 @@ import stdx.encoding.json.JsonValue
  * of the schema walking process.
  */
 public interface WalkListenerRunner {
-    // cjlint-ignore -start !G.FUN.01
     /**
      * Runs all registered listeners before walking a schema.
      *
@@ -22,7 +21,7 @@ public interface WalkListenerRunner {
      * @param validator the validator being used
      * @return true if walking should continue, false if it should stop
      */
-    func runPreWalkListeners(
+    func runPreWalkListeners( // cjlint-ignore !G.FUN.01 The function is recommended to have no more than 5 parameters.
         executionContext: ExecutionContext,
         keyword: String,
         instanceNode: JsonValue,
@@ -44,7 +43,7 @@ public interface WalkListenerRunner {
      * @param validator the validator being used
      * @param validationMessages the validation messages from the walk
      */
-    func runPostWalkListeners(
+    func runPostWalkListeners( // cjlint-ignore !G.FUN.01 The function is recommended to have no more than 5 parameters.
         executionContext: ExecutionContext,
         keyword: String,
         instanceNode: JsonValue,
@@ -54,5 +53,4 @@ public interface WalkListenerRunner {
         validator: JsonValidator,
         validationMessages: Set<ValidationMessage>
     ): Unit
-    // cjlint-ignore -end !G.FUN.01
 }

@@ -28,7 +28,6 @@ public class UnionTypeValidator <: BaseJsonValidator {
     private let schemas: Array<JsonValidator>
     private let error: String
 
-    // cjlint-ignore -start !G.FUN.02
     /**
      * @throws JsonSchemaException when union type definition is invalid
      */
@@ -80,7 +79,7 @@ public class UnionTypeValidator <: BaseJsonValidator {
                             node,
                             parentSchema
                         )
-                        .getOrThrow() // This will never throw..
+                        .getOrThrow() // This will never throw
                 })
         }
 
@@ -92,7 +91,6 @@ public class UnionTypeValidator <: BaseJsonValidator {
         LOGGER.debug("Loaded UnionTypeValidator with ${localSchemas.size} schemas", [])
     }
 
-    // cjlint-ignore -start !G.ITF.04
     public func validate(
         executionContext: ExecutionContext,
         node: JsonValue,
@@ -136,7 +134,6 @@ public class UnionTypeValidator <: BaseJsonValidator {
 
         return HashSet<ValidationMessage>()
     }
-    // cjlint-ignore -end !G.ITF.04
 
     public override func preloadJsonSchema(): Unit {
         for (validator in schemas) {
@@ -147,5 +144,4 @@ public class UnionTypeValidator <: BaseJsonValidator {
     public override func getKeyword(): String {
         return "type"
     }
-    // cjlint-ignore -end !G.FUN.02
 }

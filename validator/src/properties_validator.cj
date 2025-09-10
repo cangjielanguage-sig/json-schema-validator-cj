@@ -9,10 +9,9 @@ import std.collection.Map
 import stdx.encoding.json.JsonValue
 import stdx.encoding.json.JsonObject
 
-// cjlint-ignore -start !G.ITF.04
 // cjlint-ignore -start !G.VAR.02
 public class PropertiesValidator <: BaseJsonValidator {
-    public static const PROPERTY = "properties"
+    public static const PROPERTY: String = "properties"
 
     private let schemas: HashMap<String, JsonSchema>
     private var hasUnevaluatedPropertiesValidator: ?Bool = None
@@ -60,7 +59,6 @@ public class PropertiesValidator <: BaseJsonValidator {
         }
     }
 
-    // cjlint-ignore -start !G.FUN.01
     public func validate(
         executionContext: ExecutionContext,
         node: JsonValue,
@@ -70,6 +68,7 @@ public class PropertiesValidator <: BaseJsonValidator {
         validate(executionContext, node, rootNode, instanceLocation, false)
     }
 
+    // cjlint-ignore -start !G.FUN.01 The maximum depth of nested code blocks in a function is recommended to be no more than 4 levels.
     protected func validate(
         executionContext: ExecutionContext,
         node: JsonValue,
@@ -128,7 +127,7 @@ public class PropertiesValidator <: BaseJsonValidator {
         }
         errors
     }
-    // cjlint-ignore -end !G.FUN.01
+    // cjlint-ignore -end !G.FUN.01 The maximum depth of nested code blocks in a function is recommended to be no more than 4 levels.
 
     public override func walk(
         executionContext: ExecutionContext,
@@ -145,9 +144,10 @@ public class PropertiesValidator <: BaseJsonValidator {
         }
 
         if (shouldValidateSchema) {
-            validationMessages.add(
-                // TODO: performance optimizaton - check for non empty result
-                all: validate(executionContext, node, rootNode, instanceLocation, true))
+            let validateResult = validate(executionContext, node, rootNode, instanceLocation, true)
+            if (validateResult.size != 0) {
+                validationMessages.add(all: validateResult)
+            }
         } else {
             let propertyWalkListenerRunner = validationContext.getConfig().getPropertyWalkListenerRunner()
             if (schemas.isEmpty()) {
@@ -181,13 +181,11 @@ public class PropertiesValidator <: BaseJsonValidator {
             let propertyNode = node.tryObjectField(propertyName)
             let defaultNode = getDefaultNode(propertySchema)
 
-            if (defaultNode.isNone()) {
-                continue
-            }
-
-            if (propertyNode.isNone() || (node.tryNullField(propertyName).isSome() &&
-                validationContext.getConfig().getApplyDefaultsStrategy().shouldApplyPropertyDefaultsIfNull())) {
-                (node as JsonObject).getOrThrow().put(propertyName, defaultNode.getOrThrow())
+            if (let Some(defaultValue) <- defaultNode) {
+                if (propertyNode.isNone() || (node.tryNullField(propertyName).isSome() &&
+                    validationContext.getConfig().getApplyDefaultsStrategy().shouldApplyPropertyDefaultsIfNull())) {
+                    (node as JsonObject).getOrThrow().put(propertyName, defaultValue)
+                }
             }
         }
     }
@@ -202,8 +200,7 @@ public class PropertiesValidator <: BaseJsonValidator {
         result
     }
 
-    // cjlint-ignore -start !G.FUN.01 - The function 'walkSchema' is recommended to have no more than 5 parameters.
-    private func walkSchema(
+    private func walkSchema( // cjlint-ignore !G.FUN.01 The function is recommended to have no more than 5 parameters.
         executionContext: ExecutionContext,
         propertyName: String,
         propertySchema: JsonSchema,
@@ -244,7 +241,6 @@ public class PropertiesValidator <: BaseJsonValidator {
             validationMessages
         )
     }
-    // cjlint-ignore -end !G.FUN.01
 
     public func getSchemas(): Map<String, JsonSchema> {
         schemas
@@ -256,4 +252,3 @@ public class PropertiesValidator <: BaseJsonValidator {
     }
 }
 // cjlint-ignore -end !G.VAR.02
-// cjlint-ignore -end !G.ITF.04

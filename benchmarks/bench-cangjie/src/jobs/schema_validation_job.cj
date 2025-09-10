@@ -8,6 +8,7 @@ import jsonschemavalidator.SchemaLocation
 import jsonschemavalidator.SchemaValidatorsConfig
 import jsonschemavalidator.VersionFlag
 import jsonschemavalidator.OutputFormats
+import jsonschemavalidator.utils.FileUtil
 
 public class SchemaValidationJob <: BenchmarkJob {
     private let schema: JsonSchema
@@ -15,9 +16,9 @@ public class SchemaValidationJob <: BenchmarkJob {
 
     public init() {
         let schemaFactory = JsonSchemaFactory.getInstance(VersionFlag.V4)
-        schema = schemaFactory.getSchema(readAllTextFromFile("./resources/schema-draft4.json"))
+        schema = schemaFactory.getSchema(FileUtil.readAllText("./resources/schema-draft4.json").getOrThrow())
 
-        let jsonAsText = readAllTextFromFile("./resources/perftest.json")
+        let jsonAsText = FileUtil.readAllText("./resources/perftest.json").getOrThrow()
         nodes = getNodes(jsonAsText, "schemas")
     }
 

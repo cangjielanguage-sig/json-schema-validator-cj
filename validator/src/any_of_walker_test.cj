@@ -19,7 +19,7 @@ import jsonschemavalidator.walk.WalkFlow
 
 @Test
 public class AnyOfWalkerTest {
-    public static const COLLECTOR_ID = "collector-451"
+    public static const COLLECTOR_ID: String = "collector-451"
 
     @TestCase
     public func shouldWalkAnyOfProperties(): Unit {

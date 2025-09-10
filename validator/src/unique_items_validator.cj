@@ -25,7 +25,6 @@ public class UniqueItemsValidator <: BaseJsonValidator & JsonValidator {
         NEW_INSTANCE
     )
 
-    // cjlint-ignore -start !G.ITF.04
     public init(
         errorMessageType: ErrorMessageType,
         schemaLocation: SchemaLocation,
@@ -74,5 +73,4 @@ public class UniqueItemsValidator <: BaseJsonValidator & JsonValidator {
 
         return HashSet<ValidationMessage>()
     }
-    // cjlint-ignore -end !G.ITF.04
 }

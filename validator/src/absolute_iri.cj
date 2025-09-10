@@ -145,12 +145,12 @@ public class AbsoluteIri {
     protected static func parent(iri: String, scheme: Int64): String {
         let slashIndex = iri.lastIndexOf('/')
         let slash = match (slashIndex) {
-            case Option<Int64>.Some(index) => index
-            case Option<Int64>.None =>
+            case Some(index) => index
+            case None =>
                 let colonIndex = iri.lastIndexOf(':')
                 match (colonIndex) {
-                    case Option<Int64>.Some(index) => index + 1
-                    case Option<Int64>.None => -1
+                    case Some(index) => index + 1
+                    case None => -1
                 }
         }
         if (slash != -1 && slash > scheme) {
@@ -172,14 +172,14 @@ public class AbsoluteIri {
         // iri refers to root
         let schemeIndex = iri.indexOf("://")
         let start = match (schemeIndex) {
-            case Option<Int64>.Some(index) => index + 3
-            case Option<Int64>.None => 0
+            case Some(index) => index + 3
+            case None => 0
         }
 
         let slashIndex = iri.indexOf('/', start)
         match (slashIndex) {
-            case Option<Int64>.Some(index) => return iri[0..index]
-            case Option<Int64>.None => return iri
+            case Some(index) => return iri[0..index]
+            case None => return iri
         }
     }
 
@@ -196,8 +196,8 @@ public class AbsoluteIri {
         // iri refers to root
         let colonIndex = iri.indexOf(':')
         match (colonIndex) {
-            case Option<Int64>.Some(index) => return iri[0..index]
-            case Option<Int64>.None => return ""
+            case Some(index) => return iri[0..index]
+            case None => return ""
         }
     }
 

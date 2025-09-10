@@ -8,7 +8,6 @@ import std.collection.map
 import std.collection.collectArrayList
 import stdx.encoding.json.JsonValue
 
-// cjlint-ignore -start !G.ITF.04
 // cjlint-ignore -start !G.ERR.01
 public class ValidatorTypeCode {
 
@@ -82,4 +81,3 @@ public class ValidatorTypeCode {
     }
 }
 // cjlint-ignore -end !G.ERR.01
-// cjlint-ignore -end !G.ITF.04

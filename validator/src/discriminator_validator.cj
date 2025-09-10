@@ -26,8 +26,6 @@ public class DiscriminatorValidator <: BaseJsonValidator {
     private let propertyName: String
     private let mapping: Map<String, String>
 
-    // cjlint-ignore -start !G.FUN.02
-    // cjlint-ignore -start !G.FUN.01
     public init(
         errorMessageType: ErrorMessageType,
         schemaLocation: SchemaLocation,
@@ -64,7 +62,6 @@ public class DiscriminatorValidator <: BaseJsonValidator {
         this.mapping = foundMapping
     }
 
-    // cjlint-ignore -start !G.ITF.04
     public func validate(_: ExecutionContext, _: JsonValue, _: JsonValue, _: JsonNodePath): Set<ValidationMessage> {
         // Discriminator validation is typically handled by the containing schema
         // This validator mainly provides access to the discriminator configuration
@@ -88,7 +85,4 @@ public class DiscriminatorValidator <: BaseJsonValidator {
     public func getMapping(): Map<String, String> {
         mapping
     }
-    // cjlint-ignore -end !G.ITF.04
-    // cjlint-ignore -end !G.FUN.01
-    // cjlint-ignore -end !G.FUN.02
 }

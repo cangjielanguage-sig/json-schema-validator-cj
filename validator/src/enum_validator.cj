@@ -25,7 +25,6 @@ public class EnumValidator <: BaseJsonValidator {
     private let errorMessageArgument: String
     private let nodes = HashSet<BaseJsonNode>()
 
-    // cjlint-ignore -start !G.FUN.02
     /**
      * @throws IllegalArgumentException when enum contains unsupported JSON kinds for JsonValueWrapperNode
      */
@@ -82,7 +81,7 @@ public class EnumValidator <: BaseJsonValidator {
         let baseJsonNode = BaseJsonNode.create(node)
 
         if (!nodes.contains(baseJsonNode) &&
-            !(this.validationContext.getConfig().isTypeLoose() && isTypeLooseContainsInEnum(baseJsonNode))) {
+            !(this.validationContext.getConfig().isTypeLoose() && isTypeLooseContainsInEnum(baseJsonNode))) { // cjlint-ignore !G.EXP.03 Right operand include side effect.
             result.add(
                 message()
                     .setInstanceNode(node)
@@ -93,7 +92,6 @@ public class EnumValidator <: BaseJsonValidator {
         }
         return result
     }
-    // cjlint-ignore -end !G.FUN.02
 
     private func isTypeLooseContainsInEnum(baseJsonValue: BaseJsonNode): Bool {
         if (let Some(jsonValueWrapperNode) <- (baseJsonValue as JsonValueWrapperNode)) {

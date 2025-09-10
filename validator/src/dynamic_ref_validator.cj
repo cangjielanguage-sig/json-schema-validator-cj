@@ -25,7 +25,6 @@ public class DynamicRefValidator <: BaseJsonValidator & ReferenceValidator {
         NEW_INSTANCE
     )
 
-    // cjlint-ignore -start !G.ITF.04
     /**
      * @throws InvalidSchemaRefException when a referenced schema cannot be resolved
      * @throws JsonSchemaException for invalid schema structure or circular references
@@ -61,15 +60,12 @@ public class DynamicRefValidator <: BaseJsonValidator & ReferenceValidator {
      */
     private static func getRefSchemaInternal(parentSchema: JsonSchema, validationContext: ValidationContext,
         refValue: String, evaluationPath: JsonNodePath): JsonSchemaRef {
-        // cjlint-ignore -start !G.VAR.02
-        let ref = resolve(parentSchema, refValue)
-        // cjlint-ignore -end !G.VAR.02
-        // cjlint-ignore -start !G.FUN.01
+        let ref = resolve(parentSchema, refValue) // cjlint-ignore !G.VAR.02 Prefer variable 'ref' to follow the principle of minimizing scope.
         return JsonSchemaRef(
             {
                 =>
                 var refSchema = validationContext.getDynamicAnchors().get(ref)
-                if (refSchema.isNone()) {
+                if (refSchema.isNone()) { // cjlint-ignore !G.FUN.01 The maximum depth of nested code blocks in a lambda expression is recommended to be no more than 4 levels.
                     // This is a $dynamicRef without a matching $dynamicAnchor
                     // A $dynamicRef without a matching $dynamicAnchor in the same schema resource
                     // behaves like a normal $ref to $anchor
@@ -108,7 +104,6 @@ public class DynamicRefValidator <: BaseJsonValidator & ReferenceValidator {
                 return refSchema
             }
         )
-        // cjlint-ignore -end !G.FUN.01
     }
 
     /**
@@ -226,5 +221,4 @@ public class DynamicRefValidator <: BaseJsonValidator & ReferenceValidator {
             }
         }
     }
-    // cjlint-ignore -end !G.ITF.04
 }

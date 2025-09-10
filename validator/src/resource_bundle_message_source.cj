@@ -99,10 +99,7 @@ public class ResourceBundleMessageSource <: MessageSource {
         message
     }
 
-    // cjlint-ignore -start !G.FUN.02
     public func getMessage(key: ?String, defaultMessage: ?() -> String, args: ?Array<ToString>): String {
-        // cjlint-ignore -end !G.FUN.02
-
         if (let Some(key) <- key) {
             var message = resourceBundleMap[key]
             args ?? return message

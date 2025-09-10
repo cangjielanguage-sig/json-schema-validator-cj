@@ -29,7 +29,6 @@ public class AnyOfValidator <: BaseJsonValidator {
     private let schemas: ArrayList<JsonSchema>
     private var m_canShortCircuit = Option<Bool>.None
 
-    // cjlint-ignore -start !G.FUN.02
     /**
      * @throw JsonSchemaException
      */
@@ -69,21 +68,16 @@ public class AnyOfValidator <: BaseJsonValidator {
             }
         }
     }
-    // cjlint-ignore -end !G.FUN.02
 
-    // cjlint-ignore -start !G.ITF.04
     public func validate(executionContext: ExecutionContext, node: JsonValue, rootNode: JsonValue,
         instanceLocation: JsonNodePath): Set<ValidationMessage> {
         return validate(executionContext, node, rootNode, instanceLocation, false)
     }
-    // cjlint-ignore -end !G.ITF.04
 
     /**
      * @throw JsonSchemaException
      */
-    // cjlint-ignore -start !G.FUN.01
-    // cjlint-ignore -start !G.ITF.04
-    protected func validate(
+    protected func validate( // cjlint-ignore !G.FUN.01 The function is recommended to have no more than 50 lines of code.
         executionContext: ExecutionContext,
         node: JsonValue,
         rootNode: JsonValue,
@@ -106,7 +100,7 @@ public class AnyOfValidator <: BaseJsonValidator {
             // cjlint-ignore -end !G.VAR.02
             try {
                 executionContext.setFailFast(false)
-                if (!schemas.isEmpty()) {
+                if (!schemas.isEmpty()) { // cjlint-ignore !G.FUN.01 The maximum depth of nested code blocks in a function is recommended to be no more than 4 levels.
                     for (i in 0..schemas.size) {
                         let schema = schemas[i]
                         let typeValidatorOpt = schema.getTypeValidator()
@@ -212,10 +206,7 @@ public class AnyOfValidator <: BaseJsonValidator {
         }
         allErrors.getOrDefault({=> HashSet<ValidationMessage>()})
     }
-    // cjlint-ignore -end !G.ITF.04
-    // cjlint-ignore -end !G.FUN.01
 
-    // cjlint-ignore -start !G.ITF.04
     public func walk(executionContext: ExecutionContext, node: JsonValue, rootNode: JsonValue,
         instanceLocation: JsonNodePath, shouldValidateSchema: Bool): Set<ValidationMessage> {
         if (shouldValidateSchema && !refEq(node, NULL_NODE)) {
@@ -227,7 +218,6 @@ public class AnyOfValidator <: BaseJsonValidator {
         }
         return HashSet<ValidationMessage>()
     }
-    // cjlint-ignore -end !G.ITF.04
 
     /**
      * If annotation collection is enabled cannot short circuit.

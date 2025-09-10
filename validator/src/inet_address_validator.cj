@@ -99,7 +99,6 @@ public class InetAddressValidator {
      * @param inet6Address the IPv6 address to validate
      * @return true if the address is a valid IPv6 address, false otherwise
      */
-    // cjlint-ignore -start !G.FUN.01
     public func isValidInet6Address(inet6Address: Option<String>): Bool {
         match (inet6Address) {
             case Option<String>.None => return false
@@ -142,71 +141,79 @@ public class InetAddressValidator {
                     return false
                 }
 
-                let realAddress = partsWithoutZoneIds[0]
-                let containsCompressedZeroes = realAddress.contains("::")
-
-                if (containsCompressedZeroes && realAddress.indexOf("::") != realAddress.lastIndexOf("::")) {
-                    return false
-                }
-
-                if (realAddress.startsWith(":") && !realAddress.startsWith("::") || realAddress.endsWith(":") &&
-                    !realAddress.endsWith("::")) {
-                    return false
-                }
-
-                var octets: Array<String> = realAddress.split(":", -1)
-                let octetList = removeLastEmptyItems(octets)
-
-                if (containsCompressedZeroes) {
-                    if (realAddress.endsWith("::")) {
-                        // String.split() drops ending empty segments
-                        octetList.add("")
-                    } else if (realAddress.startsWith("::") && !octetList.isEmpty()) {
-                        octetList.remove(at: 0)
-                    }
-                }
-                octets = octetList.toArray()
-                if (octets.size > IPV6_MAX_HEX_GROUPS) {
-                    return false
-                }
-
-                var validOctets = 0
-
-                // cjlint-ignore -start !G.VAR.02
-                var emptyOctets = 0
-                // cjlint-ignore -end !G.VAR.02
-
-                for (index in 0..octets.size) {
-                    let octet = octets[index]
-                    if (octet.isEmpty()) {
-                        emptyOctets++
-                        if (emptyOctets > 1) {
-                            return false
-                        }
-                    } else {
-                        emptyOctets = 0
-                        // Is last chunk an IPv4 address?
-                        if (index == octets.size - 1 && octet.contains(".")) {
-                            let isValidInet4AddressSVP = isValidInet4Address(octet)
-                            if (!isValidInet4AddressSVP) {
-                                return false
-                            }
-                            validOctets += 2
-                            continue
-                        }
-                        if (octet.size > IPV6_MAX_HEX_DIGITS_PER_GROUP) {
-                            return false
-                        }
-                        let octetInt = UInt16.tryParse(octet, radix: BASE_16)
-                        if (octetInt.isNone()) {
-                            return false
-                        }
-                    }
-                    validOctets++
-                }
-
-                return /* Less hex groups */ validOctets <= IPV6_MAX_HEX_GROUPS && /* More hex groups */ (validOctets >= IPV6_MAX_HEX_GROUPS ||
-                    containsCompressedZeroes)
+                return validateOctets(partsWithoutZoneIds[0])
         }
-    } // cjlint-ignore -end !G.FUN.01
+    }
+
+    private func validateOctets(realAddress: String): Bool {
+        let containsCompressedZeroes = realAddress.contains("::")
+
+        if (containsCompressedZeroes && realAddress.indexOf("::") != realAddress.lastIndexOf("::")) {
+            return false
+        }
+
+        if (realAddress.startsWith(":") && !realAddress.startsWith("::") || realAddress.endsWith(":") &&
+            !realAddress.endsWith("::")) {
+            return false
+        }
+
+        var octets: Array<String> = realAddress.split(":", -1)
+        let octetList = removeLastEmptyItems(octets)
+
+        if (containsCompressedZeroes) {
+            if (realAddress.endsWith("::")) {
+                // String.split() drops ending empty segments
+                octetList.add("")
+            } else if (realAddress.startsWith("::") && !octetList.isEmpty()) {
+                octetList.remove(at: 0)
+            }
+        }
+        octets = octetList.toArray()
+        if (octets.size > IPV6_MAX_HEX_GROUPS) {
+            return false
+        }
+
+        var validOctets = getNumberOfValidOctets(octets)
+        if (validOctets < 0) {
+            return false
+        }
+        return /* Less hex groups */ validOctets <= IPV6_MAX_HEX_GROUPS && /* More hex groups */ (validOctets >= IPV6_MAX_HEX_GROUPS || containsCompressedZeroes)
+    }
+
+    private func getNumberOfValidOctets(octets: Array<String>): Int64 {
+        var validOctets = 0
+        // TODO: Remove cjling-ignore after fixing the Cangjie compiler issue
+        // https://gitcode.com/Cangjie-TPC/json-schema-validator-cj/issues/85
+        // Cangjie: cjlint generates misleading warning for the variable before the for loop
+        var emptyOctets = 0 // cjlint-ignore !G.VAR.02 Prefer variable to follow the principle of minimizing scope.
+        for (index in 0..octets.size) { // cjlint-ignore !G.FUN.01 The maximum depth of nested code blocks in a function is recommended to be no more than 4 levels.
+            let octet = octets[index]
+            if (octet.isEmpty()) {
+                emptyOctets++
+                if (emptyOctets > 1) {
+                    return -1
+                }
+            } else {
+                emptyOctets = 0
+                // Is last chunk an IPv4 address?
+                if (index == octets.size - 1 && octet.contains(".")) {
+                    let isValidInet4AddressSVP = isValidInet4Address(octet)
+                    if (!isValidInet4AddressSVP) {
+                        return -1
+                    }
+                    validOctets += 2
+                    continue
+                }
+                if (octet.size > IPV6_MAX_HEX_DIGITS_PER_GROUP) {
+                    return -1
+                }
+                let octetInt = UInt16.tryParse(octet, radix: BASE_16)
+                if (octetInt.isNone()) {
+                    return -1
+                }
+            }
+            validOctets++
+        }
+        return validOctets
+    }
 }
