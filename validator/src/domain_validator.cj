@@ -1,9 +1,10 @@
 package jsonschemavalidator
 
-import std.collection.ArrayList
+import std.collection.HashSet
 import std.collection.List
 import std.deriving.Derive
 import std.sort.sort
+import std.sync.Mutex
 import jsonschemavalidator.utils.IDN
 import jsonschemavalidator.utils.toLowerCase
 
@@ -38,15 +39,10 @@ public class DomainValidator {
 
     private static var IN_USE = false
 
-    /**
-     * TODO: Next phase - possible performance improvement
-     * https://gitcode.com/Cangjie-TPC/json-schema-validator-cj/issues/83
-     * Investigate performance of Array<String>.contains() vs. binarySearch
-     * on the sorted array
-     */
-    private static func arrayContains(sortedArray: Array<String>, key: String): Bool {
-        return sortedArray.contains(key)
-    }
+    // Lazy caches for read-only IANA tables
+    private static var GENERIC_TLDS_SET: ?HashSet<String> = None
+    private static var COUNTRY_CODE_TLDS_SET: ?HashSet<String> = None
+    private static let TLD_SETS_LOCK = Mutex()
 
     /**
      * Returns the singleton instance of this validator. It
@@ -208,35 +204,40 @@ public class DomainValidator {
     private let hostnameRegex = RegexValidator("^" + DOMAIN_LABEL_REGEX + "$")
 
     /** Local override. */
-    let myCountryCodeTLDsMinus: Array<String>
+    let countryCodeTLDsMinus: Array<String>
 
     /** Local override. */
-    let myCountryCodeTLDsPlus: Array<String>
+    let countryCodeTLDsPlus: Array<String>
 
     // Additional arrays to supplement or override the built in ones.
     // The PLUS arrays are valid keys, the MINUS arrays are invalid keys
 
     /** Local override. */
-    let myGenericTLDsPlus: Array<String>
+    let genericTLDsPlus: Array<String>
 
     /** Local override. */
-    let myGenericTLDsMinus: Array<String>
+    let genericTLDsMinus: Array<String>
 
     /** Local override. */
-    let myLocalTLDsPlus: Array<String>
+    let localTLDsPlus: Array<String>
 
     /** Local override. */
-    let myLocalTLDsMinus: Array<String>
+    let localTLDsMinus: Array<String>
+
+    private var genericTLDsPlusSet: ?HashSet<String> = None
+    private var genericTLDsMinusSet: ?HashSet<String> = None
+    private var countryCodeTLDsPlusSet: ?HashSet<String> = None
+    private var countryCodeTLDsMinusSet: ?HashSet<String> = None
 
     private init(allowLocal: Bool) {
         this.allowLocal = allowLocal
 
-        myCountryCodeTLDsMinus = COUNTRY_CODE_TLDS_MINUS
-        myCountryCodeTLDsPlus = COUNTRY_CODE_TLDS_PLUS
-        myGenericTLDsPlus = GENERIC_TLDS_PLUS
-        myGenericTLDsMinus = GENERIC_TLDS_MINUS
-        myLocalTLDsPlus = LOCAL_TLDS_PLUS
-        myLocalTLDsMinus = LOCAL_TLDS_MINUS
+        countryCodeTLDsMinus = COUNTRY_CODE_TLDS_MINUS
+        countryCodeTLDsPlus = COUNTRY_CODE_TLDS_PLUS
+        genericTLDsPlus = GENERIC_TLDS_PLUS
+        genericTLDsMinus = GENERIC_TLDS_MINUS
+        localTLDsPlus = LOCAL_TLDS_PLUS
+        localTLDsMinus = LOCAL_TLDS_MINUS
 
         domainRegex = RegexValidator(DOMAIN_NAME_REGEX)
     }
@@ -270,14 +271,100 @@ public class DomainValidator {
         }
 
         // init the instance overrides
-        myCountryCodeTLDsMinus = ccMinus
-        myCountryCodeTLDsPlus = ccPlus
-        myGenericTLDsMinus = genMinus
-        myGenericTLDsPlus = genPlus
-        myLocalTLDsMinus = localMinus
-        myLocalTLDsPlus = localPlus
+        countryCodeTLDsMinus = ccMinus
+        countryCodeTLDsPlus = ccPlus
+        genericTLDsMinus = genMinus
+        genericTLDsPlus = genPlus
+        localTLDsMinus = localMinus
+        localTLDsPlus = localPlus
 
         domainRegex = RegexValidator(DOMAIN_NAME_REGEX)
+    }
+
+    private static func ensureGenericSet(): HashSet<String> {
+        if (let Some(s) <- GENERIC_TLDS_SET) {
+            return s
+        }
+        synchronized(TLD_SETS_LOCK) {
+            if (let Some(s2) <- GENERIC_TLDS_SET) {
+                return s2
+            }
+            let s = HashSet<String>(DomainValidatorData.GENERIC_TLDS)
+            GENERIC_TLDS_SET = Some(s)
+            s
+        }
+    }
+
+    private static func ensureCountrySet(): HashSet<String> {
+        if (let Some(s) <- COUNTRY_CODE_TLDS_SET) {
+            return s
+        }
+        synchronized(TLD_SETS_LOCK) {
+            if (let Some(s2) <- COUNTRY_CODE_TLDS_SET) {
+                return s2
+            }
+            let s = HashSet<String>(DomainValidatorData.COUNTRY_CODE_TLDS)
+            COUNTRY_CODE_TLDS_SET = Some(s)
+            s
+        }
+    }
+
+    private func ensureGenericPlusSet(): HashSet<String> {
+        if (let Some(s) <- genericTLDsPlusSet) {
+            return s
+        }
+        let s = HashSet<String>(genericTLDsPlus)
+        genericTLDsPlusSet = Some(s)
+        s
+    }
+
+    private func ensureGenericMinusSet(): HashSet<String> {
+        if (let Some(s) <- genericTLDsMinusSet) {
+            return s
+        }
+        let s = HashSet<String>(genericTLDsMinus)
+        genericTLDsMinusSet = Some(s)
+        s
+    }
+
+    private func ensureCountryPlusSet(): HashSet<String> {
+        if (let Some(s) <- countryCodeTLDsPlusSet) {
+            return s
+        }
+        let s = HashSet<String>(countryCodeTLDsPlus)
+        countryCodeTLDsPlusSet = Some(s)
+        s
+    }
+
+    private func ensureCountryMinusSet(): HashSet<String> {
+        if (let Some(s) <- countryCodeTLDsMinusSet) {
+            return s
+        }
+        let s = HashSet<String>(countryCodeTLDsMinus)
+        countryCodeTLDsMinusSet = Some(s)
+        s
+    }
+
+    private func containsInfrastructure(key: String): Bool {
+        DomainValidatorData.INFRASTRUCTURE_TLDS.contains(key)
+    }
+
+    private func containsLocal(key: String): Bool {
+        (DomainValidatorData.LOCAL_TLDS.contains(key) || localTLDsPlus.contains(key)) && !localTLDsMinus.contains(key)
+    }
+
+    private func containsCountry(key: String): Bool {
+        let setContains = ensureCountrySet().contains(key)
+        let plusSetContains = ensureCountryPlusSet().contains(key)
+        let minusSetContains = ensureCountryMinusSet().contains(key)
+        (setContains || plusSetContains) && !minusSetContains
+    }
+
+    private func containsGeneric(key: String): Bool {
+        let setContains = ensureGenericSet().contains(key)
+        let plusSetContains = ensureGenericPlusSet().contains(key)
+        let minusSetContains = ensureGenericMinusSet().contains(key)
+        (setContains || plusSetContains) && !minusSetContains
     }
 
     private func chompLeadingDot(str: String): String {
@@ -292,17 +379,17 @@ public class DomainValidator {
      */
     public func getOverrides(table: DomainValidatorArrayType): Array<String> {
         let copy = match (table) {
-            case DomainValidatorArrayType.CountryCodeMinus => myCountryCodeTLDsMinus
+            case DomainValidatorArrayType.CountryCodeMinus => countryCodeTLDsMinus
 
-            case DomainValidatorArrayType.CountryCodePlus => myCountryCodeTLDsPlus
+            case DomainValidatorArrayType.CountryCodePlus => countryCodeTLDsPlus
 
-            case DomainValidatorArrayType.GenericMinus => myGenericTLDsMinus
+            case DomainValidatorArrayType.GenericMinus => genericTLDsMinus
 
-            case DomainValidatorArrayType.GenericPlus => myGenericTLDsPlus
+            case DomainValidatorArrayType.GenericPlus => genericTLDsPlus
 
-            case DomainValidatorArrayType.LocalMinus => myLocalTLDsMinus
+            case DomainValidatorArrayType.LocalMinus => localTLDsMinus
 
-            case DomainValidatorArrayType.LocalPlus => myLocalTLDsPlus
+            case DomainValidatorArrayType.LocalPlus => localTLDsPlus
 
             case _ => throw IllegalArgumentException(UNEXPECTED_ENUM_VALUE + table.toString())
         }
@@ -368,8 +455,7 @@ public class DomainValidator {
      */
     public func isValidCountryCodeTld(ccTld: String): Bool {
         let key: String = chompLeadingDot(unicodeToASCII(ccTld) ?? ccTld).toAsciiLower()
-        return (arrayContains(DomainValidatorData.COUNTRY_CODE_TLDS, key) || arrayContains(myCountryCodeTLDsPlus, key)) &&
-            !arrayContains(myCountryCodeTLDsMinus, key)
+        containsCountry(key)
     }
 
     /**
@@ -381,8 +467,7 @@ public class DomainValidator {
      */
     public func isValidGenericTld(gTld: String): Bool {
         let key: String = chompLeadingDot(unicodeToASCII(gTld) ?? gTld).toAsciiLower()
-        return (arrayContains(DomainValidatorData.GENERIC_TLDS, key) || arrayContains(myGenericTLDsPlus, key)) &&
-            !arrayContains(myGenericTLDsMinus, key)
+        containsGeneric(key)
     }
 
     /**
@@ -394,7 +479,7 @@ public class DomainValidator {
      */
     public func isValidInfrastructureTld(iTld: String): Bool {
         let key: String = chompLeadingDot(unicodeToASCII(iTld) ?? iTld).toAsciiLower()
-        return arrayContains(DomainValidatorData.INFRASTRUCTURE_TLDS, key)
+        containsInfrastructure(key)
     }
 
     /**
@@ -406,8 +491,7 @@ public class DomainValidator {
      */
     public func isValidLocalTld(lTld: String): Bool {
         let key: String = chompLeadingDot(unicodeToASCII(lTld) ?? lTld).toAsciiLower()
-        return (arrayContains(DomainValidatorData.LOCAL_TLDS, key) || arrayContains(myLocalTLDsPlus, key)) &&
-            !arrayContains(myLocalTLDsMinus, key)
+        containsLocal(key)
     }
 
     /**
