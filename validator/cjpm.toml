@@ -1,7 +1,7 @@
 [package]
   name = "jsonschemavalidator"
   description = "JSON Schema Validator"
-  output-type = "dynamic"
+  output-type = "static"
   version = "1.0.0"
   cjc-version = "1.0.0"
   # TODO:

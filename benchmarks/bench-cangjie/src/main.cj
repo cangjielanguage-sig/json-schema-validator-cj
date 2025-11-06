@@ -16,15 +16,15 @@ import jsonschemavalidatorbenchmarks.jobs.{ParseJsonFromStringJob, ParseJsonFrom
 //     - mean latency
 //
 main(): Unit {
-    println("====================")
-    BenchmarkRunner.printResult("Parse JSON from file", BenchmarkRunner.run(ParseJsonFromFileJob(), 1500, 3000))
+    // println("====================")
+    // BenchmarkRunner.printResult("Parse JSON from file", BenchmarkRunner.run(ParseJsonFromFileJob(), 1500, 3000))
     println("====================")
     BenchmarkRunner.printResult("Parse JSON from string", BenchmarkRunner.run(ParseJsonFromStringJob(), 1500, 3000))
-    println("====================")
-    BenchmarkRunner.printResult("Inet Address Validator", BenchmarkRunner.run(InetAddressValidatorJob(), 1500, 3000))
-    println("====================")
-    BenchmarkRunner.printResult("Regex pattern matching", BenchmarkRunner.run(RegexPatternMatchingJob(), 1500, 3000))
-    println("====================")
-    BenchmarkRunner.printResult("Schema validation", BenchmarkRunner.run(SchemaValidationJob(), 1500, 3000))
-    println("====================")
+    // println("====================")
+    // BenchmarkRunner.printResult("Inet Address Validator", BenchmarkRunner.run(InetAddressValidatorJob(), 1500, 3000))
+    // println("====================")
+    // BenchmarkRunner.printResult("Regex pattern matching", BenchmarkRunner.run(RegexPatternMatchingJob(), 1500, 3000))
+    // println("====================")
+    // BenchmarkRunner.printResult("Schema validation", BenchmarkRunner.run(SchemaValidationJob(), 1500, 3000))
+    // println("====================")
 }

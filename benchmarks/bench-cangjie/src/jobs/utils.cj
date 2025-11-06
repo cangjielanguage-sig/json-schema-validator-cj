@@ -8,7 +8,7 @@ import jsonschemavalidator.{JsonSchema}
 
 extend String {
     protected func toJsonObject(): JsonObject {
-        return JsonValue.fromStr(this).asObject()
+        return parseString(this).asObject()
     }
 }
 
