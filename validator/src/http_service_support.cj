@@ -16,7 +16,7 @@ public class HttpServiceSupport {
 
     public init(host!: String = "127.0.0.1", port!: UInt16 = 1234) {
         server = ServerBuilder().addr(host).port(port).distributor(JsonFilesDistributor()).build()
-        server.logger.level = LogLevel.ALL
+        server.logger.level = LogLevel.ERROR
     }
 
     public func start(): Unit {
