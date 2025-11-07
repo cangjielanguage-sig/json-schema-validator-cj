@@ -30,19 +30,19 @@ try {
     Write-Host "[OK] $projectName clean succeeded" -ForegroundColor Green
 
     Write-Host "Building $projectName..."
-    Invoke-Process -cmd "cjpm" -cmdArgs "build" # --verbose
+    Invoke-Process -cmd "cjpm" -cmdArgs "build -i" # --verbose
     Write-Host "[OK] $projectName build succeeded" -ForegroundColor Green
     
     Write-Host "Testing $projectName..."
-    Invoke-Process -cmd "cjpm" -cmdArgs "test --no-color --show-all-output" # --verbose --no-progress
+    Invoke-Process -cmd "cjpm" -cmdArgs "test" # --verbose --no-progress
     Write-Host "[OK] $projectName test succeeded" -ForegroundColor Green
     
     Write-Host "Building $projectName with coverage enabled..."
-    Invoke-Process -cmd "cjpm" -cmdArgs "build --coverage" # --verbose
+    Invoke-Process -cmd "cjpm" -cmdArgs "build -i --coverage" # --verbose
     Write-Host "[OK] $projectName build with coverage succeeded" -ForegroundColor Green
     
     Write-Host "Testing $projectName with coverage enabled..."
-    Invoke-Process -cmd "cjpm" -cmdArgs "test --coverage --no-color" # --verbose --no-progress
+    Invoke-Process -cmd "cjpm" -cmdArgs "test --coverage" # --verbose --no-progress
     Write-Host "[OK] $projectName test with coverage succeeded" -ForegroundColor Green
     
     Write-Host "Generating $projectName coverage report..."

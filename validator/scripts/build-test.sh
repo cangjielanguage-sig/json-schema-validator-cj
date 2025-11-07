@@ -14,19 +14,19 @@ run_command "cjfmt" "-d src"
 echo -e "${G}[OK] $project_name - formatting succeeded${N}"
 
 echo "$project_name - building..."
-run_command "cjpm" "build"
+run_command "cjpm" "build -i"
 echo -e "${G}[OK] $project_name - build succeeded${N}"
 
 echo "$project_name - testing..."
-run_command "cjpm" "test --no-color --show-all-output"
+run_command "cjpm" "test"
 echo -e "${G}[OK] $project_name - tests succeeded${N}"
 
 echo "$project_name - building with coverage..."
-run_command "cjpm" "build --coverage"
+run_command "cjpm" "build -i --coverage"
 echo -e "${G}[OK] $project_name - build with coverage succeeded${N}"
 
 echo "$project_name - testing with coverage..."
-run_command "cjpm" "test --coverage --no-color"
+run_command "cjpm" "test --coverage"
 echo -e "${G}[OK] $project_name - tests with coverage succeeded${N}"
 
 create_directory "reports" "$project_name reports"
