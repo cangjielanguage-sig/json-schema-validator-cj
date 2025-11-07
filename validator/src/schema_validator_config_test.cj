@@ -5,7 +5,9 @@ import std.unittest.testmacro.Assert
 import std.unittest.testmacro.TestCase
 import std.collection.HashMap
 import std.collection.ArrayList
+import std.collection.Set
 import stdx.encoding.json.JsonValue
+import jsonschemavalidator.walk.WalkFlow
 
 @Test
 public class SchemaValidatorsConfigTest {
@@ -95,8 +97,8 @@ public class SchemaValidatorsConfigTest {
 
     @TestCase
     public func testWalkListenersConfiguration(): Unit {
-        let mockListener1 = TestWalkListener()
-        let mockListener2 = TestWalkListener()
+        let mockListener1 = TestWalkListenerConfigTest()
+        let mockListener2 = TestWalkListenerConfigTest()
 
         let config = SchemaValidatorsConfig
             .builder()
@@ -178,4 +180,39 @@ class TestMessageSource <: MessageSource {
     public func toString(): String {
         return "TestMessageSource"
     }
+}
+
+/**
+ * Test implementation of JsonSchemaWalkListener for testing purposes.
+ */
+class TestWalkListenerConfigTest <: JsonSchemaWalkListener {
+    public var walkStartCalled: Bool = false
+    public var walkEndCalled: Bool = false
+    public var flowToReturn: WalkFlow = WalkFlow.CONTINUE
+    public var lastWalkEvent: ?WalkEvent = None
+    public var lastValidationMessages: ?Set<ValidationMessage> = Option.None
+
+    // cjlint-ignore -start !G.FUN.02
+    public func onWalkStart(walkEvent: WalkEvent): WalkFlow {
+        walkStartCalled = true
+        lastWalkEvent = Some(walkEvent)
+        return flowToReturn
+    }
+
+    // cjlint-ignore -start !G.ITF.04
+    public func onWalkEnd(walkEvent: WalkEvent, validationMessages: Set<ValidationMessage>): Unit {
+        walkEndCalled = true
+        lastWalkEvent = walkEvent
+        lastValidationMessages = validationMessages
+    }
+    // cjlint-ignore -end !G.ITF.04
+
+    public func reset(): Unit {
+        walkStartCalled = false
+        walkEndCalled = false
+        flowToReturn = WalkFlow.CONTINUE
+        lastWalkEvent = Option.None
+        lastValidationMessages = Option.None
+    }
+    // cjlint-ignore -end !G.FUN.02
 }
