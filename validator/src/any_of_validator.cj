@@ -90,7 +90,7 @@ public class AnyOfValidator <: BaseJsonValidator {
             executionContext.enterDiscriminatorContext(DiscriminatorContext(), instanceLocation)
         }
 
-        var allErrors: ?HashSet<ValidationMessage> = Option.None
+        var allErrors: ?Set<ValidationMessage> = Option.None
         var numberOfValidSubSchemas = 0
 
         try {
@@ -112,14 +112,14 @@ public class AnyOfValidator <: BaseJsonValidator {
                                 let result = typeValidator.validate(executionContext, node, rootNode, instanceLocation)
                                 if (!result.isEmpty()) {
                                     if (allErrors.isNone()) {
-                                        allErrors = HashSet<ValidationMessage>()
+                                        allErrors = LazyHashSet<ValidationMessage>()
                                     }
                                     allErrors?.add(all: result)
                                 }
                                 continue
                             }
                         }
-                        let walkErrors = HashSet<ValidationMessage>()
+                        let walkErrors = LazyHashSet<ValidationMessage>()
                         if (walk) {
                             let results = schema.walk(executionContext, node, rootNode, instanceLocation, true)
                             if (!results.isEmpty()) {
@@ -155,7 +155,7 @@ public class AnyOfValidator <: BaseJsonValidator {
                                         // which is generally discarded as it returns errors but the allErrors
                                         // is getting processed in finally
                                         if (allErrors.isNone()) {
-                                            allErrors = HashSet<ValidationMessage>()
+                                            allErrors = LazyHashSet<ValidationMessage>()
                                         }
                                         allErrors?.add(
                                             message()
@@ -172,7 +172,7 @@ public class AnyOfValidator <: BaseJsonValidator {
                             }
                         }
                         if (allErrors.isNone()) {
-                            allErrors = HashSet<ValidationMessage>()
+                            allErrors = LazyHashSet<ValidationMessage>()
                         }
                         if (!walkErrors.isEmpty()) {
                             allErrors?.add(all: walkErrors)

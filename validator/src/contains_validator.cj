@@ -97,7 +97,7 @@ public class ContainsValidator <: BaseJsonValidator {
         logDebug(executionContext, node, rootNode, instanceLocation)
 
         // ignores non-arrays
-        var results: Set<ValidationMessage> = HashSet<ValidationMessage>()
+        var results: Set<ValidationMessage> = LazyHashSet<ValidationMessage>()
         var actual = 0
         var nodeArrayIndex = 0
         let indexes = ArrayList<Int64>() // for the annotation
@@ -135,23 +135,21 @@ public class ContainsValidator <: BaseJsonValidator {
                 m = minValue
             }
             if (actual < m) {
-                results = boundsViolated(
-                    if (isMinV201909) {
-                        ValidatorTypeCodeValues.MIN_CONTAINS
-                    } else {
-                        ValidatorTypeCodeValues.CONTAINS
-                    }, executionContext.isFailFast(), node, instanceLocation, m)
+                results = boundsViolated(if (isMinV201909) {
+                    ValidatorTypeCodeValues.MIN_CONTAINS
+                } else {
+                    ValidatorTypeCodeValues.CONTAINS
+                }, executionContext.isFailFast(), node, instanceLocation, m)
             }
 
             // cjlint-ignore -start !G.VAR.02
             if (let Some(maxValue) <- max && actual > maxValue) {
                 // cjlint-ignore -end !G.VAR.02
-                results = boundsViolated(
-                    if (isMinV201909) {
-                        ValidatorTypeCodeValues.MAX_CONTAINS
-                    } else {
-                        ValidatorTypeCodeValues.CONTAINS
-                    }, executionContext.isFailFast(), node, instanceLocation, maxValue)
+                results = boundsViolated(if (isMinV201909) {
+                    ValidatorTypeCodeValues.MAX_CONTAINS
+                } else {
+                    ValidatorTypeCodeValues.CONTAINS
+                }, executionContext.isFailFast(), node, instanceLocation, maxValue)
             }
         }
 

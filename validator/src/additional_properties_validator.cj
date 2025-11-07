@@ -84,8 +84,8 @@ public class AdditionalPropertiesValidator <: BaseJsonValidator {
             patternProperties = ArrayList<Regex>()
             patternProps.tryObjectFields {
                 key: String, _: JsonValue =>
-                patternProperties.add(Regex(key))
-                ()
+                    patternProperties.add(Regex(key))
+                    ()
             }
         } else {
             patternProperties = ArrayList<Regex>()
@@ -122,14 +122,14 @@ public class AdditionalPropertiesValidator <: BaseJsonValidator {
         if (allowAdditionalProperties && collectAnnotations) {
             node.tryObjectFields {
                 key: String, _: JsonValue =>
-                if (let Some(propertyNames) <- matchedInstancePropertyNames.value) {
-                    propertyNames.add(key)
-                } else {
-                    let newSet = HashSet<String>()
-                    newSet.add(key)
-                    matchedInstancePropertyNames.value = newSet
-                }
-                ()
+                    if (let Some(propertyNames) <- matchedInstancePropertyNames.value) {
+                        propertyNames.add(key)
+                    } else {
+                        let newSet = HashSet<String>()
+                        newSet.add(key)
+                        matchedInstancePropertyNames.value = newSet
+                    }
+                    ()
             }
         }
 
@@ -199,8 +199,8 @@ public class AdditionalPropertiesValidator <: BaseJsonValidator {
         rootNode: JsonValue,
         instanceLocation: JsonNodePath,
         walk: Bool
-    ): HashSet<ValidationMessage> {
-        var errors = HashSet<ValidationMessage>()
+    ): Set<ValidationMessage> {
+        var errors = LazyHashSet<ValidationMessage>()
 
         // cjlint-ignore -start !G.FUN.01 The maximum depth of nested code blocks in a function is recommended to be no more than 4 levels.
         for ((pname, entry) in node.asObject().getFields()) { // cjlint-ignore !G.VAR.02 Prefer variable to follow the principle of minimizing scope.

@@ -271,8 +271,8 @@ public class UnevaluatedPropertiesValidatorTest {
 
         let outputUnit = schema.validate(inputData, InputFormat.JSON, OutputFormats.HIERARCHICAL) {
             executionContext =>
-            executionContext.getExecutionConfig().setAnnotationCollectionEnabled(false)
-            executionContext.getExecutionConfig().setAnnotationCollectionFilter({_ => true})
+                executionContext.getExecutionConfig().setAnnotationCollectionEnabled(false)
+                executionContext.getExecutionConfig().setAnnotationCollectionFilter({_ => true})
         }
 
         @Assert(true, outputUnit.isValid())

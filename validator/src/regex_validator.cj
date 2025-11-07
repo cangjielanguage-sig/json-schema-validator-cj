@@ -16,14 +16,13 @@ public class RegexValidator <: ToString {
     }
 
     public init(patterns: Array<String>, caseSensitive!: Bool = true) {
-        regexs = Array<Regex>(patterns.size,
-            {
-                i => Regex(patterns[i], if (caseSensitive) {
-                    []
-                } else {
-                    [RegexFlag.IgnoreCase]
-                })
+        regexs = Array<Regex>(patterns.size, {
+            i => Regex(patterns[i], if (caseSensitive) {
+                []
+            } else {
+                [RegexFlag.IgnoreCase]
             })
+        })
     }
 
     public func isValid(value: Option<String>): Bool {

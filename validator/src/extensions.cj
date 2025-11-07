@@ -20,11 +20,10 @@ extend<T> HashSet<T> where T <: Any & Hashable & Equatable<T> {
 extend<T> HashMap<String, T> where T <: Any & Hashable & Equatable<T> {
     public func hashCode(): Int64 {
         let hasher = Box(DefaultHasher(res: 0))
-        this |>
-            forEach {
+        this |> forEach {
             entry: (String, T) =>
-            hasher.value.write(entry[0].hashCode())
-            hasher.value.write(entry[1].hashCode())
+                hasher.value.write(entry[0].hashCode())
+                hasher.value.write(entry[1].hashCode())
         }
         hasher.value.finish()
     }

@@ -62,7 +62,7 @@ public class DependentRequired <: BaseJsonValidator & JsonValidator {
     ): Set<ValidationMessage> {
         logDebug(executionContext, node, rootNode, instanceLocation)
 
-        let errors = HashSet<ValidationMessage>()
+        let errors = LazyHashSet<ValidationMessage>()
 
         node.tryObjectFields {
             pname: String, _ => if (let Some(dependencies) <- propertyDependencies.get(pname)) {

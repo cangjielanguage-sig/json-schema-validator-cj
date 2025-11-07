@@ -77,7 +77,7 @@ public class EnumValidator <: BaseJsonValidator {
         instanceLocation: JsonNodePath
     ): Set<ValidationMessage> {
         logDebug(executionContext, node, rootNode, instanceLocation)
-        let result = HashSet<ValidationMessage>()
+        let result = LazyHashSet<ValidationMessage>()
         let baseJsonNode = BaseJsonNode.create(node)
 
         if (!nodes.contains(baseJsonNode) &&
@@ -258,12 +258,9 @@ class ObjectNode <: BaseJsonNode {
     private var toStringValueCache = ""
 
     public init(jsonObject: JsonObject) {
-        jsonObject
-            .getFields()
-            .iterator()
-            .forEach({
-                entry: (String, JsonValue) => items.add(entry[0], BaseJsonNode.create(entry[1]))
-            })
+        jsonObject.getFields().iterator().forEach({
+            entry: (String, JsonValue) => items.add(entry[0], BaseJsonNode.create(entry[1]))
+        })
     }
 
     public func asText(): String {

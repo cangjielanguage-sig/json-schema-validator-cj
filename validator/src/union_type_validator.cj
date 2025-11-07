@@ -62,25 +62,22 @@ public class UnionTypeValidator <: BaseJsonValidator {
             errorBuilder.append(nodeType.toString())
             sep = ", "
 
-            localSchemas.add(
-                if (node.isJsObject()) {
-                    validationContext.newSchema(
-                        schemaLocation.append(ValidatorTypeCodeValues.TYPE),
-                        evaluationPath.append(ValidatorTypeCodeValues.TRUE),
-                        node,
-                        parentSchema
-                    )
-                } else {
-                    validationContext
-                        .newValidator(
-                            schemaLocation.append(i.toString()),
-                            evaluationPath.append(i.toString()),
-                            ValidatorTypeCodeValues.TYPE,
-                            node,
-                            parentSchema
-                        )
-                        .getOrThrow() // This will never throw
-                })
+            localSchemas.add(if (node.isJsObject()) {
+                validationContext.newSchema(
+                    schemaLocation.append(ValidatorTypeCodeValues.TYPE),
+                    evaluationPath.append(ValidatorTypeCodeValues.TRUE),
+                    node,
+                    parentSchema
+                )
+            } else {
+                validationContext.newValidator(
+                    schemaLocation.append(i.toString()),
+                    evaluationPath.append(i.toString()),
+                    ValidatorTypeCodeValues.TYPE,
+                    node,
+                    parentSchema
+                ).getOrThrow() // This will never throw
+            })
         }
 
         errorBuilder.append(']')

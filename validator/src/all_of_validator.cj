@@ -89,7 +89,7 @@ public class AllOfValidator <: BaseJsonValidator {
             }
             if (let Some(localErrors) <- localErrors && localErrors.size > 0) { // cjlint-ignore !G.VAR.02 Prefer variable to follow the principle of minimizing scope.
                 if (childSchemaErrors.isNone()) {
-                    childSchemaErrors = HashSet<ValidationMessage>()
+                    childSchemaErrors = LazyHashSet<ValidationMessage>()
                 }
                 childSchemaErrors?.add(all: localErrors)
             }

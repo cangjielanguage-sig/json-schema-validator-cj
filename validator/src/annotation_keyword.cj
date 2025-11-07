@@ -41,10 +41,9 @@ public class AnnotationKeywordValidator <: AbstractJsonValidator {
             let value = getAnnotationValue(getSchemaNode())
             match (value) {
                 case JsonNodeAnnotationValue.Null => ()
-                case _ => putAnnotation(executionContext,
-                    {
-                        builder => builder.setInstanceLocation(instanceLocation).setValue(value)
-                    })
+                case _ => putAnnotation(executionContext, {
+                    builder => builder.setInstanceLocation(instanceLocation).setValue(value)
+                })
             }
         }
         return HashSet<ValidationMessage>()

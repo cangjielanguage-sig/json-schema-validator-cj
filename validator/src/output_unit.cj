@@ -104,11 +104,10 @@ public class OutputUnit <: ToString & Hashable & Equatable<OutputUnit> & Seriali
 
         let hasherBox = Box(hasher)
         if (let Some(errors) <- errors) {
-            errors |>
-                forEach {
+            errors |> forEach {
                 entry: (String, AssertionErrorValue) =>
-                hasherBox.value.write(entry[0].hashCode())
-                hasherBox.value.write(entry[1].hashCode())
+                    hasherBox.value.write(entry[0].hashCode())
+                    hasherBox.value.write(entry[1].hashCode())
             }
         }
         if (let Some(details) <- details) {

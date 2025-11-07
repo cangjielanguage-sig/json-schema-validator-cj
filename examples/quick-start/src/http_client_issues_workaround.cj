@@ -54,12 +54,9 @@ protected func validGeoDocument(): Set<ValidationMessage> {
         "properties": {}
     }"###
 
-    return schema.validate(document, InputFormat.JSON,
-        {
-            executionContext: ExecutionContext => executionContext
-                .getExecutionConfig()
-                .setFormatAssertionsEnabled(true)
-        })
+    return schema.validate(document, InputFormat.JSON, {
+        executionContext: ExecutionContext => executionContext.getExecutionConfig().setFormatAssertionsEnabled(true)
+    })
 }
 
 protected func invalidGeoDocument(): Set<ValidationMessage> {
@@ -70,10 +67,7 @@ protected func invalidGeoDocument(): Set<ValidationMessage> {
         "properties": { "id": 1 }
     }"###
 
-    return schema.validate(document, InputFormat.JSON,
-        {
-            executionContext: ExecutionContext => executionContext
-                .getExecutionConfig()
-                .setFormatAssertionsEnabled(true)
-        })
+    return schema.validate(document, InputFormat.JSON, {
+        executionContext: ExecutionContext => executionContext.getExecutionConfig().setFormatAssertionsEnabled(true)
+    })
 }

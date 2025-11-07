@@ -71,20 +71,17 @@ public abstract class AbstractJsonSchemaSuiteTest {
      */
     protected func internalInitTestSuite(testSuiteParams: Array<TestSuiteParam>): TestSuiteBuilder {
         let builder = TestSuite.builder(name).configure(Configuration())
-        testSuiteParams |>
-            forEach {
+        testSuiteParams |> forEach {
             param: TestSuiteParam =>
             // println(param.toString())
-            createTestCases(param) |>
-                forEach {
+            createTestCases(param) |> forEach {
                 tc: TestCaseJson =>
                 // println(tc.toString())
-                tc.getTestSpecs() |>
-                    forEach {
+                tc.getTestSpecs() |> forEach {
                     ts: TestSpecJson =>
-                    // println(ts.toString())
-                    builder.add(buildTestCase(param, tc, ts))
-                    ()
+                        // println(ts.toString())
+                        builder.add(buildTestCase(param, tc, ts))
+                        ()
                 }
             }
         }
@@ -108,24 +105,22 @@ public abstract class AbstractJsonSchemaSuiteTest {
      * @return An array of TestCaseJson instances aggregated from all discovered files.
      */
     public static func createTestCases(param: TestSuiteParam): Array<TestCaseJson> {
-        findJsonFilesRecursively(param.testDir) |>
-            filter {
+        findJsonFilesRecursively(param.testDir) |> filter {
             f: String =>
-            let nts = needToSkipByFile(f, param)
-            if (nts) {
-                LOGGER.debug("TestCase is skipped by file: ${f}")
-            }
-            !nts
+                let nts = needToSkipByFile(f, param)
+                if (nts) {
+                    LOGGER.debug("TestCase is skipped by file: ${f}")
+                }
+                !nts
         } |> map {
             f: String => TestSourceJsonFactory.load(f).getTestCases()
-        } |> flatten |>
-            filter {
+        } |> flatten |> filter {
             tc: TestCaseJson =>
-            let nts = needToSkipByDescription(tc.getDescription(), param)
-            if (nts) {
-                LOGGER.debug("TestCase is skipped by description: ${tc.getDescription()}")
-            }
-            !nts
+                let nts = needToSkipByDescription(tc.getDescription(), param)
+                if (nts) {
+                    LOGGER.debug("TestCase is skipped by description: ${tc.getDescription()}")
+                }
+                !nts
         } |> collectArray
     }
 
@@ -256,8 +251,8 @@ public abstract class AbstractJsonSchemaSuiteTest {
 
         UnitTestCase.create(name, configuration: configuration) {
             =>
-            let schema = buildSchema(param, testCase, testSpec)
-            runTestCase(schema, testCase, testSpec)
+                let schema = buildSchema(param, testCase, testSpec)
+                runTestCase(schema, testCase, testSpec)
         }
     }
 

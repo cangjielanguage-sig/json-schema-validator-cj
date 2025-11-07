@@ -101,7 +101,7 @@ public class DependenciesValidator <: BaseJsonValidator {
                     for (field in dependencies) {
                         if (nodeObject.get(field).isNone()) {
                             if (errors.isNone()) {
-                                errors = HashSet<ValidationMessage>()
+                                errors = LazyHashSet<ValidationMessage>()
                             }
                             // cjlint-ignore -start !G.VAR.02
                             let validationMessage = message()
@@ -123,7 +123,7 @@ public class DependenciesValidator <: BaseJsonValidator {
                     let schemaDepsErrors = schemaToValidate.validate(executionContext, node, rootNode, instanceLocation)
                     if (!schemaDepsErrors.isEmpty()) {
                         if (errors.isNone()) {
-                            errors = HashSet<ValidationMessage>()
+                            errors = LazyHashSet<ValidationMessage>()
                         }
                         errors?.add(all: schemaDepsErrors)
                     }

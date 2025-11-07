@@ -83,7 +83,7 @@ public class PatternPropertiesValidator <: BaseJsonValidator {
             return HashSet<ValidationMessage>()
         }
 
-        var errors = HashSet<ValidationMessage>()
+        var errors = LazyHashSet<ValidationMessage>()
         var matchedInstancePropertyNames = HashSet<String>()
         let object = node.asObject()
         let fields = object.getFields()

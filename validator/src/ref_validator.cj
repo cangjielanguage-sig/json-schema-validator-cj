@@ -77,11 +77,10 @@ public class RefValidator <: BaseJsonValidator & ReferenceValidator {
             let schemaLocation = SchemaLocation.of(schemaUriFinal) // cjlint-ignore !G.VAR.02 Prefer variable to follow the principle of minimizing scope.
 
             // This should retrieve schemas regardless of the protocol that is in the uri.
-            return JsonSchemaRef(
-                {
-                    => return getRefSchemaInternalLambda(parentSchema, validationContext, refValueOriginal, refValue,
-                        evaluationPath, schemaUriFinal, schemaLocation)
-                })
+            return JsonSchemaRef({
+                => return getRefSchemaInternalLambda(parentSchema, validationContext, refValueOriginal, refValue,
+                    evaluationPath, schemaUriFinal, schemaLocation)
+            })
         } else if (PathUtils.isAnchorFragment(refValue)) {
             // TODO: Remove cjling-ignore after fixing the Cangjie compiler issue
             // https://gitcode.com/Cangjie-TPC/json-schema-validator-cj/issues/88
@@ -92,19 +91,19 @@ public class RefValidator <: BaseJsonValidator & ReferenceValidator {
             return JsonSchemaRef(
                 {
                     =>
-                    var schemaResource = validationContext.getSchemaResources().get(absoluteIri)
-                    if (schemaResource.isNone()) {
-                        schemaResource = validationContext.getDynamicAnchors().get(absoluteIri)
-                    }
-                    if (schemaResource.isNone()) {
-                        schemaResource = getJsonSchema(parentSchema, validationContext, refValue, refValueOriginal,
-                            evaluationPath)
-                    }
-                    if (let Some(schemaResource) <- schemaResource) {
-                        return schemaResource.fromRef(parentSchema, evaluationPath)
-                    } else {
-                        return None
-                    }
+                        var schemaResource = validationContext.getSchemaResources().get(absoluteIri)
+                        if (schemaResource.isNone()) {
+                            schemaResource = validationContext.getDynamicAnchors().get(absoluteIri)
+                        }
+                        if (schemaResource.isNone()) {
+                            schemaResource = getJsonSchema(parentSchema, validationContext, refValue, refValueOriginal,
+                                evaluationPath)
+                        }
+                        if (let Some(schemaResource) <- schemaResource) {
+                            return schemaResource.fromRef(parentSchema, evaluationPath)
+                        } else {
+                            return None
+                        }
                 }
             )
         }
@@ -118,13 +117,13 @@ public class RefValidator <: BaseJsonValidator & ReferenceValidator {
         return JsonSchemaRef(
             {
                 =>
-                let resolvedSchema = getJsonSchema(parentSchema, validationContext, refValue, refValueOriginal,
-                    evaluationPath)
-                if (let Some(schema) <- resolvedSchema) {
-                    return schema.fromRef(parentSchema, evaluationPath)
-                } else {
-                    return None
-                }
+                    let resolvedSchema = getJsonSchema(parentSchema, validationContext, refValue, refValueOriginal,
+                        evaluationPath)
+                    if (let Some(schema) <- resolvedSchema) {
+                        return schema.fromRef(parentSchema, evaluationPath)
+                    } else {
+                        return None
+                    }
             }
         )
     }

@@ -89,17 +89,16 @@ public open class MinMaxContainsValidator <: BaseJsonValidator {
         instanceLocation: JsonNodePath
     ): Set<ValidationMessage> {
         logDebug(executionContext, node, rootNode, instanceLocation)
-        analysis |>
-            map {
+        analysis |> map {
             analysis: Analysis =>
-            let (msg, _) = analysis
-            message()
-                .setInstanceLocation(instanceLocation)
-                .setInstanceNode(node)
-                .setMessageKey(msg)
-                .setType(msg)
-                .setArguments([parentSchema?.getSchemaNode().toJsonString() ?? ""])
-                .build()
+                let (msg, _) = analysis
+                message()
+                    .setInstanceLocation(instanceLocation)
+                    .setInstanceNode(node)
+                    .setMessageKey(msg)
+                    .setType(msg)
+                    .setArguments([parentSchema?.getSchemaNode().toJsonString() ?? ""])
+                    .build()
         } |> collectHashSet
     }
 }

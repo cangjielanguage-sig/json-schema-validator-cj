@@ -12,7 +12,7 @@ public class PropertyNamesValidator <: BaseJsonValidator {
 
     public static let NEW_INSTANCE: ValidatorFactory = {
         schemaLocation: SchemaLocation, evaluationPath: JsonNodePath, schemaNode: JsonValue, parentSchema: ?JsonSchema, 
-        validationContext: ValidationContext => PropertyNamesValidator(
+            validationContext: ValidationContext => PropertyNamesValidator(
             ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.PROPERTY_NAMES),
             schemaLocation,
             evaluationPath,
@@ -49,35 +49,36 @@ public class PropertyNamesValidator <: BaseJsonValidator {
     ): Set<ValidationMessage> {
         logDebug(executionContext, node, rootNode, instanceLocation)
 
-        let errors: Set<ValidationMessage> = HashSet<ValidationMessage>()
+        let errors: Set<ValidationMessage> = LazyHashSet<ValidationMessage>()
 
         node.tryObjectFields {
             pname: String, _ =>
-            let pnameText = JsonString(pname)
-            let schemaErrors = innerSchema.validate(executionContext, pnameText, node, instanceLocation.append(pname))
+                let pnameText = JsonString(pname)
+                let schemaErrors = innerSchema.validate(executionContext, pnameText, node,
+                    instanceLocation.append(pname))
 
-            for (schemaError in schemaErrors) {
-                let path = match (schemaError.getInstanceLocation()) {
-                    case Option<JsonNodePath>.Some(p) => p.toString()
-                    case _ => ""
+                for (schemaError in schemaErrors) {
+                    let path = match (schemaError.getInstanceLocation()) {
+                        case Option<JsonNodePath>.Some(p) => p.toString()
+                        case _ => ""
+                    }
+                    var msg = schemaError.getMessage()
+
+                    if (path != "" && msg.startsWith(path)) {
+                        msg = msg[path.size..]
+                        let pattern = Regex("^:\\s*", [RegexFlag.Unicode, RegexFlag.MultiLine])
+                        msg = pattern.replace(msg, "")
+                    }
+
+                    errors.add(
+                        message()
+                            .setProperty(pname)
+                            .setInstanceNode(node)
+                            .setInstanceLocation(instanceLocation)
+                            .setFailFast(executionContext.isFailFast())
+                            .setArguments([pname, msg])
+                            .build())
                 }
-                var msg = schemaError.getMessage()
-
-                if (path != "" && msg.startsWith(path)) {
-                    msg = msg[path.size..]
-                    let pattern = Regex("^:\\s*", [RegexFlag.Unicode, RegexFlag.MultiLine])
-                    msg = pattern.replace(msg, "")
-                }
-
-                errors.add(
-                    message()
-                        .setProperty(pname)
-                        .setInstanceNode(node)
-                        .setInstanceLocation(instanceLocation)
-                        .setFailFast(executionContext.isFailFast())
-                        .setArguments([pname, msg])
-                        .build())
-            }
         }
 
         return errors

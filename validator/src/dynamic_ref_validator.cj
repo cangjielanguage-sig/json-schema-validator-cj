@@ -64,44 +64,44 @@ public class DynamicRefValidator <: BaseJsonValidator & ReferenceValidator {
         return JsonSchemaRef(
             {
                 =>
-                var refSchema = validationContext.getDynamicAnchors().get(ref)
-                if (refSchema.isNone()) { // cjlint-ignore !G.FUN.01 The maximum depth of nested code blocks in a lambda expression is recommended to be no more than 4 levels.
-                    // This is a $dynamicRef without a matching $dynamicAnchor
-                    // A $dynamicRef without a matching $dynamicAnchor in the same schema resource
-                    // behaves like a normal $ref to $anchor
-                    // A $dynamicRef without anchor in fragment behaves identical to $ref
-                    let refSchemaRef = RefValidator.getRefSchema(parentSchema, validationContext, refValue,
-                        evaluationPath)
-                    if (let Some(schema) <- refSchemaRef.getSchema()) {
-                        refSchema = schema
-                    }
-                } else {
-                    // Check parents
-                    var base = parentSchema
-                    // cjlint-ignore -start !G.VAR.02
-                    let anchor = "#${PathUtils.extractFragment(ref)}"
-                    var absoluteIri = PathUtils.extractPath(ref)
-                    // cjlint-ignore -end !G.VAR.02
+                    var refSchema = validationContext.getDynamicAnchors().get(ref)
+                    if (refSchema.isNone()) { // cjlint-ignore !G.FUN.01 The maximum depth of nested code blocks in a lambda expression is recommended to be no more than 4 levels.
+                        // This is a $dynamicRef without a matching $dynamicAnchor
+                        // A $dynamicRef without a matching $dynamicAnchor in the same schema resource
+                        // behaves like a normal $ref to $anchor
+                        // A $dynamicRef without anchor in fragment behaves identical to $ref
+                        let refSchemaRef = RefValidator.getRefSchema(parentSchema, validationContext, refValue,
+                            evaluationPath)
+                        if (let Some(schema) <- refSchemaRef.getSchema()) {
+                            refSchema = schema
+                        }
+                    } else {
+                        // Check parents
+                        var base = parentSchema
+                        // cjlint-ignore -start !G.VAR.02
+                        let anchor = "#${PathUtils.extractFragment(ref)}"
+                        var absoluteIri = PathUtils.extractPath(ref)
+                        // cjlint-ignore -end !G.VAR.02
 
-                    while (base.getEvaluationParentSchema().isSome()) {
-                        base = base
-                            .getEvaluationParentSchema()
-                            .getOrDefault({=> throw Exception("base.getEvaluationParentSchema() is None")})
-                        let baseAbsoluteIri = base.getSchemaLocation().getAbsoluteIri().toString()
-                        if (absoluteIri != baseAbsoluteIri) {
-                            absoluteIri = baseAbsoluteIri
-                            let parentRef = SchemaLocation.resolveStatic(base.getSchemaLocation(), anchor)
-                            let parentRefSchema = validationContext.getDynamicAnchors().get(parentRef)
-                            if (let Some(schema) <- parentRefSchema) {
-                                refSchema = schema
+                        while (base.getEvaluationParentSchema().isSome()) {
+                            base = base
+                                .getEvaluationParentSchema()
+                                .getOrDefault({=> throw Exception("base.getEvaluationParentSchema() is None")})
+                            let baseAbsoluteIri = base.getSchemaLocation().getAbsoluteIri().toString()
+                            if (absoluteIri != baseAbsoluteIri) {
+                                absoluteIri = baseAbsoluteIri
+                                let parentRef = SchemaLocation.resolveStatic(base.getSchemaLocation(), anchor)
+                                let parentRefSchema = validationContext.getDynamicAnchors().get(parentRef)
+                                if (let Some(schema) <- parentRefSchema) {
+                                    refSchema = schema
+                                }
                             }
                         }
                     }
-                }
-                if (let Some(schema) <- refSchema) {
-                    refSchema = schema.fromRef(parentSchema, evaluationPath)
-                }
-                return refSchema
+                    if (let Some(schema) <- refSchema) {
+                        refSchema = schema.fromRef(parentSchema, evaluationPath)
+                    }
+                    return refSchema
             }
         )
     }
