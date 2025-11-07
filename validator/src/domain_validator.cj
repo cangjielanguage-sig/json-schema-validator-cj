@@ -252,17 +252,20 @@ public class DomainValidator {
         var localMinus = LOCAL_TLDS_MINUS
         var localPlus = LOCAL_TLDS_PLUS
 
-        for (item in items) {
-            let updatedTLDs: Array<String> = item.values.map<String>({tld => tld.toAsciiLower()})
-            sort(updatedTLDs)
-            match (item.itemType) {
-                case DomainValidatorArrayType.CountryCodeMinus => ccMinus = updatedTLDs
-                case DomainValidatorArrayType.CountryCodePlus => ccPlus = updatedTLDs
-                case DomainValidatorArrayType.GenericMinus => genMinus = updatedTLDs
-                case DomainValidatorArrayType.GenericPlus => genPlus = updatedTLDs
-                case DomainValidatorArrayType.LocalMinus => localMinus = updatedTLDs
-                case DomainValidatorArrayType.LocalPlus => localPlus = updatedTLDs
-                case _ => ()
+        if (!items.isEmpty()) {
+            for (i in 0..items.size) {
+                let item = items[i]
+                let updatedTLDs: Array<String> = item.values.map<String>({tld => tld.toAsciiLower()})
+                sort(updatedTLDs)
+                match (item.itemType) {
+                    case DomainValidatorArrayType.CountryCodeMinus => ccMinus = updatedTLDs
+                    case DomainValidatorArrayType.CountryCodePlus => ccPlus = updatedTLDs
+                    case DomainValidatorArrayType.GenericMinus => genMinus = updatedTLDs
+                    case DomainValidatorArrayType.GenericPlus => genPlus = updatedTLDs
+                    case DomainValidatorArrayType.LocalMinus => localMinus = updatedTLDs
+                    case DomainValidatorArrayType.LocalPlus => localPlus = updatedTLDs
+                    case _ => ()
+                }
             }
         }
 

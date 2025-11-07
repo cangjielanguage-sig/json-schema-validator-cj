@@ -383,7 +383,10 @@ public class DiscriminatorValidatorTest {
         let factory = JsonSchemaFactory.getInstance(VersionFlag.V202012)
         let config = SchemaValidatorsConfig.builder().discriminatorKeywordEnabled(true).build()
         let schema = factory.getSchema(schemaData, config)
-        let messages = schema.validate(inputData, InputFormat.JSON) |> collectArrayList
+        let messages = ArrayList<ValidationMessage>()
+        for (m in schema.validate(inputData, InputFormat.JSON)) {
+            messages.add(m)
+        }
         @Assert(2, messages.size)
         @Assert(Option<String>.Some("oneOf"), messages.get(0).getOrThrow().getType())
         @Assert(Option<String>.Some("required"), messages.get(1).getOrThrow().getType())
@@ -585,11 +588,14 @@ public class DiscriminatorValidatorTest {
         let factory = JsonSchemaFactory.getInstance(VersionFlag.V202012)
         let config = SchemaValidatorsConfig.builder().discriminatorKeywordEnabled(true).build()
         let schema = factory.getSchema(schemaData, config)
-        let messages = schema.validate(inputData, InputFormat.JSON) |> collectArrayList
-        @Assert(2, messages.size)
-        @Assert(Option<String>.Some("oneOf"), messages.get(0).getOrThrow().getType())
-        @Assert(Option<String>.Some("required"), messages.get(1).getOrThrow().getType())
-        @Assert(Option<String>.Some("numberOfBeds"), messages.get(1).getOrThrow().getProperty())
+        let messages2 = ArrayList<ValidationMessage>()
+        for (m in schema.validate(inputData, InputFormat.JSON)) {
+            messages2.add(m)
+        }
+        @Assert(2, messages2.size)
+        @Assert(Option<String>.Some("oneOf"), messages2.get(0).getOrThrow().getType())
+        @Assert(Option<String>.Some("required"), messages2.get(1).getOrThrow().getType())
+        @Assert(Option<String>.Some("numberOfBeds"), messages2.get(1).getOrThrow().getProperty())
     }
 
     @TestCase
@@ -634,11 +640,14 @@ public class DiscriminatorValidatorTest {
         let factory = JsonSchemaFactory.getInstance(VersionFlag.V202012)
         let config = SchemaValidatorsConfig.builder().discriminatorKeywordEnabled(true).build()
         let schema = factory.getSchema(schemaData, config)
-        let messages = schema.validate(inputData, InputFormat.JSON) |> collectArrayList
-        @Assert(3, messages.size)
-        @Assert(Option<String>.Some("oneOf"), messages.get(0).getOrThrow().getType())
-        @Assert(Option<String>.Some("required"), messages.get(1).getOrThrow().getType())
-        @Assert(Option<String>.Some("required"), messages.get(2).getOrThrow().getType())
+        let messages3 = ArrayList<ValidationMessage>()
+        for (m in schema.validate(inputData, InputFormat.JSON)) {
+            messages3.add(m)
+        }
+        @Assert(3, messages3.size)
+        @Assert(Option<String>.Some("oneOf"), messages3.get(0).getOrThrow().getType())
+        @Assert(Option<String>.Some("required"), messages3.get(1).getOrThrow().getType())
+        @Assert(Option<String>.Some("required"), messages3.get(2).getOrThrow().getType())
     }
 
     @TestCase
@@ -730,8 +739,11 @@ public class DiscriminatorValidatorTest {
         let factory = JsonSchemaFactory.getInstance(VersionFlag.V202012)
         let config = SchemaValidatorsConfig.builder().discriminatorKeywordEnabled(true).build()
         let schema = factory.getSchema(schemaData, config)
-        let messages = schema.validate(inputData, InputFormat.JSON) |> collectArrayList
-        @Assert(Option<String>.Some("required"), messages.get(0).getOrThrow().getType())
+        let messages4 = ArrayList<ValidationMessage>()
+        for (m in schema.validate(inputData, InputFormat.JSON)) {
+            messages4.add(m)
+        }
+        @Assert(Option<String>.Some("required"), messages4.get(0).getOrThrow().getType())
     }
     // cjlint-ignore -end !G.FUN.01
 }

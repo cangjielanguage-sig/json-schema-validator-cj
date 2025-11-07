@@ -18,7 +18,7 @@ import stdx.log.getGlobalLogger
 
 public class PatternPropertiesValidator <: BaseJsonValidator {
     public static const PROPERTY: String = "patternProperties"
-    private let schemas: HashMap<String, (Regex, JsonSchema)>
+    private let schemas: ArrayList<(Regex, JsonSchema)>
     private var hasUnevaluatedPropertiesValidatorFlag: ?Bool = None
 
     public static let NEW_INSTANCE: ValidatorFactory = {
@@ -54,10 +54,12 @@ public class PatternPropertiesValidator <: BaseJsonValidator {
             throw JsonSchemaException("patternProperties must be an object node")
         }
 
-        this.schemas = HashMap<String, (Regex, JsonSchema)>()
+        this.schemas = ArrayList<(Regex, JsonSchema)>()
         let object = schemaNode.asObject()
         let fields = object.getFields()
-
+        if (fields.isEmpty()) {
+            return
+        }
         for ((name, node) in fields) {
             let pattern = Regex(name, [RegexFlag.Unicode])
             let schema = validationContext.newSchema(
@@ -66,7 +68,7 @@ public class PatternPropertiesValidator <: BaseJsonValidator {
                 node,
                 parentSchema
             )
-            this.schemas.add(name, (pattern, schema))
+            this.schemas.add((pattern, schema))
         }
     }
 
@@ -84,25 +86,27 @@ public class PatternPropertiesValidator <: BaseJsonValidator {
         }
 
         var errors = LazyHashSet<ValidationMessage>()
-        var matchedInstancePropertyNames = HashSet<String>()
+        var matchedInstancePropertyNames = LazyHashSet<String>()
         let object = node.asObject()
         let fields = object.getFields()
         let collectAnnotations = collectAnnotations() || collectAnnotations(executionContext)
 
         // cjlint-ignore -start !G.VAR.02
-        for ((name, n) in fields) {
-            for ((patternText, (pattern, schema)) in this.schemas) {
-                // cjlint-ignore -end !G.VAR.02
-                if (pattern.matches(name)) {
-                    let path = instanceLocation.append(name)
-                    let results = schema.validate(executionContext, n, rootNode, path)
+        if (!fields.isEmpty() && !this.schemas.isEmpty()) {
+            for ((name, n) in fields) {
+                for ((pattern, schema) in this.schemas) {
+                    // cjlint-ignore -end !G.VAR.02
+                    if (pattern.matches(name)) {
+                        let path = instanceLocation.append(name)
+                        let results = schema.validate(executionContext, n, rootNode, path)
 
-                    if (results.isEmpty()) {
-                        if (collectAnnotations) {
-                            matchedInstancePropertyNames.add(name)
+                        if (results.isEmpty()) {
+                            if (collectAnnotations) {
+                                matchedInstancePropertyNames.add(name)
+                            }
+                        } else {
+                            errors.add(all: results)
                         }
-                    } else {
-                        errors.add(all: results)
                     }
                 }
             }
@@ -135,7 +139,13 @@ public class PatternPropertiesValidator <: BaseJsonValidator {
     }
 
     public override func preloadJsonSchema(): Unit {
-        preloadJsonSchemas(this.schemas.values() |> map {v => v[1]} |> collectArrayList)
+        let list = ArrayList<JsonSchema>()
+        if (!this.schemas.isEmpty()) {
+            for ((_, schema) in this.schemas) {
+                list.add(schema)
+            }
+        }
+        preloadJsonSchemas(list)
         collectAnnotations() // cache the flag
     }
 }

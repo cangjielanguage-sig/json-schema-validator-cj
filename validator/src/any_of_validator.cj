@@ -202,9 +202,9 @@ public class AnyOfValidator <: BaseJsonValidator {
             }
         }
         if (numberOfValidSubSchemas >= 1) {
-            return HashSet<ValidationMessage>()
+            return LazyHashSet<ValidationMessage>()
         }
-        allErrors.getOrDefault({=> HashSet<ValidationMessage>()})
+        allErrors.getOrDefault({=> LazyHashSet<ValidationMessage>()})
     }
 
     public func walk(executionContext: ExecutionContext, node: JsonValue, rootNode: JsonValue,
@@ -212,11 +212,11 @@ public class AnyOfValidator <: BaseJsonValidator {
         if (shouldValidateSchema && !refEq(node, NULL_NODE)) {
             return validate(executionContext, node, rootNode, instanceLocation, true)
         }
-        for (schema in schemas) {
+        for (idx in 0..schemas.size) {
             // Walk through the schema
-            schema.walk(executionContext, node, rootNode, instanceLocation, false);
+            schemas[idx].walk(executionContext, node, rootNode, instanceLocation, false);
         }
-        return HashSet<ValidationMessage>()
+        return LazyHashSet<ValidationMessage>()
     }
 
     /**

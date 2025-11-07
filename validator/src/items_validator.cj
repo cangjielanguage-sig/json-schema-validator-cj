@@ -3,10 +3,6 @@ package jsonschemavalidator
 import stdx.encoding.json.JsonValue
 import stdx.encoding.json.JsonKind
 import std.collection.Set
-import std.collection.map
-import std.collection.forEach
-import std.collection.enumerate
-import std.collection.collectArrayList
 import std.collection.HashSet
 import std.collection.List
 import std.collection.ArrayList
@@ -63,14 +59,23 @@ public class ItemsValidator <: BaseJsonValidator {
             foundSchema = validationContext.newSchema(schemaLocation, evaluationPath, schemaNode, parentSchema)
             tupleSchema = ArrayList<JsonSchema>()
         } else if (schemaNode.isJsArray()) {
-            tupleSchema = schemaNode.asArray().getItems() |> enumerate |> map {
-                entry: (Int64, JsonValue) => validationContext.newSchema(
-                    schemaLocation.append(entry[0]),
-                    evaluationPath.append(entry[0]),
-                    entry[1],
-                    parentSchema
-                )
-            } |> collectArrayList
+            tupleSchema = ArrayList<JsonSchema>()
+            let array = schemaNode.asArray()
+            let size = array.size()
+            if (size > 0) {
+                for (i in 0..size) {
+                    if (let Some(child) <- array.get(i)) {
+                        tupleSchema.add(
+                            validationContext.newSchema(
+                                schemaLocation.append(i),
+                                evaluationPath.append(i),
+                                child,
+                                parentSchema
+                            )
+                        )
+                    }
+                }
+            }
 
             if (let Some(parent) <- parentSchema) {
                 let parentSchemaNode = parent.getSchemaNode()
@@ -176,10 +181,15 @@ public class ItemsValidator <: BaseJsonValidator {
         let errors = LazyHashSet<ValidationMessage>()
 
         if (node.isJsArray()) {
-            node.asArray().getItems() |> enumerate |> forEach {
-                entry: (Int64, JsonValue) => if (doValidate(executionContext, errors, entry[0], entry[1], rootNode,
-                    instanceLocation)) {
-                    hasAdditionalItem.value = true
+            let nodeArray = node.asArray()
+            let size = nodeArray.size()
+            if (size > 0) {
+                for (i in 0..size) {
+                    if (let Some(value) <- nodeArray.get(i)) {
+                        if (doValidate(executionContext, errors, i, value, rootNode, instanceLocation)) {
+                            hasAdditionalItem.value = true
+                        }
+                    }
                 }
             }
         } else {

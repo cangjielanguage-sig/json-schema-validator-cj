@@ -28,8 +28,12 @@ public class SchemaLoadersBuilder {
      */
     public init(copy: SchemaLoadersBuilder) {
         this.values = SchemaLoaders()
-        for (loader in copy.values.getLoaders()) {
-            this.values.add(loader)
+        let loaders = copy.values.getLoaders()
+        if (loaders.isEmpty()) {
+            return
+        }
+        for (i in 0..loaders.size) {
+            this.values.add(loaders[i])
         }
     }
 
@@ -40,8 +44,11 @@ public class SchemaLoadersBuilder {
      */
     public func withBuilder(builder: SchemaLoadersBuilder): SchemaLoadersBuilder {
         if (builder.values.size() > 0) {
-            for (loader in builder.values.getLoaders()) {
-                this.values.add(loader)
+            let loaders = builder.values.getLoaders()
+            if (!loaders.isEmpty()) {
+                for (i in 0..loaders.size) {
+                    this.values.add(loaders[i])
+                }
             }
         }
         return this

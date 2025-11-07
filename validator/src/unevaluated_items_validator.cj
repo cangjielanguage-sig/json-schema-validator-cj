@@ -7,7 +7,6 @@ import std.collection.HashSet
 import std.collection.List
 import std.collection.ArrayList
 import std.collection.filter
-import std.collection.forEach
 import std.collection.collectArray
 
 /**
@@ -116,8 +115,16 @@ public class UnevaluatedItemsValidator <: BaseJsonValidator {
             }
         } else {
             // Get all the "items" for the instanceLocation
-            let items = instanceLocationAnnotations |> filter {a: JsonNodeAnnotation => a.getKeyword() == itemsKeyword} |>
-                filter(adjacentEvaluationPathFilter) |> filter(validEvaluationPathFilter) |> collectArray
+            var itemsList = ArrayList<JsonNodeAnnotation>()
+            if (!instanceLocationAnnotations.isEmpty()) {
+                for (a in instanceLocationAnnotations) {
+                    if (a.getKeyword() == itemsKeyword && adjacentEvaluationPathFilter(a) && validEvaluationPathFilter(
+                        a)) {
+                        itemsList.add(a)
+                    }
+                }
+            }
+            let items = itemsList.toArray()
             if (items.isEmpty()) {
                 // The "items" wasn't applied meaning it is unevaluated if there is content
                 valid.value = false
@@ -126,20 +133,22 @@ public class UnevaluatedItemsValidator <: BaseJsonValidator {
                 // same instance location are combined by setting the combined result to true if
                 // any of the values are true, and otherwise retaining the largest numerical
                 // value.
-                items |> forEach {
-                    annotation: JsonNodeAnnotation => match (annotation.getValue()) {
-                        case JsonNodeAnnotationValue.ValueOfInt(value) =>
-                            if (validCount.value < value) {
-                                validCount.value = value
-                            }
-                        case JsonNodeAnnotationValue.ValueOfBool(true) =>
-                            // The annotation "items: true"
-                            valid.value = true
-                        case _ => ()
+                if (!items.isEmpty()) {
+                    for (i in 0..items.size) {
+                        let annotation = items[i]
+                        match (annotation.getValue()) {
+                            case JsonNodeAnnotationValue.ValueOfInt(value) =>
+                                if (validCount.value < value) {
+                                    validCount.value = value
+                                }
+                            case JsonNodeAnnotationValue.ValueOfBool(true) =>
+                                // The annotation "items: true"
+                                valid.value = true
+                            case _ => ()
+                        }
                     }
                 }
             }
-
             if (!valid.value) {
                 checkAdditionalItemsAnnotations(instanceLocationAnnotations, validEvaluationPathFilter,
                     adjacentEvaluationPathFilter, valid)
@@ -154,18 +163,32 @@ public class UnevaluatedItemsValidator <: BaseJsonValidator {
         var messages: ?Set<ValidationMessage> = None
         if (!valid.value) {
             // Get all the "contains" for the instanceLocation
-            let contains = instanceLocationAnnotations |> filter {a: JsonNodeAnnotation => a.getKeyword() == "contains"} |>
-                filter(adjacentEvaluationPathFilter) |> filter(validEvaluationPathFilter)
+            let contains = ArrayList<JsonNodeAnnotation>()
+            if (!instanceLocationAnnotations.isEmpty()) {
+                for (i in 0..instanceLocationAnnotations.size) {
+                    let a = instanceLocationAnnotations[i]
+                    if (a.getKeyword() == "contains" && adjacentEvaluationPathFilter(a) && validEvaluationPathFilter(a)) {
+                        contains.add(a)
+                    }
+                }
+            }
 
             let containsEvaluated = HashSet<Int64>() // cjlint-ignore !G.VAR.02 Prefer variable to follow the principle of minimizing scope.
             let containsEvaluatedAll: Box<Bool> = Box<Bool>(false) // cjlint-ignore !G.VAR.02 Prefer variable to follow the principle of minimizing scope.
 
-            contains |> forEach {
-                a: JsonNodeAnnotation => match (a.getValue()) {
-                    case JsonNodeAnnotationValue.ValueOfArrayListOfInt(values) => values |>
-                        forEach {v => containsEvaluated.add(v)}
-                    case JsonNodeAnnotationValue.ValueOfBool(true) => containsEvaluatedAll.value = true
-                    case _ => ()
+            if (!contains.isEmpty()) {
+                for (i in 0..contains.size) {
+                    let a = contains[i]
+                    match (a.getValue()) {
+                        case JsonNodeAnnotationValue.ValueOfArrayListOfInt(values) =>
+                            if (!values.isEmpty()) {
+                                for (j in 0..values.size) {
+                                    containsEvaluated.add(values[j])
+                                }
+                            }
+                        case JsonNodeAnnotationValue.ValueOfBool(true) => containsEvaluatedAll.value = true
+                        case _ => ()
+                    }
                 }
             }
 
@@ -227,16 +250,24 @@ public class UnevaluatedItemsValidator <: BaseJsonValidator {
         } else {
             "additionalItems"
         }
-        let additionalItems = instanceLocationAnnotations |>
-            filter {a: JsonNodeAnnotation => a.getKeyword() == additionalItemsKeyword} |> filter(
-            adjacentEvaluationPathFilter) |> filter(validEvaluationPathFilter)
+        let additionalItems = ArrayList<JsonNodeAnnotation>()
+        if (!instanceLocationAnnotations.isEmpty()) {
+            for (a in instanceLocationAnnotations) {
+                if (a.getKeyword() == additionalItemsKeyword && adjacentEvaluationPathFilter(a) &&
+                    validEvaluationPathFilter(a)) {
+                    additionalItems.add(a)
+                }
+            }
+        }
 
-        additionalItems |> forEach {
-            annotation: JsonNodeAnnotation => match (annotation.getValue()) {
-                case JsonNodeAnnotationValue.ValueOfBool(true) =>
-                    // The annotation "additionalItems: true"
-                    valid.value = true
-                case _ => ()
+        if (!additionalItems.isEmpty()) {
+            for (annotation in additionalItems) {
+                match (annotation.getValue()) {
+                    case JsonNodeAnnotationValue.ValueOfBool(true) =>
+                        // The annotation "additionalItems: true"
+                        valid.value = true
+                    case _ => ()
+                }
             }
         }
     }
@@ -245,16 +276,24 @@ public class UnevaluatedItemsValidator <: BaseJsonValidator {
         validEvaluationPathFilter: (JsonNodeAnnotation) -> Bool,
         adjacentEvaluationPathFilter: (JsonNodeAnnotation) -> Bool, valid: Box<Bool>): Unit {
         // Check if there are any "unevaluatedItems" annotations
-        let unevaluatedItems = instanceLocationAnnotations |>
-            filter {a: JsonNodeAnnotation => a.getKeyword() == "unevaluatedItems"} |> filter(
-            adjacentEvaluationPathFilter) |> filter(validEvaluationPathFilter)
+        let unevaluatedItems = ArrayList<JsonNodeAnnotation>()
+        if (!instanceLocationAnnotations.isEmpty()) {
+            for (a in instanceLocationAnnotations) {
+                if (a.getKeyword() == "unevaluatedItems" && adjacentEvaluationPathFilter(a) &&
+                    validEvaluationPathFilter(a)) {
+                    unevaluatedItems.add(a)
+                }
+            }
+        }
 
-        unevaluatedItems |> forEach {
-            annotation: JsonNodeAnnotation => match (annotation.getValue()) {
-                case JsonNodeAnnotationValue.ValueOfBool(true) =>
-                    // The annotation "unevaluatedItems: true"
-                    valid.value = true
-                case _ => ()
+        if (!unevaluatedItems.isEmpty()) {
+            for (annotation in unevaluatedItems) {
+                match (annotation.getValue()) {
+                    case JsonNodeAnnotationValue.ValueOfBool(true) =>
+                        // The annotation "unevaluatedItems: true"
+                        valid.value = true
+                    case _ => ()
+                }
             }
         }
     }

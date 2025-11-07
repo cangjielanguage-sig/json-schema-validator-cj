@@ -40,12 +40,34 @@ public enum JsonNodeAnnotationValue <: Hashable & Equatable<JsonNodeAnnotationVa
             case ValueOfBool(value) => value.toString()
             case ValueOfString(value) => value
             case ValueOfInt(value) => value.toString()
-            case ValueOfArrayListOfInt(value) => value |> map {v => v.toString()} |> collectString(delimiter: ", ") |> {
-                s => "[${s}]"
-            }
-            case ValueOfSet(value) => value |> map {v => "\"${v.toString()}\""} |> collectString(delimiter: ", ") |> {
-                s => "[${s}]"
-            }
+            case ValueOfArrayListOfInt(value) where value.isEmpty() => "[]"
+            case ValueOfArrayListOfInt(value) =>
+                let sb = StringBuilder()
+                sb.append("[")
+                for (i in 0..value.size) {
+                    if (i > 0) {
+                        sb.append(", ")
+                    }
+                    sb.append(value[i].toString())
+                }
+                sb.append("]")
+                sb.toString()
+            case ValueOfSet(value) where value.isEmpty() => "[]"
+            case ValueOfSet(value) =>
+                let sb = StringBuilder()
+                sb.append("[")
+                var first = true
+                for (v in value) {
+                    if (!first) {
+                        sb.append(", ")
+                    }
+                    sb.append("\"")
+                    sb.append(v.toString())
+                    sb.append("\"")
+                    first = false
+                }
+                sb.append("]")
+                sb.toString()
             case Null => "Null"
         }
     }

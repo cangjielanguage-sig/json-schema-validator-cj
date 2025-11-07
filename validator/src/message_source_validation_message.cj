@@ -92,7 +92,9 @@ public abstract class MessageSourceValidationMessageBuilderSupport<T> <: Validat
                 => if (let Some(key) <- messageKey && key.isEmpty()) {
                     if (let Some(msg) <- message) {
                         var (idx, message) = (0, msg)
-                        for (arg in getMessageArguments()) {
+                        let args = getMessageArguments()
+                        for (i in 0..args.size) {
+                            let arg = args[i]
                             message = message.replace("{${idx}}", arg.toString())
                             idx++
                         }

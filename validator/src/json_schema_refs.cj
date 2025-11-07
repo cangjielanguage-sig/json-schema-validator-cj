@@ -12,7 +12,11 @@ public class JsonSchemaRefs {
      * @return the ref
      */
     public static func from(schema: JsonSchema): ?JsonSchemaRef {
-        for (validator in schema.getValidators()) {
+        let validators = schema.getValidators()
+        if (validators.isEmpty()) {
+            return None
+        }
+        for (validator in validators) {
             if (validator is ReferenceValidator) {
                 return (validator as ReferenceValidator)?.getSchemaRef()
             }

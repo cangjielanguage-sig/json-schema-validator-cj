@@ -41,8 +41,11 @@ public class JsonNodeAnnotations {
      * @param annotations the annotations to add
      */
     public func addAll(annotations: List<JsonNodeAnnotation>): Unit {
-        for (annotation in annotations) {
-            add(annotation)
+        if (annotations.isEmpty()) {
+            return
+        }
+        for (i in 0..annotations.size) {
+            add(annotations[i])
         }
     }
 
@@ -66,7 +69,11 @@ public class JsonNodeAnnotations {
     public func getAnnotations(path: JsonNodePath, keyword: String): List<JsonNodeAnnotation> {
         let pathAnnotations = getAnnotations(path)
         let result = ArrayList<JsonNodeAnnotation>()
-        for (annotation in pathAnnotations) {
+        if (pathAnnotations.isEmpty()) {
+            return result
+        }
+        for (i in 0..pathAnnotations.size) {
+            let annotation = pathAnnotations[i]
             if (annotation.getKeyword() == keyword) {
                 result.add(annotation)
             }
@@ -81,6 +88,9 @@ public class JsonNodeAnnotations {
      */
     public func getAllAnnotations(): Collection<JsonNodeAnnotation> {
         let result = ArrayList<JsonNodeAnnotation>()
+        if (annotations.isEmpty()) {
+            return result
+        }
         for (pathAnnotations in this.annotations.values()) {
             result.add(all: pathAnnotations)
         }
@@ -126,9 +136,12 @@ public class JsonNodeAnnotations {
     public func removeAnnotations(path: JsonNodePath, keyword: String): Unit {
         let pathAnnotations = getAnnotations(path)
         let remaining = ArrayList<JsonNodeAnnotation>()
-        for (annotation in pathAnnotations) {
-            if (annotation.getKeyword() != keyword) {
-                remaining.add(annotation)
+        if (!pathAnnotations.isEmpty()) {
+            for (i in 0..pathAnnotations.size) {
+                let annotation = pathAnnotations[i]
+                if (annotation.getKeyword() != keyword) {
+                    remaining.add(annotation)
+                }
             }
         }
         if (remaining.isEmpty()) {

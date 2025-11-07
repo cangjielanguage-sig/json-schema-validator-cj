@@ -97,50 +97,85 @@ public class UnevaluatedPropertiesValidator <: BaseJsonValidator {
         var existingEvaluatedProperties = HashSet<String>()
 
         // Get all the "properties" for the instanceLocation
-        let properties = instanceLocationAnnotations |> filter {
-            a: JsonNodeAnnotation => a.getKeyword() == "properties" && adjacentEvaluationPathFilter(a) &&
-                validEvaluationPathFilter(a)
+        let properties = ArrayList<JsonNodeAnnotation>()
+        if (!instanceLocationAnnotations.isEmpty()) {
+            for (i in 0..instanceLocationAnnotations.size) {
+                let a = instanceLocationAnnotations[i]
+                if (a.getKeyword() == "properties" && adjacentEvaluationPathFilter(a) && validEvaluationPathFilter(a)) {
+                    properties.add(a)
+                }
+            }
         }
-        for (annotation in properties) {
-            match (annotation.getValue()) {
-                case JsonNodeAnnotationValue.ValueOfSet(value) => existingEvaluatedProperties.add(all: value)
-                case _ => ()
+        if (!properties.isEmpty()) {
+            for (i in 0..properties.size) {
+                let annotation = properties[i]
+                match (annotation.getValue()) {
+                    case JsonNodeAnnotationValue.ValueOfSet(value) => existingEvaluatedProperties.add(all: value)
+                    case _ => ()
+                }
             }
         }
 
         // Get all the "patternProperties" for the instanceLocation
-        let patternProperties = instanceLocationAnnotations |> filter {
-            a: JsonNodeAnnotation => a.getKeyword() == "patternProperties" && adjacentEvaluationPathFilter(a) &&
-                validEvaluationPathFilter(a)
+        let patternProperties = ArrayList<JsonNodeAnnotation>()
+        if (!instanceLocationAnnotations.isEmpty()) {
+            for (i in 0..instanceLocationAnnotations.size) {
+                let a = instanceLocationAnnotations[i]
+                if (a.getKeyword() == "patternProperties" && adjacentEvaluationPathFilter(a) &&
+                    validEvaluationPathFilter(a)) {
+                    patternProperties.add(a)
+                }
+            }
         }
-        for (annotation in patternProperties) {
-            match (annotation.getValue()) {
-                case JsonNodeAnnotationValue.ValueOfSet(value) => existingEvaluatedProperties.add(all: value)
-                case _ => ()
+        if (!patternProperties.isEmpty()) {
+            for (i in 0..patternProperties.size) {
+                let annotation = patternProperties[i]
+                match (annotation.getValue()) {
+                    case JsonNodeAnnotationValue.ValueOfSet(value) => existingEvaluatedProperties.add(all: value)
+                    case _ => ()
+                }
             }
         }
 
         // Get all the "additionalProperties" for the instanceLocation
-        let additionalProperties = instanceLocationAnnotations |> filter {
-            a: JsonNodeAnnotation => a.getKeyword() == "additionalProperties" && adjacentEvaluationPathFilter(a) &&
-                validEvaluationPathFilter(a)
+        let additionalProperties = ArrayList<JsonNodeAnnotation>()
+        if (!instanceLocationAnnotations.isEmpty()) {
+            for (i in 0..instanceLocationAnnotations.size) {
+                let a = instanceLocationAnnotations[i]
+                if (a.getKeyword() == "additionalProperties" && adjacentEvaluationPathFilter(a) &&
+                    validEvaluationPathFilter(a)) {
+                    additionalProperties.add(a)
+                }
+            }
         }
-        for (annotation in additionalProperties) {
-            match (annotation.getValue()) {
-                case JsonNodeAnnotationValue.ValueOfSet(value) => existingEvaluatedProperties.add(all: value)
-                case _ => ()
+        if (!additionalProperties.isEmpty()) {
+            for (i in 0..additionalProperties.size) {
+                let annotation = additionalProperties[i]
+                match (annotation.getValue()) {
+                    case JsonNodeAnnotationValue.ValueOfSet(value) => existingEvaluatedProperties.add(all: value)
+                    case _ => ()
+                }
             }
         }
 
         // Get all the "unevaluatedProperties" for the instanceLocation
-        let unevaluatedProperties = instanceLocationAnnotations |> filter {
-            a: JsonNodeAnnotation => a.getKeyword() == "unevaluatedProperties" && adjacentEvaluationPathFilter(a) &&
-                validEvaluationPathFilter(a)
+        let unevaluatedProperties = ArrayList<JsonNodeAnnotation>()
+        if (!instanceLocationAnnotations.isEmpty()) {
+            for (i in 0..instanceLocationAnnotations.size) {
+                let a = instanceLocationAnnotations[i]
+                if (a.getKeyword() == "unevaluatedProperties" && adjacentEvaluationPathFilter(a) &&
+                    validEvaluationPathFilter(a)) {
+                    unevaluatedProperties.add(a)
+                }
+            }
         }
-        for (annotation in unevaluatedProperties) {
-            match (annotation.getValue()) {
-                case JsonNodeAnnotationValue.ValueOfSet(value) => existingEvaluatedProperties.add(all: value)
-                case _ => ()
+        if (!unevaluatedProperties.isEmpty()) {
+            for (i in 0..unevaluatedProperties.size) {
+                let annotation = unevaluatedProperties[i]
+                match (annotation.getValue()) {
+                    case JsonNodeAnnotationValue.ValueOfSet(value) => existingEvaluatedProperties.add(all: value)
+                    case _ => ()
+                }
             }
         }
 
@@ -158,25 +193,28 @@ public class UnevaluatedPropertiesValidator <: BaseJsonValidator {
         let failFast = executionContext.isFailFast() // cjlint-ignore !G.VAR.02 Prefer variable to follow the principle of minimizing scope.
         try {
             executionContext.setFailFast(false)
-            for ((fieldName, _) in node.asObject().getFields()) {
-                if (!existingEvaluatedProperties.contains(fieldName)) {
-                    evaluatedProperties.add(fieldName)
-                    if (schemaNode.isJsBool() && schemaNode.tryAsBool() == false) {
-                        // All fails as "unevaluatedProperties: false"
-                        messages.add(
-                            message()
-                                .setInstanceNode(node)
-                                .setInstanceLocation(instanceLocation)
-                                .setProperty(fieldName)
-                                .setArguments([fieldName])
-                                .setFailFast(executionContext.isFailFast())
-                                .build())
-                    } else {
-                        // Schema errors will be reported as is
-                        if (let Some(fieldValue) <- node.tryNestedField(fieldName)) {
+            let fields = node.asObject().getFields()
+            if (!fields.isEmpty()) {
+                for ((fieldName, _) in fields) {
+                    if (!existingEvaluatedProperties.contains(fieldName)) {
+                        evaluatedProperties.add(fieldName)
+                        if (schemaNode.isJsBool() && schemaNode.tryAsBool() == false) {
+                            // All fails as "unevaluatedProperties: false"
                             messages.add(
-                                all: schema.validate(executionContext, fieldValue, node,
-                                    instanceLocation.append(fieldName)))
+                                message()
+                                    .setInstanceNode(node)
+                                    .setInstanceLocation(instanceLocation)
+                                    .setProperty(fieldName)
+                                    .setArguments([fieldName])
+                                    .setFailFast(executionContext.isFailFast())
+                                    .build())
+                        } else {
+                            // Schema errors will be reported as is
+                            if (let Some(fieldValue) <- node.tryNestedField(fieldName)) {
+                                messages.add(
+                                    all: schema.validate(executionContext, fieldValue, node,
+                                        instanceLocation.append(fieldName)))
+                            }
                         }
                     }
                 }

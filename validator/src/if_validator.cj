@@ -50,36 +50,37 @@ public class IfValidator <: BaseJsonValidator {
         if (let Some(parent) <- parentSchema) {
             let parentSchemaNode = parent.getSchemaNode()
             if (parentSchemaNode.isJsObject()) {
-                // cjlint-ignore -start !G.VAR.02
-                let parentObject = parentSchemaNode.asObject()
+                let parentObject = parentSchemaNode.asObject() //cjlint-ignore !G.VAR.02 // Prefer variable to follow the principle of minimizing scope.
 
-                for (keyword in KEYWORDS) {
-                    // cjlint-ignore -end !G.VAR.02
-                    if (let Some(node) <- parentObject.get(keyword)) {
-                        let schemaLocationOfSchema = parent.getSchemaLocation().append(keyword)
-                        let evaluationPathOfSchema = parent.getEvaluationPath().append(keyword)
+                if (!KEYWORDS.isEmpty()) {
+                    for (i in 0..KEYWORDS.size) {
+                        let keyword = KEYWORDS[i] //cjlint-ignore !G.VAR.02 // Prefer variable to follow the principle of minimizing scope.
+                        if (let Some(node) <- parentObject.get(keyword)) {
+                            let schemaLocationOfSchema = parent.getSchemaLocation().append(keyword)
+                            let evaluationPathOfSchema = parent.getEvaluationPath().append(keyword)
 
-                        if (keyword == "if") {
-                            foundIfSchema = validationContext.newSchema(
-                                schemaLocationOfSchema,
-                                evaluationPathOfSchema,
-                                node,
-                                parent
-                            )
-                        } else if (keyword == "then") {
-                            foundThenSchema = validationContext.newSchema(
-                                schemaLocationOfSchema,
-                                evaluationPathOfSchema,
-                                node,
-                                parent
-                            )
-                        } else if (keyword == "else") {
-                            foundElseSchema = validationContext.newSchema(
-                                schemaLocationOfSchema,
-                                evaluationPathOfSchema,
-                                node,
-                                parent
-                            )
+                            if (keyword == "if") {
+                                foundIfSchema = validationContext.newSchema(
+                                    schemaLocationOfSchema,
+                                    evaluationPathOfSchema,
+                                    node,
+                                    parent
+                                )
+                            } else if (keyword == "then") {
+                                foundThenSchema = validationContext.newSchema(
+                                    schemaLocationOfSchema,
+                                    evaluationPathOfSchema,
+                                    node,
+                                    parent
+                                )
+                            } else if (keyword == "else") {
+                                foundElseSchema = validationContext.newSchema(
+                                    schemaLocationOfSchema,
+                                    evaluationPathOfSchema,
+                                    node,
+                                    parent
+                                )
+                            }
                         }
                     }
                 }

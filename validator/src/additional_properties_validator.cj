@@ -67,8 +67,11 @@ public class AdditionalPropertiesValidator <: BaseJsonValidator {
 
         if (let Some(properties) <- propertiesNode) {
             allowedProperties = HashSet<String>()
-            for ((key, _) in properties.asObject().getFields()) {
-                allowedProperties.add(key)
+            let fields = properties.asObject().getFields()
+            if (!fields.isEmpty()) {
+                for ((key, _) in fields) {
+                    allowedProperties.add(key)
+                }
             }
         } else {
             allowedProperties = HashSet<String>()
@@ -165,7 +168,11 @@ public class AdditionalPropertiesValidator <: BaseJsonValidator {
         }
 
         // Else continue walking.
-        for ((pname, _) in node.asObject().getFields()) { // cjlint-ignore !G.FUN.01 The maximum depth of nested code blocks in a function is recommended to be no more than 4 levels.
+        let fields = node.asObject().getFields()
+        if (fields.isEmpty()) {
+            return HashSet<ValidationMessage>()
+        }
+        for ((pname, _) in fields) { // cjlint-ignore !G.FUN.01 The maximum depth of nested code blocks in a function is recommended to be no more than 4 levels.
             // skip the context items
             if (pname.startsWith("#")) {
                 continue
@@ -203,7 +210,11 @@ public class AdditionalPropertiesValidator <: BaseJsonValidator {
         var errors = LazyHashSet<ValidationMessage>()
 
         // cjlint-ignore -start !G.FUN.01 The maximum depth of nested code blocks in a function is recommended to be no more than 4 levels.
-        for ((pname, entry) in node.asObject().getFields()) { // cjlint-ignore !G.VAR.02 Prefer variable to follow the principle of minimizing scope.
+        let fields = node.asObject().getFields()
+        if (fields.isEmpty()) {
+            return errors
+        }
+        for ((pname, entry) in fields) { // cjlint-ignore !G.VAR.02 Prefer variable to follow the principle of minimizing scope.
             // cjlint-ignore -end !G.FUN.01 The maximum depth of nested code blocks in a function is recommended to be no more than 4 levels.
             // skip the context items
             if (pname.startsWith("#")) {

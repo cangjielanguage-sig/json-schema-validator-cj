@@ -1,7 +1,6 @@
 package jsonschemavalidator
 
 import std.collection.ArrayList
-import std.collection.forEach
 import std.collection.HashMap
 import stdx.encoding.json.ToJson
 import stdx.serialization.serialization.Serializable
@@ -104,15 +103,18 @@ public class OutputUnit <: ToString & Hashable & Equatable<OutputUnit> & Seriali
 
         let hasherBox = Box(hasher)
         if (let Some(errors) <- errors) {
-            errors |> forEach {
-                entry: (String, AssertionErrorValue) =>
-                    hasherBox.value.write(entry[0].hashCode())
-                    hasherBox.value.write(entry[1].hashCode())
+            if (!errors.isEmpty()) {
+                for ((key, value) in errors) {
+                    hasherBox.value.write(key.hashCode())
+                    hasherBox.value.write(value.hashCode())
+                }
             }
         }
         if (let Some(details) <- details) {
             if (!details.isEmpty()) {
-                details |> forEach {unit => hasherBox.value.write(unit.hashCode())}
+                for (i in 0..details.size) {
+                    hasherBox.value.write(details[i].hashCode())
+                }
             }
         }
         hasherBox.value.finish()
@@ -159,7 +161,8 @@ public class OutputUnit <: ToString & Hashable & Equatable<OutputUnit> & Seriali
         if (fields.size == 0) {
             return outputUnit
         }
-        for (i in fields) {
+        for (idx in 0..fields.size) {
+            let i = fields[idx]
             match (i.getName()) {
                 case "valid" => outputUnit.setValid(Bool.deserialize(i.getData()))
                 case "evaluationPath" => outputUnit.setEvaluationPath(String.deserialize(i.getData()))

@@ -1,6 +1,5 @@
 package jsonschemavalidator
 
-import std.collection.any
 import std.unittest.assertEqual
 import std.unittest.fail
 import std.unittest.Configuration
@@ -34,16 +33,26 @@ public abstract class AbstractJsonSchemaTest {
     protected func assertValidatorType(filename: String, typeCode: String) {
         let errorMessageType = ValidatorTypeCodeValues.getErrorMessageType(typeCode)
         let validationMessages = validate(filename)
-        if (!(validationMessages |> any {
-            message: ValidationMessage => message.getCode().getOrThrow() == errorMessageType.getErrorCode()
-        })) {
+        var foundCode = false
+        for (message in validationMessages) {
+            if (message.getCode().getOrThrow() == errorMessageType.getErrorCode()) {
+                foundCode = true
+                break
+            }
+        }
+        if (!foundCode) {
             @Fail(DefaultMessageSource
                 .getInstance()
                 .getMessage(ASSERT_MSG_ERROR_CODE, [errorMessageType.getErrorCode()]))
         }
-        if (!(validationMessages |> any {
-            message: ValidationMessage => message.getType().getOrThrow() == errorMessageType.getErrorCodeValue()
-        })) {
+        var foundType = false
+        for (message in validationMessages) {
+            if (message.getType().getOrThrow() == errorMessageType.getErrorCodeValue()) {
+                foundType = true
+                break
+            }
+        }
+        if (!foundType) {
             @Fail(DefaultMessageSource
                 .getInstance()
                 .getMessage(ASSERT_MSG_TYPE, [errorMessageType.getErrorCode()]))

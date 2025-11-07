@@ -49,16 +49,25 @@ public class UniqueItemsValidator <: BaseJsonValidator & JsonValidator {
 
         if (unique && node.isJsArray()) {
             let nodeArray = node.asArray()
-            // cjlint-ignore -start !G.VAR.02
-            let seenElements = ArrayList<JsonValue>()
+            if (nodeArray.size() == 0) {
+                return LazyHashSet<ValidationMessage>()
+            }
 
-            // cjlint-ignore -end !G.VAR.02
+            let seenElements = ArrayList<JsonValue>() //cjlint-ignore !G.VAR.02 // Prefer variable to follow the principle of minimizing scope.
             for (i in 0..nodeArray.size()) {
                 if (let Some(element) <- nodeArray.get(i)) {
-                    let duplicate = seenElements |> any {seenElement => seenElement == element}
+                    var duplicate = false
+                    if (!seenElements.isEmpty()) {
+                        for (j in 0..seenElements.size) {
+                            if (seenElements[j] == element) {
+                                duplicate = true
+                                break
+                            }
+                        }
+                    }
                     if (duplicate) {
                         // Element already exists, return validation error
-                        return HashSet<ValidationMessage>(
+                        return LazyHashSet<ValidationMessage>(
                             [message()
                                 .setInstanceNode(node)
                                 .setInstanceLocation(instanceLocation)
@@ -71,6 +80,6 @@ public class UniqueItemsValidator <: BaseJsonValidator & JsonValidator {
             }
         }
 
-        return HashSet<ValidationMessage>()
+        return LazyHashSet<ValidationMessage>()
     }
 }

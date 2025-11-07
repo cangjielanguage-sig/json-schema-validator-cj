@@ -113,9 +113,15 @@ public abstract class ValidationMessageHandler {
                     let messageObject = messageNode.asObject()
                     if (let Some(messageNode) <- messageObject.get(keyword)) {
                         match (messageNode.kind()) {
-                            case JsonKind.JsObject => return ((messageNode as JsonObject)?.getFields() ??
-                                HashMap<String, JsonValue>()) |>
-                                map {entry: (String, JsonValue) => (entry[0], entry[1].toJsonString())} |> collectHashMap
+                            case JsonKind.JsObject =>
+                                let result = HashMap<String, String>()
+                                let fields = (messageNode as JsonObject)?.getFields() ?? HashMap<String, JsonValue>()
+                                if (!fields.isEmpty()) {
+                                    for ((k, v) in fields) {
+                                        result.add(k, v.toJsonString())
+                                    }
+                                }
+                                return result
                             case JsonKind.JsString | JsonKind.JsInt | JsonKind.JsFloat | JsonKind.JsBool => return HashMap<String, String>(
                                 Array<(String, String)>(1, repeat: ("", messageNode.toJsonString())))
                             case _ => return HashMap<String, String>()

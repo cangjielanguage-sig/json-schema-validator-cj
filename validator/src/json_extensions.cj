@@ -422,8 +422,11 @@ extend JsonValue {
 
             case JsonKind.JsArray =>
                 let clonedArray = JsonArray()
-                for (child in this.asArray().getItems().iterator()) {
-                    clonedArray.add(child.deepCopy())
+                let items = this.asArray().getItems()
+                if (!items.isEmpty()) {
+                    for (child in items) {
+                        clonedArray.add(child.deepCopy())
+                    }
                 }
                 clonedArray
 

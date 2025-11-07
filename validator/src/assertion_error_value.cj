@@ -16,7 +16,18 @@ public enum AssertionErrorValue <: Hashable & Equatable<AssertionErrorValue> & S
 
     public func toString(): String {
         match (this) {
-            case AsList(value) => value |> map {v => v.toString()} |> collectString(delimiter: ", ")
+            case AsList(value) where value.isEmpty() => String.empty
+            case AsList(value) =>
+                var first = true
+                let sb = StringBuilder()
+                for (i in 0..value.size) {
+                    if (!first) {
+                        sb.append(", ")
+                    }
+                    sb.append(value[i].toString())
+                    first = false
+                }
+                sb.toString()
             case AsString(value) => value
             case AsValidationMessage(value) => value.toString()
         }

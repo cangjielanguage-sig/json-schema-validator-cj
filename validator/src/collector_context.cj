@@ -69,11 +69,15 @@ public class CollectorContext {
      */
     public func getAll(): HashMap<String, CollectorMapValue> {
         let mergedMap = HashMap<String, CollectorMapValue>()
-        for ((key, value) in collectorMap) {
-            mergedMap[key] = value
+        if (!collectorMap.isEmpty()) {
+            for ((key, value) in collectorMap) {
+                mergedMap[key] = value
+            }
         }
-        for ((key, value) in collectorLoadMap) {
-            mergedMap[key] = value
+        if (!collectorLoadMap.isEmpty()) {
+            for ((key, value) in collectorLoadMap) {
+                mergedMap[key] = value
+            }
         }
         return mergedMap
     }
@@ -82,6 +86,9 @@ public class CollectorContext {
      * Loads data from all collectors.
      */
     public func loadCollectors(): Unit {
+        if (collectorMap.isEmpty()) {
+            return
+        }
         for ((key, value) in collectorMap) {
             match (value) {
                 case CollectorMapValue.CollectorValue(c) => collectorLoadMap[key] = c.collect()

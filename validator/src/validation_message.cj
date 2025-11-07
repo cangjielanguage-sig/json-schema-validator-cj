@@ -46,6 +46,8 @@ public class ValidationMessage <: ToString & Hashable & Equatable<ValidationMess
 
     private let schemaNode: ?JsonValue
 
+    private var cachedHashCode: ?Int64 = Option.None
+
     /**
      * @brief Creates a new ValidationMessage with all validation error details.
      *
@@ -230,13 +232,18 @@ public class ValidationMessage <: ToString & Hashable & Equatable<ValidationMess
      * @return the hash code
      */
     public func hashCode(): Int64 {
+        if (let Some(h) <- cachedHashCode) {
+            return h
+        }
         var hasher = DefaultHasher(res: messageType.hashCode())
         hasher.write(code.hashCode())
         hasher.write(evaluationPath?.hashCode() ?? 0)
         hasher.write(instanceLocation?.hashCode() ?? 0)
         hasher.write(arguments?.hashCode() ?? 0)
         hasher.write(messageKey?.hashCode() ?? 0)
-        return hasher.finish()
+        let h = hasher.finish()
+        cachedHashCode = h
+        return h
     }
 
     /**
@@ -319,7 +326,15 @@ public class ValidationMessage <: ToString & Hashable & Equatable<ValidationMess
             dataModel.add(field<String>("messageKey", messageKey))
         }
         if (let Some(args) <- arguments) {
-            dataModel.add(Field("arguments", (args |> map {it: ToString => it.toString()} |> collectArray).serialize()))
+            if (!args.isEmpty()) {
+                let list = ArrayList<String>()
+                for (i in 0..args.size) {
+                    list.add(args[i].toString())
+                }
+                dataModel.add(Field("arguments", list.toArray().serialize()))
+            } else {
+                dataModel.add(Field("arguments", Array<String>().serialize()))
+            }
         }
         dataModel
     }
@@ -574,10 +589,17 @@ public abstract class ValidationMessageBuilderSupport<T> {
 
     protected func getMessageArguments(): Array<ToString> {
         let args = this.arguments ?? []
-        return if (let Some(instanceLocation) <- this.instanceLocation) {
-            [instanceLocation] |> concat(args) |> collectArray
-        } else {
-            args
+        if (let Some(instanceLocation) <- this.instanceLocation) {
+            if (args.isEmpty()) {
+                return [instanceLocation]
+            }
+            let arr = ArrayList<ToString>()
+            arr.add(instanceLocation)
+            for (i in 0..args.size) {
+                arr.add(args[i])
+            }
+            return arr.toArray()
         }
+        return args
     }
 }

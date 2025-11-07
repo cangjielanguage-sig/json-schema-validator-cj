@@ -27,14 +27,13 @@ public class RegexValidator <: ToString {
 
     public func isValid(value: Option<String>): Bool {
         match (value) {
-            case Option<String>.None => return false
-            // cjlint-ignore -start !G.VAR.02
-            case Option<String>.Some(v: String) => for (r in regexs) {
-                // cjlint-ignore -end !G.VAR.02
+            case Option<String>.Some(v: String) where !regexs.isEmpty() => for (i in 0..regexs.size) {
+                let r = regexs[i]
                 if (r.matches(v)) {
                     return true
                 }
             }
+            case _ => return false
         }
 
         return false
@@ -45,18 +44,15 @@ public class RegexValidator <: ToString {
      */
     public func matchCj(value: Option<String>): Option<Array<String>> {
         match (value) {
-            case Option<String>.None => return Option<Array<String>>.None
-
-            // cjlint-ignore -start !G.VAR.02
-            case Option<String>.Some(v: String) => for (r in regexs) {
-                // cjlint-ignore -end !G.VAR.02
+            case Option<String>.Some(v: String) where !regexs.isEmpty() => for (i in 0..regexs.size) {
+                let r = regexs[i]
                 for (md in r.lazyFindAll(v, group: true)) {
                     if (md.groupCount() > 0) {
-                        let groups = Array<String>(md.groupCount(), {i => md.matchString(i + 1)})
-                        return Option<Array<String>>.Some(groups)
+                        return Array<String>(md.groupCount(), {i => md.matchString(i + 1)})
                     }
                 }
             }
+            case _ => Option<Array<String>>.None
         }
 
         return Option<Array<String>>.None
@@ -64,16 +60,15 @@ public class RegexValidator <: ToString {
 
     public func validate(value: Option<String>): Option<String> {
         match (value) {
-            case Option<String>.None => return Option<String>.None
-            // cjlint-ignore -start !G.VAR.02
-            case Option<String>.Some(v: String) => for (r in regexs) {
-                // cjlint-ignore -end !G.VAR.02
+            case Option<String>.Some(v: String) where !regexs.isEmpty() => for (i in 0..regexs.size) {
+                let r = regexs[i]
                 for (md in r.lazyFindAll(v)) {
                     if (md.groupCount() > 0) {
                         return md.matchString()
                     }
                 }
             }
+            case _ => return Option<String>.None
         }
 
         return Option<String>.None

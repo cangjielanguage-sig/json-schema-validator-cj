@@ -299,10 +299,14 @@ public class JsonSchema <: BaseJsonValidator & ToString {
 
         var errors: Set<ValidationMessage> = LazyHashSet<ValidationMessage>()
 
-        for (v in getValidators()) {
-            let results = v.validate(executionContext, jsonNode, rootNode, instanceLocation)
-            if (!results.isEmpty()) {
-                errors.add(all: results)
+        let validators = getValidators()
+        if (!validators.isEmpty()) {
+            for (i in 0..validators.size) {
+                let v = validators[i]
+                let results = v.validate(executionContext, jsonNode, rootNode, instanceLocation)
+                if (!results.isEmpty()) {
+                    errors.add(all: results)
+                }
             }
         }
 
@@ -789,36 +793,39 @@ public class JsonSchema <: BaseJsonValidator & ToString {
 
             if (let Some(object) <- schemaNode.tryAsObject()) {
                 let fields = object.getFields()
-                for ((pname, nodeToUse) in fields) {
-                    let path = getEvaluationPath().append(pname)
-                    let schemaPath = getSchemaLocation().append(pname)
+                if (!fields.isEmpty()) {
+                    for ((pname, nodeToUse) in fields) {
+                        let path = getEvaluationPath().append(pname)
+                        let schemaPath = getSchemaLocation().append(pname)
 
-                    if (pname == "$recursiveAnchor") {
-                        if (!nodeToUse.isJsBool()) {
-                            let validationMessage = message()
-                                .setType("$recursiveAnchor")
-                                .setCode("internal.invalidRecursiveAnchor")
-                                .setMessage("{0}: The value of a $recursiveAnchor must be a Boolean literal but is {1}")
-                                .setInstanceLocation(path)
-                                .setEvaluationPath(path)
-                                .setSchemaLocation(schemaPath)
-                                .setArguments([nodeToUse.kind().toString()])
-                                .build()
-                            throw JsonSchemaException(validationMessage)
+                        if (pname == "$recursiveAnchor") {
+                            if (!nodeToUse.isJsBool()) {
+                                let validationMessage = message()
+                                    .setType("$recursiveAnchor")
+                                    .setCode("internal.invalidRecursiveAnchor")
+                                    .setMessage(
+                                        "{0}: The value of a $recursiveAnchor must be a Boolean literal but is {1}")
+                                    .setInstanceLocation(path)
+                                    .setEvaluationPath(path)
+                                    .setSchemaLocation(schemaPath)
+                                    .setArguments([nodeToUse.kind().toString()])
+                                    .build()
+                                throw JsonSchemaException(validationMessage)
+                            }
+                            this.recursiveAnchor = nodeToUse.tryAsBool() ?? false
                         }
-                        this.recursiveAnchor = nodeToUse.tryAsBool() ?? false
-                    }
 
-                    if (let Some(validator) <- this
-                        .validationContext
-                        .newValidator(schemaPath, path, pname, nodeToUse, this)) {
-                        validatorsList.add(validator)
+                        if (let Some(validator) <- this
+                            .validationContext
+                            .newValidator(schemaPath, path, pname, nodeToUse, this)) {
+                            validatorsList.add(validator)
 
-                        if (pname == "$ref") {
-                            refValidator = validator
-                        } else if (pname == "type") {
-                            if (validator is TypeValidator) {
-                                this.typeValidator = validator as TypeValidator
+                            if (pname == "$ref") {
+                                refValidator = validator
+                            } else if (pname == "type") {
+                                if (validator is TypeValidator) {
+                                    this.typeValidator = validator as TypeValidator
+                                }
                             }
                         }
                     }
@@ -929,8 +936,11 @@ public class JsonSchema <: BaseJsonValidator & ToString {
      */
     public func initializeValidators(): Unit {
         if (!this.validatorsLoaded) {
-            for (validator in getValidators()) {
-                validator.preloadJsonSchema()
+            let validators = getValidators()
+            if (!validators.isEmpty()) {
+                for (validator in validators) {
+                    validator.preloadJsonSchema()
+                }
             }
             /*
              * This is only set to true after the preload as it may throw an exception for
@@ -1253,7 +1263,11 @@ public class JsonSchema <: BaseJsonValidator & ToString {
         instanceLocation: JsonNodePath, shouldValidateSchema: Bool): Set<ValidationMessage> {
         let errors = LazyHashSet<ValidationMessage>()
         // Walk through all the JSONWalker's.
-        for (validator in getValidators()) {
+        let validators = getValidators()
+        if (validators.isEmpty()) {
+            return errors
+        }
+        for (validator in validators) {
             let evaluationPathWithKeyword = validator.getEvaluationPath()
             try {
                 // Call all the pre-walk listeners. If at least one of the pre walk listeners

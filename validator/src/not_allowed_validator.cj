@@ -59,9 +59,8 @@ public class NotAllowedValidator <: BaseJsonValidator {
         }
 
         var errors: ?Set<ValidationMessage> = None
-        // cjlint-ignore -start !G.VAR.02
-        for (fieldName in fieldNames) {
-            // cjlint-ignore -end !G.VAR.02
+        for (i in 0..fieldNames.size) {
+            let fieldName = fieldNames[i] //cjlint-ignore !G.VAR.02 // Prefer variable to follow the principle of minimizing scope.
             if (node.isJsObject()) {
                 let nodeObject = node.asObject()
                 if (let Some(_) <- nodeObject.get(fieldName)) {

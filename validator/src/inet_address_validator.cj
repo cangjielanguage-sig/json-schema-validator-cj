@@ -65,6 +65,9 @@ public class InetAddressValidator {
             case Option<Array<String>>.None => return false
 
             case Option<Array<String>>.Some(ipSegments: Array<String>) =>
+                if (ipSegments.isEmpty()) {
+                    return true
+                }
                 for (segment in ipSegments) {
                     if (segment.isBlank() || (segment.size > 1 && segment.startsWith("0"))) {
                         return false

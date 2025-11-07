@@ -45,7 +45,7 @@ public abstract class AbstractJsonSchemaSuiteTest {
     protected prop name: String
     protected prop testParams: Array<TestSuiteParam>
     protected func initTestSuite(): TestSuite {
-        (testParams |> internalInitTestSuite).build()
+        internalInitTestSuite(testParams).build()
     }
 
     private let httpServiceSupport = HttpServiceSupport()
@@ -71,17 +71,12 @@ public abstract class AbstractJsonSchemaSuiteTest {
      */
     protected func internalInitTestSuite(testSuiteParams: Array<TestSuiteParam>): TestSuiteBuilder {
         let builder = TestSuite.builder(name).configure(Configuration())
-        testSuiteParams |> forEach {
-            param: TestSuiteParam =>
-            // println(param.toString())
-            createTestCases(param) |> forEach {
-                tc: TestCaseJson =>
-                // println(tc.toString())
-                tc.getTestSpecs() |> forEach {
-                    ts: TestSpecJson =>
-                        // println(ts.toString())
-                        builder.add(buildTestCase(param, tc, ts))
-                        ()
+        for (param in testSuiteParams) {
+            let testCases = createTestCases(param)
+            for (tc in testCases) {
+                let specs = tc.getTestSpecs()
+                for (ts in specs) {
+                    builder.add(buildTestCase(param, tc, ts))
                 }
             }
         }
@@ -105,23 +100,26 @@ public abstract class AbstractJsonSchemaSuiteTest {
      * @return An array of TestCaseJson instances aggregated from all discovered files.
      */
     public static func createTestCases(param: TestSuiteParam): Array<TestCaseJson> {
-        findJsonFilesRecursively(param.testDir) |> filter {
-            f: String =>
-                let nts = needToSkipByFile(f, param)
-                if (nts) {
-                    LOGGER.debug("TestCase is skipped by file: ${f}")
+        let result = ArrayList<TestCaseJson>()
+        let files = findJsonFilesRecursively(param.testDir)
+        for (f in files) {
+            let nts = needToSkipByFile(f, param)
+            if (nts) {
+                LOGGER.debug("TestCase is skipped by file: ${f}")
+                continue
+            }
+            let fromFile = TestSourceJsonFactory.load(f).getTestCases()
+            if (!fromFile.isEmpty()) {
+                for (tc in fromFile) {
+                    if (needToSkipByDescription(tc.getDescription(), param)) {
+                        LOGGER.debug("TestCase is skipped by description: ${tc.getDescription()}")
+                        continue
+                    }
+                    result.add(tc)
                 }
-                !nts
-        } |> map {
-            f: String => TestSourceJsonFactory.load(f).getTestCases()
-        } |> flatten |> filter {
-            tc: TestCaseJson =>
-                let nts = needToSkipByDescription(tc.getDescription(), param)
-                if (nts) {
-                    LOGGER.debug("TestCase is skipped by description: ${tc.getDescription()}")
-                }
-                !nts
-        } |> collectArray
+            }
+        }
+        result.toArray()
     }
 
     // cjlint-ignore -start !G.FUN.01

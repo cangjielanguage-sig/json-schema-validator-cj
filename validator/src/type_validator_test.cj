@@ -61,11 +61,23 @@ public class TypeValidatorTest {
 
         var messages = schema.validate(inputData, InputFormat.JSON)
         @Assert(2, messages.size)
-        @Assert(2, messages |> filter{m => m.getType() == "type"} |> count)
+        var typeCount = 0
+        for (m in messages) {
+            if (m.getType() == "type") {
+                typeCount++
+            }
+        }
+        @Assert(2, typeCount)
 
         messages = schema.validate(validTypeLooseInputData, InputFormat.JSON)
         @Assert(1, messages.size)
-        @Assert(1, messages |> filter{m => m.getType() == "type"} |> count)
+        var typeCount2 = 0
+        for (m in messages) {
+            if (m.getType() == "type") {
+                typeCount2++
+            }
+        }
+        @Assert(1, typeCount2)
 
         let config = SchemaValidatorsConfig.builder().typeLoose(true).build()
         let typeLoose = factory.getSchema(schemaData, config)

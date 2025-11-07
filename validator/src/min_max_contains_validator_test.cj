@@ -271,7 +271,10 @@ public class MinMaxContainsValidatorTest {
         @Assert(result.size, 2) // Should have 2 validation errors
 
         // Check that we have both types of errors
-        let messageKeys = result |> map {msg => msg.getMessageKey()} |> collectHashSet
+        let messageKeys = HashSet<?String>()
+        for (msg in result) {
+            messageKeys.add(msg.getMessageKey())
+        }
         @Assert(messageKeys.contains("minContains"), true)
         @Assert(messageKeys.contains("maxContains"), true)
     }
