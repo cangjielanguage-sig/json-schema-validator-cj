@@ -58,7 +58,7 @@ public class RequiredValidator <: BaseJsonValidator {
             return HashSet<ValidationMessage>()
         }
 
-        let errors = HashSet<ValidationMessage>()
+        let errors = LazyHashSet<ValidationMessage>()
         for (fieldName in fieldNames) {
             if (node.isJsObject() && node.asObject().get(fieldName).isNone()) {
                 /*

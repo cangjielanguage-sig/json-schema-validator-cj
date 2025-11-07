@@ -85,21 +85,17 @@ public abstract class ValidationMessageHandler {
      * @throws FailFastAssertionException when failFast is true in the observer callback
      */
     protected open func message(): MessageSourceValidationMessageBuilder {
-        return MessageSourceValidationMessage
-            .builder(
-                DefaultMessageSource.getInstance(),
-                this.errorMessage,
-                {
-                    validationMessage, failFast => if (failFast) {
-                        throw FailFastAssertionException(validationMessage)
-                    }
+        return MessageSourceValidationMessage.builder(
+            DefaultMessageSource.getInstance(),
+            this.errorMessage,
+            {
+                validationMessage, failFast => if (failFast) {
+                    throw FailFastAssertionException(validationMessage)
                 }
-            )
-            .setCode(this.errorMessageType.getErrorCode())
-            .setSchemaLocation(this.schemaLocation)
-            .setEvaluationPath(this.evaluationPath)
-            .setType(this.keyword?.getValue() ?? String.empty)
-            .setMessageKey(this.errorMessageType.getErrorCodeValue())
+            }
+        ).setCode(this.errorMessageType.getErrorCode()).setSchemaLocation(this.schemaLocation).setEvaluationPath(
+            this.evaluationPath).setType(this.keyword?.getValue() ?? String.empty).setMessageKey(
+            this.errorMessageType.getErrorCodeValue())
     }
 
     /**

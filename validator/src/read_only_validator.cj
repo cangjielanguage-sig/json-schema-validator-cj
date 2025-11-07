@@ -47,7 +47,7 @@ public class ReadOnlyValidator <: BaseJsonValidator {
         instanceLocation: JsonNodePath
     ): Set<ValidationMessage> {
         logDebug(executionContext, node, rootNode, instanceLocation)
-        let result = HashSet<ValidationMessage>()
+        let result = LazyHashSet<ValidationMessage>()
 
         if (readOnly) {
             result.add(

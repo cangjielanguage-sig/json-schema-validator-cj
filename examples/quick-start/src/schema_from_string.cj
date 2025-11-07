@@ -16,10 +16,7 @@ protected func schemaFromString(): Set<ValidationMessage> {
     let schema = factory.getSchema(###"{ "enum": [1, 2, 3, 4] }"###)
 
     // Act
-    return schema.validate("7", InputFormat.JSON,
-        {
-            executionContext: ExecutionContext => executionContext
-                .getExecutionConfig()
-                .setFormatAssertionsEnabled(true)
-        })
+    return schema.validate("7", InputFormat.JSON, {
+        executionContext: ExecutionContext => executionContext.getExecutionConfig().setFormatAssertionsEnabled(true)
+    })
 }

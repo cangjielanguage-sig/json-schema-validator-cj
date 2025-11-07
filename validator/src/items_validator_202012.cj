@@ -84,7 +84,7 @@ public class ItemsValidator202012 <: BaseJsonValidator {
                 // cjlint-ignore -start !G.VAR.02
                 let path = instanceLocation.append(i.toString())
                 // validate with item schema (the whole array has the same item schema)
-                var results: Set<ValidationMessage> = HashSet<ValidationMessage>()
+                var results: Set<ValidationMessage> = LazyHashSet<ValidationMessage>()
                 // cjlint-ignore -end !G.VAR.02
                 if (let Some(arrayItem) <- nodeArray.get(i)) {
                     if (additionalItems) {
@@ -98,13 +98,13 @@ public class ItemsValidator202012 <: BaseJsonValidator {
                             .setFailFast(executionContext.isFailFast())
                             .setArguments([i.toString()])
                             .build()
-                        results = HashSet<ValidationMessage>()
+                        results = LazyHashSet<ValidationMessage>()
                         results.add(validationMessage)
                     }
 
                     if (!results.isEmpty()) {
                         if (errors.isNone()) {
-                            errors = HashSet<ValidationMessage>()
+                            errors = LazyHashSet<ValidationMessage>()
                         }
                         errors?.add(all: results)
                     }
@@ -142,7 +142,7 @@ public class ItemsValidator202012 <: BaseJsonValidator {
         instanceLocation: JsonNodePath,
         shouldValidateSchema: Bool
     ): Set<ValidationMessage> {
-        let validationMessages = HashSet<ValidationMessage>()
+        let validationMessages = LazyHashSet<ValidationMessage>()
 
         if (node.isJsArray()) {
             let nodeArray = node.asArray()
@@ -212,37 +212,31 @@ public class ItemsValidator202012 <: BaseJsonValidator {
         shouldValidateSchema: Bool,
         validationMessages: Set<ValidationMessage>
     ): Unit {
-        let executeWalk = validationContext
-            .getConfig()
-            .getItemWalkListenerRunner()
-            .runPreWalkListeners(
-                executionContext,
-                ValidatorTypeCodeValues.ITEMS,
-                node,
-                rootNode,
-                instanceLocation,
-                walkSchema,
-                this
-            )
+        let executeWalk = validationContext.getConfig().getItemWalkListenerRunner().runPreWalkListeners(
+            executionContext,
+            ValidatorTypeCodeValues.ITEMS,
+            node,
+            rootNode,
+            instanceLocation,
+            walkSchema,
+            this
+        )
 
         if (executeWalk) {
             validationMessages.add(
                 all: walkSchema.walk(executionContext, node, rootNode, instanceLocation, shouldValidateSchema))
         }
 
-        validationContext
-            .getConfig()
-            .getItemWalkListenerRunner()
-            .runPostWalkListeners(
-                executionContext,
-                ValidatorTypeCodeValues.ITEMS,
-                node,
-                rootNode,
-                instanceLocation,
-                walkSchema,
-                this,
-                validationMessages
-            )
+        validationContext.getConfig().getItemWalkListenerRunner().runPostWalkListeners(
+            executionContext,
+            ValidatorTypeCodeValues.ITEMS,
+            node,
+            rootNode,
+            instanceLocation,
+            walkSchema,
+            this,
+            validationMessages
+        )
     }
 
     public func getSchema(): JsonSchema {

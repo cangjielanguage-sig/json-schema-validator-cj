@@ -34,16 +34,14 @@ public abstract class AbstractJsonSchemaTest {
     protected func assertValidatorType(filename: String, typeCode: String) {
         let errorMessageType = ValidatorTypeCodeValues.getErrorMessageType(typeCode)
         let validationMessages = validate(filename)
-        if (!(validationMessages |>
-            any {
+        if (!(validationMessages |> any {
             message: ValidationMessage => message.getCode().getOrThrow() == errorMessageType.getErrorCode()
         })) {
             @Fail(DefaultMessageSource
                 .getInstance()
                 .getMessage(ASSERT_MSG_ERROR_CODE, [errorMessageType.getErrorCode()]))
         }
-        if (!(validationMessages |>
-            any {
+        if (!(validationMessages |> any {
             message: ValidationMessage => message.getType().getOrThrow() == errorMessageType.getErrorCodeValue()
         })) {
             @Fail(DefaultMessageSource

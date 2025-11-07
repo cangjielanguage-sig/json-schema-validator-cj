@@ -88,11 +88,7 @@ public class UnevaluatedPropertiesValidator <: BaseJsonValidator {
                     .setValue(JsonNodeAnnotationValue.ValueOfSet(evaluatedProperties))
                     .build())
 
-        return if (messages.isEmpty()) {
-            HashSet<ValidationMessage>()
-        } else {
-            messages
-        }
+        return messages
     }
 
     private func getExistingEvaluatedProperties(instanceLocationAnnotations: List<JsonNodeAnnotation>,
@@ -101,8 +97,7 @@ public class UnevaluatedPropertiesValidator <: BaseJsonValidator {
         var existingEvaluatedProperties = HashSet<String>()
 
         // Get all the "properties" for the instanceLocation
-        let properties = instanceLocationAnnotations |>
-            filter {
+        let properties = instanceLocationAnnotations |> filter {
             a: JsonNodeAnnotation => a.getKeyword() == "properties" && adjacentEvaluationPathFilter(a) &&
                 validEvaluationPathFilter(a)
         }
@@ -114,8 +109,7 @@ public class UnevaluatedPropertiesValidator <: BaseJsonValidator {
         }
 
         // Get all the "patternProperties" for the instanceLocation
-        let patternProperties = instanceLocationAnnotations |>
-            filter {
+        let patternProperties = instanceLocationAnnotations |> filter {
             a: JsonNodeAnnotation => a.getKeyword() == "patternProperties" && adjacentEvaluationPathFilter(a) &&
                 validEvaluationPathFilter(a)
         }
@@ -127,8 +121,7 @@ public class UnevaluatedPropertiesValidator <: BaseJsonValidator {
         }
 
         // Get all the "additionalProperties" for the instanceLocation
-        let additionalProperties = instanceLocationAnnotations |>
-            filter {
+        let additionalProperties = instanceLocationAnnotations |> filter {
             a: JsonNodeAnnotation => a.getKeyword() == "additionalProperties" && adjacentEvaluationPathFilter(a) &&
                 validEvaluationPathFilter(a)
         }
@@ -140,8 +133,7 @@ public class UnevaluatedPropertiesValidator <: BaseJsonValidator {
         }
 
         // Get all the "unevaluatedProperties" for the instanceLocation
-        let unevaluatedProperties = instanceLocationAnnotations |>
-            filter {
+        let unevaluatedProperties = instanceLocationAnnotations |> filter {
             a: JsonNodeAnnotation => a.getKeyword() == "unevaluatedProperties" && adjacentEvaluationPathFilter(a) &&
                 validEvaluationPathFilter(a)
         }
@@ -157,8 +149,8 @@ public class UnevaluatedPropertiesValidator <: BaseJsonValidator {
 
     private func getValidationMessages(executionContext: ExecutionContext, node: JsonValue,
         instanceLocation: JsonNodePath, evaluatedProperties: HashSet<String>,
-        existingEvaluatedProperties: HashSet<String>): HashSet<ValidationMessage> {
-        let messages = HashSet<ValidationMessage>()
+        existingEvaluatedProperties: HashSet<String>): Set<ValidationMessage> {
+        let messages = LazyHashSet<ValidationMessage>()
         // Save flag as nested schema evaluation shouldn't trigger fail fast
         // TODO: Remove cjling-ignore after fixing the Cangjie compiler issue
         // https://gitcode.com/Cangjie-TPC/json-schema-validator-cj/issues/86

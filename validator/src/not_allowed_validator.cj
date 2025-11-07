@@ -66,7 +66,7 @@ public class NotAllowedValidator <: BaseJsonValidator {
                 let nodeObject = node.asObject()
                 if (let Some(_) <- nodeObject.get(fieldName)) {
                     if (errors.isNone()) {
-                        errors = HashSet<ValidationMessage>()
+                        errors = LazyHashSet<ValidationMessage>()
                     }
                     errors?.add(
                         message()

@@ -264,27 +264,25 @@ public class JsonSchemaWalkTest {
         let jsonSchema = createJsonSchema(schemaNode)
 
         // Valid nested object
-        let validObject = createObject(
-            [("address", createObject(
-                    [
-                        ("street", JsonString("123 Main St")),
-                        ("city", JsonString("New York")),
-                        ("zipCode", JsonString("12345"))
-                    ]
-                ))])
+        let validObject = createObject([("address", createObject(
+                [
+                    ("street", JsonString("123 Main St")),
+                    ("city", JsonString("New York")),
+                    ("zipCode", JsonString("12345"))
+                ]
+            ))])
 
         let result = jsonSchema.walk(validObject, true)
         @Assert(result.getValidationMessages().isEmpty(), true)
 
         // Invalid nested object - invalid zip code pattern
-        let invalidObject = createObject(
-            [("address", createObject(
-                    [
-                        ("street", JsonString("123 Main St")),
-                        ("city", JsonString("New York")),
-                        ("zipCode", JsonString("1234")) // Invalid: not 5 digits
-                    ]
-                ))])
+        let invalidObject = createObject([("address", createObject(
+                [
+                    ("street", JsonString("123 Main St")),
+                    ("city", JsonString("New York")),
+                    ("zipCode", JsonString("1234")) // Invalid: not 5 digits
+                ]
+            ))])
 
         let invalidResult = jsonSchema.walk(invalidObject, true)
         @Assert(invalidResult.getValidationMessages().isEmpty(), false)

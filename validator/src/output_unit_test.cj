@@ -99,8 +99,8 @@ public class OutputUnitTest {
 
         let outputUnit = schema.validate(inputData, InputFormat.JSON, OutputFormats.LIST) {
             executionConfiguration: ExecutionContext =>
-            executionConfiguration.getExecutionConfig().setAnnotationCollectionEnabled(true)
-            executionConfiguration.getExecutionConfig().setAnnotationCollectionFilter({_ => true})
+                executionConfiguration.getExecutionConfig().setAnnotationCollectionEnabled(true)
+                executionConfiguration.getExecutionConfig().setAnnotationCollectionFilter({_ => true})
         }
 
         let output = outputUnit.toString()
@@ -116,8 +116,8 @@ public class OutputUnitTest {
 
         let outputUnit = schema.validate(INPUT_DATA1, InputFormat.JSON, OutputFormats.HIERARCHICAL) {
             executionConfiguration: ExecutionContext =>
-            executionConfiguration.getExecutionConfig().setAnnotationCollectionEnabled(true)
-            executionConfiguration.getExecutionConfig().setAnnotationCollectionFilter({_ => true})
+                executionConfiguration.getExecutionConfig().setAnnotationCollectionEnabled(true)
+                executionConfiguration.getExecutionConfig().setAnnotationCollectionFilter({_ => true})
         }
 
         let output = outputUnit.toString()
@@ -133,8 +133,8 @@ public class OutputUnitTest {
 
         let outputUnit = schema.validate(INPUT_DATA2, InputFormat.JSON, OutputFormats.HIERARCHICAL) {
             executionConfiguration: ExecutionContext =>
-            executionConfiguration.getExecutionConfig().setAnnotationCollectionEnabled(true)
-            executionConfiguration.getExecutionConfig().setAnnotationCollectionFilter({_ => true})
+                executionConfiguration.getExecutionConfig().setAnnotationCollectionEnabled(true)
+                executionConfiguration.getExecutionConfig().setAnnotationCollectionFilter({_ => true})
         }
 
         let output = outputUnit.toString()
@@ -155,9 +155,9 @@ public class OutputUnitTest {
 
         let outputUnit = schema.validate("\"inval!i:d^(abc]\"", InputFormat.JSON, OutputFormats.LIST) {
             executionConfiguration: ExecutionContext =>
-            executionConfiguration.getExecutionConfig().setAnnotationCollectionEnabled(true)
-            executionConfiguration.getExecutionConfig().setAnnotationCollectionFilter({_ => true})
-            executionConfiguration.getExecutionConfig().setFormatAssertionsEnabled(false)
+                executionConfiguration.getExecutionConfig().setAnnotationCollectionEnabled(true)
+                executionConfiguration.getExecutionConfig().setAnnotationCollectionFilter({_ => true})
+                executionConfiguration.getExecutionConfig().setFormatAssertionsEnabled(false)
         }
 
         @Assert(outputUnit.isValid(), true)
@@ -183,9 +183,9 @@ public class OutputUnitTest {
 
         let outputUnit = schema.validate("\"inval!i:d^(abc]\"", InputFormat.JSON, OutputFormats.LIST) {
             executionConfiguration: ExecutionContext =>
-            executionConfiguration.getExecutionConfig().setAnnotationCollectionEnabled(true)
-            executionConfiguration.getExecutionConfig().setAnnotationCollectionFilter({_ => true})
-            executionConfiguration.getExecutionConfig().setFormatAssertionsEnabled(true)
+                executionConfiguration.getExecutionConfig().setAnnotationCollectionEnabled(true)
+                executionConfiguration.getExecutionConfig().setAnnotationCollectionFilter({_ => true})
+                executionConfiguration.getExecutionConfig().setFormatAssertionsEnabled(true)
         }
 
         @Assert(outputUnit.isValid(), false)
@@ -213,8 +213,8 @@ public class OutputUnitTest {
 
         let outputUnit = schema.validate("1", InputFormat.JSON, OutputFormats.LIST) {
             executionConfiguration: ExecutionContext =>
-            executionConfiguration.getExecutionConfig().setAnnotationCollectionEnabled(true)
-            executionConfiguration.getExecutionConfig().setAnnotationCollectionFilter({_ => true})
+                executionConfiguration.getExecutionConfig().setAnnotationCollectionEnabled(true)
+                executionConfiguration.getExecutionConfig().setAnnotationCollectionFilter({_ => true})
         }
 
         @Assert(outputUnit.isValid(), false)
@@ -261,10 +261,9 @@ public class OutputUnitTest {
   "unevaluatedProperties": false
 }"##
 
-        let factory = JsonSchemaFactory.getInstance(VersionFlag.V202012,
-            {
-                builder => builder.schemaLoaders(SchemaLoadersBuilder().schemas(externalMap))
-            })
+        let factory = JsonSchemaFactory.getInstance(VersionFlag.V202012, {
+            builder => builder.schemaLoaders(SchemaLoadersBuilder().schemas(externalMap))
+        })
         let config = SchemaValidatorsConfig.builder().build()
         let schema = factory.getSchema(schemaData, config)
 
@@ -320,8 +319,8 @@ public class OutputUnitTest {
 
         let outputUnit = schema.validate(inputData, InputFormat.JSON, OutputFormats.HIERARCHICAL) {
             executionContext: ExecutionContext =>
-            executionContext.getExecutionConfig().setAnnotationCollectionEnabled(true)
-            executionContext.getExecutionConfig().setAnnotationCollectionFilter({_ => true})
+                executionContext.getExecutionConfig().setAnnotationCollectionEnabled(true)
+                executionContext.getExecutionConfig().setAnnotationCollectionFilter({_ => true})
         }
 
         let output = outputUnit.toString()
@@ -343,8 +342,8 @@ public class OutputUnitTest {
             v => AsValidationMessage(v)
         }) {
             executionContext: ExecutionContext =>
-            executionContext.getExecutionConfig().setAnnotationCollectionEnabled(true)
-            executionContext.getExecutionConfig().setAnnotationCollectionFilter({_ => true})
+                executionContext.getExecutionConfig().setAnnotationCollectionEnabled(true)
+                executionContext.getExecutionConfig().setAnnotationCollectionFilter({_ => true})
         }
         @Assert(outputUnit.isValid(), false)
 
@@ -366,13 +365,12 @@ public class OutputUnitTest {
         let config = SchemaValidatorsConfig.builder().build()
         let schema = factory.getSchema(formatSchema, config)
 
-        let outputUnit = schema.validate("1234", InputFormat.JSON,
-            HierarchicalOutputFormat {
-                v => AsValidationMessage(v)
-            }) {
+        let outputUnit = schema.validate("1234", InputFormat.JSON, HierarchicalOutputFormat {
+            v => AsValidationMessage(v)
+        }) {
             executionContext: ExecutionContext =>
-            executionContext.getExecutionConfig().setAnnotationCollectionEnabled(true)
-            executionContext.getExecutionConfig().setAnnotationCollectionFilter({_ => true})
+                executionContext.getExecutionConfig().setAnnotationCollectionEnabled(true)
+                executionContext.getExecutionConfig().setAnnotationCollectionFilter({_ => true})
         }
         @Assert(outputUnit.isValid(), false)
 

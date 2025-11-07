@@ -49,13 +49,11 @@ public class DiscriminatorValidator <: BaseJsonValidator {
             }
 
             // Extract mapping
-            discriminator
-                .get("mapping")?
-                .tryObjectFields {
-                    fieldName: String, value: JsonValue => if (let Some(valueStr) <- value.tryAsString()) {
-                        foundMapping.add(fieldName, valueStr)
-                    }
+            discriminator.get("mapping")?.tryObjectFields {
+                fieldName: String, value: JsonValue => if (let Some(valueStr) <- value.tryAsString()) {
+                    foundMapping.add(fieldName, valueStr)
                 }
+            }
         }
 
         this.propertyName = foundPropertyName

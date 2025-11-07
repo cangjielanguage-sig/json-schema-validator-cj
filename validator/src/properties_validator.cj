@@ -18,7 +18,7 @@ public class PropertiesValidator <: BaseJsonValidator {
 
     public static let NEW_INSTANCE: ValidatorFactory = {
         schemaLocation: SchemaLocation, evaluationPath: JsonNodePath, schemaNode: JsonValue, parentSchema: ?JsonSchema, 
-        validationContext: ValidationContext => PropertiesValidator(
+            validationContext: ValidationContext => PropertiesValidator(
             ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.PROPERTIES),
             schemaLocation,
             evaluationPath,
@@ -49,13 +49,13 @@ public class PropertiesValidator <: BaseJsonValidator {
         // Parse schema node to extract property schemas
         schemaNode.tryObjectFields {
             pname, pvalue =>
-            let propertySchema = validationContext.newSchema(
-                schemaLocation.append(pname),
-                evaluationPath.append(pname),
-                pvalue,
-                parentSchema
-            )
-            schemas.add(pname, propertySchema)
+                let propertySchema = validationContext.newSchema(
+                    schemaLocation.append(pname),
+                    evaluationPath.append(pname),
+                    pvalue,
+                    parentSchema
+                )
+                schemas.add(pname, propertySchema)
         }
     }
 
@@ -78,7 +78,7 @@ public class PropertiesValidator <: BaseJsonValidator {
     ): Set<ValidationMessage> {
         logDebug(executionContext, node, rootNode, instanceLocation)
 
-        var errors: Set<ValidationMessage> = HashSet<ValidationMessage>()
+        var errors: Set<ValidationMessage> = LazyHashSet<ValidationMessage>()
         var matchedInstancePropertyNames: Set<String> = HashSet<String>()
         let collectAnnotations = collectAnnotations() || collectAnnotations(executionContext)
         if (!schemas.isEmpty()) {
@@ -136,7 +136,7 @@ public class PropertiesValidator <: BaseJsonValidator {
         instanceLocation: JsonNodePath,
         shouldValidateSchema: Bool
     ): Set<ValidationMessage> {
-        var validationMessages = HashSet<ValidationMessage>()
+        var validationMessages = LazyHashSet<ValidationMessage>()
 
         if (validationContext.getConfig().getApplyDefaultsStrategy().shouldApplyPropertyDefaults() &&
             !refEq(node, NULL_NODE) && node.isJsObject()) {

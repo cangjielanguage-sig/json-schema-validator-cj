@@ -118,12 +118,10 @@ public class OutputUnitData {
                         annotationSchemaLocation,
                         annotation.getInstanceLocation()
                     )
-                    let validResult = executionContext
-                        .getResults()
-                        .isValid(
-                            annotation.getInstanceLocation(),
-                            annotation.getEvaluationPath()
-                        )
+                    let validResult = executionContext.getResults().isValid(
+                        annotation.getInstanceLocation(),
+                        annotation.getEvaluationPath()
+                    )
                     data.valid[key] = validResult
 
                     if (validResult) {

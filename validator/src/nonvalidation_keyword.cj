@@ -32,14 +32,14 @@ public class NonValidationKeywordValidator <: AbstractJsonValidator {
         if ("$defs" == keyword.getValue() || "definitions" == keyword.getValue()) {
             schemaNode.tryObjectFields {
                 fieldName: String, value: JsonValue =>
-                let location = schemaLocation.append(fieldName)
-                let schema = validationContext.newSchema(
-                    location,
-                    evaluationPath.append(fieldName),
-                    value,
-                    parentSchema
-                )
-                validationContext.getSchemaReferences().add(location.toString(), schema)
+                    let location = schemaLocation.append(fieldName)
+                    let schema = validationContext.newSchema(
+                        location,
+                        evaluationPath.append(fieldName),
+                        value,
+                        parentSchema
+                    )
+                    validationContext.getSchemaReferences().add(location.toString(), schema)
             }
         }
     }

@@ -297,7 +297,7 @@ public class JsonSchema <: BaseJsonValidator & ToString {
             }
         }
 
-        var errors: HashSet<ValidationMessage> = HashSet<ValidationMessage>()
+        var errors: Set<ValidationMessage> = LazyHashSet<ValidationMessage>()
 
         for (v in getValidators()) {
             let results = v.validate(executionContext, jsonNode, rootNode, instanceLocation)
@@ -377,10 +377,9 @@ public class JsonSchema <: BaseJsonValidator & ToString {
         outputFormat: OutputFormat<T>,
         executionCustomizer: (ExecutionContext) -> Unit
     ): T {
-        validate(createExecutionContext(), deserialize(input, inputFormat), outputFormat,
-            {
-                executionContext: ExecutionContext, _: ValidationContext => executionCustomizer(executionContext)
-            })
+        validate(createExecutionContext(), deserialize(input, inputFormat), outputFormat, {
+            executionContext: ExecutionContext, _: ValidationContext => executionCustomizer(executionContext)
+        })
     }
 
     /**
@@ -412,10 +411,9 @@ public class JsonSchema <: BaseJsonValidator & ToString {
         inputFormat: InputFormat,
         executionCustomizer: (ExecutionContext) -> Unit
     ): Set<ValidationMessage> {
-        validate(createExecutionContext(), deserialize(input, inputFormat), OutputFormats.DEFAULT,
-            {
-                executionContext: ExecutionContext, _: ValidationContext => executionCustomizer(executionContext)
-            })
+        validate(createExecutionContext(), deserialize(input, inputFormat), OutputFormats.DEFAULT, {
+            executionContext: ExecutionContext, _: ValidationContext => executionCustomizer(executionContext)
+        })
     }
 
     /**
@@ -1040,10 +1038,9 @@ public class JsonSchema <: BaseJsonValidator & ToString {
      */
     public func walk(executionContext: ExecutionContext, node: JsonValue, validate: Bool,
         executionCustomizer: (ExecutionContext) -> Unit): ValidationResult {
-        return walkAtNodeInternal(executionContext, node, node, atRoot(), validate, OutputFormats.RESULT,
-            {
-                executionContext: ExecutionContext, _: ValidationContext => executionCustomizer(executionContext)
-            })
+        return walkAtNodeInternal(executionContext, node, node, atRoot(), validate, OutputFormats.RESULT, {
+            executionContext: ExecutionContext, _: ValidationContext => executionCustomizer(executionContext)
+        })
     }
 
     /**
@@ -1059,10 +1056,9 @@ public class JsonSchema <: BaseJsonValidator & ToString {
      */
     public func walk<T>(executionContext: ExecutionContext, node: JsonValue, outputFormat: OutputFormat<T>,
         validate: Bool, executionCustomizer: (ExecutionContext) -> Unit): T {
-        return walkAtNodeInternal(executionContext, node, node, atRoot(), validate, outputFormat,
-            {
-                executionContext: ExecutionContext, _: ValidationContext => executionCustomizer(executionContext)
-            })
+        return walkAtNodeInternal(executionContext, node, node, atRoot(), validate, outputFormat, {
+            executionContext: ExecutionContext, _: ValidationContext => executionCustomizer(executionContext)
+        })
     }
 
     /**
@@ -1255,7 +1251,7 @@ public class JsonSchema <: BaseJsonValidator & ToString {
      */
     public override func walk(executionContext: ExecutionContext, node: JsonValue, rootNode: JsonValue,
         instanceLocation: JsonNodePath, shouldValidateSchema: Bool): Set<ValidationMessage> {
-        let errors = HashSet<ValidationMessage>()
+        let errors = LazyHashSet<ValidationMessage>()
         // Walk through all the JSONWalker's.
         for (validator in getValidators()) {
             let evaluationPathWithKeyword = validator.getEvaluationPath()

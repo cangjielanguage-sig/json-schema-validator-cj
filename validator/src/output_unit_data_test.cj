@@ -67,26 +67,22 @@ public class OutputUnitDataTest {
         )
         ctx.getAnnotations().add(annDrop)
 
-        ctx
-            .getResults()
-            .add(
-                JsonNodeResult(
-                    JsonNodePath.fromString("/ok", PathType.JsonPointer),
-                    SchemaLocation.of("id.json", "#/ok"),
-                    JsonNodePath.fromString("/ok/eval", PathType.JsonPointer),
-                    true
-                )
+        ctx.getResults().add(
+            JsonNodeResult(
+                JsonNodePath.fromString("/ok", PathType.JsonPointer),
+                SchemaLocation.of("id.json", "#/ok"),
+                JsonNodePath.fromString("/ok/eval", PathType.JsonPointer),
+                true
             )
-        ctx
-            .getResults()
-            .add(
-                JsonNodeResult(
-                    JsonNodePath.fromString("/drop", PathType.JsonPointer),
-                    SchemaLocation.of("id.json", "#/drop"),
-                    JsonNodePath.fromString("/drop/eval", PathType.JsonPointer),
-                    false
-                )
+        )
+        ctx.getResults().add(
+            JsonNodeResult(
+                JsonNodePath.fromString("/drop", PathType.JsonPointer),
+                SchemaLocation.of("id.json", "#/drop"),
+                JsonNodePath.fromString("/drop/eval", PathType.JsonPointer),
+                false
             )
+        )
 
         let out = OutputUnitData.from(
             HashSet<ValidationMessage>(),

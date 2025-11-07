@@ -126,8 +126,7 @@ public class UnevaluatedItemsValidator <: BaseJsonValidator {
                 // same instance location are combined by setting the combined result to true if
                 // any of the values are true, and otherwise retaining the largest numerical
                 // value.
-                items |>
-                    forEach {
+                items |> forEach {
                     annotation: JsonNodeAnnotation => match (annotation.getValue()) {
                         case JsonNodeAnnotationValue.ValueOfInt(value) =>
                             if (validCount.value < value) {
@@ -161,8 +160,7 @@ public class UnevaluatedItemsValidator <: BaseJsonValidator {
             let containsEvaluated = HashSet<Int64>() // cjlint-ignore !G.VAR.02 Prefer variable to follow the principle of minimizing scope.
             let containsEvaluatedAll: Box<Bool> = Box<Bool>(false) // cjlint-ignore !G.VAR.02 Prefer variable to follow the principle of minimizing scope.
 
-            contains |>
-                forEach {
+            contains |> forEach {
                 a: JsonNodeAnnotation => match (a.getValue()) {
                     case JsonNodeAnnotationValue.ValueOfArrayListOfInt(values) => values |>
                         forEach {v => containsEvaluated.add(v)}
@@ -233,8 +231,7 @@ public class UnevaluatedItemsValidator <: BaseJsonValidator {
             filter {a: JsonNodeAnnotation => a.getKeyword() == additionalItemsKeyword} |> filter(
             adjacentEvaluationPathFilter) |> filter(validEvaluationPathFilter)
 
-        additionalItems |>
-            forEach {
+        additionalItems |> forEach {
             annotation: JsonNodeAnnotation => match (annotation.getValue()) {
                 case JsonNodeAnnotationValue.ValueOfBool(true) =>
                     // The annotation "additionalItems: true"
@@ -252,8 +249,7 @@ public class UnevaluatedItemsValidator <: BaseJsonValidator {
             filter {a: JsonNodeAnnotation => a.getKeyword() == "unevaluatedItems"} |> filter(
             adjacentEvaluationPathFilter) |> filter(validEvaluationPathFilter)
 
-        unevaluatedItems |>
-            forEach {
+        unevaluatedItems |> forEach {
             annotation: JsonNodeAnnotation => match (annotation.getValue()) {
                 case JsonNodeAnnotationValue.ValueOfBool(true) =>
                     // The annotation "unevaluatedItems: true"
@@ -266,8 +262,8 @@ public class UnevaluatedItemsValidator <: BaseJsonValidator {
     private func getValidationMessages( // cjlint-ignore !G.FUN.01 The function is recommended to have no more than 5 parameters.
         executionContext: ExecutionContext, node: JsonValue,
         instanceLocation: JsonNodePath, validCount: Box<Int64>, containsEvaluated: HashSet<Int64>,
-        containsEvaluatedAll: Box<Bool>, evaluated: Box<Bool>): HashSet<ValidationMessage> {
-        let messages = HashSet<ValidationMessage>()
+        containsEvaluatedAll: Box<Bool>, evaluated: Box<Bool>): Set<ValidationMessage> {
+        let messages = LazyHashSet<ValidationMessage>()
         if (!containsEvaluatedAll.value) { // cjlint-ignore !G.FUN.01 The maximum depth of nested code blocks in a function is recommended to be no more than 4 levels.
             let nodeArray = node.asArray()
             // Start evaluating from the valid count

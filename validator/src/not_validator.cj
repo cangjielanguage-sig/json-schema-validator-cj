@@ -50,7 +50,7 @@ public class NotValidator <: BaseJsonValidator {
         instanceLocation: JsonNodePath,
         walk: Bool
     ): Set<ValidationMessage> {
-        var errors: Set<ValidationMessage> = HashSet<ValidationMessage>()
+        var errors: Set<ValidationMessage> = LazyHashSet<ValidationMessage>()
         logDebug(executionContext, node, rootNode, instanceLocation)
 
         // Save flag as nested schema evaluation shouldn't trigger fail fast

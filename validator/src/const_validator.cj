@@ -41,7 +41,7 @@ public class ConstValidator <: BaseJsonValidator {
         instanceLocation: JsonNodePath
     ): Set<ValidationMessage> {
         logDebug(executionContext, node, rootNode, instanceLocation)
-        let result = HashSet<ValidationMessage>()
+        let result = LazyHashSet<ValidationMessage>()
 
         if (schemaNode.isJsNumber() && node.isJsNumber()) {
             if (let Some(schemaDecimal) <- schemaNode.tryAsDecimal() && let Some(nodeDecimal) <- node.tryAsDecimal() &&

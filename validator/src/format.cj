@@ -93,12 +93,11 @@ public interface Format {
                 assertionsEnabled,
                 formatValidator
             )) {
-                return HashSet<ValidationMessage>(
-                    messageBuilder().setArguments(
-                        getName(),
-                        getErrorMessageDescription(),
-                        node.tryAsString()
-                    ).build())
+                return HashSet<ValidationMessage>(messageBuilder().setArguments(
+                    getName(),
+                    getErrorMessageDescription(),
+                    node.tryAsString()
+                ).build())
             }
         }
         return HashSet<ValidationMessage>()

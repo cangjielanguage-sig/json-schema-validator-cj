@@ -92,7 +92,7 @@ public class PrefixItemsValidator <: BaseJsonValidator {
                     let results = tupleSchema[i].validate(executionContext, nodeItem, rootNode, path)
                     if (!results.isEmpty()) {
                         if (errors.isNone()) {
-                            errors = HashSet<ValidationMessage>()
+                            errors = LazyHashSet<ValidationMessage>()
                         }
                         errors?.add(all: results)
                     }
@@ -116,7 +116,7 @@ public class PrefixItemsValidator <: BaseJsonValidator {
         instanceLocation: JsonNodePath,
         shouldValidateSchema: Bool
     ): Set<ValidationMessage> {
-        let validationMessages = HashSet<ValidationMessage>()
+        let validationMessages = LazyHashSet<ValidationMessage>()
 
         if (node.isJsArray()) {
             // cjlint-ignore -start !G.VAR.02
@@ -204,18 +204,15 @@ public class PrefixItemsValidator <: BaseJsonValidator {
         validationMessages: Set<ValidationMessage>,
         validator: JsonValidator
     ): Unit {
-        let executeWalk = validationContext
-            .getConfig()
-            .getItemWalkListenerRunner()
-            .runPreWalkListeners(
-                executionContext,
-                ValidatorTypeCodeValues.PREFIX_ITEMS,
-                node,
-                rootNode,
-                instanceLocation,
-                walkSchema,
-                validator
-            )
+        let executeWalk = validationContext.getConfig().getItemWalkListenerRunner().runPreWalkListeners(
+            executionContext,
+            ValidatorTypeCodeValues.PREFIX_ITEMS,
+            node,
+            rootNode,
+            instanceLocation,
+            walkSchema,
+            validator
+        )
 
         if (executeWalk) {
             validationMessages.add(
@@ -229,19 +226,16 @@ public class PrefixItemsValidator <: BaseJsonValidator {
             )
         }
 
-        validationContext
-            .getConfig()
-            .getItemWalkListenerRunner()
-            .runPostWalkListeners(
-                executionContext,
-                ValidatorTypeCodeValues.PREFIX_ITEMS,
-                node,
-                rootNode,
-                instanceLocation,
-                walkSchema,
-                validator,
-                validationMessages
-            )
+        validationContext.getConfig().getItemWalkListenerRunner().runPostWalkListeners(
+            executionContext,
+            ValidatorTypeCodeValues.PREFIX_ITEMS,
+            node,
+            rootNode,
+            instanceLocation,
+            walkSchema,
+            validator,
+            validationMessages
+        )
     }
 
     private func collectAnnotations(): Bool {

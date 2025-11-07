@@ -102,12 +102,9 @@ public class FormatValidatorTest {
         let config = SchemaValidatorsConfig.builder().build()
         let schemaLoaders = HashMap<String, String>()
         schemaLoaders["https://www.example.com/format-assertion/schema"] = metaSchemaData
-        let schema = JsonSchemaFactory
-            .getInstance(VersionFlag.V202012,
-                {
-                    builder => builder.schemaLoaders(SchemaLoaders.builder().schemas(schemaLoaders))
-                })
-            .getSchema(schemaData, config)
+        let schema = JsonSchemaFactory.getInstance(VersionFlag.V202012, {
+            builder => builder.schemaLoaders(SchemaLoaders.builder().schemas(schemaLoaders))
+        }).getSchema(schemaData, config)
         let messages = schema.validate("\"hello\"", InputFormat.JSON)
         @Assert(messages.size, 1)
         if (let Some(message) <- messages.iterator().next()) {
@@ -125,8 +122,8 @@ public class FormatValidatorTest {
         let schema = JsonSchemaFactory.getInstance(VersionFlag.V202012).getSchema(schemaData)
         let outputUnit = schema.validate("\"hello\"", InputFormat.JSON, OutputFormats.HIERARCHICAL) {
             executionContext: ExecutionContext =>
-            executionContext.getExecutionConfig().setAnnotationCollectionEnabled(true)
-            executionContext.getExecutionConfig().setAnnotationCollectionFilter({_ => true})
+                executionContext.getExecutionConfig().setAnnotationCollectionEnabled(true)
+                executionContext.getExecutionConfig().setAnnotationCollectionFilter({_ => true})
         }
         if (let Some(annotation) <- outputUnit.getAnnotations().getOrThrow().get("format")) {
             match (annotation) {

@@ -29,10 +29,7 @@ protected func schemaFromJsonNode(): Set<ValidationMessage> {
     schema.initializeValidators()
 
     // Act
-    return schema.validate(###"{ "id": "2" }"###, InputFormat.JSON,
-        {
-            executionContext: ExecutionContext => executionContext
-                .getExecutionConfig()
-                .setFormatAssertionsEnabled(true)
-        })
+    return schema.validate(###"{ "id": "2" }"###, InputFormat.JSON, {
+        executionContext: ExecutionContext => executionContext.getExecutionConfig().setFormatAssertionsEnabled(true)
+    })
 }
