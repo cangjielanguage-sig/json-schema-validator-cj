@@ -1,8 +1,9 @@
 package jsonschemavalidator
 
 import stdx.encoding.json.JsonValue
-import std.collection.Set
 import std.collection.ArrayList
+import std.collection.HashSet
+import std.collection.Set
 import std.collection.map
 import std.collection.collectHashSet
 
@@ -89,16 +90,21 @@ public open class MinMaxContainsValidator <: BaseJsonValidator {
         instanceLocation: JsonNodePath
     ): Set<ValidationMessage> {
         logDebug(executionContext, node, rootNode, instanceLocation)
-        analysis |> map {
-            analysis: Analysis =>
-                let (msg, _) = analysis
+        let results = HashSet<ValidationMessage>()
+        if (analysis.isEmpty()) {
+            return results
+        }
+        for (i in 0..analysis.size) {
+            let (msg, _) = analysis[i]
+            results.add(
                 message()
                     .setInstanceLocation(instanceLocation)
                     .setInstanceNode(node)
                     .setMessageKey(msg)
                     .setType(msg)
                     .setArguments([parentSchema?.getSchemaNode().toJsonString() ?? ""])
-                    .build()
-        } |> collectHashSet
+                    .build())
+        }
+        results
     }
 }

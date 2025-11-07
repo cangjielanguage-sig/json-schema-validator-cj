@@ -30,38 +30,52 @@ public class HierarchicalOutputUnitFormatter {
         // This is a map of evaluation path to instance location
         let keys = HashMap<JsonNodePath, HashSet<JsonNodePath>>()
 
-        for ((key, _) in errors) {
-            collectInstanceLocations(key, keys)
+        if (!errors.isEmpty()) {
+            for ((key, _) in errors) {
+                collectInstanceLocations(key, keys)
+            }
         }
-        for ((key, _) in annotations) {
-            collectInstanceLocations(key, keys)
+        if (!annotations.isEmpty()) {
+            for ((key, _) in annotations) {
+                collectInstanceLocations(key, keys)
+            }
         }
-        for ((key, _) in droppedAnnotations) {
-            collectInstanceLocations(key, keys)
+        if (!droppedAnnotations.isEmpty()) {
+            for ((key, _) in droppedAnnotations) {
+                collectInstanceLocations(key, keys)
+            }
         }
 
         // Build index for all keys
-        for ((key, _) in errors) {
-            buildIndex(key, index, keys, root)
+        if (!errors.isEmpty()) {
+            for ((key, _) in errors) {
+                buildIndex(key, index, keys, root)
+            }
         }
-        for ((key, _) in annotations) {
-            buildIndex(key, index, keys, root)
+        if (!annotations.isEmpty()) {
+            for ((key, _) in annotations) {
+                buildIndex(key, index, keys, root)
+            }
         }
-        for ((key, _) in droppedAnnotations) {
-            buildIndex(key, index, keys, root)
+        if (!droppedAnnotations.isEmpty()) {
+            for ((key, _) in droppedAnnotations) {
+                buildIndex(key, index, keys, root)
+            }
         }
 
         // Process all the data
         // cjlint-ignore -start !G.VAR.02
-        for ((key, errorValue) in errors) {
-            if (let Some(evaluationPath) <- key.getEvaluationPath() && let Some(instanceLocation) <- key
-                .getInstanceLocation()) {
-                if (let Some(v1) <- index.get(evaluationPath) && let Some(unit) <- v1.get(instanceLocation)) {
-                    // cjlint-ignore -end !G.VAR.02
-                    unit.setInstanceLocation(key.getInstanceLocation()?.toString())
-                    unit.setSchemaLocation(key.getSchemaLocation()?.toString())
-                    unit.setValid(false)
-                    unit.setErrors(errorValue)
+        if (!errors.isEmpty()) {
+            for ((key, errorValue) in errors) {
+                if (let Some(evaluationPath) <- key.getEvaluationPath() && let Some(instanceLocation) <- key
+                    .getInstanceLocation()) {
+                    if (let Some(v1) <- index.get(evaluationPath) && let Some(unit) <- v1.get(instanceLocation)) {
+                        // cjlint-ignore -end !G.VAR.02
+                        unit.setInstanceLocation(key.getInstanceLocation()?.toString())
+                        unit.setSchemaLocation(key.getSchemaLocation()?.toString())
+                        unit.setValid(false)
+                        unit.setErrors(errorValue)
+                    }
                 }
             }
         }
@@ -77,12 +91,13 @@ public class HierarchicalOutputUnitFormatter {
      */
     private static func handleAnnotations(annotations: HashMap<OutputUnitKey, HashMap<String, JsonNodeAnnotationValue>>,
         index: HashMap<JsonNodePath, HashMap<JsonNodePath, OutputUnit>>, valid: HashMap<OutputUnitKey, Bool>): Unit {
-        // cjlint-ignore -start !G.VAR.02
+        if (annotations.isEmpty()) {
+            return
+        }
         for ((key, annotationValue) in annotations) {
             if (let Some(evaluationPath) <- key.getEvaluationPath() && let Some(instanceLocation) <- key
                 .getInstanceLocation()) {
                 if (let Some(v1) <- index.get(evaluationPath) && let Some(unit) <- v1.get(instanceLocation)) {
-                    // cjlint-ignore -end !G.VAR.02
                     let instanceLocationStr = instanceLocation.toString()
                     let schemaLocationStr = key.getSchemaLocation()?.toString()
 
@@ -108,12 +123,13 @@ public class HierarchicalOutputUnitFormatter {
     private static func handleDroppedAnnotations(
         droppedAnnotations: HashMap<OutputUnitKey, HashMap<String, JsonNodeAnnotationValue>>,
         index: HashMap<JsonNodePath, HashMap<JsonNodePath, OutputUnit>>, valid: HashMap<OutputUnitKey, Bool>): Unit {
-        // cjlint-ignore -start !G.VAR.02
+        if (droppedAnnotations.isEmpty()) {
+            return
+        }
         for ((key, droppedAnnotationValue) in droppedAnnotations) {
             if (let Some(evaluationPath) <- key.getEvaluationPath() && let Some(instanceLocation) <- key
                 .getInstanceLocation()) {
                 if (let Some(v1) <- index.get(evaluationPath) && let Some(unit) <- v1.get(instanceLocation)) {
-                    // cjlint-ignore -end !G.VAR.02
                     let instanceLocationStr = instanceLocation.toString()
                     let schemaLocationStr = key.getSchemaLocation()?.toString()
 
@@ -241,5 +257,4 @@ public class HierarchicalOutputUnitFormatter {
         }
     }
     // cjlint-ignore -end !G.FUN.01 The function is recommended to have no more than 50 lines of code.
-
 }

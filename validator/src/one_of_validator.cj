@@ -118,86 +118,88 @@ public class OneOfValidator <: BaseJsonValidator {
                 }
             }
             executionContext.setFailFast(false)
-            for (schema in schemas) {
-                var schemaErrors: Set<ValidationMessage> = LazyHashSet<ValidationMessage>()
-                if (walk) {
-                    schemaErrors = schema.walk(executionContext, node, rootNode, instanceLocation, true)
-                } else {
-                    schemaErrors = schema.validate(executionContext, node, rootNode, instanceLocation)
-                }
-
-                // check if any validation errors have occurred
-                if (schemaErrors.isEmpty()) {
-                    numberOfValidSchema++
-                    if (indexes.isNone()) {
-                        indexes = ArrayList<String>()
+            if (!schemas.isEmpty()) {
+                for (schema in schemas) {
+                    var schemaErrors: Set<ValidationMessage> = LazyHashSet<ValidationMessage>()
+                    if (walk) {
+                        schemaErrors = schema.walk(executionContext, node, rootNode, instanceLocation, true)
+                    } else {
+                        schemaErrors = schema.validate(executionContext, node, rootNode, instanceLocation)
                     }
-                    indexes?.add(index.toString())
-                }
 
-                // cjlint-ignore -start !G.EXP.03
-                if (numberOfValidSchema > 1 && canShortCircuit()) {
-                    // cjlint-ignore -end !G.EXP.03
-                    // short-circuit
-                    // note that the short circuit means that only 2 valid schemas are reported even if could be more
-                    break
-                }
+                    // check if any validation errors have occurred
+                    if (schemaErrors.isEmpty()) {
+                        numberOfValidSchema++
+                        if (indexes.isNone()) {
+                            indexes = ArrayList<String>()
+                        }
+                        indexes?.add(index.toString())
+                    }
 
-                if (validationContext.getConfig().isDiscriminatorKeywordEnabled()) {
-                    // The discriminator will cause all messages other than the one with the
-                    // matching discriminator to be discarded. Note that the discriminator cannot
-                    // affect the actual validation result.
-                    // cjlint-ignore -start !G.VAR.02
-                    if (let Some(discriminator) <- discriminatorValidatorOpt &&
-                        // cjlint-ignore -end !G.VAR.02
-                        !discriminator.getPropertyName().isEmpty()) {
-                        if (let Some(dpv) <- node.tryStringField(discriminator.getPropertyName())) {
-                            // cjlint-ignore -start !G.VAR.02
-                            let discriminatorPropertyValue: String = discriminator.getMapping().get(dpv) ?? dpv
+                    // cjlint-ignore -start !G.EXP.03
+                    if (numberOfValidSchema > 1 && canShortCircuit()) {
+                        // cjlint-ignore -end !G.EXP.03
+                        // short-circuit
+                        // note that the short circuit means that only 2 valid schemas are reported even if could be more
+                        break
+                    }
+
+                    if (validationContext.getConfig().isDiscriminatorKeywordEnabled()) {
+                        // The discriminator will cause all messages other than the one with the
+                        // matching discriminator to be discarded. Note that the discriminator cannot
+                        // affect the actual validation result.
+                        // cjlint-ignore -start !G.VAR.02
+                        if (let Some(discriminator) <- discriminatorValidatorOpt &&
                             // cjlint-ignore -end !G.VAR.02
-                            if (let Some(refNodeValue) <- schema.getSchemaNode().tryStringField("$ref")) {
-                                if ((refNodeValue == discriminatorPropertyValue || refNodeValue.endsWith(
-                                    "/" + discriminatorPropertyValue)) && let Some(currentDiscriminatorContext) <- executionContext
-                                    .getCurrentDiscriminatorContext()) {
-                                    currentDiscriminatorContext.markMatch()
+                            !discriminator.getPropertyName().isEmpty()) {
+                            if (let Some(dpv) <- node.tryStringField(discriminator.getPropertyName())) {
+                                // cjlint-ignore -start !G.VAR.02
+                                let discriminatorPropertyValue: String = discriminator.getMapping().get(dpv) ?? dpv
+                                // cjlint-ignore -end !G.VAR.02
+                                if (let Some(refNodeValue) <- schema.getSchemaNode().tryStringField("$ref")) {
+                                    if ((refNodeValue == discriminatorPropertyValue || refNodeValue.endsWith(
+                                        "/" + discriminatorPropertyValue)) && let Some(currentDiscriminatorContext) <- executionContext
+                                        .getCurrentDiscriminatorContext()) {
+                                        currentDiscriminatorContext.markMatch()
+                                    }
+                                }
+                            } else if (let Some(currentDiscriminatorContext) <- executionContext
+                                .getCurrentDiscriminatorContext()) {
+                                // Condition was relaxed to not cause an assertion due to missing discriminator property value.
+                                // Also see BaseJsonValidator#checkDiscriminatorMatch
+                                currentDiscriminatorContext.markIgnore()
+                            }
+                        }
+                        if (let Some(currentDiscriminatorContext) <- executionContext.getCurrentDiscriminatorContext()) {
+                            if (currentDiscriminatorContext.isDiscriminatorMatchFound() && childErrors.isNone()) {
+                                // Note that the match is set if found and not reset so checking if childErrors
+                                // found is empty triggers on the correct schema
+                                childErrors = LazyHashSet<ValidationMessage>()
+                                if (schemaErrors.size > 0) {
+                                    childErrors?.add(all: schemaErrors)
+                                }
+                            } else if (currentDiscriminatorContext.isDiscriminatorIgnore() ||
+                                !currentDiscriminatorContext.isActive()) {
+                                // This is the normal handling when discriminators aren't enabled
+                                if (childErrors.isNone()) {
+                                    childErrors = LazyHashSet<ValidationMessage>()
+                                }
+                                if (schemaErrors.size > 0) {
+                                    childErrors?.add(all: schemaErrors)
                                 }
                             }
-                        } else if (let Some(currentDiscriminatorContext) <- executionContext
-                            .getCurrentDiscriminatorContext()) {
-                            // Condition was relaxed to not cause an assertion due to missing discriminator property value.
-                            // Also see BaseJsonValidator#checkDiscriminatorMatch
-                            currentDiscriminatorContext.markIgnore()
                         }
-                    }
-                    if (let Some(currentDiscriminatorContext) <- executionContext.getCurrentDiscriminatorContext()) {
-                        if (currentDiscriminatorContext.isDiscriminatorMatchFound() && childErrors.isNone()) {
-                            // Note that the match is set if found and not reset so checking if childErrors
-                            // found is empty triggers on the correct schema
+                    } else if (!schemaErrors.isEmpty() && reportChildErrors(executionContext)) {
+                        // This is the normal handling when discriminators aren't enabled
+                        if (childErrors.isNone()) {
                             childErrors = LazyHashSet<ValidationMessage>()
-                            if (schemaErrors.size > 0) {
-                                childErrors?.add(all: schemaErrors)
-                            }
-                        } else if (currentDiscriminatorContext.isDiscriminatorIgnore() ||
-                            !currentDiscriminatorContext.isActive()) {
-                            // This is the normal handling when discriminators aren't enabled
-                            if (childErrors.isNone()) {
-                                childErrors = LazyHashSet<ValidationMessage>()
-                            }
-                            if (schemaErrors.size > 0) {
-                                childErrors?.add(all: schemaErrors)
-                            }
+                        }
+                        if (schemaErrors.size > 0) {
+                            childErrors?.add(all: schemaErrors)
                         }
                     }
-                } else if (!schemaErrors.isEmpty() && reportChildErrors(executionContext)) {
-                    // This is the normal handling when discriminators aren't enabled
-                    if (childErrors.isNone()) {
-                        childErrors = LazyHashSet<ValidationMessage>()
-                    }
-                    if (schemaErrors.size > 0) {
-                        childErrors?.add(all: schemaErrors)
-                    }
+                    index++
                 }
-                index++
             }
             // cjlint-ignore -start !G.VAR.02
             if (validationContext.getConfig().isDiscriminatorKeywordEnabled() && let Some(currentDiscriminatorContext) <- executionContext

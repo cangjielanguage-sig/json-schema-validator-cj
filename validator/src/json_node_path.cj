@@ -31,6 +31,7 @@ public class JsonNodePath <: Comparable<JsonNodePath> & Hashable & ToString {
     private let segments: ArrayList<String>
     private let pathType: PathType
     private var toStringValueCache: ?String = None
+    private var hashCodeCache: ?Int64 = None
 
     /**
      * Creates a new JsonNodePath from a list of segments and a path type.
@@ -402,12 +403,18 @@ public class JsonNodePath <: Comparable<JsonNodePath> & Hashable & ToString {
      * @return the hash code for this JsonNodePath
      */
     public func hashCode(): Int64 {
-        var hasher = DefaultHasher()
-        for (segment in this.segments) {
-            hasher.write(segment)
+        if (let Some(h) <- hashCodeCache) {
+            return h
         }
-        hasher.write(this.pathType.hashCode())
-        return hasher.finish()
+        var hasher = DefaultHasher(res: this.pathType.hashCode())
+        if (segments.size > 0) {
+            for (i in 0..segments.size) {
+                hasher.write(segments.get(i).hashCode())
+            }
+        }
+        let h = hasher.finish()
+        hashCodeCache = h
+        h
     }
 
     /**

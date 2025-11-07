@@ -28,7 +28,7 @@ public abstract class AbstractWalkListenerRunner <: WalkListenerRunner {
     protected func runPreWalkListeners(walkListeners: ?List<JsonSchemaWalkListener>, walkEvent: WalkEvent): Bool {
         var continueToWalkMethod = true
         match (walkListeners) {
-            case Option.Some(listeners) => for (listener in listeners) {
+            case Option.Some(listeners) where !listeners.isEmpty() => for (listener in listeners) {
                 match (listener.onWalkStart(walkEvent)) {
                     case WalkFlow.SKIP => continueToWalkMethod = false
                     case WalkFlow.TERMINATE =>
@@ -38,7 +38,7 @@ public abstract class AbstractWalkListenerRunner <: WalkListenerRunner {
                 }
             }
 
-            case Option.None => ()
+            case _ => ()
         }
         continueToWalkMethod
     }
@@ -58,10 +58,10 @@ public abstract class AbstractWalkListenerRunner <: WalkListenerRunner {
         validationMessages: Set<ValidationMessage>
     ): Unit {
         match (walkListeners) {
-            case Option.Some(listeners) => for (listener in listeners) {
+            case Option.Some(listeners) where !listeners.isEmpty() => for (listener in listeners) {
                 listener.onWalkEnd(walkEvent, validationMessages)
             }
-            case Option.None => ()
+            case _ => ()
         }
     }
 

@@ -1,7 +1,6 @@
 package jsonschemavalidator.testing
 
 import std.collection.ArrayList
-import std.collection.forEach
 import stdx.encoding.json.JsonValue
 import std.fs.Path
 
@@ -32,8 +31,11 @@ public class TestSourceJson {
     ) {
         this.testCases = testCases
         this.path = Path(path)
-        this.testCases |> forEach {
-            testCase: TestCaseJson => testCase.setSource(this)
+        if (this.testCases.isEmpty()) {
+            return
+        }
+        for (testCase in this.testCases) {
+            testCase.setSource(this)
         }
     }
 }

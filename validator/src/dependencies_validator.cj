@@ -46,6 +46,9 @@ public class DependenciesValidator <: BaseJsonValidator {
             let schemaObject = schemaNode.asObject()
             let fields = schemaObject.getFields()
 
+            if (fields.isEmpty()) {
+                return
+            }
             for ((pname, pvalue) in fields) {
                 if (pvalue.isJsArray()) {
                     // Property dependencies - array of required property names
@@ -94,6 +97,9 @@ public class DependenciesValidator <: BaseJsonValidator {
             let nodeObject = node.asObject()
             let fields = nodeObject.getFields()
 
+            if (fields.isEmpty()) {
+                return LazyHashSet<ValidationMessage>()
+            }
             for ((pname, _) in fields) {
                 // Check property dependencies
                 let deps = propertyDeps.get(pname)
@@ -131,10 +137,13 @@ public class DependenciesValidator <: BaseJsonValidator {
             }
         }
 
-        return errors.getOrDefault({=> HashSet<ValidationMessage>()})
+        return errors.getOrDefault({=> LazyHashSet<ValidationMessage>()})
     }
 
     public override func preloadJsonSchema(): Unit {
+        if (schemaDeps.isEmpty()) {
+            return
+        }
         for ((_, schema) in schemaDeps) {
             schema.initializeValidators()
         }

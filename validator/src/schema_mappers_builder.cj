@@ -28,7 +28,11 @@ public class SchemaMappersBuilder {
      */
     public init(copy: SchemaMappersBuilder) {
         values = SchemaMappers()
-        for (mapper in copy.values.getMappers()) {
+        let mappers = copy.values.getMappers()
+        if (mappers.isEmpty()) {
+            return
+        }
+        for (mapper in mappers) {
             values.add(mapper)
         }
     }

@@ -210,8 +210,11 @@ public class Vocabulary <: Hashable & Equatable<Vocabulary> {
     public init(iri: String, keywords: Array<Keyword>) {
         this.iri = iri
         this.keywords = HashSet<Keyword>()
-        for (keyword in keywords) {
-            this.keywords.add(keyword)
+        if (keywords.isEmpty()) {
+            return
+        }
+        for (i in 0..keywords.size) {
+            this.keywords.add(keywords[i])
         }
     }
 
@@ -227,8 +230,10 @@ public class Vocabulary <: Hashable & Equatable<Vocabulary> {
         var hasher = DefaultHasher(res: iri.hashCode())
 
         var keywordsHash: Int64 = 0
-        for (keyword in keywords) {
-            keywordsHash = keywordsHash ^ keyword.hashCode()
+        if (!keywords.isEmpty()) {
+            for (keyword in keywords) {
+                keywordsHash = keywordsHash ^ keyword.hashCode()
+            }
         }
         hasher.write(keywordsHash)
         return hasher.finish()
@@ -243,9 +248,11 @@ public class Vocabulary <: Hashable & Equatable<Vocabulary> {
             return false
         }
         // Check if all keywords in this are in other
-        for (keyword in keywords) {
-            if (!other.keywords.contains(keyword)) {
-                return false
+        if (!keywords.isEmpty()) {
+            for (keyword in keywords) {
+                if (!other.keywords.contains(keyword)) {
+                    return false
+                }
             }
         }
         return true
@@ -258,7 +265,14 @@ public class Vocabulary <: Hashable & Equatable<Vocabulary> {
         sb.append(iri)
         sb.append(", keywords=[")
         if (keywords.size > 0) {
-            sb.append(keywords |> collectString(delimiter: ", "))
+            var first = true
+            for (keyword in keywords) {
+                if (!first) {
+                    sb.append(", ")
+                }
+                sb.append(keyword.toString())
+                first = false
+            }
         }
         sb.append("]]")
         sb.toString()

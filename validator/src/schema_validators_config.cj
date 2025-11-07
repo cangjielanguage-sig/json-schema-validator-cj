@@ -429,16 +429,22 @@ public class SchemaValidatorsConfig {
         builder.propertyWalkListenerRunner(config.getPropertyWalkListenerRunner())
         builder.keywordWalkListenerRunner(config.getKeywordWalkListenerRunner())
         // Copy strictness settings
-        for ((keyword, strict) in config.getStrictness()) {
-            builder.strict(keyword, strict)
+        if (!config.getStrictness().isEmpty()) {
+            for ((keyword, strict) in config.getStrictness()) {
+                builder.strict(keyword, strict)
+            }
         }
 
         // Copy walk listeners
         // cjlint-ignore -start !G.VAR.02
-        for ((keyword, listeners) in config.getWalkListeners()) {
-            // cjlint-ignore -end !G.VAR.02
-            for (listener in listeners) {
-                builder.walkListener(keyword, listener)
+        if (!config.getWalkListeners().isEmpty()) {
+            for ((keyword, listeners) in config.getWalkListeners()) {
+                // cjlint-ignore -end !G.VAR.02
+                if (!listeners.isEmpty()) {
+                    for (listener in listeners) {
+                        builder.walkListener(keyword, listener)
+                    }
+                }
             }
         }
 

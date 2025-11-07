@@ -56,28 +56,29 @@ public class PropertyNamesValidator <: BaseJsonValidator {
                 let pnameText = JsonString(pname)
                 let schemaErrors = innerSchema.validate(executionContext, pnameText, node,
                     instanceLocation.append(pname))
+                if (!schemaErrors.isEmpty()) {
+                    for (schemaError in schemaErrors) {
+                        let path = match (schemaError.getInstanceLocation()) {
+                            case Option<JsonNodePath>.Some(p) => p.toString()
+                            case _ => ""
+                        }
+                        var msg = schemaError.getMessage()
 
-                for (schemaError in schemaErrors) {
-                    let path = match (schemaError.getInstanceLocation()) {
-                        case Option<JsonNodePath>.Some(p) => p.toString()
-                        case _ => ""
+                        if (path != "" && msg.startsWith(path)) {
+                            msg = msg[path.size..]
+                            let pattern = Regex("^:\\s*", [RegexFlag.Unicode, RegexFlag.MultiLine])
+                            msg = pattern.replace(msg, "")
+                        }
+
+                        errors.add(
+                            message()
+                                .setProperty(pname)
+                                .setInstanceNode(node)
+                                .setInstanceLocation(instanceLocation)
+                                .setFailFast(executionContext.isFailFast())
+                                .setArguments([pname, msg])
+                                .build())
                     }
-                    var msg = schemaError.getMessage()
-
-                    if (path != "" && msg.startsWith(path)) {
-                        msg = msg[path.size..]
-                        let pattern = Regex("^:\\s*", [RegexFlag.Unicode, RegexFlag.MultiLine])
-                        msg = pattern.replace(msg, "")
-                    }
-
-                    errors.add(
-                        message()
-                            .setProperty(pname)
-                            .setInstanceNode(node)
-                            .setInstanceLocation(instanceLocation)
-                            .setFailFast(executionContext.isFailFast())
-                            .setArguments([pname, msg])
-                            .build())
                 }
         }
 

@@ -34,9 +34,11 @@ public class DefaultSchemaLoader <: SchemaLoader {
         var mappedResult = absoluteIri
 
         // Apply custom schema mappers
-        for (mapper in this.schemaMappers) {
-            if (let Some(mapped) <- mapper.map(mappedResult)) {
-                mappedResult = mapped
+        if (!this.schemaMappers.isEmpty()) {
+            for (mapper in this.schemaMappers) {
+                if (let Some(mapped) <- mapper.map(mappedResult)) {
+                    mappedResult = mapped
+                }
             }
         }
 
@@ -46,9 +48,11 @@ public class DefaultSchemaLoader <: SchemaLoader {
         }
 
         // Try custom schema loaders
-        for (loader in this.schemaLoaders) {
-            if (let Some(result) <- loader.loadSchema(mappedResult)) {
-                return result
+        if (!this.schemaLoaders.isEmpty()) {
+            for (loader in this.schemaLoaders) {
+                if (let Some(result) <- loader.loadSchema(mappedResult)) {
+                    return result
+                }
             }
         }
 

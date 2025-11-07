@@ -80,7 +80,11 @@ public class AllOfValidator <: BaseJsonValidator {
         walk: Bool
     ): Set<ValidationMessage> {
         var childSchemaErrors: ?Set<ValidationMessage> = Option<Set<ValidationMessage>>.None
-        for (schema in schemas) { // cjlint-ignore !G.FUN.01 The maximum depth of nested code blocks in a function is recommended to be no more than 4 levels.
+        if (schemas.isEmpty()) {
+            return LazyHashSet<ValidationMessage>()
+        }
+        for (idx in 0..schemas.size) {
+            let schema = schemas[idx]
             var localErrors: ?Set<ValidationMessage> = Option<Set<ValidationMessage>>.None
             if (walk) {
                 localErrors = schema.walk(executionContext, node, rootNode, instanceLocation, true)
@@ -123,7 +127,7 @@ public class AllOfValidator <: BaseJsonValidator {
             }
         }
 
-        childSchemaErrors.getOrDefault({=> HashSet<ValidationMessage>()})
+        childSchemaErrors.getOrDefault({=> LazyHashSet<ValidationMessage>()})
     }
 
     public func walk(executionContext: ExecutionContext, node: JsonValue, rootNode: JsonValue,
@@ -131,11 +135,15 @@ public class AllOfValidator <: BaseJsonValidator {
         if (shouldValidateSchema && !refEq(node, NULL_NODE)) {
             return validate(executionContext, node, rootNode, instanceLocation, true)
         }
-        for (schema in this.schemas) {
+        if (this.schemas.isEmpty()) {
+            return LazyHashSet<ValidationMessage>()
+        }
+        for (idx in 0..this.schemas.size) {
+            let schema = this.schemas[idx]
             // Walk through the schema
             schema.walk(executionContext, node, rootNode, instanceLocation, false);
         }
-        return HashSet<ValidationMessage>()
+        return LazyHashSet<ValidationMessage>()
     }
 
     public override func preloadJsonSchema(): Unit {

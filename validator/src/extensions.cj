@@ -3,7 +3,6 @@ package jsonschemavalidator
 import std.collection.ArrayList
 import std.collection.HashMap
 import std.collection.HashSet
-import std.collection.forEach
 import std.fs.File
 import std.fs.OpenMode
 import std.io.StringReader
@@ -12,7 +11,11 @@ import stdx.encoding.json.JsonValue
 extend<T> HashSet<T> where T <: Any & Hashable & Equatable<T> {
     public func hashCode(): Int64 {
         let hasher = Box(DefaultHasher(res: 0))
-        this |> forEach {item => hasher.value.write(item.hashCode())}
+        if (!this.isEmpty()) {
+            for (item in this) {
+                hasher.value.write(item.hashCode())
+            }
+        }
         hasher.value.finish()
     }
 }
@@ -20,10 +23,11 @@ extend<T> HashSet<T> where T <: Any & Hashable & Equatable<T> {
 extend<T> HashMap<String, T> where T <: Any & Hashable & Equatable<T> {
     public func hashCode(): Int64 {
         let hasher = Box(DefaultHasher(res: 0))
-        this |> forEach {
-            entry: (String, T) =>
-                hasher.value.write(entry[0].hashCode())
-                hasher.value.write(entry[1].hashCode())
+        if (!this.isEmpty()) {
+            for ((key, value) in this) {
+                hasher.value.write(key.hashCode())
+                hasher.value.write(value.hashCode())
+            }
         }
         hasher.value.finish()
     }
@@ -32,7 +36,11 @@ extend<T> HashMap<String, T> where T <: Any & Hashable & Equatable<T> {
 extend<T> Array<T> where T <: Any {
     public func hashCode(): Int64 {
         let hasher = Box(DefaultHasher(res: 0))
-        this |> forEach {item: T => hasher.value.write((item as Hashable).hashCode())}
+        if (!this.isEmpty()) {
+            for (item in this) {
+                hasher.value.write((item as Hashable).hashCode())
+            }
+        }
         hasher.value.finish()
     }
 }
@@ -40,7 +48,11 @@ extend<T> Array<T> where T <: Any {
 extend<T> ArrayList<T> where T <: Any {
     public func hashCode(): Int64 {
         let hasher = Box(DefaultHasher(res: 0))
-        this |> forEach {item: T => hasher.value.write((item as Hashable).hashCode())}
+        if (!this.isEmpty()) {
+            for (item in this) {
+                hasher.value.write((item as Hashable).hashCode())
+            }
+        }
         hasher.value.finish()
     }
 }

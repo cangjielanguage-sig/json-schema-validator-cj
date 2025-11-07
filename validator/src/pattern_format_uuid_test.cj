@@ -12,6 +12,7 @@ import std.unittest.testmacro.Fail
 import std.unittest.testmacro.Test
 import std.unittest.testmacro.TestCase
 import std.collection.collectArray
+import std.collection.ArrayList
 import std.collection.map
 
 @Test
@@ -152,30 +153,29 @@ public class PatternFormatUuidTest {
         let uuidFormat = findUuidFormat()
         if (let Some(format) <- uuidFormat) {
             let executionContext = ExecutionContext()
-            let nonHex = [
-                "g",
-                "h",
-                "i",
-                "j",
-                "k",
-                "l",
-                "m",
-                "n",
-                "o",
-                "p",
-                "q",
-                "r",
-                "s",
-                "t",
-                "u",
-                "v",
-                "w",
-                "x",
-                "y",
-                "z"
-            ] |> map {ch => "123e4567-e89b-12d3-a456-42661417400" + ch} |> collectArray
-            for (s in nonHex) {
-                @Assert(format.matches(executionContext, s), false)
+            for (s in [
+                    "g",
+                    "h",
+                    "i",
+                    "j",
+                    "k",
+                    "l",
+                    "m",
+                    "n",
+                    "o",
+                    "p",
+                    "q",
+                    "r",
+                    "s",
+                    "t",
+                    "u",
+                    "v",
+                    "w",
+                    "x",
+                    "y",
+                    "z"
+                ]) {
+                @Assert(format.matches(executionContext, "123e4567-e89b-12d3-a456-42661417400${s}"), false)
             }
         }
     }
@@ -185,8 +185,10 @@ public class PatternFormatUuidTest {
         let uuidFormat = findUuidFormat()
         if (let Some(format) <- uuidFormat) {
             let executionContext = ExecutionContext()
-            let specials = ["!", "@", "#", "$", "%", "^", "&", "*", "(", ")"] |>
-                map {ch => "123e4567-e89b-12d3-a456-42661417400" + ch} |> collectArray
+            let specials = ArrayList<String>()
+            for (ch in ["!", "@", "#", "$", "%", "^", "&", "*", "(", ")"]) {
+                specials.add("123e4567-e89b-12d3-a456-42661417400" + ch)
+            }
             let spaces = [
                 "123e4567-e89b-12d3-a456-42661417400 ",
                 " 123e4567-e89b-12d3-a456-426614174000",

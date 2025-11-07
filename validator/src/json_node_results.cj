@@ -36,11 +36,16 @@ public class JsonNodeResults {
      * @param other the other JsonNodeResults
      */
     public func addAll(other: JsonNodeResults): Unit {
+        if (other.results.isEmpty()) {
+            return
+        }
         for (path in other.results.keys()) {
             let otherList = other.results[path]
             let list = this.results.get(path).getOrDefault() {ArrayList<JsonNodeResult>()}
-            for (result in otherList) {
-                list.add(result)
+            if (otherList.size > 0) {
+                for (i in 0..otherList.size) {
+                    list.add(otherList[i])
+                }
             }
             this.results.add(path, list)
         }
@@ -51,8 +56,13 @@ public class JsonNodeResults {
      */
     public func getAll(): List<JsonNodeResult> {
         let all = ArrayList<JsonNodeResult>()
+        if (this.results.isEmpty()) {
+            return all
+        }
         for (list in this.results.values()) {
-            all.add(all: list)
+            if (list.size > 0) {
+                all.add(all: list)
+            }
         }
         return all
     }
@@ -76,6 +86,9 @@ public class JsonNodeResults {
      */
     public func size(): Int {
         var count = 0
+        if (this.results.isEmpty()) {
+            return count
+        }
         for (list in this.results.values()) {
             count = count + list.size
         }
@@ -99,7 +112,11 @@ public class JsonNodeResults {
 
     public func isValid(instanceLocation: JsonNodePath, evaluationPath: JsonNodePath): Bool {
         let instance = get(instanceLocation)
-        for (result in instance) {
+        if (instance.isEmpty()) {
+            return true
+        }
+        for (i in 0..instance.size) {
+            let result = instance[i]
             if (evaluationPath.startsWith(result.getEvaluationPath())) {
                 if (!result.isValid()) {
                     return false

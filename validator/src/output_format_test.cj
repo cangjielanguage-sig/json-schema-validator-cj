@@ -9,6 +9,7 @@ import std.unittest.assertEqual
 import std.unittest.testmacro.Test
 import std.unittest.testmacro.Assert
 import std.unittest.testmacro.TestCase
+import std.collection.ArrayList
 import std.collection.HashSet
 import std.collection.Set
 import std.collection.collectArrayList
@@ -46,7 +47,10 @@ public class OutputFormatTest {
 }
 "##
         let messagesSet = schema.validate(inputData, InputFormat.JSON, OutputFormatTestFormats.DETAILED)
-        let messages = messagesSet |> collectArrayList
+        let messages = ArrayList<ValidationMessage>()
+        for (m in messagesSet) {
+            messages.add(m)
+        }
         @Assert("[/type] with value 'cat' does not have a value in the enumeration [\"book\", \"author\"]", messages[0].getMessage())
         @Assert("[/id] with value '1' integer found, string expected", messages[1].getMessage())
     }
@@ -113,7 +117,11 @@ public class OutputFormatDetailed <: OutputFormat<Set<ValidationMessage>> {
         _: ExecutionContext,
         _: ValidationContext
     ): Set<ValidationMessage> {
-        validationMessages |> map {message => format(message)} |> collectHashSet
+        let result = HashSet<ValidationMessage>()
+        for (message in validationMessages) {
+            result.add(format(message))
+        }
+        result
     }
 
     private func format(message: ValidationMessage): ValidationMessage {

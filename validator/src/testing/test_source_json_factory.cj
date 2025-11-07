@@ -32,10 +32,14 @@ public class TestSourceJsonFactory {
     public static func create(jsonValue: JsonValue, fileName: String): TestSourceJson {
         match (jsonValue.kind()) {
             case JsonKind.JsArray =>
-                let testCases = jsonValue.asArray().getItems() |> map {
-                    jv: JsonValue => createTestCase(fileName, jv)
-                } |> collectArray
-                TestSourceJson(testCases, fileName)
+                let items = jsonValue.asArray().getItems()
+                let jsonTestCases = ArrayList<TestCaseJson>()
+                if (!items.isEmpty()) {
+                    for (jv in items) {
+                        jsonTestCases.add(createTestCase(fileName, jv))
+                    }
+                }
+                TestSourceJson(jsonTestCases.toArray(), fileName)
             case _ => TestSourceJson([], fileName)
         }
     }
@@ -51,11 +55,13 @@ public class TestSourceJsonFactory {
             ArrayList<JsonValue>()
         }
 
-        let testSpecs = testSpecValues |> map {
-            jv: JsonValue => createTestSpec(jv)
-        } |> collectArray
-
-        TestCaseJson(fileName, description, schema, disabled, testSpecs)
+        let testSpecs = ArrayList<TestSpecJson>()
+        if (!testSpecValues.isEmpty()) {
+            for (jv in testSpecValues) {
+                testSpecs.add(createTestSpec(jv))
+            }
+        }
+        TestCaseJson(fileName, description, schema, disabled, testSpecs.toArray())
     }
 
     /**

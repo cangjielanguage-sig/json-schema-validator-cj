@@ -76,8 +76,16 @@ public class ValidatorTypeCode {
     ]
 
     public static func getKeywords(versionFlag: VersionFlag): List<Keyword> {
-        return ALL_VALUES |> filter {x => x[0].getVersions().contains(versionFlag)} |> map {tuple => tuple[1]} |>
-            collectArrayList
+        let result = ArrayList<Keyword>()
+        if (ALL_VALUES.isEmpty()) {
+            return result
+        }
+        for (tuple in ALL_VALUES) {
+            if (tuple[0].getVersions().contains(versionFlag)) {
+                result.add(tuple[1])
+            }
+        }
+        result
     }
 }
 // cjlint-ignore -end !G.ERR.01

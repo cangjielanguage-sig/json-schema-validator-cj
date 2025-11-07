@@ -1,7 +1,7 @@
 package jsonschemavalidator
 
 import stdx.encoding.json.{JsonArray, JsonFloat, JsonInt, JsonKind, JsonNull, JsonObject, JsonValue}
-import std.collection.{ArrayList, Set, HashSet, HashMap, forEach}
+import std.collection.{ArrayList, HashMap, HashSet, Set}
 import std.math.numeric.Decimal
 
 public class EnumValidator <: BaseJsonValidator {
@@ -203,8 +203,12 @@ class ArrayNode <: BaseJsonNode {
     private var toStringValueCache = ""
 
     public init(jsonArray: JsonArray) {
-        jsonArray.getItems().iterator() |> forEach {
-            jsonValue => items.add(BaseJsonNode.create(jsonValue))
+        let jsonItems = jsonArray.getItems()
+        if (jsonItems.isEmpty()) {
+            return
+        }
+        for (jsonValue in jsonItems) {
+            items.add(BaseJsonNode.create(jsonValue))
         }
     }
 
@@ -225,8 +229,8 @@ class ArrayNode <: BaseJsonNode {
 
     public func hashCode(): Int64 {
         var hasher = DefaultHasher(res: 0)
-        for (item in items) {
-            hasher.write(item.hashCode())
+        for (i in 0..items.size) {
+            hasher.write(items[i].hashCode())
         }
         return hasher.finish()
     }
@@ -258,9 +262,13 @@ class ObjectNode <: BaseJsonNode {
     private var toStringValueCache = ""
 
     public init(jsonObject: JsonObject) {
-        jsonObject.getFields().iterator().forEach({
-            entry: (String, JsonValue) => items.add(entry[0], BaseJsonNode.create(entry[1]))
-        })
+        let fields = jsonObject.getFields()
+        if (fields.isEmpty()) {
+            return
+        }
+        for ((fieldName, fieldValue) in fields) {
+            items.add(fieldName, BaseJsonNode.create(fieldValue))
+        }
     }
 
     public func asText(): String {

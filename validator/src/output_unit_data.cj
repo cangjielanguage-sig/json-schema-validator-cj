@@ -107,8 +107,16 @@ public class OutputUnitData {
     }
 
     private static func processAnnotationsFromExecutionContext(executionContext: ExecutionContext, data: OutputUnitData): Unit {
-        for (annotationsList in executionContext.getAnnotations().asMap().values()) {
-            for (annotation in annotationsList) {
+        let values = executionContext.getAnnotations().asMap().values()
+        if (values.isEmpty()) {
+            return
+        }
+        for (annotationsList in values) {
+            if (annotationsList.isEmpty()) {
+                continue
+            }
+            for (i in 0..annotationsList.size) {
+                let annotation = annotationsList[i]
                 if (executionContext.getExecutionConfig().getAnnotationCollectionFilter()(annotation.getKeyword())) {
                     let annotationSchemaLocation = SchemaLocation(annotation.getSchemaLocation().getAbsoluteIri(),
                         annotation.getSchemaLocation().getJsonPointer().parent())
