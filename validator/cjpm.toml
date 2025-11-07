@@ -4,9 +4,6 @@
   output-type = "static"
   version = "1.0.0"
   cjc-version = "1.0.3"
-  # TODO:
-  #   -O2 option causes crash during "cjpm test" - https://gitcode.com/Cangjie-TPC/json-schema-validator-cj/issues/61 - Cangjie: cjpm test crashes with "-O2" parameter - terminate called after throwing an instance of...
-  #   Thus "-O1" is the only level available as of August 2025
   compile-option = "-O2 -Woff all --diagnostic-format=noColor"
   override-compile-option = ""
   src-dir = "src"
