@@ -40,12 +40,12 @@ public class JsonNodePathTest {
         segments.add("bar")
         segments.add("baz")
 
-        let path = JsonNodePath(segments, PathType.JsonPointer)
+        let path = JsonNodePath.fromString("/foo/bar/baz", PathType.JsonPointer)
         @Assert(path.size(), 3)
         @Assert(path.toString(), "/foo/bar/baz")
-        @Assert(path.getSegments().get(0), "foo")
-        @Assert(path.getSegments().get(1), "bar")
-        @Assert(path.getSegments().get(2), "baz")
+        @Assert(path.getElement(0), "foo")
+        @Assert(path.getElement(1), "bar")
+        @Assert(path.getElement(2), "baz")
     }
 
     // ==================== Append Tests ====================
@@ -56,9 +56,9 @@ public class JsonNodePathTest {
         let pointerPath = JsonNodePath.root(PathType.JsonPointer).append("foo").append("bar").append("baz")
         @Assert(pointerPath.size(), 3)
         @Assert(pointerPath.toString(), "/foo/bar/baz")
-        @Assert(pointerPath.getSegments().get(0), "foo")
-        @Assert(pointerPath.getSegments().get(1), "bar")
-        @Assert(pointerPath.getSegments().get(2), "baz")
+        @Assert(pointerPath.getElement(0), "foo")
+        @Assert(pointerPath.getElement(1), "bar")
+        @Assert(pointerPath.getElement(2), "baz")
 
         // Test appending to JSON Path
         let pathPath = JsonNodePath.root(PathType.JsonPath).append("foo").append("bar").append("baz")
@@ -69,9 +69,9 @@ public class JsonNodePathTest {
         let uriPath = JsonNodePath.root(PathType.UriReference).append("foo").append("bar").append("baz")
         @Assert(uriPath.size(), 3)
         @Assert(uriPath.toString(), "#foo/bar/baz")
-        @Assert(uriPath.getSegments().get(0), "foo")
-        @Assert(uriPath.getSegments().get(1), "bar")
-        @Assert(uriPath.getSegments().get(2), "baz")
+        @Assert(uriPath.getElement(0), "foo")
+        @Assert(uriPath.getElement(1), "bar")
+        @Assert(uriPath.getElement(2), "baz")
     }
 
     @TestCase
@@ -86,9 +86,9 @@ public class JsonNodePathTest {
     public func testAppendSpecialCharacters(): Unit {
         let path = JsonNodePath.root(PathType.JsonPointer).append("foo/bar").append("baz~qux").append("test~1escape")
         @Assert(path.size(), 3)
-        @Assert(path.getSegments().get(0), "foo/bar")
-        @Assert(path.getSegments().get(1), "baz~qux")
-        @Assert(path.getSegments().get(2), "test~1escape")
+        @Assert(path.getElement(0), "foo/bar")
+        @Assert(path.getElement(1), "baz~qux")
+        @Assert(path.getElement(2), "test~1escape")
     }
 
     // ==================== Parent Tests ====================
@@ -195,7 +195,7 @@ public class JsonNodePathTest {
         let path = root.append("foo")
         @Assert(path.isRoot(), false)
 
-        let emptyPath = JsonNodePath(ArrayList<String>(), PathType.JsonPath)
+        let emptyPath = JsonNodePath.root(PathType.JsonPath)
         @Assert(emptyPath.isRoot(), true)
     }
 
@@ -208,17 +208,12 @@ public class JsonNodePathTest {
         segments.add("bar")
         segments.add("baz")
 
-        let path = JsonNodePath(segments, PathType.JsonPointer)
-        let returnedSegments = path.getSegments()
+        let path = JsonNodePath.fromString("/foo/bar/baz", PathType.JsonPointer)
 
-        @Assert(returnedSegments.size, 3)
-        @Assert(returnedSegments.get(0), "foo")
-        @Assert(returnedSegments.get(1), "bar")
-        @Assert(returnedSegments.get(2), "baz")
-
-        // Test that returned list is a copy
-        returnedSegments.add("qux")
-        @Assert(path.getSegments().size, 3) // Original path unchanged
+        @Assert(path.size(), 3)
+        @Assert(path.getElement(0), "foo")
+        @Assert(path.getElement(1), "bar")
+        @Assert(path.getElement(2), "baz")
     }
 
     // ==================== GetElement Tests ====================
@@ -517,10 +512,6 @@ public class JsonNodePathTest {
     public func testImmutability(): Unit {
         let originalPath = JsonNodePath.root(PathType.JsonPointer).append("foo").append("bar")
         let originalString = originalPath.toString()
-
-        // Modify the returned segments list
-        let segments = originalPath.getSegments()
-        segments.add("baz")
 
         // Original path should remain unchanged
         @Assert(originalPath.toString(), originalString)

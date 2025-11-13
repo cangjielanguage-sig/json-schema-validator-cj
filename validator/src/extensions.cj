@@ -10,49 +10,49 @@ import stdx.encoding.json.JsonValue
 
 extend<T> HashSet<T> where T <: Any & Hashable & Equatable<T> {
     public func hashCode(): Int64 {
-        let hasher = Box(DefaultHasher(res: 0))
+        var hasher = DefaultHasher(res: 0)
         if (!this.isEmpty()) {
             for (item in this) {
-                hasher.value.write(item.hashCode())
+                hasher.write(item.hashCode())
             }
         }
-        hasher.value.finish()
+        hasher.finish()
     }
 }
 
 extend<T> HashMap<String, T> where T <: Any & Hashable & Equatable<T> {
     public func hashCode(): Int64 {
-        let hasher = Box(DefaultHasher(res: 0))
+        var hasher = DefaultHasher(res: 0)
         if (!this.isEmpty()) {
             for ((key, value) in this) {
-                hasher.value.write(key.hashCode())
-                hasher.value.write(value.hashCode())
+                hasher.write(key.hashCode())
+                hasher.write(value.hashCode())
             }
         }
-        hasher.value.finish()
+        hasher.finish()
     }
 }
 
 extend<T> Array<T> where T <: Any {
     public func hashCode(): Int64 {
-        let hasher = Box(DefaultHasher(res: 0))
+        var hasher = DefaultHasher(res: 0)
         if (!this.isEmpty()) {
             for (item in this) {
-                hasher.value.write((item as Hashable).hashCode())
+                hasher.write((item as Hashable).hashCode())
             }
         }
-        hasher.value.finish()
+        hasher.finish()
     }
 }
 
 extend<T> ArrayList<T> where T <: Any {
     public func hashCode(): Int64 {
-        let hasher = Box(DefaultHasher(res: 0))
+        var hasher = DefaultHasher(res: 0)
         if (!this.isEmpty()) {
             for (item in this) {
-                hasher.value.write((item as Hashable).hashCode())
+                hasher.write((item as Hashable).hashCode())
             }
         }
-        hasher.value.finish()
+        hasher.finish()
     }
 }

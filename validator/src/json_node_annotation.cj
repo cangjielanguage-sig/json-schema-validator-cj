@@ -146,10 +146,9 @@ public enum JsonNodeAnnotationValue <: Hashable & Equatable<JsonNodeAnnotationVa
  * in both the instance document and the schema.
  */
 public class JsonNodeAnnotation <: Hashable & Equatable<JsonNodeAnnotation> {
-    private var instanceLocation: JsonNodePath = JsonNodePath(ArrayList<String>(), PathType.JsonPath)
-    private var schemaLocation: SchemaLocation = SchemaLocation(AbsoluteIri.of(""),
-        JsonNodePath(ArrayList<String>(), PathType.JsonPath))
-    private var evaluationPath: JsonNodePath = JsonNodePath(ArrayList<String>(), PathType.JsonPath)
+    private var instanceLocation: JsonNodePath = JsonNodePath.root(PathType.JsonPath)
+    private var schemaLocation: SchemaLocation = SchemaLocation(AbsoluteIri.of(""), JsonNodePath.root(PathType.JsonPath))
+    private var evaluationPath: JsonNodePath = JsonNodePath.root(PathType.JsonPath)
     private var keyword: String = ""
     private var value: JsonNodeAnnotationValue = JsonNodeAnnotationValue.Null
 
@@ -263,10 +262,9 @@ public class JsonNodeAnnotation <: Hashable & Equatable<JsonNodeAnnotation> {
 }
 
 public class JsonNodeAnnotationBuilder {
-    private var instanceLocation: JsonNodePath = JsonNodePath(ArrayList<String>(), PathType.JsonPath)
-    private var schemaLocation: SchemaLocation = SchemaLocation(AbsoluteIri.of(""),
-        JsonNodePath(ArrayList<String>(), PathType.JsonPath))
-    private var evaluationPath: JsonNodePath = JsonNodePath(ArrayList<String>(), PathType.JsonPath)
+    private var instanceLocation: JsonNodePath = JsonNodePath.root(PathType.JsonPath)
+    private var schemaLocation: SchemaLocation = SchemaLocation(AbsoluteIri.of(""), JsonNodePath.root(PathType.JsonPath))
+    private var evaluationPath: JsonNodePath = JsonNodePath.root(PathType.JsonPath)
     private var keyword: String = ""
     private var value: JsonNodeAnnotationValue = JsonNodeAnnotationValue.Null
 

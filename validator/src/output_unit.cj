@@ -101,23 +101,22 @@ public class OutputUnit <: ToString & Hashable & Equatable<OutputUnit> & Seriali
         hasher.write(annotations?.hashCode() ?? 0)
         hasher.write(droppedAnnotations?.hashCode() ?? 0)
 
-        let hasherBox = Box(hasher)
         if (let Some(errors) <- errors) {
             if (!errors.isEmpty()) {
                 for ((key, value) in errors) {
-                    hasherBox.value.write(key.hashCode())
-                    hasherBox.value.write(value.hashCode())
+                    hasher.write(key.hashCode())
+                    hasher.write(value.hashCode())
                 }
             }
         }
         if (let Some(details) <- details) {
             if (!details.isEmpty()) {
                 for (i in 0..details.size) {
-                    hasherBox.value.write(details[i].hashCode())
+                    hasher.write(details[i].hashCode())
                 }
             }
         }
-        hasherBox.value.finish()
+        hasher.finish()
     }
 
     public func serialize(): DataModel {

@@ -51,54 +51,38 @@ public class PathUtilsTest {
 
     @TestCase
     public func testFormatJsonPointer(): Unit {
-        let segments = ArrayList<String>()
-        segments.add("foo")
-        segments.add("bar")
-        segments.add("baz")
-
-        let formatted = PathUtils.formatPath(PathType.JsonPointer, segments)
+        let path = JsonNodePath.root(PathType.JsonPointer).append("foo").append("bar").append("baz")
+        let formatted = PathUtils.formatPath(path)
         @Assert(formatted, "/foo/bar/baz")
 
         // Test empty segments
-        let emptySegments = ArrayList<String>()
-        let emptyFormatted = PathUtils.formatPath(PathType.JsonPointer, emptySegments)
+        let emptyPath = JsonNodePath.root(PathType.JsonPointer)
+        let emptyFormatted = PathUtils.formatPath(emptyPath)
         @Assert(emptyFormatted, String.empty)
     }
 
     @TestCase
     public func testFormatJsonPath(): Unit {
-        let segments = ArrayList<String>()
-        segments.add("foo")
-        segments.add("bar")
-        segments.add("baz")
-
-        let formatted = PathUtils.formatPath(PathType.JsonPath, segments)
+        let path = JsonNodePath.root(PathType.JsonPath).append("foo").append("bar").append("baz")
+        let formatted = PathUtils.formatPath(path)
         @Assert(formatted, "$.foo.bar.baz")
 
         // Test array segments
-        let arraySegments = ArrayList<String>()
-        arraySegments.add("foo")
-        arraySegments.add("0")
-        arraySegments.add("bar")
-        arraySegments.add("1")
-        let arrayFormatted = PathUtils.formatPath(PathType.JsonPath, arraySegments)
+        let arrayPath = JsonNodePath.root(PathType.JsonPath).append("foo").append("0").append("bar").append("1")
+        let arrayFormatted = PathUtils.formatPath(arrayPath)
         @Assert(arrayFormatted, "$.foo[0].bar[1]")
     }
 
     @TestCase
     public func testSpecialCharacters(): Unit {
         // Test JSON Pointer escaping
-        let segments = ArrayList<String>()
-        segments.add("foo/bar")
-        segments.add("baz~qux")
-        let formatted = PathUtils.formatPath(PathType.JsonPointer, segments)
+        let path = JsonNodePath.root(PathType.JsonPointer).append("foo/bar").append("baz~qux")
+        let formatted = PathUtils.formatPath(path)
         @Assert(formatted, "/foo~1bar/baz~0qux")
 
         // Test JSON Path special characters
-        let pathSegments = ArrayList<String>()
-        pathSegments.add("foo.bar")
-        pathSegments.add("baz[0]")
-        let pathFormatted = PathUtils.formatPath(PathType.JsonPath, pathSegments)
+        let pathArr = JsonNodePath.root(PathType.JsonPath).append("foo.bar").append("baz[0]")
+        let pathFormatted = PathUtils.formatPath(pathArr)
         @Assert(pathFormatted, "$.foo\\.bar.baz\\[0\\]")
     }
 
@@ -211,6 +195,265 @@ public class PathUtilsTest {
         @Assert(PathUtils.isAnchorFragment("#"), false)
         @Assert(PathUtils.isAnchorFragment("#/"), false)
         @Assert(PathUtils.isAnchorFragment(""), false)
+    }
+
+    // ==================== formatPath(JsonNodePath) Tests ====================
+
+    @TestCase
+    public func testFormatPathJsonPointerRoot(): Unit {
+        let root = JsonNodePath.root(PathType.JsonPointer)
+        let formatted = PathUtils.formatPath(root)
+        @Assert(formatted, String.empty)
+    }
+
+    @TestCase
+    public func testFormatPathJsonPathRoot(): Unit {
+        let root = JsonNodePath.root(PathType.JsonPath)
+        let formatted = PathUtils.formatPath(root)
+        @Assert(formatted, "$")
+    }
+
+    @TestCase
+    public func testFormatPathUriReferenceRoot(): Unit {
+        let root = JsonNodePath.root(PathType.UriReference)
+        let formatted = PathUtils.formatPath(root)
+        @Assert(formatted, String.empty)
+    }
+
+    @TestCase
+    public func testFormatPathJsonPointerSimple(): Unit {
+        let path = JsonNodePath.root(PathType.JsonPointer).append("foo").append("bar").append("baz")
+        let formatted = PathUtils.formatPath(path)
+        @Assert(formatted, "/foo/bar/baz")
+    }
+
+    @TestCase
+    public func testFormatPathJsonPathSimple(): Unit {
+        let path = JsonNodePath.root(PathType.JsonPath).append("foo").append("bar").append("baz")
+        let formatted = PathUtils.formatPath(path)
+        @Assert(formatted, "$.foo.bar.baz")
+    }
+
+    @TestCase
+    public func testFormatPathUriReferenceSimple(): Unit {
+        let path = JsonNodePath.root(PathType.UriReference).append("foo").append("bar").append("baz")
+        let formatted = PathUtils.formatPath(path)
+        @Assert(formatted, "#foo/bar/baz")
+    }
+
+    @TestCase
+    public func testFormatPathJsonPointerWithNumericSegments(): Unit {
+        let path = JsonNodePath.root(PathType.JsonPointer).append("items").append("0").append("name")
+        let formatted = PathUtils.formatPath(path)
+        @Assert(formatted, "/items/0/name")
+    }
+
+    @TestCase
+    public func testFormatPathJsonPathWithNumericSegments(): Unit {
+        let path = JsonNodePath.root(PathType.JsonPath).append("items").append("0").append("name")
+        let formatted = PathUtils.formatPath(path)
+        @Assert(formatted, "$.items[0].name")
+    }
+
+    @TestCase
+    public func testFormatPathUriReferenceWithNumericSegments(): Unit {
+        let path = JsonNodePath.root(PathType.UriReference).append("items").append("0").append("name")
+        let formatted = PathUtils.formatPath(path)
+        @Assert(formatted, "#items/0/name")
+    }
+
+    @TestCase
+    public func testFormatPathJsonPointerWithMultipleNumericSegments(): Unit {
+        let path = JsonNodePath
+            .root(PathType.JsonPointer)
+            .append("data")
+            .append("0")
+            .append("items")
+            .append("1")
+            .append("value")
+        let formatted = PathUtils.formatPath(path)
+        @Assert(formatted, "/data/0/items/1/value")
+    }
+
+    @TestCase
+    public func testFormatPathJsonPathWithMultipleNumericSegments(): Unit {
+        let path = JsonNodePath
+            .root(PathType.JsonPath)
+            .append("data")
+            .append("0")
+            .append("items")
+            .append("1")
+            .append("value")
+        let formatted = PathUtils.formatPath(path)
+        @Assert(formatted, "$.data[0].items[1].value")
+    }
+
+    @TestCase
+    public func testFormatPathJsonPointerWithSpecialCharacters(): Unit {
+        let path = JsonNodePath.root(PathType.JsonPointer).append("foo/bar").append("baz~qux")
+        let formatted = PathUtils.formatPath(path)
+        @Assert(formatted, "/foo~1bar/baz~0qux")
+    }
+
+    @TestCase
+    public func testFormatPathJsonPathWithSpecialCharacters(): Unit {
+        let path = JsonNodePath.root(PathType.JsonPath).append("foo.bar").append("baz[0]")
+        let formatted = PathUtils.formatPath(path)
+        @Assert(formatted, "$.foo\\.bar.baz\\[0\\]")
+    }
+
+    @TestCase
+    public func testFormatPathUriReferenceWithSpecialCharacters(): Unit {
+        let path = JsonNodePath.root(PathType.UriReference).append("foo/bar").append("baz~qux")
+        let formatted = PathUtils.formatPath(path)
+        @Assert(formatted, "#foo~1bar/baz~0qux")
+    }
+
+    @TestCase
+    public func testFormatPathUriReferenceWithPercentEncoding(): Unit {
+        let path = JsonNodePath.root(PathType.UriReference).append("foo%20bar").append("baz%2Fqux")
+        let formatted = PathUtils.formatPath(path)
+        @Assert(formatted, "#foo~220bar/baz~22Fqux")
+    }
+
+    @TestCase
+    public func testFormatPathJsonPointerSingleSegment(): Unit {
+        let path = JsonNodePath.root(PathType.JsonPointer).append("foo")
+        let formatted = PathUtils.formatPath(path)
+        @Assert(formatted, "/foo")
+    }
+
+    @TestCase
+    public func testFormatPathJsonPathSingleSegment(): Unit {
+        let path = JsonNodePath.root(PathType.JsonPath).append("foo")
+        let formatted = PathUtils.formatPath(path)
+        @Assert(formatted, "$.foo")
+    }
+
+    @TestCase
+    public func testFormatPathUriReferenceSingleSegment(): Unit {
+        let path = JsonNodePath.root(PathType.UriReference).append("foo")
+        let formatted = PathUtils.formatPath(path)
+        @Assert(formatted, "#foo")
+    }
+
+    @TestCase
+    public func testFormatPathJsonPointerNumericFirstSegment(): Unit {
+        let path = JsonNodePath.root(PathType.JsonPointer).append("0").append("name")
+        let formatted = PathUtils.formatPath(path)
+        @Assert(formatted, "/0/name")
+    }
+
+    @TestCase
+    public func testFormatPathJsonPathNumericFirstSegment(): Unit {
+        let path = JsonNodePath.root(PathType.JsonPath).append("0").append("name")
+        let formatted = PathUtils.formatPath(path)
+        @Assert(formatted, "$[0].name")
+    }
+
+    @TestCase
+    public func testFormatPathJsonPointerLargeNumericIndex(): Unit {
+        let path = JsonNodePath.root(PathType.JsonPointer).append("items").append("12345").append("name")
+        let formatted = PathUtils.formatPath(path)
+        @Assert(formatted, "/items/12345/name")
+    }
+
+    @TestCase
+    public func testFormatPathJsonPathLargeNumericIndex(): Unit {
+        let path = JsonNodePath.root(PathType.JsonPath).append("items").append("12345").append("name")
+        let formatted = PathUtils.formatPath(path)
+        @Assert(formatted, "$.items[12345].name")
+    }
+
+    @TestCase
+    public func testFormatPathJsonPointerMixedSegments(): Unit {
+        let path = JsonNodePath.root(PathType.JsonPointer).append("store").append("book").append("0").append("title")
+        let formatted = PathUtils.formatPath(path)
+        @Assert(formatted, "/store/book/0/title")
+    }
+
+    @TestCase
+    public func testFormatPathJsonPathMixedSegments(): Unit {
+        let path = JsonNodePath.root(PathType.JsonPath).append("store").append("book").append("0").append("title")
+        let formatted = PathUtils.formatPath(path)
+        @Assert(formatted, "$.store.book[0].title")
+    }
+
+    @TestCase
+    public func testFormatPathUriReferenceMixedSegments(): Unit {
+        let path = JsonNodePath.root(PathType.UriReference).append("store").append("book").append("0").append("title")
+        let formatted = PathUtils.formatPath(path)
+        @Assert(formatted, "#store/book/0/title")
+    }
+
+    @TestCase
+    public func testFormatPathJsonPointerLongPath(): Unit {
+        let path = JsonNodePath
+            .root(PathType.JsonPointer)
+            .append("level1")
+            .append("level2")
+            .append("level3")
+            .append("level4")
+            .append("level5")
+        let formatted = PathUtils.formatPath(path)
+        @Assert(formatted, "/level1/level2/level3/level4/level5")
+    }
+
+    @TestCase
+    public func testFormatPathJsonPathLongPath(): Unit {
+        let path = JsonNodePath.root(PathType.JsonPath).append("level1").append("level2").append("level3")
+        let formatted = PathUtils.formatPath(path)
+        @Assert(formatted, "$.level1.level2.level3")
+    }
+
+    @TestCase
+    public func testFormatPathJsonPointerAllNumeric(): Unit {
+        let path = JsonNodePath.root(PathType.JsonPointer).append("0").append("1").append("2")
+        let formatted = PathUtils.formatPath(path)
+        @Assert(formatted, "/0/1/2")
+    }
+
+    @TestCase
+    public func testFormatPathJsonPathAllNumeric(): Unit {
+        let path = JsonNodePath.root(PathType.JsonPath).append("0").append("1").append("2")
+        let formatted = PathUtils.formatPath(path)
+        @Assert(formatted, "$[0][1][2]")
+    }
+
+    @TestCase
+    public func testFormatPathJsonPointerUnicodeCharacters(): Unit {
+        let path = JsonNodePath.root(PathType.JsonPointer).append("café").append("résumé")
+        let formatted = PathUtils.formatPath(path)
+        @Assert(formatted, "/café/résumé")
+    }
+
+    @TestCase
+    public func testFormatPathJsonPathUnicodeCharacters(): Unit {
+        let path = JsonNodePath.root(PathType.JsonPath).append("café").append("résumé")
+        let formatted = PathUtils.formatPath(path)
+        @Assert(formatted, "$.café.résumé")
+    }
+
+    @TestCase
+    public func testFormatPathJsonPointerFromString(): Unit {
+        let path = JsonNodePath.fromString("/foo/bar/baz", PathType.JsonPointer)
+        let formatted = PathUtils.formatPath(path)
+        @Assert(formatted, "/foo/bar/baz")
+    }
+
+    @TestCase
+    public func testFormatPathJsonPathFromString(): Unit {
+        let path = JsonNodePath.fromString("$.foo.bar.baz", PathType.JsonPath)
+        let formatted = PathUtils.formatPath(path)
+        @Assert(formatted, "$.foo.bar.baz")
+    }
+
+    @TestCase
+    public func testFormatPathUriReferenceFromString(): Unit {
+        let path = JsonNodePath.fromString("foo/bar/baz", PathType.UriReference)
+        println("!!!!! ${path.size()} path: ${path.toString()}")
+        let formatted = PathUtils.formatPath(path)
+        @Assert(formatted, "#foo/bar/baz")
     }
     // cjlint-ignore -end
 }

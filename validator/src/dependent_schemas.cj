@@ -4,6 +4,7 @@ import stdx.encoding.json.JsonValue
 import std.collection.Set
 import std.collection.HashSet
 import std.collection.HashMap
+import std.collection.forEach
 
 public class DependentSchemas <: BaseJsonValidator & JsonValidator {
     public static let NEW_INSTANCE: ValidatorFactory = {
@@ -67,21 +68,21 @@ public class DependentSchemas <: BaseJsonValidator & JsonValidator {
     ): Set<ValidationMessage> {
         logDebug(executionContext, node, rootNode, instanceLocation)
 
-        let errors: Box<HashSet<ValidationMessage>> = Box(HashSet<ValidationMessage>())
+        let errors: Set<ValidationMessage> = LazyHashSet<ValidationMessage>()
+        if (let Some(object) <- node.tryAsObject()) {
+            object.getFields().keys() |> forEach {
+                pname: String => if (let Some(schema) <- schemaDependencies.get(pname)) {
+                    let schemaDependenciesErrors = if (!walk) {
+                        schema.validate(executionContext, node, rootNode, instanceLocation)
+                    } else {
+                        schema.walk(executionContext, node, rootNode, instanceLocation, true)
+                    }
 
-        node.tryObjectFields {
-            pname: String, _ => if (let Some(schema) <- schemaDependencies.get(pname)) {
-                let schemaDependenciesErrors = if (!walk) {
-                    schema.validate(executionContext, node, rootNode, instanceLocation)
-                } else {
-                    schema.walk(executionContext, node, rootNode, instanceLocation, true)
+                    errors.add(all: schemaDependenciesErrors)
                 }
-
-                errors.value.add(all: schemaDependenciesErrors)
             }
         }
-
-        return errors.value
+        return errors
     }
 
     public func preloadJsonSchema(): Unit {
