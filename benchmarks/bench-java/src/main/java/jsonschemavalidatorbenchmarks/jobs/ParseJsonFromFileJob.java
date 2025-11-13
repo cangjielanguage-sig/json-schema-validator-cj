@@ -12,14 +12,19 @@ import static jsonschemavalidatorbenchmarks.jobs.Utils.loadFileToString;
 public class ParseJsonFromFileJob implements BenchmarkJob {
 
     private ObjectMapper objectMapper;
+    private int nodesCount;
 
     public ParseJsonFromFileJob() {
         objectMapper = new ObjectMapper();
     }
 
     public void runIteration() {
-        String jsonAsText = loadFileToString("./src/main/resources/perftest.json");
+        String jsonAsText = loadFileToString("../resources/perftest.json");
         Set<Map.Entry<String, JsonNode>> nodes = getNodes(jsonAsText, "schemas", objectMapper);
-        int nodesCount = nodes.size();
+        this.nodesCount = nodes.size();
+    }
+
+    public int getLastCount() {
+        return nodesCount;
     }
 }

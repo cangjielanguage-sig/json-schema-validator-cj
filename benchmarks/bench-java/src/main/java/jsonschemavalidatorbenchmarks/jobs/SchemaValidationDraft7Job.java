@@ -1,0 +1,12 @@
+package jsonschemavalidatorbenchmarks.jobs;
+
+import com.networknt.schema.SpecVersion.VersionFlag;
+
+import java.io.IOException;
+
+public class SchemaValidationDraft7Job extends MetaSchemaValidationJob {
+
+    public SchemaValidationDraft7Job() throws IOException {
+        super(VersionFlag.V7, "../resources/schema-draft7.json");
+    }
+}

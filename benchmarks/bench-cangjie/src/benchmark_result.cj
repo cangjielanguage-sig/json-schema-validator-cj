@@ -5,6 +5,7 @@ struct BenchmarkResult {
     let firstIterationDuration: Duration
     let warmupDuration: Duration
     let benchmarkDuration: Duration
+
     public init(
         numberOfIterations: Int64,
         firstIterationDuration: Duration,

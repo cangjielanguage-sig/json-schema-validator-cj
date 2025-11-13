@@ -36,22 +36,21 @@ The benchmark project structure is illustrated in the diagram below.
 
 ```
 benchmarks/
+|-- resources/                      # Shared test data for all benchmark suites
+|   |-- perftest.json               # JSON data for testing (Google+ API Schema)
+|   `-- schema-draft4.json          # JSON Schema Draft 4 for validation
 |-- bench-cangjie/                  # Cangjie language implementation
-|   |-- resources/                  # Test data
-|   |   |-- perftest.json           # JSON data for testing (Google+ API Schema)
-|   |   `-- schema-draft4.json      # JSON Schema Draft 4 for validation
 |   `-- src/                        # Benchmark source code for Cangjie
 |       |-- main.cj                 # Application entry point
+|       |-- benchmark_runner.cj     # Helper to run jobs in fixed-iteration mode
 |       `-- jobs/                   # Various benchmark jobs
 `-- bench-java/                     # Java implementation (for comparison)
     `-- src/main/                   # Java benchmark source code
-        |-- java/                   # Java implementation of similar tests
-        |   `-- jsonschemavalidatorbenchmarks/
-        |       |-- Main.java       # Application entry point
-        |       `-- jobs/           # Various benchmark jobs (Java versions)
-        `-- resources/              # Test data (same as Cangjie)
-            |-- perftest.json       # JSON data for testing (Google+ API Schema)
-            `-- schema-draft4.json  # JSON Schema Draft 4 for validation
+        `-- java/                   # Java implementation of similar tests
+            `-- jsonschemavalidatorbenchmarks/
+                |-- Main.java       # Application entry point
+                |-- JmhBenchmark.java # JMH entry point
+                `-- jobs/             # Various benchmark jobs (Java versions)
 ```
 
 # Test Data
@@ -127,6 +126,12 @@ This comparative analysis is essential for evaluating optimization effectiveness
 - Objective: Evaluate the pattern-matching efficiency of a complex email-validation regex.
 - Testing Method: Use a complex regex to validate email-like strings.
 - Value: Provides a performance comparison between Cangjie and Java regex implementations for email validation.
+
+### EnumValidatorJob
+
+- Objective: Measure the performance of the `enum` keyword implementation, including hashing and text rendering in `BaseJsonNode`.
+- Testing Method: Run a high-variance mix of valid and invalid JSON values through the `EnumValidator`.
+- Value: Captures regressions in enum handling, especially around caching behavior and complex value comparisons.
 
 ## Test Extensibility
 
@@ -365,9 +370,6 @@ The last line is the average duration of the schema validation operation.
 
 As of August 2025, the Cangjie SDK contains several serious issues affecting overall schema-validation benchmark results.
 
-- The `-O2` compiler option causes the `cjpm test` command to crash. See the issue for details:
-  - [Cangjie: cjpm test crashes with "-O2" parameter - terminate called after throwing an instance of...](https://gitcode.com/Cangjie-TPC/json-schema-validator-cj/issues/61)
-  - This issue prevents the library from being tested with the maximum optimization level available in Cangjie. Therefore, all results below use the `-O1` compiler option.
 - Poor performance of iterators in general and for-loops in particular. See the issue for details:
   - [Cangjie: iterators and for-loop performance issues](https://gitcode.com/Cangjie-TPC/json-schema-validator-cj/issues/77)
 - Critical dependency on the performance of the Cangjie libraries.
@@ -375,8 +377,6 @@ As of August 2025, the Cangjie SDK contains several serious issues affecting ove
   - These gaps directly impact overall JSON Schema Validator performance, as the project heavily relies on Cangjie library components.
   - Even with iterator optimizations, the standard and STDX libraries require major revisions. Achieving competitive performance with the Java implementation is unattainable without these upgrades.
 
-Disclaimer: The tests were conducted **with the `-O1` compiler optimization level**, which does not allow for a fully accurate comparison with Java's heavily optimized runtime performance.
-**The current results are preliminary and require re-evaluation once the aforementioned issues are resolved and new optimized library versions are released.**
 
 ## Test Environment x86-64 i7-13700K
 
@@ -541,7 +541,7 @@ The most critical bottleneck across all environments:
 | Inet Address Validation | 5.05× | Significant difference | Cangjie regex validation |
 | Schema Validation | 61.6× | Critical project bottleneck | Cangjie compiler, Cangjie libraries |
 
-**Important Note**: The performance gaps in JSON parsing and regex validation are **not issues of the JSON Schema Validator project itself**, but rather **performance limitations of the underlying Cangjie standard library and STDX library components**. The overall schema validation performance, in addition to the `-O1` optimization limitation, is heavily impacted by dependencies on Cangjie library components and inefficiencies in the Cangjie compiler.
+**Important Note**: The performance gaps in JSON parsing and regex validation are **not issues of the JSON Schema Validator project itself**, but rather **performance limitations of the underlying Cangjie standard library and STDX library components**. The overall schema validation performance is heavily impacted by dependencies on Cangjie library components and inefficiencies in the Cangjie compiler.
 
 ### Key Findings
 
@@ -549,7 +549,6 @@ The most critical bottleneck across all environments:
 
 #### Critical Performance Issues
 
-- **-O1 compiler optimization** limitation prevents an optimal performance comparison
 - The JSON Schema Validator project performance is heavily dependent on Cangjie libraries
   - Cangjie JSON parsing performance is 3-4× slower than Java. This is a performance issue in the Cangjie STDX library
   - Regex performance gaps can be up to 5× slower for IP validation. This is a performance issue in the Cangjie standard library
