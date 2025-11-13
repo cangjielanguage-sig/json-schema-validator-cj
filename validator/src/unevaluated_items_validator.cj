@@ -98,20 +98,20 @@ public class UnevaluatedItemsValidator <: BaseJsonValidator {
         let instanceLocationAnnotations = executionContext.getAnnotations().asMap().get(instanceLocation) ??
             ArrayList<JsonNodeAnnotation>() // cjlint-ignore !G.EXP.03 Right operand include side effect
 
-        let valid: Box<Bool> = Box<Bool>(false)
-        let validCount: Box<Int64> = Box<Int64>(0) // cjlint-ignore !G.VAR.02 Prefer variable to follow the principle of minimizing scope.
+        var valid: Bool = false
+        var validCount: Int64 = 0 // cjlint-ignore !G.VAR.02 Prefer variable to follow the principle of minimizing scope.
 
         // This indicates whether the "unevaluatedItems" subschema was used for
         // evaluated for setting the annotation
-        let evaluated: Box<Bool> = Box<Bool>(false)
+        var evaluated: Bool = false
 
         // If schema is "unevaluatedItems: true" this is valid
         if (getSchemaNode().tryAsBool().getOrDefault({=> false})) {
-            valid.value = true
+            valid = true
             // No need to actually evaluate since the schema is true but if there are any
             // items the annotation needs to be set
             if (node.asArray().size() != 0) {
-                evaluated.value = true
+                evaluated = true
             }
         } else {
             // Get all the "items" for the instanceLocation
@@ -127,7 +127,7 @@ public class UnevaluatedItemsValidator <: BaseJsonValidator {
             let items = itemsList.toArray()
             if (items.isEmpty()) {
                 // The "items" wasn't applied meaning it is unevaluated if there is content
-                valid.value = false
+                valid = false
             } else {
                 // Annotation results for "items" keywords from multiple schemas applied to the
                 // same instance location are combined by setting the combined result to true if
@@ -138,30 +138,33 @@ public class UnevaluatedItemsValidator <: BaseJsonValidator {
                         let annotation = items[i]
                         match (annotation.getValue()) {
                             case JsonNodeAnnotationValue.ValueOfInt(value) =>
-                                if (validCount.value < value) {
-                                    validCount.value = value
+                                if (validCount < value) {
+                                    validCount = value
                                 }
                             case JsonNodeAnnotationValue.ValueOfBool(true) =>
                                 // The annotation "items: true"
-                                valid.value = true
+                                valid = true
                             case _ => ()
                         }
                     }
                 }
             }
-            if (!valid.value) {
-                checkAdditionalItemsAnnotations(instanceLocationAnnotations, validEvaluationPathFilter,
-                    adjacentEvaluationPathFilter, valid)
+            if (!valid) {
+                if (checkAdditionalItemsAnnotations(instanceLocationAnnotations, validEvaluationPathFilter,
+                    adjacentEvaluationPathFilter)) {
+                    valid = true
+                }
             }
 
-            if (!valid.value) {
-                checkUnevaluatedItemsAnnotations(instanceLocationAnnotations, validEvaluationPathFilter,
-                    adjacentEvaluationPathFilter, valid)
+            if (!valid) {
+                if (checkUnevaluatedItemsAnnotations(instanceLocationAnnotations, validEvaluationPathFilter,
+                    adjacentEvaluationPathFilter)) {
+                    valid = true
+                }
             }
         }
-
-        var messages: ?Set<ValidationMessage> = None
-        if (!valid.value) {
+        let messages = LazyHashSet<ValidationMessage>()
+        if (!valid) {
             // Get all the "contains" for the instanceLocation
             let contains = ArrayList<JsonNodeAnnotation>()
             if (!instanceLocationAnnotations.isEmpty()) {
@@ -174,7 +177,7 @@ public class UnevaluatedItemsValidator <: BaseJsonValidator {
             }
 
             let containsEvaluated = HashSet<Int64>() // cjlint-ignore !G.VAR.02 Prefer variable to follow the principle of minimizing scope.
-            let containsEvaluatedAll: Box<Bool> = Box<Bool>(false) // cjlint-ignore !G.VAR.02 Prefer variable to follow the principle of minimizing scope.
+            var containsEvaluatedAll: Bool = false // cjlint-ignore !G.VAR.02 Prefer variable to follow the principle of minimizing scope.
 
             if (!contains.isEmpty()) {
                 for (i in 0..contains.size) {
@@ -186,17 +189,22 @@ public class UnevaluatedItemsValidator <: BaseJsonValidator {
                                     containsEvaluated.add(values[j])
                                 }
                             }
-                        case JsonNodeAnnotationValue.ValueOfBool(true) => containsEvaluatedAll.value = true
+                        case JsonNodeAnnotationValue.ValueOfBool(true) => containsEvaluatedAll = true
                         case _ => ()
                     }
                 }
             }
 
-            messages = getValidationMessages(executionContext, node, instanceLocation, validCount, containsEvaluated,
-                containsEvaluatedAll, evaluated)
+            let (validationMessages, evaluated) = getValidationMessages(executionContext, node, instanceLocation,
+                validCount, containsEvaluated, containsEvaluatedAll)
             // cjlint-ignore -start !G.VAR.02
-            if (messages?.isEmpty() == true) {
-                valid.value = true
+            if (validationMessages.isEmpty()) {
+                valid = true
+            } else {
+                messages.add(all: validationMessages)
+            }
+            if (evaluated) {
+                valid = true
             }
             // cjlint-ignore -end !G.VAR.02
         }
@@ -207,7 +215,7 @@ public class UnevaluatedItemsValidator <: BaseJsonValidator {
         // from any subschema applied to the same instance location produces an
         // annotation value of true, then the combined result from these keywords is
         // also true.
-        if (evaluated.value) {
+        if (evaluated) {
             executionContext
                 .getAnnotations()
                 .add(
@@ -220,11 +228,7 @@ public class UnevaluatedItemsValidator <: BaseJsonValidator {
                         .build())
         }
 
-        if (let Some(m) <- messages) {
-            return m
-        } else {
-            return HashSet<ValidationMessage>()
-        }
+        return messages
     }
 
     public override func preloadJsonSchema(): Unit {
@@ -233,7 +237,7 @@ public class UnevaluatedItemsValidator <: BaseJsonValidator {
 
     private func checkAdditionalItemsAnnotations(instanceLocationAnnotations: List<JsonNodeAnnotation>,
         validEvaluationPathFilter: (JsonNodeAnnotation) -> Bool,
-        adjacentEvaluationPathFilter: (JsonNodeAnnotation) -> Bool, valid: Box<Bool>): Unit {
+        adjacentEvaluationPathFilter: (JsonNodeAnnotation) -> Bool): Bool {
         // Check the additionalItems annotation
         // If the "additionalItems" subschema is applied to any positions within the
         // instance array, it produces an annotation result of boolean true, analogous
@@ -259,22 +263,23 @@ public class UnevaluatedItemsValidator <: BaseJsonValidator {
                 }
             }
         }
-
+        var valid = false
         if (!additionalItems.isEmpty()) {
             for (annotation in additionalItems) {
                 match (annotation.getValue()) {
                     case JsonNodeAnnotationValue.ValueOfBool(true) =>
                         // The annotation "additionalItems: true"
-                        valid.value = true
+                        valid = true
                     case _ => ()
                 }
             }
         }
+        return valid
     }
 
     private func checkUnevaluatedItemsAnnotations(instanceLocationAnnotations: List<JsonNodeAnnotation>,
         validEvaluationPathFilter: (JsonNodeAnnotation) -> Bool,
-        adjacentEvaluationPathFilter: (JsonNodeAnnotation) -> Bool, valid: Box<Bool>): Unit {
+        adjacentEvaluationPathFilter: (JsonNodeAnnotation) -> Bool): Bool {
         // Check if there are any "unevaluatedItems" annotations
         let unevaluatedItems = ArrayList<JsonNodeAnnotation>()
         if (!instanceLocationAnnotations.isEmpty()) {
@@ -285,28 +290,30 @@ public class UnevaluatedItemsValidator <: BaseJsonValidator {
                 }
             }
         }
-
+        var valid = false
         if (!unevaluatedItems.isEmpty()) {
             for (annotation in unevaluatedItems) {
                 match (annotation.getValue()) {
                     case JsonNodeAnnotationValue.ValueOfBool(true) =>
                         // The annotation "unevaluatedItems: true"
-                        valid.value = true
+                        valid = true
                     case _ => ()
                 }
             }
         }
+        return valid
     }
 
     private func getValidationMessages( // cjlint-ignore !G.FUN.01 The function is recommended to have no more than 5 parameters.
         executionContext: ExecutionContext, node: JsonValue,
-        instanceLocation: JsonNodePath, validCount: Box<Int64>, containsEvaluated: HashSet<Int64>,
-        containsEvaluatedAll: Box<Bool>, evaluated: Box<Bool>): Set<ValidationMessage> {
+        instanceLocation: JsonNodePath, validCount: Int64, containsEvaluated: HashSet<Int64>, containsEvaluatedAll: Bool): (Set<ValidationMessage>, 
+        Bool) {
         let messages = LazyHashSet<ValidationMessage>()
-        if (!containsEvaluatedAll.value) { // cjlint-ignore !G.FUN.01 The maximum depth of nested code blocks in a function is recommended to be no more than 4 levels.
+        var evaluated = false
+        if (!containsEvaluatedAll) { // cjlint-ignore !G.FUN.01 The maximum depth of nested code blocks in a function is recommended to be no more than 4 levels.
             let nodeArray = node.asArray()
             // Start evaluating from the valid count
-            for (x in validCount.value..nodeArray.size()) {
+            for (x in validCount..nodeArray.size()) {
                 // The schema is either "false" or an object schema
                 if (!containsEvaluated.contains(x)) {
                     if (schemaNode.tryAsBool().getOrDefault({=> false})) {
@@ -331,10 +338,10 @@ public class UnevaluatedItemsValidator <: BaseJsonValidator {
                             )
                         }
                     }
-                    evaluated.value = true
+                    evaluated = true
                 }
             }
         }
-        return messages
+        return (messages, evaluated)
     }
 }

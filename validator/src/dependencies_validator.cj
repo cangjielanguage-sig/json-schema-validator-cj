@@ -91,7 +91,7 @@ public class DependenciesValidator <: BaseJsonValidator {
     ): Set<ValidationMessage> {
         logDebug(executionContext, node, rootNode, instanceLocation)
 
-        var errors: ?Set<ValidationMessage> = None
+        var errors = LazyHashSet<ValidationMessage>()
 
         if (node.isJsObject()) { // // cjlint-ignore !G.FUN.01 The maximum depth of nested code blocks in a function is recommended to be no more than 4 levels.
             let nodeObject = node.asObject()
@@ -106,9 +106,6 @@ public class DependenciesValidator <: BaseJsonValidator {
                 if (let Some(dependencies) <- deps && !dependencies.isEmpty()) {
                     for (field in dependencies) {
                         if (nodeObject.get(field).isNone()) {
-                            if (errors.isNone()) {
-                                errors = LazyHashSet<ValidationMessage>()
-                            }
                             // cjlint-ignore -start !G.VAR.02
                             let validationMessage = message()
                                 .setInstanceNode(node)
@@ -118,7 +115,7 @@ public class DependenciesValidator <: BaseJsonValidator {
                                 .setArguments([propertyDeps.toString()])
                                 .build()
                             // cjlint-ignore -end !G.VAR.02
-                            errors?.add(validationMessage)
+                            errors.add(validationMessage)
                         }
                     }
                 }
@@ -128,16 +125,13 @@ public class DependenciesValidator <: BaseJsonValidator {
                 if (let Some(schemaToValidate) <- schema) {
                     let schemaDepsErrors = schemaToValidate.validate(executionContext, node, rootNode, instanceLocation)
                     if (!schemaDepsErrors.isEmpty()) {
-                        if (errors.isNone()) {
-                            errors = LazyHashSet<ValidationMessage>()
-                        }
-                        errors?.add(all: schemaDepsErrors)
+                        errors.add(all: schemaDepsErrors)
                     }
                 }
             }
         }
 
-        return errors.getOrDefault({=> LazyHashSet<ValidationMessage>()})
+        return errors
     }
 
     public override func preloadJsonSchema(): Unit {

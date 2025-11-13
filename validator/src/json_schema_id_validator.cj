@@ -52,7 +52,7 @@ public class DefaultJsonSchemaIdValidator <: JsonSchemaIdValidator {
     ): Bool {
         if (hasNoContext(schemaLocation)) {
             // The following are non-standard
-            if (isFragment(id) || startsWithSlash(id)) {
+            if (isFragment(id) || startsWithSlash(id)) { // cjlint-ignore !G.EXP.03
                 return true
             }
         }

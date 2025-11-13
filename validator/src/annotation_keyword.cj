@@ -46,7 +46,7 @@ public class AnnotationKeywordValidator <: AbstractJsonValidator {
                 })
             }
         }
-        return HashSet<ValidationMessage>()
+        return LazyHashSet<ValidationMessage>()
     }
 
     private func getAnnotationValue(schemaNode: JsonValue): JsonNodeAnnotationValue {

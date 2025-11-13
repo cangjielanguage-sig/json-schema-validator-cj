@@ -7,6 +7,7 @@ import std.collection.Set
 import std.collection.HashSet
 import std.collection.ArrayList
 import std.collection.List
+import std.collection.forEach
 import std.regex.Regex
 
 public class AdditionalPropertiesValidator <: BaseJsonValidator {
@@ -115,24 +116,18 @@ public class AdditionalPropertiesValidator <: BaseJsonValidator {
 
         if (!node.isJsObject()) {
             // ignore no object
-            return HashSet<ValidationMessage>()
+            return LazyHashSet<ValidationMessage>()
         }
 
         let collectAnnotations = collectAnnotations() || collectAnnotations(executionContext)
-        let matchedInstancePropertyNames: Box<?Set<String>> = Box(Option<Set<String>>.None) // cjlint-ignore !G.VAR.02 Prefer variable to follow the principle of minimizing scope.
+        let matchedInstancePropertyNames: Set<String> = HashSet<String>()
 
         // if allowAdditionalProperties is true, add all the properties as evaluated.
         if (allowAdditionalProperties && collectAnnotations) {
-            node.tryObjectFields {
-                key: String, _: JsonValue =>
-                    if (let Some(propertyNames) <- matchedInstancePropertyNames.value) {
-                        propertyNames.add(key)
-                    } else {
-                        let newSet = HashSet<String>()
-                        newSet.add(key)
-                        matchedInstancePropertyNames.value = newSet
-                    }
-                    ()
+            if (let Some(object) <- node.tryAsObject()) {
+                object.getFields().keys() |> forEach {
+                    key => matchedInstancePropertyNames.add(key)
+                }
             }
         }
 
@@ -142,9 +137,7 @@ public class AdditionalPropertiesValidator <: BaseJsonValidator {
             putAnnotation(executionContext) {
                 annotationBuilder => annotationBuilder
                     .setInstanceLocation(instanceLocation)
-                    .setValue(
-                        JsonNodeAnnotationValue.ValueOfSet(
-                            matchedInstancePropertyNames.value.getOrDefault({=> HashSet<String>()})))
+                    .setValue(JsonNodeAnnotationValue.ValueOfSet(matchedInstancePropertyNames))
             }
         }
 

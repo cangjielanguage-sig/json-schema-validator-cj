@@ -28,20 +28,38 @@ public class JsonNodePath <: Comparable<JsonNodePath> & Hashable & ToString {
     public static let NULL_PATH_ROOT: JsonNodePath = JsonNodePath.root(PathType.JsonPath)
     public static let NULL_REFERENCE_ROOT: JsonNodePath = JsonNodePath.root(PathType.UriReference)
 
-    private let segments: ArrayList<String>
+    private let value: String
+    private let parentPath: ?JsonNodePath
     private let pathType: PathType
+    private let depth: Int
     private var toStringValueCache: ?String = None
     private var hashCodeCache: ?Int64 = None
+    private var segmentsCache: ?ArrayList<String> = None
 
     /**
-     * Creates a new JsonNodePath from a list of segments and a path type.
+     * Creates a new JsonNodePath with a value and optional parent.
      *
-     * @param segments the list of path segments
+     * @param value the string value for this path segment
+     * @param parent the parent path (None for root)
      * @param pathType the type of path format
      */
-    public init(segments: List<String>, pathType: PathType) {
-        this.segments = ArrayList<String>(segments)
+    private init(value: String, parent: ?JsonNodePath, pathType: PathType) {
+        this(value, parent, pathType, if (let Some(p) <- parent) {
+            p.depth + 1
+        } else {
+            if (value.isEmpty()) {
+                0
+            } else {
+                1
+            }
+        })
+    }
+
+    private init(value: String, parent: ?JsonNodePath, pathType: PathType, depth: Int) {
+        this.value = value
+        this.parentPath = parent
         this.pathType = pathType
+        this.depth = depth
     }
 
     /**
@@ -59,7 +77,7 @@ public class JsonNodePath <: Comparable<JsonNodePath> & Hashable & ToString {
      * let uriRoot = JsonNodePath.root(PathType.URI_REFERENCE)     // "#"
      */
     public static func root(pathType: PathType): JsonNodePath {
-        return JsonNodePath(ArrayList<String>(), pathType)
+        return JsonNodePath(String.empty, Option<JsonNodePath>.None, pathType)
     }
 
     /**
@@ -79,9 +97,7 @@ public class JsonNodePath <: Comparable<JsonNodePath> & Hashable & ToString {
         if (segment.isEmpty() && this.pathType != PathType.JsonPointer) {
             return this
         }
-        let newSegments = ArrayList<String>(this.segments)
-        newSegments.add(segment)
-        return JsonNodePath(newSegments, this.pathType)
+        return JsonNodePath(segment, this, this.pathType)
     }
 
     /**
@@ -97,10 +113,10 @@ public class JsonNodePath <: Comparable<JsonNodePath> & Hashable & ToString {
     /**
      * Returns the parent path, or root if already at root.
      *
-     * This method creates a new path by removing the last segment from the current path.
-     * If the current path is already at root (has no segments), it returns the same path.
+     * This method returns the parent path from the hierarchical structure.
+     * If the current path is already at root (has no parent), it returns the null node.
      *
-     * @return the parent path, or the current path if already at root
+     * @return the parent path, or the null node if already at root
      *
      * @example
      * let path = JsonNodePath.fromString("/foo/bar/baz", PathType.JSON_POINTER)
@@ -109,12 +125,10 @@ public class JsonNodePath <: Comparable<JsonNodePath> & Hashable & ToString {
      * let root = grandparent.parent()  // "/"
      */
     public func parent(): JsonNodePath {
-        if (this.segments.isEmpty()) {
-            return getNullNode()
+        match (this.parentPath) {
+            case Option<JsonNodePath>.Some(p) => return p
+            case Option<JsonNodePath>.None => return getNullNode()
         }
-        let newSegments = ArrayList<String>(this.segments)
-        newSegments.remove(at: newSegments.size - 1)
-        return JsonNodePath(newSegments, this.pathType)
     }
 
     /**
@@ -130,7 +144,7 @@ public class JsonNodePath <: Comparable<JsonNodePath> & Hashable & ToString {
      * @Assert(root.last(), "")
      */
     public func last(): String {
-        return this.segments.last.getOrDefault() {String.empty}
+        return this.value
     }
 
     /**
@@ -146,13 +160,13 @@ public class JsonNodePath <: Comparable<JsonNodePath> & Hashable & ToString {
      * @Assert(root.size(), 0)
      */
     public func size(): Int {
-        return this.segments.size
+        return this.depth
     }
 
     /**
      * Returns true if this path is the root.
      *
-     * @return true if the path has no segments, false otherwise
+     * @return true if the path has no parent and empty value, false otherwise
      *
      * @example
      * let root = JsonNodePath.root(PathType.JSON_POINTER)
@@ -162,26 +176,37 @@ public class JsonNodePath <: Comparable<JsonNodePath> & Hashable & ToString {
      * @Assert(path.isRoot(), false)
      */
     public func isRoot(): Bool {
-        return this.segments.isEmpty() || (this.pathType == PathType.JsonPointer && this.segments[0] == String.empty)
+        return this.parentPath.isNone()
+            || refEq(getNullNode(), this)
+            || (this.pathType == PathType.JsonPointer && depth == 1 && this.value == String.empty)
     }
 
     /**
-     * Returns the segments as a list.
-     *
-     * This method returns a copy of the internal segments list to maintain
-     * immutability of the original path.
-     *
-     * @return a copy of the segments list
-     *
-     * @example
-     * let path = JsonNodePath.fromString("/foo/bar/baz", PathType.JSON_POINTER)
-     * let segments = path.getSegments()
-     * @Assert(segments.get(0), "foo")
-     * @Assert(segments.get(1), "bar")
-     * @Assert(segments.get(2), "baz")
+     * Builds the segments list from the hierarchical structure.
+     * This method traverses up the parent chain to collect all segments.
      */
-    public func getSegments(): List<String> {
-        return ArrayList<String>(this.segments)
+    private func buildSegments(): ArrayList<String> {
+        match (this.segmentsCache) {
+            case Option<ArrayList<String>>.Some(cached) => return cached
+            case Option<ArrayList<String>>.None =>
+                let segments = ArrayList<String>()
+                var current: ?JsonNodePath = Option<JsonNodePath>.Some(this)
+                while (true) {
+                    match (current) {
+                        case Option<JsonNodePath>.Some(path) =>
+                            if (!path.isRoot()) {
+                                segments.add(path.value)
+                            }
+                            current = path.parentPath
+
+                        case Option<JsonNodePath>.None => break
+                    }
+                }
+                // Reverse to get correct order (root to leaf)
+                segments.reverse()
+                this.segmentsCache = segments
+                return segments
+        }
     }
 
     /**
@@ -201,10 +226,14 @@ public class JsonNodePath <: Comparable<JsonNodePath> & Hashable & ToString {
      * @Assert(path.getElement(2), "baz")
      */
     public func getElement(index: Int): String {
-        if (let Some(segment) <- this.segments.get(index)) {
-            return segment
+        if (index < 0 || index >= this.size()) {
+            throw IllegalArgumentException("index could not be negative: ${index}")
         }
-        throw IllegalArgumentException("Index out of bounds")
+        var current: JsonNodePath = this
+        while (current.depth > index + 1) {
+            current = current.parent()
+        }
+        return current.value
     }
 
     /**
@@ -332,7 +361,14 @@ public class JsonNodePath <: Comparable<JsonNodePath> & Hashable & ToString {
         if (Int64.tryParse(segment).isSome()) {
             return false
         }
-        return this.segments.contains(segment)
+        var current: JsonNodePath = this
+        while (current.size() > 0) {
+            if (current.value == segment) {
+                return true
+            }
+            current = current.parent()
+        }
+        return false
     }
 
     /**
@@ -351,7 +387,7 @@ public class JsonNodePath <: Comparable<JsonNodePath> & Hashable & ToString {
         if (let Some(cached) <- this.toStringValueCache) {
             return cached
         }
-        let result = PathUtils.formatPath(this.pathType, this.segments)
+        let result = PathUtils.formatPath(this)
         this.toStringValueCache = result
         return result
     }
@@ -375,25 +411,11 @@ public class JsonNodePath <: Comparable<JsonNodePath> & Hashable & ToString {
      */
     // cjlint-ignore -start !G.OPR.01
     public operator func ==(other: JsonNodePath): Bool {
-        return listEquals(this.segments, other.segments) && pathTypeEquals(this.pathType, other.pathType)
+        let thisSegments = toString()
+        let otherSegments = other.toString()
+        return this.pathType == other.pathType && thisSegments == otherSegments
     }
     // cjlint-ignore -end !G.OPR.01
-
-    private static func listEquals(a: List<String>, b: List<String>): Bool {
-        if (a.size != b.size) {
-            return false
-        }
-        for (i in 0..a.size) {
-            if (a.get(i) != b.get(i)) {
-                return false
-            }
-        }
-        return true
-    }
-
-    private static func pathTypeEquals(a: PathType, b: PathType): Bool {
-        return a == b
-    }
 
     /**
      * Hash code.
@@ -407,11 +429,7 @@ public class JsonNodePath <: Comparable<JsonNodePath> & Hashable & ToString {
             return h
         }
         var hasher = DefaultHasher(res: this.pathType.hashCode())
-        if (segments.size > 0) {
-            for (i in 0..segments.size) {
-                hasher.write(segments.get(i).hashCode())
-            }
-        }
+        hasher.write(toString().hashCode())
         let h = hasher.finish()
         hashCodeCache = h
         h
@@ -443,18 +461,20 @@ public class JsonNodePath <: Comparable<JsonNodePath> & Hashable & ToString {
         if (typeCmp != Ordering.EQ) {
             return typeCmp
         }
-        let minSize = if (this.segments.size < other.segments.size) {
-            this.segments.size
+        let thisSegments = buildSegments()
+        let otherSegments = other.buildSegments()
+        let minSize = if (thisSegments.size < otherSegments.size) {
+            thisSegments.size
         } else {
-            other.segments.size
+            otherSegments.size
         }
         for (i in 0..minSize) {
-            let cmp = this.segments.get(i).toString().compare(other.segments.get(i).toString())
+            let cmp = thisSegments.get(i).toString().compare(otherSegments.get(i).toString())
             if (cmp != Ordering.EQ) {
                 return cmp
             }
         }
-        let diff = this.segments.size - other.segments.size
+        let diff = thisSegments.size - otherSegments.size
         return if (diff < 0) {
             Ordering.LT
         } else if (diff > 0) {
@@ -491,7 +511,15 @@ public class JsonNodePath <: Comparable<JsonNodePath> & Hashable & ToString {
      */
     public static func fromString(path: String, pathType: PathType): JsonNodePath {
         let segments = PathUtils.parsePath(pathType, path)
-        return JsonNodePath(segments, pathType)
+
+        var current = JsonNodePath.root(pathType)
+        if (segments.isEmpty()) {
+            return current
+        }
+        for (segment in segments) {
+            current = JsonNodePath(segment, current, pathType)
+        }
+        return current
     }
 
     /**

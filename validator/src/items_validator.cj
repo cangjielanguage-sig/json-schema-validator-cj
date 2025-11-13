@@ -177,7 +177,7 @@ public class ItemsValidator <: BaseJsonValidator {
             }
         }
 
-        let hasAdditionalItem = Box(false)
+        var hasAdditionalItem = false
         let errors = LazyHashSet<ValidationMessage>()
 
         if (node.isJsArray()) {
@@ -187,18 +187,18 @@ public class ItemsValidator <: BaseJsonValidator {
                 for (i in 0..size) {
                     if (let Some(value) <- nodeArray.get(i)) {
                         if (doValidate(executionContext, errors, i, value, rootNode, instanceLocation)) {
-                            hasAdditionalItem.value = true
+                            hasAdditionalItem = true
                         }
                     }
                 }
             }
         } else {
             if (doValidate(executionContext, errors, 0, node, rootNode, instanceLocation)) {
-                hasAdditionalItem.value = true
+                hasAdditionalItem = true
             }
         }
 
-        if (hasAdditionalItem.value) {
+        if (hasAdditionalItem) {
             if (shouldCollectAnnotations || collectAnnotations(executionContext, "additionalItems")) {
                 executionContext
                     .getAnnotations()

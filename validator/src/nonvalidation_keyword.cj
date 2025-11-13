@@ -45,6 +45,6 @@ public class NonValidationKeywordValidator <: AbstractJsonValidator {
     }
 
     public func validate(_: ExecutionContext, _: JsonValue, _: JsonValue, _: JsonNodePath): Set<ValidationMessage> {
-        return HashSet<ValidationMessage>()
+        return LazyHashSet<ValidationMessage>()
     }
 }

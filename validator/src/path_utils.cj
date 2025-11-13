@@ -11,22 +11,31 @@ import stdx.encoding.url.URL
  * Utility class for formatting and parsing paths according to different path types.
  */
 public class PathUtils {
+
     /**
      * Formats a list of path segments into a path string according to the path type.
      *
-     * @param pathType the type of path to format
-     * @param segments the path segments
+     * @param path the path to format
      * @return the formatted path
      */
-    public static func formatPath(pathType: PathType, segments: List<String>): String {
+    public static func formatPath(path: JsonNodePath): String {
+        let pathType = path.getPathType()
         let result = StringBuilder(pathType.getRootToken())
         // cjlint-ignore -start !G.VAR.02
         var idx = 0
+        let segments = ArrayList<JsonNodePath>(path.size())
+        var current = path
+        while (current.size() > 0) {
+            segments.add(current)
+            current = current.parent()
+        }
+        segments.reverse()
+
         // cjlint-ignore -end !G.VAR.02
         for (segment in segments) {
-            if (isNumeric(segment)) {
+            if (isNumeric(segment.last())) {
                 result.append(pathType.getArrayStart())
-                result.append(segment)
+                result.append(segment.last())
                 if (pathType == PathType.JsonPath) {
                     result.append(pathType.getArrayEnd())
                 }
@@ -36,7 +45,7 @@ public class PathUtils {
                 } else {
                     result.append(pathType.getSeparator())
                 }
-                result.append(escapeSegment(pathType, segment))
+                result.append(escapeSegment(pathType, segment.last()))
             }
             idx++
         }
