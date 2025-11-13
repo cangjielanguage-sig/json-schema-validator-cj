@@ -22,9 +22,9 @@ import jsonschemavalidatorbenchmarks.jobs.SchemaValidationJob
 //
 main(): Unit {
     println("====================")
-    BenchmarkRunner.printResult("Access Map By Int Key", BenchmarkRunner.run(AccessMapByIntKeyJob(), 1500, 3000))
+    BenchmarkRunner.printResult("Access Map By Int Key", BenchmarkRunner.run(AccessMapByIntKeyJob(), 60000, 120000))
     println("====================")
-    BenchmarkRunner.printResult("Access Map By String Key", BenchmarkRunner.run(AccessMapByStringKeyJob(), 1500, 3000))
+    BenchmarkRunner.printResult("Access Map By String Key", BenchmarkRunner.run(AccessMapByStringKeyJob(), 60000, 120000))
     println("====================")
     BenchmarkRunner.printResult("Parse JSON from file", BenchmarkRunner.run(ParseJsonFromFileJob(), 1500, 3000))
     println("====================")
