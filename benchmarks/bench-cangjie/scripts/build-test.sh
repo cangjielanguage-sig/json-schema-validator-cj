@@ -14,7 +14,7 @@ run_command "cjfmt" "-d src"
 echo -e "${G}[OK] $project_name - formatting succeeded${N}"
 
 echo "$project_name - building..."
-run_command "cjpm" "build"
+run_command "cjpm" "build -i"
 echo -e "${G}[OK] $project_name - build succeeded${N}"
 
 echo "$project_name - running benchmarks as 'cjpm run'..."
