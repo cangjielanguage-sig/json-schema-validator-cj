@@ -9,6 +9,10 @@ public class Main {
         BenchmarkRunner runner = new BenchmarkRunner();
 
         System.out.println("====================");
+        runner.printResult("Access Map by Int Key", runner.run(new AccessMapByIntKeyJob(), 1500, 3000));
+        System.out.println("====================");
+        runner.printResult("Access Map by String Key", runner.run(new AccessMapByStringKeyJob(), 1500, 3000));
+        System.out.println("====================");
         runner.printResult("Parse JSON from file", runner.run(new ParseJsonFromFileJob(), 1500, 3000));
         System.out.println("====================");
         runner.printResult("Parse JSON from string", runner.run(new ParseJsonFromStringJob(), 1500, 3000));

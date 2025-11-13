@@ -1,7 +1,12 @@
 package jsonschemavalidatorbenchmarks
 
-import jsonschemavalidatorbenchmarks.jobs.{ParseJsonFromStringJob, ParseJsonFromFileJob, InetAddressValidatorJob, 
-    RegexPatternMatchingJob, SchemaValidationJob}
+import jsonschemavalidatorbenchmarks.jobs.AccessMapByIntKeyJob
+import jsonschemavalidatorbenchmarks.jobs.AccessMapByStringKeyJob
+import jsonschemavalidatorbenchmarks.jobs.InetAddressValidatorJob
+import jsonschemavalidatorbenchmarks.jobs.ParseJsonFromFileJob
+import jsonschemavalidatorbenchmarks.jobs.ParseJsonFromStringJob
+import jsonschemavalidatorbenchmarks.jobs.RegexPatternMatchingJob
+import jsonschemavalidatorbenchmarks.jobs.SchemaValidationJob
 
 // Benchmarks can be obtained by two different ways.
 //
@@ -16,6 +21,10 @@ import jsonschemavalidatorbenchmarks.jobs.{ParseJsonFromStringJob, ParseJsonFrom
 //     - mean latency
 //
 main(): Unit {
+    println("====================")
+    BenchmarkRunner.printResult("Access Map By Int Key", BenchmarkRunner.run(AccessMapByIntKeyJob(), 1500, 3000))
+    println("====================")
+    BenchmarkRunner.printResult("Access Map By String Key", BenchmarkRunner.run(AccessMapByStringKeyJob(), 1500, 3000))
     println("====================")
     BenchmarkRunner.printResult("Parse JSON from file", BenchmarkRunner.run(ParseJsonFromFileJob(), 1500, 3000))
     println("====================")
