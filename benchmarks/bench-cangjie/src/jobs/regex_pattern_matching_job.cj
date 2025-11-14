@@ -18,9 +18,6 @@ public class RegexPatternMatchingJob <: BenchmarkJob {
         "joe!/blow"
     ]
 
-    public init() {
-    }
-
     public override func runIteration(): Unit {
         for (i in 0..testData.size) {
             let result = USER_REGEX.matches(testData[i])

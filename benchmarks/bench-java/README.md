@@ -1,6 +1,6 @@
 # JSON Schema Validator Benchmark (Java)
 
-This is a Java-based benchmark project that uses the NetworkNT JSON Schema Validator library to validate JSON data against JSON schemas.
+Java-based benchmarks using NetworkNT JSON Schema Validator and JMH.
 
 ## Dependencies
 
@@ -15,9 +15,11 @@ bench-java/
 ├── gradlew                      # Gradle wrapper script (Unix/Linux)
 ├── gradle/wrapper/              # Gradle wrapper files
 ├── src/
-│   ├── main/java/
-│   │   └── jsonschemavalidatorbenchmarks.Main.java           # jsonschemavalidatorbenchmarks.Main application class
-│   └── test/java/              # Test classes (empty)
+│   └── main/java/
+│       └── jsonschemavalidatorbenchmarks/
+│           ├── jsonschemavalidatorbenchmarks.Main.java           # jsonschemavalidatorbenchmarks.Main application class
+│           ├── JmhBenchmark.java     # JMH entry point
+│           └── jobs/                 # Benchmark jobs
 └── README.md                   # This file
 ```
 

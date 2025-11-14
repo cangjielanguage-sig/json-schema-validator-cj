@@ -8,7 +8,7 @@ public class RegexPatternMatchingJob implements BenchmarkJob {
     private static final String USER_PATTERN = "^(\\\"(?:[^\\\"\\\\]|\\\\[\\x00-\\x7F])*\\\"|(?:[a-zA-Z0-9!#\\$%&'*+\\-/=?^_`{|}~]|\\\\[\\x00-\\x7F])+(?:\\.(?:[a-zA-Z0-9!#\\$%&'*+\\-/=?^_`{|}~]|\\\\[\\x00-\\x7F])+)*)$";
     private static final Pattern USER_REGEX = Pattern.compile(USER_PATTERN);
 
-    private String[] testData = new String[] {
+    private String[] testData = new String[]{
             "                                                                                                    ",
             "Loremipsumdolorsitametconsecteturadipiscingelit.Nullavitaeligulamattisrhoncusnuncegestasmattisleo." +
                     "Donecnonsapieninmagnatristiquedictumaacturpis.Fusceorciduifacilisisutsapieneuconsequatpharetralectus." +

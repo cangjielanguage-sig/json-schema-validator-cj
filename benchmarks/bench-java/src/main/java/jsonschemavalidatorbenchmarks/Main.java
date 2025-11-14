@@ -1,27 +1,45 @@
 package jsonschemavalidatorbenchmarks;
 
-import jsonschemavalidatorbenchmarks.jobs.*;
+import jsonschemavalidatorbenchmarks.jobs.AccessMapByIntKeyJob;
+import jsonschemavalidatorbenchmarks.jobs.AccessMapByStringKeyJob;
+import jsonschemavalidatorbenchmarks.jobs.BenchmarkJob;
+import jsonschemavalidatorbenchmarks.jobs.EnumValidatorJob;
+import jsonschemavalidatorbenchmarks.jobs.InetAddressValidatorJob;
+import jsonschemavalidatorbenchmarks.jobs.ParseJsonFromFileJob;
+import jsonschemavalidatorbenchmarks.jobs.ParseJsonFromStringJob;
+import jsonschemavalidatorbenchmarks.jobs.RegexPatternMatchingJob;
+import jsonschemavalidatorbenchmarks.jobs.SchemaValidationDraft201909Job;
+import jsonschemavalidatorbenchmarks.jobs.SchemaValidationDraft202012Job;
+import jsonschemavalidatorbenchmarks.jobs.SchemaValidationDraft4Job;
+import jsonschemavalidatorbenchmarks.jobs.SchemaValidationDraft6Job;
+import jsonschemavalidatorbenchmarks.jobs.SchemaValidationDraft7Job;
 
 import java.io.IOException;
 
 public class Main {
+    private static final int WARMUP_ITERATIONS = 1500;
+    private static final int BENCHMARK_ITERATIONS = 3000;
+
     public static void main(String[] args) throws IOException {
         BenchmarkRunner runner = new BenchmarkRunner();
 
+        runJob(runner, "Access Map by Int Key", new AccessMapByIntKeyJob());
+        runJob(runner, "Access Map by String Key", new AccessMapByStringKeyJob());
+        runJob(runner, "Parse JSON from file", new ParseJsonFromFileJob());
+        runJob(runner, "Parse JSON from string", new ParseJsonFromStringJob());
+        runJob(runner, "Inet Address Validator", new InetAddressValidatorJob());
+        runJob(runner, "Regex pattern matching", new RegexPatternMatchingJob());
+        runJob(runner, "Enum validation", new EnumValidatorJob());
+        runJob(runner, "Schema validation Draft 4", new SchemaValidationDraft4Job());
+        runJob(runner, "Schema validation Draft 6", new SchemaValidationDraft6Job());
+        runJob(runner, "Schema validation Draft 7", new SchemaValidationDraft7Job());
+        runJob(runner, "Schema validation Draft 2019-09", new SchemaValidationDraft201909Job());
+        runJob(runner, "Schema validation Draft 2020-12", new SchemaValidationDraft202012Job());
         System.out.println("====================");
-        runner.printResult("Access Map by Int Key", runner.run(new AccessMapByIntKeyJob(), 60000, 120000));
+    }
+
+    private static void runJob(BenchmarkRunner runner, String name, BenchmarkJob job) {
         System.out.println("====================");
-        runner.printResult("Access Map by String Key", runner.run(new AccessMapByStringKeyJob(), 60000, 120000));
-        System.out.println("====================");
-        runner.printResult("Parse JSON from file", runner.run(new ParseJsonFromFileJob(), 1500, 3000));
-        System.out.println("====================");
-        runner.printResult("Parse JSON from string", runner.run(new ParseJsonFromStringJob(), 1500, 3000));
-        System.out.println("====================");
-        runner.printResult("Inet Address Validator", runner.run(new InetAddressValidatorJob(), 1500, 3000));
-        System.out.println("====================");
-        runner.printResult("Regex pattern matching", runner.run(new RegexPatternMatchingJob(), 1500, 3000));
-        System.out.println("====================");
-        runner.printResult("Schema validation", runner.run(new SchemaValidationJob(), 1500, 3000));
-        System.out.println("====================");
+        runner.printResult(name, runner.run(job, WARMUP_ITERATIONS, BENCHMARK_ITERATIONS));
     }
 }

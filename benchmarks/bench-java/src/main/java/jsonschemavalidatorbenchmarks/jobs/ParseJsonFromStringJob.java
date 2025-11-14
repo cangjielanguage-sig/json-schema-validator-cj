@@ -13,14 +13,20 @@ public class ParseJsonFromStringJob implements BenchmarkJob {
 
     private String jsonAsText;
     private ObjectMapper objectMapper;
+    private int nodesCount;
 
     public ParseJsonFromStringJob() {
         objectMapper = new ObjectMapper();
-        jsonAsText = loadFileToString("./src/main/resources/perftest.json");
+        jsonAsText = loadFileToString("../resources/perftest.json");
     }
 
     public void runIteration() {
         Set<Map.Entry<String, JsonNode>> nodes = getNodes(jsonAsText, "schemas", objectMapper);
-        int nodesCount = nodes.size();
+        // store to a field to prevent DCE elimination
+        this.nodesCount = nodes.size();
+    }
+
+    public int getLastCount() {
+        return nodesCount;
     }
 }

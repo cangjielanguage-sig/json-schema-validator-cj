@@ -130,6 +130,8 @@ interface BaseJsonNode <: Hashable & Equatable<BaseJsonNode> {
 
 class JsonValueWrapperNode <: BaseJsonNode {
     let jsonValue: JsonValue
+    private var toStringValueCache: ?String = None
+    private var hashCodeCache: ?Int64 = None
 
     /**
      * @throws IllegalArgumentException when created with unsupported JsonValue kinds
@@ -144,11 +146,21 @@ class JsonValueWrapperNode <: BaseJsonNode {
     }
 
     public func asText(): String {
-        return jsonValue.toJsonString()
+        if (let Some(value) <- toStringValueCache) {
+            return value
+        }
+        let textValue = jsonValue.toJsonString()
+        toStringValueCache = textValue
+        return textValue
     }
 
     public func hashCode(): Int64 {
-        return jsonValue.hashCode()
+        if (let Some(value) <- hashCodeCache) {
+            return value
+        }
+        let computed = jsonValue.hashCode()
+        hashCodeCache = computed
+        return computed
     }
 
     public operator func ==(rhs: BaseJsonNode): Bool {
@@ -165,6 +177,8 @@ class JsonValueWrapperNode <: BaseJsonNode {
 
 class DecimalValueNode <: BaseJsonNode {
     private let strippedZeroesDecimalValue: Decimal
+    private var toStringValueCache: ?String = None
+    private var hashCodeCache: ?Int64 = None
 
     public init(decimal: Decimal) {
         strippedZeroesDecimalValue = decimal
@@ -179,11 +193,21 @@ class DecimalValueNode <: BaseJsonNode {
     }
 
     public func asText(): String {
-        return strippedZeroesDecimalValue.toString()
+        if (let Some(value) <- toStringValueCache) {
+            return value
+        }
+        let textValue = strippedZeroesDecimalValue.toString()
+        toStringValueCache = textValue
+        return textValue
     }
 
     public func hashCode(): Int64 {
-        return strippedZeroesDecimalValue.hashCode()
+        if (let Some(value) <- hashCodeCache) {
+            return value
+        }
+        let computed = strippedZeroesDecimalValue.hashCode()
+        hashCodeCache = computed
+        return computed
     }
 
     public operator func ==(rhs: BaseJsonNode): Bool {
@@ -201,6 +225,7 @@ class DecimalValueNode <: BaseJsonNode {
 class ArrayNode <: BaseJsonNode {
     private let items = ArrayList<BaseJsonNode>()
     private var toStringValueCache = ""
+    private var hashCodeCache: ?Int64 = None
 
     public init(jsonArray: JsonArray) {
         let jsonItems = jsonArray.getItems()
@@ -228,11 +253,16 @@ class ArrayNode <: BaseJsonNode {
     }
 
     public func hashCode(): Int64 {
+        if (let Some(value) <- hashCodeCache) {
+            return value
+        }
         var hasher = DefaultHasher(res: 0)
         for (i in 0..items.size) {
             hasher.write(items[i].hashCode())
         }
-        return hasher.finish()
+        let computed = hasher.finish()
+        hashCodeCache = computed
+        return computed
     }
 
     // cjlint-ignore -start !G.OPR.01
@@ -260,6 +290,7 @@ class ArrayNode <: BaseJsonNode {
 class ObjectNode <: BaseJsonNode {
     private let items = HashMap<String, BaseJsonNode>()
     private var toStringValueCache = ""
+    private var hashCodeCache: ?Int64 = None
 
     public init(jsonObject: JsonObject) {
         let fields = jsonObject.getFields()
@@ -294,13 +325,18 @@ class ObjectNode <: BaseJsonNode {
     }
 
     public func hashCode(): Int64 {
+        if (let Some(value) <- hashCodeCache) {
+            return value
+        }
         var hasher = DefaultHasher(res: 0)
         let itemsIter = items.iterator()
         while (let Some(entry) <- itemsIter.next()) {
             hasher.write(entry[0].hashCode())
             hasher.write(entry[1].hashCode())
         }
-        return hasher.finish()
+        let computed = hasher.finish()
+        hashCodeCache = computed
+        return computed
     }
 
     // cjlint-ignore -start !G.OPR.01
