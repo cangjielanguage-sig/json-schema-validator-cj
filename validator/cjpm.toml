@@ -14,8 +14,8 @@
 [dependencies]
 
 [target]
-  [target.aarch64-unknown-linux]
-    [target.aarch64-unknown-linux.bin-dependencies]
+  [target.aarch64-unknown-linux-gnu]
+    [target.aarch64-unknown-linux-gnu.bin-dependencies]
       path-option = ["${CANGJIE_STDX_PATH}/linux_aarch64_llvm/dynamic/stdx"]
   [target.x86_64-unknown-linux-gnu]
     [target.x86_64-unknown-linux-gnu.bin-dependencies]
