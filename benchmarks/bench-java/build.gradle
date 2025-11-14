@@ -9,6 +9,7 @@ repositories {
 
 dependencies {
     implementation(group: 'com.networknt', name: 'json-schema-validator', version: '1.5.8')
+    implementation(group: 'commons-validator', name: 'commons-validator', version: '1.7')
     
     // JMH dependencies for benchmarking
     implementation(group: 'org.openjdk.jmh', name: 'jmh-core', version: '1.37')

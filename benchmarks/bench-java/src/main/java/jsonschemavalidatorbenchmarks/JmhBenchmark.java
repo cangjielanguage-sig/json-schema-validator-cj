@@ -2,6 +2,7 @@ package jsonschemavalidatorbenchmarks;
 
 import jsonschemavalidatorbenchmarks.jobs.AccessMapByIntKeyJob;
 import jsonschemavalidatorbenchmarks.jobs.AccessMapByStringKeyJob;
+import jsonschemavalidatorbenchmarks.jobs.DomainValidatorJob;
 import jsonschemavalidatorbenchmarks.jobs.EnumValidatorJob;
 import jsonschemavalidatorbenchmarks.jobs.InetAddressValidatorJob;
 import jsonschemavalidatorbenchmarks.jobs.ParseJsonFromFileJob;
@@ -12,7 +13,9 @@ import jsonschemavalidatorbenchmarks.jobs.SchemaValidationDraft202012Job;
 import jsonschemavalidatorbenchmarks.jobs.SchemaValidationDraft4Job;
 import jsonschemavalidatorbenchmarks.jobs.SchemaValidationDraft6Job;
 import jsonschemavalidatorbenchmarks.jobs.SchemaValidationDraft7Job;
+
 import java.io.IOException;
+
 import org.openjdk.jmh.annotations.Benchmark;
 import org.openjdk.jmh.annotations.BenchmarkMode;
 import org.openjdk.jmh.annotations.Fork;
@@ -52,6 +55,7 @@ public class JmhBenchmark {
         public final RegexPatternMatchingJob regex = new RegexPatternMatchingJob();
         public final InetAddressValidatorJob inet = new InetAddressValidatorJob();
         public final EnumValidatorJob enumJob = new EnumValidatorJob();
+        public final DomainValidatorJob domainJob = new DomainValidatorJob();
     }
 
     @State(Scope.Thread)
@@ -145,6 +149,14 @@ public class JmhBenchmark {
     @Warmup(iterations = 1, time = 3)
     @Measurement(iterations = 3, time = 3)
     @Benchmark
+    public void domainValidation(JobsState state) {
+        state.domainJob.runIteration();
+    }
+
+    @Fork(2)
+    @Warmup(iterations = 1, time = 3)
+    @Measurement(iterations = 3, time = 3)
+    @Benchmark
     public void inetAddressValidation(JobsState state) {
         state.inet.runIteration();
     }
@@ -156,7 +168,7 @@ public class JmhBenchmark {
     public void enumValidation(JobsState state) {
         state.enumJob.runIteration();
     }
-    
+
     @Fork(2)
     @Warmup(iterations = 1, time = 3)
     @Measurement(iterations = 3, time = 3)
@@ -193,7 +205,7 @@ public class JmhBenchmark {
                 .build();
 
         Collection<RunResult> results = new Runner(opt).run();
-        
+
         // Use custom statistics formatter for formatted output
         JmhStatisticsResultFormat formatter = new JmhStatisticsResultFormat(System.out);
         System.out.println("\n=== JMH Benchmark Statistics (GC Minimized) ===");

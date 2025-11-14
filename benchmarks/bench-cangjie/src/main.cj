@@ -13,6 +13,7 @@ import jsonschemavalidatorbenchmarks.jobs.SchemaValidationDraft202012Job
 import jsonschemavalidatorbenchmarks.jobs.SchemaValidationDraft4Job
 import jsonschemavalidatorbenchmarks.jobs.SchemaValidationDraft6Job
 import jsonschemavalidatorbenchmarks.jobs.SchemaValidationDraft7Job
+import jsonschemavalidatorbenchmarks.jobs.DomainValidatorJob
 
 // Benchmarks can be obtained by two different ways.
 //
@@ -27,13 +28,24 @@ import jsonschemavalidatorbenchmarks.jobs.SchemaValidationDraft7Job
 //     - mean latency
 //
 main(): Unit {
-    runJob("Access Map By Int Key", AccessMapByIntKeyJob())
-    runJob("Access Map By String Key", AccessMapByStringKeyJob())
+    runJob(
+        "Access Map By Int Key",
+        AccessMapByIntKeyJob(),
+        numberOfWarmupIterations: 60000,
+        numberOfIterations: 120000
+    )
+    runJob(
+        "Access Map By String Key",
+        AccessMapByStringKeyJob(),
+        numberOfWarmupIterations: 60000,
+        numberOfIterations: 120000
+    )
     runJob("Parse JSON from file", ParseJsonFromFileJob())
     runJob("Parse JSON from string", ParseJsonFromStringJob())
     runJob("Inet Address Validator", InetAddressValidatorJob())
     runJob("Regex pattern matching", RegexPatternMatchingJob())
     runJob("Enum validation", EnumValidatorJob())
+    runJob("Domain validation", DomainValidatorJob())
     runJob("Schema validation Draft 4", SchemaValidationDraft4Job())
     runJob("Schema validation Draft 6", SchemaValidationDraft6Job())
     runJob("Schema validation Draft 7", SchemaValidationDraft7Job())
@@ -42,7 +54,15 @@ main(): Unit {
     println("====================")
 }
 
-private func runJob(name: String, job: BenchmarkJob): Unit {
+const DEFAULT_NUMBER_OF_WARMUP_ITERATIONS: Int64 = 1500 //cjlint-ignore !G.VAR.02 // Prefer variable to follow the principle of minimizing scope.
+const DEFAULT_NUMBER_OF_ITERATIONS: Int64 = 3000 //cjlint-ignore !G.VAR.02 // Prefer variable to follow the principle of minimizing scope.
+
+private func runJob(
+    name: String,
+    job: BenchmarkJob,
+    numberOfWarmupIterations!: Int64 = DEFAULT_NUMBER_OF_WARMUP_ITERATIONS,
+    numberOfIterations!: Int64 = DEFAULT_NUMBER_OF_ITERATIONS
+): Unit {
     println("====================")
-    BenchmarkRunner.printResult(name, BenchmarkRunner.run(job, 1500, 3000))
+    BenchmarkRunner.printResult(name, BenchmarkRunner.run(job, numberOfWarmupIterations, numberOfIterations))
 }

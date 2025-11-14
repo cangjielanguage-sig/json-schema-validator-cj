@@ -13,6 +13,7 @@ class CjBenchmarkTest {
     let mapByIntJob = AccessMapByIntKeyJob()
     let mapByStringJob = AccessMapByStringKeyJob()
     let inetJob = InetAddressValidatorJob()
+    let domainJob = DomainValidatorJob()
     let parseFileJob = ParseJsonFromFileJob()
     let parseStringJob = ParseJsonFromStringJob()
     let regexJob = RegexPatternMatchingJob()
@@ -31,6 +32,11 @@ class CjBenchmarkTest {
     @Bench
     func accessMapByStringKey() {
         mapByStringJob.runIteration()
+    }
+
+    @Bench
+    func domainValidation() {
+        domainJob.runIteration()
     }
 
     @Bench
