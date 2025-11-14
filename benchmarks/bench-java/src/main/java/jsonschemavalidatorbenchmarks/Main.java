@@ -4,6 +4,7 @@ import jsonschemavalidatorbenchmarks.jobs.AccessMapByIntKeyJob;
 import jsonschemavalidatorbenchmarks.jobs.AccessMapByStringKeyJob;
 import jsonschemavalidatorbenchmarks.jobs.BenchmarkJob;
 import jsonschemavalidatorbenchmarks.jobs.EnumValidatorJob;
+import jsonschemavalidatorbenchmarks.jobs.DomainValidatorJob;
 import jsonschemavalidatorbenchmarks.jobs.InetAddressValidatorJob;
 import jsonschemavalidatorbenchmarks.jobs.ParseJsonFromFileJob;
 import jsonschemavalidatorbenchmarks.jobs.ParseJsonFromStringJob;
@@ -23,19 +24,25 @@ public class Main {
     public static void main(String[] args) throws IOException {
         BenchmarkRunner runner = new BenchmarkRunner();
 
-        runJob(runner, "Access Map by Int Key", new AccessMapByIntKeyJob());
-        runJob(runner, "Access Map by String Key", new AccessMapByStringKeyJob());
+        runJob(runner, "Access Map by Int Key", new AccessMapByIntKeyJob(), 60000, 120000);
+        runJob(runner, "Access Map by String Key", new AccessMapByStringKeyJob(), 60000, 120000);
         runJob(runner, "Parse JSON from file", new ParseJsonFromFileJob());
         runJob(runner, "Parse JSON from string", new ParseJsonFromStringJob());
         runJob(runner, "Inet Address Validator", new InetAddressValidatorJob());
         runJob(runner, "Regex pattern matching", new RegexPatternMatchingJob());
         runJob(runner, "Enum validation", new EnumValidatorJob());
+        runJob(runner, "Domain validation", new DomainValidatorJob());
         runJob(runner, "Schema validation Draft 4", new SchemaValidationDraft4Job());
         runJob(runner, "Schema validation Draft 6", new SchemaValidationDraft6Job());
         runJob(runner, "Schema validation Draft 7", new SchemaValidationDraft7Job());
         runJob(runner, "Schema validation Draft 2019-09", new SchemaValidationDraft201909Job());
         runJob(runner, "Schema validation Draft 2020-12", new SchemaValidationDraft202012Job());
         System.out.println("====================");
+    }
+
+    private static void runJob(BenchmarkRunner runner, String name, BenchmarkJob job, int numberOfWarmupIterations, int numberOfIterations) {
+        System.out.println("====================");
+        runner.printResult(name, runner.run(job, numberOfWarmupIterations, numberOfIterations));
     }
 
     private static void runJob(BenchmarkRunner runner, String name, BenchmarkJob job) {
