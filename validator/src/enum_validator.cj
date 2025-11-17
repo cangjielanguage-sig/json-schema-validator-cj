@@ -258,11 +258,7 @@ class ArrayNode <: BaseJsonNode {
         if (let Some(hashCode) <- cachedHashCode) {
             return hashCode
         }
-        var hasher = DefaultHasher(res: 0)
-        for (i in 0..items.size) {
-            hasher.write(items[i].hashCode())
-        }
-        let hashCode = hasher.finish()
+        let hashCode = asText().hashCode()
         cachedHashCode = hashCode
         hashCode
     }
@@ -322,12 +318,7 @@ class ObjectNode <: BaseJsonNode {
         if (let Some(hashCode) <- cachedHashCode) {
             return hashCode
         }
-        var hasher = DefaultHasher(res: 0)
-        for ((key, value) in items) {
-            hasher.write(key.hashCode())
-            hasher.write(value.hashCode())
-        }
-        let hashCode = hasher.finish()
+        let hashCode = asText().hashCode()
         cachedHashCode = hashCode
         hashCode
     }
