@@ -51,7 +51,7 @@ public class OutputFormatTest {
         for (m in messagesSet) {
             messages.add(m)
         }
-        @Assert("[/type] with value 'cat' does not have a value in the enumeration [\"book\", \"author\"]", messages[0].getMessage())
+        @Assert("[/type] with value 'cat' does not have a value in the enumeration [book, author]", messages[0].getMessage())
         @Assert("[/id] with value '1' integer found, string expected", messages[1].getMessage())
     }
 

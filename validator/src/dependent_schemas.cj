@@ -70,8 +70,8 @@ public class DependentSchemas <: BaseJsonValidator & JsonValidator {
 
         let errors: Set<ValidationMessage> = LazyHashSet<ValidationMessage>()
         if (let Some(object) <- node.tryAsObject()) {
-            object.getFields().keys() |> forEach {
-                pname: String => if (let Some(schema) <- schemaDependencies.get(pname)) {
+            for (pname in object.getFields().keys()) {
+                if (let Some(schema) <- schemaDependencies.get(pname)) {
                     let schemaDependenciesErrors = if (!walk) {
                         schema.validate(executionContext, node, rootNode, instanceLocation)
                     } else {

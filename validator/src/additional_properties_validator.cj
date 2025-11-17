@@ -120,15 +120,21 @@ public class AdditionalPropertiesValidator <: BaseJsonValidator {
         }
 
         let collectAnnotations = collectAnnotations() || collectAnnotations(executionContext)
-        let matchedInstancePropertyNames: Set<String> = HashSet<String>()
 
         // if allowAdditionalProperties is true, add all the properties as evaluated.
-        if (allowAdditionalProperties && collectAnnotations) {
+        let matchedInstancePropertyNames: ?Set<String> = if (allowAdditionalProperties && collectAnnotations) {
             if (let Some(object) <- node.tryAsObject()) {
-                object.getFields().keys() |> forEach {
-                    key => matchedInstancePropertyNames.add(key)
+                let keys = object.getFields().keys()
+                if (keys.isEmpty()) {
+                    Option<Set<String>>.None
+                } else {
+                    HashSet<String>(keys)
                 }
+            } else {
+                Option<Set<String>>.None
             }
+        } else {
+            Option<Set<String>>.None
         }
 
         let errors = validateProperties(executionContext, node, rootNode, instanceLocation, walk)
@@ -137,7 +143,9 @@ public class AdditionalPropertiesValidator <: BaseJsonValidator {
             putAnnotation(executionContext) {
                 annotationBuilder => annotationBuilder
                     .setInstanceLocation(instanceLocation)
-                    .setValue(JsonNodeAnnotationValue.ValueOfSet(matchedInstancePropertyNames))
+                    .setValue(
+                        JsonNodeAnnotationValue.ValueOfSet(
+                            matchedInstancePropertyNames.getOrDefault({=> HashSet<String>()})))
             }
         }
 
