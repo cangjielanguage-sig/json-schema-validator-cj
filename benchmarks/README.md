@@ -368,7 +368,7 @@ The last line is the average duration of the schema validation operation.
 
 # Benchmark Results
 
-As of August 2025, the Cangjie SDK contains several serious issues affecting overall schema-validation benchmark results.
+As of November 2025, the Cangjie SDK contains several issues affecting overall schema-validation benchmark results.
 
 - Poor performance of iterators in general and for-loops in particular. See the issue for details:
   - [Cangjie: iterators and for-loop performance issues](https://gitcode.com/Cangjie-TPC/json-schema-validator-cj/issues/77)
@@ -376,7 +376,7 @@ As of August 2025, the Cangjie SDK contains several serious issues affecting ove
   - JSON parsing and regex validation demonstrate significant performance gaps compared to the Java implementation.
   - These gaps directly impact overall JSON Schema Validator performance, as the project heavily relies on Cangjie library components.
   - Even with iterator optimizations, the standard and STDX libraries require major revisions. Achieving competitive performance with the Java implementation is unattainable without these upgrades.
-
+- [Cangjie: Poor map performance with string keys - missing hashCode caching for strings](https://gitcode.com/Cangjie-TPC/json-schema-validator-cj/issues/91)
 
 ## Test Environment x86-64 i7-13700K
 
@@ -401,28 +401,23 @@ As of August 2025, the Cangjie SDK contains several serious issues affecting ove
 
 #### Cangjie x86-64 Windows Benchmark Results
 
-| Benchmark | Median | Err (Err%) | Mean |
-|:----------|-------:|:-----------|-----:|
-| Inet Address Validator | 33.77 us | ±1.944 us (±5.8%) | 35.29 us |
-| Parse JSON from File | 454.6 us | ±36.79 us (±8.1%) | 483.1 us |
-| Parse JSON from String | 269.7 us | ±19.30 us (±7.2%) | 311.7 us |
-| Regex Pattern Matching | 47.46 us | ±0.281 us (±0.6%) | 47.77 us |
-| Schema Validation | 4.447 ms | ±0.232 ms (±5.2%) | 4.850 ms |
+| Benchmark              | Median    | Err (Err%)         | Mean      |
+|:-----------------------|----------:|:-------------------|----------:|
+| Inet Address Validator |  33.77 us | ±1.944 us (±5.8%)  |  35.29 us |
+| Parse JSON from File   | 454.60 us | ±36.79 us (±8.1%)  | 483.10 us |
+| Parse JSON from String | 269.70 us | ±19.30 us (±7.2%)  | 311.70 us |
+| Regex Pattern Matching |  47.46 us | ±0.281 us (±0.6%)  |  47.77 us |
+| Schema Validation      | 421.40 us | ±47.84 us (±11.4%) | 478.50 us |
 
 #### Cangjie vs Java x86-64 Windows Benchmark Results
 
-| Benchmark | Metric | Cangjie | Java | Ratio (Cangjie/Java) |
-|:----------|:-------|--------:|-----:|------------:|
-| Parse JSON from File | First iteration | 7.889 us | 20.228 us | 0.39× |
-|                       | Average iteration | 582.94 us | 138.65 us | 4.20× |
-| Parse JSON from String | First iteration | 398 us | 344 us | 1.16× |
-|                        | Average iteration | 370.61 us | 91.08 us | 4.07× |
-| Inet Address Validator | First iteration | 144 us | 1.435 us | 100.3× |
-|                        | Average iteration | 66.17 us | 9.46 us | 7.00× |
-| Regex Pattern Matching | First iteration | 152 us | 15.672 us | 9.70× |
-|                         | Average iteration | 33.32 us | 30.63 us | 1.09× |
-| Schema Validation | First iteration | 10.360 us | 17.151 us | 0.60× |
-|                   | Average iteration | 4430.60 us | 67.23 us | 65.9× |
+| Benchmark              | Metric | Cangjie   | Java      | Ratio (Cangjie/Java) |
+|:-----------------------|:-------|----------:|----------:|---------------------:|
+| Parse JSON from File   | Mean   | 582.94 us | 138.65 us | 4.20×                |
+| Parse JSON from String | Mean   | 370.61 us |  91.08 us | 4.07×                |
+| Inet Address Validator | Mean   |  66.17 us |   9.46 us | 7.00×                |
+| Regex Pattern Matching | Mean   |  33.32 us |  30.63 us | 1.09×                |
+| Schema Validation      | Mean   |  478.5 us |  75.56 us | 6.3×                 |
 
 ### x86-64 Linux Benchmark Results
 
@@ -431,29 +426,23 @@ As of August 2025, the Cangjie SDK contains several serious issues affecting ove
 
 #### Cangjie x86-64 Linux Benchmark Results
 
-| Benchmark | Median | Err (Err%) | Mean |
-|:----------|-------:|:-----------|-----:|
-| Inet Address Validator | 30.25 us | ±0.660 us (±2.2%) | 29.21 us |
-| Parse JSON from File | 394.7 us | ±20.27 us (±5.1%) | 358.2 us |
-| Parse JSON from String | 259.1 us | ±10.87 us (±4.2%) | 275.1 us |
-| Regex Pattern Matching | 25.17 us | ±0.0230 us (±0.1%) | 25.18 us |
-| Schema Validation | 3.847 ms | ±0.138 ms (±3.6%) | 4.149 ms |
+| Benchmark              | Median    | Err (Err%)        | Mean      |
+|:-----------------------|----------:|:------------------|----------:|
+| Inet Address Validator |  30.25 us |  ±0.66 us (±2.2%) |  29.21 us |
+| Parse JSON from File   | 394.70 us | ±20.27 us (±5.1%) | 358.20 us |
+| Parse JSON from String | 259.10 us | ±10.87 us (±4.2%) | 275.10 us |
+| Regex Pattern Matching |  25.17 us |  ±0.02 us (±0.1%) |  25.18 us |
+| Schema Validation      | 377.20 us |  ±1.45 us (±0.4%) | 377.10 us |
 
 #### Cangjie vs Java x86-64 Linux Benchmark Results
 
-| Benchmark | Metric | Cangjie | Java | Ratio (Cangjie/Java) |
-|:----------|:-------|--------:|-----:|---------------------:|
-| Parse JSON from File | First iteration | 804 us | 8.747 us | 91.9× |
-|                       | Average iteration | 431.44 us | 109.15 us | 3.95× |
-| Parse JSON from String | First iteration | 315 us | 277 us | 1.14× |
-|                        | Average iteration | 316.43 us | 84.58 us | 3.74× |
-| Inet Address Validator | First iteration | 81 us | 1.385 us | 58.5× |
-|                        | Average iteration | 36.14 us | 8.03 us | 4.50× |
-| Regex Pattern Matching | First iteration | 135 us | 554 us | 0.24× |
-|                         | Average iteration | 26.13 us | 22.52 us | 1.16× |
-| Schema Validation | First iteration | 10.498 us | 7.200 us | 1.46× |
-|                   | Average iteration | 3910.19 us | 55.36 us | 70.6× |
-
+| Benchmark              | Metric | Cangjie   | Java      | Ratio (Cangjie/Java) |
+|:-----------------------|:-------|----------:|----------:|---------------------:|
+| Parse JSON from File   | Mean   | 431.44 us | 109.15 us | 3.95×                |
+| Parse JSON from String | Mean   | 316.43 us |  84.58 us | 3.74×                |
+| Inet Address Validator | Mean   |  36.14 us |   8.03 us | 4.50×                |
+| Regex Pattern Matching | Mean   |  26.13 us |  22.52 us | 1.16×                |
+| Schema Validation      | Mean   | 377.10 us |  58.07 us | 6.49×                |
 
 ## Test Environment MacBook Pro 14
 
@@ -468,28 +457,23 @@ As of August 2025, the Cangjie SDK contains several serious issues affecting ove
 
 #### Cangjie AArch64 macOS Benchmark Results
 
-| Benchmark | Median | Err (Err%) | Mean |
-|:----------|-------:|:-----------|-----:|
-| Inet Address Validator | 28.94 us | ±0.285 us (±1.0%) | 29.49 us |
-| Parse JSON from File | 249.6 us | ±9.769 us (±3.9%) | 262.9 us |
-| Parse JSON from String | 176.3 us | ±1.126 us (±0.6%) | 177.5 us |
-| Regex Pattern Matching | 22.23 us | ±0.103 us (±0.5%) | 22.38 us |
-| Schema Validation | 3.081 ms | ±0.0617 ms (±2.0%) | 3.355 ms |
+| Benchmark              | Median    | Err (Err%)        | Mean      |
+|:-----------------------|----------:|:------------------|----------:|
+| Inet Address Validator |  28.94 us | ±0.285 us (±1.0%) |  29.49 us |
+| Parse JSON from File   | 249.60 us | ±9.769 us (±3.9%) | 262.90 us |
+| Parse JSON from String | 176.30 us | ±1.126 us (±0.6%) | 177.50 us |
+| Regex Pattern Matching |  22.23 us | ±0.103 us (±0.5%) |  22.38 us |
+| Schema Validation      | 306.20 us | ±2.476 us (±0.8%) | 306.40 us |
 
 #### Cangjie vs Java AArch64 macOS Benchmark Results
 
-| Benchmark | Metric | Cangjie | Java | Ratio (Cangjie/Java) |
-|:----------|:-------|--------:|-----:|---------------------:|
-| Parse JSON from File | First iteration | 606 us | 10.915 us | 55.5× |
-|                       | Average iteration | 285.70 us | 112.13 us | 2.55× |
-| Parse JSON from String | First iteration | 171 us | 346 us | 0.49× |
-|                        | Average iteration | 202.39 us | 85.77 us | 2.36× |
-| Inet Address Validator | First iteration | 125 us | 946 us | 0.13× |
-|                        | Average iteration | 26.88 us | 6.21 us | 4.33× |
-| Regex Pattern Matching | First iteration | 121 us | 478 us | 0.25× |
-|                         | Average iteration | 23.06 us | 36.27 us | 0.64× |
-| Schema Validation | First iteration | 6.327 us | 8.161 us | 0.78× |
-|                   | Average iteration | 3492.91 us | 57.44 us | 60.8× |
+| Benchmark              | Metric | Cangjie   | Java      | Ratio (Cangjie/Java) |
+|:-----------------------|:-------|----------:|----------:|---------------------:|
+| Parse JSON from File   | Mean   | 285.70 us | 112.13 us | 2.55×                |
+| Parse JSON from String | Mean   | 202.39 us |  85.77 us | 2.36×                |
+| Inet Address Validator | Mean   |  26.88 us |   6.21 us | 4.33×                |
+| Regex Pattern Matching | Mean   |  23.06 us |  36.27 us | 0.64×                |
+| Schema Validation      | Mean   | 306.40 us |  57.44 us | 5.3×                 |
 
 ### AArch64 Linux Benchmark Results
 
@@ -497,49 +481,46 @@ As of August 2025, the Cangjie SDK contains several serious issues affecting ove
 
 #### Cangjie AArch64 Linux Benchmark Results
 
-| Benchmark | Median | Err (Err%) | Mean |
-|:----------|-------:|:-----------|-----:|
-| Inet Address Validator | 34.67 us | ±1.010 us (±2.9%) | 35.14 us |
-| Parse JSON from File | 281.2 us | ±12.13 us (±4.3%) | 284.5 us |
-| Parse JSON from String | 200.7 us | ±6.586 us (±3.3%) | 212.7 us |
-| Regex Pattern Matching | 22.44 us | ±0.0457 us (±0.2%) | 22.43 us |
-| Schema Validation | 3.089 ms | ±0.118 ms (±3.8%) | 3.509 ms |
+| Benchmark              | Median    | Err (Err%)        | Mean      |
+|:-----------------------|----------:|:------------------|----------:|
+| Inet Address Validator |  34.67 us |  ±1.01 us (±2.9%) |  35.14 us |
+| Parse JSON from File   | 281.20 us | ±12.13 us (±4.3%) | 284.50 us |
+| Parse JSON from String | 200.70 us |  ±6.59 us (±3.3%) | 212.70 us |
+| Regex Pattern Matching |  22.44 us |  ±0.05 us (±0.2%) |  22.43 us |
+| Schema Validation      | 364.71 us |  ±3.02 us (±0.8%) | 367.80 us |
 
 #### Cangjie vs Java AArch64 Linux Benchmark Results
 
-| Benchmark | Metric | Cangjie | Java | Ratio (Cangjie/Java) |
-|:----------|:-------|--------:|-----:|---------------------:|
-| Parse JSON from File | First iteration | 389 us | 9.691 us | 40.1× |
-|                       | Average iteration | 314.08 us | 92.68 us | 3.39× |
-| Parse JSON from String | First iteration | 229 us | 1.437 us | 159.4× |
-|                        | Average iteration | 234.42 us | 73.21 us | 3.20× |
-| Inet Address Validator | First iteration | 97 us | 894 us | 0.11× |
-|                        | Average iteration | 23.31 us | 5.32 us | 4.38× |
-| Regex Pattern Matching | First iteration | 93 us | 646 us | 0.14× |
-|                         | Average iteration | 30.54 us | 32.41 us | 0.94× |
-| Schema Validation | First iteration | 7.423 us | 9.617 us | 0.77× |
-|                   | Average iteration | 3555.54 us | 72.34 us | 49.1× |
+| Benchmark              | Metric | Cangjie   | Java     | Ratio (Cangjie/Java) |
+|:-----------------------|:-------|----------:|---------:|---------------------:|
+| Parse JSON from File   | Mean   | 314.08 us | 92.68 us | 3.39×                |
+| Parse JSON from String | Mean   | 234.42 us | 73.21 us | 3.20×                |
+| Inet Address Validator | Mean   |  23.31 us |  5.32 us | 4.38×                |
+| Regex Pattern Matching | Mean   |  30.54 us | 32.41 us | 0.94×                |
+| Schema Validation      | Mean   | 367.80 us | 73.96 us | 4.97×                |
 
 ## Summary
 
 ### Schema Validation Performance (by platform)
 
-The most critical bottleneck across all environments:
+The most significant bottleneck across all environments (lower is better):
 
-1. **Linux AArch64**: 49.1× slower (best)
-2. **macOS AArch64**: 60.8× slower  
-3. **Windows x86-64**: 65.9× slower
-4. **Linux x86-64**: 70.6× slower (worst)
+| Test Environment | Ratio (Cangjie/Java), August 2025 | Ratio (Cangjie/Java), November 2025 |
+|:-----------------|----------------------------------:|------------------------------------:|
+| Linux AArch64    | 49.1×                             | 5.0×                                |
+| macOS AArch64    | 60.8×                             | 5.3×                                |
+| Windows x86-64   | 65.9×                             | 6.3×                                |
+| Linux x86-64     | 70.6×                             | 6.5×                                |
 
 ### Individual Benchmark Performance (average across platforms)
 
-| Benchmark | Slowdown Factor | Performance Assessment | Root Cause |
-|:----------|:---------------:|:----------------------|:-----------|
-| Email validation | 0.96× | Nearly equal to Java |  |
-| Parse JSON from String | 3.34× | Significant difference | Cangjie STDX library |
-| Parse JSON from File | 3.52× | Significant difference | Cangjie standard and STDX libraries |
-| Inet Address Validation | 5.05× | Significant difference | Cangjie regex validation |
-| Schema Validation | 61.6× | Critical project bottleneck | Cangjie compiler, Cangjie libraries |
+| Benchmark               | Ratio (Cangjie/Java) | Performance Assessment      | Root Cause                          |
+|:------------------------|:--------------------:|:----------------------------|:------------------------------------|
+| Email validation        | 0.96×                | Nearly equal to Java        |                                     |
+| Parse JSON from String  | 3.34×                | Significant difference      | Cangjie STDX library                |
+| Parse JSON from File    | 3.52×                | Significant difference      | Cangjie standard and STDX libraries |
+| Inet Address Validation | 5.05×                | Significant difference      | Cangjie regex validation            |
+| Schema Validation       | 5.78×                | Significant difference      | Cangjie compiler, Cangjie libraries |
 
 **Important Note**: The performance gaps in JSON parsing and regex validation are **not issues of the JSON Schema Validator project itself**, but rather **performance limitations of the underlying Cangjie standard library and STDX library components**. The overall schema validation performance is heavily impacted by dependencies on Cangjie library components and inefficiencies in the Cangjie compiler.
 
@@ -552,7 +533,7 @@ The most critical bottleneck across all environments:
 - The JSON Schema Validator project performance is heavily dependent on Cangjie libraries
   - Cangjie JSON parsing performance is 3-4× slower than Java. This is a performance issue in the Cangjie STDX library
   - Regex performance gaps can be up to 5× slower for IP validation. This is a performance issue in the Cangjie standard library
-  - Overall performance bottleneck (50-70× slower) due to iterator and for-loop performance problems that affect the project and the underlying Cangjie libraries
+  - Overall performance bottleneck (5-7× slower) due to iterator and for-loop performance problems that affect the underlying Cangjie libraries and poor map performance with string keys.
 
 ### Optimization Potential
 
@@ -560,6 +541,6 @@ Competitive performance with Java implementations remains unachievable without r
 
 - Fix iterator and for-loop performance issues in the Cangjie compiler
   - [Cangjie: iterators and for-loop performance issues](https://gitcode.com/Cangjie-TPC/json-schema-validator-cj/issues/77)
-- Fix cjpm test crashes with "-O2" parameter
-  - [Cangjie: cjpm test crashes with "-O2" parameter](https://gitcode.com/Cangjie-TPC/json-schema-validator-cj/issues/61)
-- Release new optimized versions of both the Cangjie standard library and the Cangjie STDX library
+  - Release new optimized versions of both the Cangjie standard library and the Cangjie STDX library
+- Fix HashMap performance with string keys
+  - [Cangjie: Poor map performance with string keys - missing hashCode caching for strings](https://gitcode.com/Cangjie-TPC/json-schema-validator-cj/issues/91)

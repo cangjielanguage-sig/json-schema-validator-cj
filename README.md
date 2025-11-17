@@ -64,4 +64,4 @@ json-schema-validator-cj/
   - [Public API Reference](./docs/api-reference/README.md)
   - [Architecture Overview](./docs/architecture.md)
   - [Build and Test Instructions](./docs/build-and-test.md)
-- Comprehensive Test Suite - 7,970 unit tests and test suite cases covering Draft 4, 6, 7, 2019-09, and 2020-12 specifications
+- Comprehensive Test Suite - 8,054 unit tests and test suite cases covering Draft 4, 6, 7, 2019-09, and 2020-12 specifications. Code coverage is 87.7%.
