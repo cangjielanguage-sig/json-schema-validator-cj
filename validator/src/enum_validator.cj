@@ -1,6 +1,6 @@
 package jsonschemavalidator
 
-import stdx.encoding.json.{JsonArray, JsonFloat, JsonInt, JsonKind, JsonNull, JsonObject, JsonValue}
+import stdx.encoding.json.{JsonArray, JsonFloat, JsonInt, JsonKind, JsonNull, JsonObject, JsonValue, JsonString}
 import std.collection.{ArrayList, HashMap, HashSet, Set}
 import std.math.numeric.Decimal
 
@@ -97,11 +97,10 @@ public class EnumValidator <: BaseJsonValidator {
         if (let Some(jsonValueWrapperNode) <- (baseJsonValue as JsonValueWrapperNode)) {
             if (TypeFactory.getValueNodeType(jsonValueWrapperNode.jsonValue, this.validationContext.getConfig()) == JsonType
                 .STRING) {
-                let nodesIter = nodes.iterator()
                 // cjlint-ignore -start !G.VAR.02
                 let textValue = jsonValueWrapperNode.asText()
                 // cjlint-ignore -end !G.VAR.02
-                while (let Some(_node) <- nodesIter.next()) {
+                for (_node in nodes) {
                     if (_node.equalsTypeLoose(textValue)) {
                         return true
                     }
@@ -114,8 +113,10 @@ public class EnumValidator <: BaseJsonValidator {
 }
 
 interface BaseJsonNode <: Hashable & Equatable<BaseJsonNode> {
-    func equalsTypeLoose(otherNodeAsText: String): Bool
     func asText(): String
+    func equalsTypeLoose(otherNodeAsText: String): Bool {
+        return asText() == otherNodeAsText
+    }
 
     static func create(jsonValue: JsonValue): BaseJsonNode {
         return match (jsonValue.kind()) {
@@ -130,8 +131,8 @@ interface BaseJsonNode <: Hashable & Equatable<BaseJsonNode> {
 
 class JsonValueWrapperNode <: BaseJsonNode {
     let jsonValue: JsonValue
-    private var toStringValueCache: ?String = None
-    private var hashCodeCache: ?Int64 = None
+    private var cachedHashCode: ?Int64 = Option.None
+    private var asTextCache: ?String = Option.None
 
     /**
      * @throws IllegalArgumentException when created with unsupported JsonValue kinds
@@ -146,39 +147,42 @@ class JsonValueWrapperNode <: BaseJsonNode {
     }
 
     public func asText(): String {
-        if (let Some(value) <- toStringValueCache) {
-            return value
+        if (let Some(asText) <- asTextCache) {
+            return asText
         }
-        let textValue = jsonValue.toJsonString()
-        toStringValueCache = textValue
-        return textValue
+        let asText = if (let Some(stringNode) <- (jsonValue as JsonString)) {
+            stringNode.getValue()
+        } else {
+            jsonValue.toJsonString()
+        }
+        asTextCache = asText
+        asText
     }
 
     public func hashCode(): Int64 {
-        if (let Some(value) <- hashCodeCache) {
-            return value
+        if (let Some(hashCode) <- cachedHashCode) {
+            return hashCode
         }
-        let computed = jsonValue.hashCode()
-        hashCodeCache = computed
-        return computed
+        let hashCode = jsonValue.hashCode()
+        cachedHashCode = hashCode
+        hashCode
     }
 
     public operator func ==(rhs: BaseJsonNode): Bool {
         if (let Some(other) <- (rhs as JsonValueWrapperNode)) {
-            return jsonValue == other.jsonValue
+            if (hashCode() != other.hashCode()) {
+                return false
+            }
+            return asText() == other.asText()
         }
         return false
-    }
-
-    public func equalsTypeLoose(otherNodeAsText: String): Bool {
-        return asText() == otherNodeAsText
     }
 }
 
 class DecimalValueNode <: BaseJsonNode {
     private let strippedZeroesDecimalValue: Decimal
-    private var toStringValueCache: ?String = None
-    private var hashCodeCache: ?Int64 = None
+    private var cachedHashCode: ?Int64 = Option.None
+    private var asTextCache: ?String = Option.None
 
     public init(decimal: Decimal) {
         strippedZeroesDecimalValue = decimal
@@ -193,21 +197,21 @@ class DecimalValueNode <: BaseJsonNode {
     }
 
     public func asText(): String {
-        if (let Some(value) <- toStringValueCache) {
-            return value
+        if (let Some(asText) <- asTextCache) {
+            return asText
         }
-        let textValue = strippedZeroesDecimalValue.toString()
-        toStringValueCache = textValue
-        return textValue
+        let asText = strippedZeroesDecimalValue.toString()
+        asTextCache = asText
+        asText
     }
 
     public func hashCode(): Int64 {
-        if (let Some(value) <- hashCodeCache) {
-            return value
+        if (let Some(hashCode) <- cachedHashCode) {
+            return hashCode
         }
-        let computed = strippedZeroesDecimalValue.hashCode()
-        hashCodeCache = computed
-        return computed
+        let hashCode = strippedZeroesDecimalValue.hashCode()
+        cachedHashCode = hashCode
+        hashCode
     }
 
     public operator func ==(rhs: BaseJsonNode): Bool {
@@ -216,16 +220,12 @@ class DecimalValueNode <: BaseJsonNode {
         }
         return false
     }
-
-    public func equalsTypeLoose(otherNodeAsText: String): Bool {
-        return asText() == otherNodeAsText
-    }
 }
 
 class ArrayNode <: BaseJsonNode {
     private let items = ArrayList<BaseJsonNode>()
-    private var toStringValueCache = ""
-    private var hashCodeCache: ?Int64 = None
+    private var cachedHashCode: ?Int64 = Option.None
+    private var asTextCache: ?String = Option.None
 
     public init(jsonArray: JsonArray) {
         let jsonItems = jsonArray.getItems()
@@ -238,59 +238,52 @@ class ArrayNode <: BaseJsonNode {
     }
 
     public func asText(): String {
-        if (toStringValueCache.isEmpty()) {
-            let sb = StringBuilder("[")
-            for (i in 0..items.size) {
-                if (i > 0) {
-                    sb.append(",")
-                }
-                sb.append(items[i].asText())
-            }
-            sb.append("]")
-            toStringValueCache = sb.toString()
+        if (let Some(asText) <- asTextCache) {
+            return asText
         }
-        return toStringValueCache
+        let sb = StringBuilder("[")
+        for (i in 0..items.size) {
+            if (i > 0) {
+                sb.append(",")
+            }
+            sb.append(items[i].asText())
+        }
+        sb.append("]")
+        let asText = sb.toString()
+        asTextCache = asText
+        asText
     }
 
     public func hashCode(): Int64 {
-        if (let Some(value) <- hashCodeCache) {
-            return value
+        if (let Some(hashCode) <- cachedHashCode) {
+            return hashCode
         }
         var hasher = DefaultHasher(res: 0)
         for (i in 0..items.size) {
             hasher.write(items[i].hashCode())
         }
-        let computed = hasher.finish()
-        hashCodeCache = computed
-        return computed
+        let hashCode = hasher.finish()
+        cachedHashCode = hashCode
+        hashCode
     }
 
     // cjlint-ignore -start !G.OPR.01
     public operator func ==(rhs: BaseJsonNode): Bool {
         if (let Some(other) <- (rhs as ArrayNode)) {
-            if (items.size != other.items.size) {
+            if (hashCode() != other.hashCode()) {
                 return false
             }
-            for (i in 0..items.size) {
-                if (items[i] != other.items[i]) {
-                    return false
-                }
-            }
-            return true
+            return asText() == other.asText()
         }
         return false
     }
     // cjlint-ignore -end !G.OPR.01
-
-    public func equalsTypeLoose(otherNodeAsText: String): Bool {
-        return asText() == otherNodeAsText
-    }
 }
 
 class ObjectNode <: BaseJsonNode {
     private let items = HashMap<String, BaseJsonNode>()
-    private var toStringValueCache = ""
-    private var hashCodeCache: ?Int64 = None
+    private var cachedHashCode: ?Int64 = Option.None
+    private var asTextCache: ?String = Option.None
 
     public init(jsonObject: JsonObject) {
         let fields = jsonObject.getFields()
@@ -303,67 +296,53 @@ class ObjectNode <: BaseJsonNode {
     }
 
     public func asText(): String {
-        if (toStringValueCache.isEmpty()) {
-            let sb = StringBuilder("{")
-            // cjlint-ignore -start !G.VAR.02
-            var nonFirstItem = false
-            // cjlint-ignore -end !G.VAR.02
-            let itemsIter = items.iterator()
-            while (let Some(entry) <- itemsIter.next()) {
-                if (nonFirstItem) {
-                    sb.append(",")
-                } else {
-                    nonFirstItem = true
-                }
-                sb.append("\"${entry[0]}\":")
-                sb.append(entry[1].asText())
-            }
-            sb.append("}")
-            toStringValueCache = sb.toString()
+        if (let Some(asText) <- asTextCache) {
+            return asText
         }
-        return toStringValueCache
+        let sb = StringBuilder("{")
+        // cjlint-ignore -start !G.VAR.02
+        var nonFirstItem = false
+        // cjlint-ignore -end !G.VAR.02
+        for ((key, value) in items) {
+            if (nonFirstItem) {
+                sb.append(",")
+            } else {
+                nonFirstItem = true
+            }
+            sb.append("\"${key}\":")
+            sb.append(value.asText())
+        }
+        sb.append("}")
+        let asText = sb.toString()
+        asTextCache = asText
+        asText
     }
 
     public func hashCode(): Int64 {
-        if (let Some(value) <- hashCodeCache) {
-            return value
+        if (let Some(hashCode) <- cachedHashCode) {
+            return hashCode
         }
         var hasher = DefaultHasher(res: 0)
-        let itemsIter = items.iterator()
-        while (let Some(entry) <- itemsIter.next()) {
-            hasher.write(entry[0].hashCode())
-            hasher.write(entry[1].hashCode())
+        for ((key, value) in items) {
+            hasher.write(key.hashCode())
+            hasher.write(value.hashCode())
         }
-        let computed = hasher.finish()
-        hashCodeCache = computed
-        return computed
+        let hashCode = hasher.finish()
+        cachedHashCode = hashCode
+        hashCode
     }
 
     // cjlint-ignore -start !G.OPR.01
     public operator func ==(rhs: BaseJsonNode): Bool {
         if (let Some(other) <- (rhs as ObjectNode)) {
-            if (items.size != other.items.size) {
+            if (hashCode() != other.hashCode()) {
                 return false
             }
-            let itemsIter = items.iterator()
-            while (let Some(entry) <- itemsIter.next()) {
-                if (let Some(rValue) <- other.items.get(entry[0])) {
-                    if (entry[1] != rValue) {
-                        return false
-                    }
-                } else {
-                    return false
-                }
-            }
-            return true
+            return asText() == other.asText()
         }
         return false
     }
     // cjlint-ignore -end !G.OPR.01
-
-    public func equalsTypeLoose(otherNodeAsText: String): Bool {
-        return asText() == otherNodeAsText
-    }
 }
 
 func getDecimalWithStrippedZeroes(jsonFloat: JsonFloat): Decimal {

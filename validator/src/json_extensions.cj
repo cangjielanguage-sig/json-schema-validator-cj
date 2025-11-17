@@ -446,9 +446,10 @@ extend JsonValue {
      * Hash code.
      */
     public func hashCode(): Int64 {
-        var hasher = DefaultHasher()
-        hasher.write(this.toString())
-        return hasher.finish()
+        if (let Some(stringNode) <- (this as JsonString)) {
+            return stringNode.getValue().hashCode()
+        }
+        return this.toString().hashCode()
     }
 }
 

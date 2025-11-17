@@ -129,7 +129,7 @@ public class UnionTypeValidator <: BaseJsonValidator {
             return HashSet<ValidationMessage>(validationMessage)
         }
 
-        return HashSet<ValidationMessage>()
+        return LazyHashSet<ValidationMessage>()
     }
 
     public override func preloadJsonSchema(): Unit {
