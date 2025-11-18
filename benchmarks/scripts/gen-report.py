@@ -29,21 +29,15 @@ FIG_HEIGHT = 360
 FIG_WIDTH = 720
 FIG_WIDTH_WIDE = 1100
 
-MAP_CASES = [
+CASES = [
     ("accessMapByIntKey", "Access map (int keys)"),
     ("accessMapByStringKey", "Access map (string keys)"),
-]
-
-CORE_CASES = [
     ("domainValidation", "Domain validation"),
     ("inetAddressValidation", "Inet address validation"),
     ("parseJsonFromFile", "Parse JSON (file)"),
     ("parseJsonFromString", "Parse JSON (string)"),
     ("regexPatternMatching", "Regex pattern matching"),
     ("enumValidation", "Enum validation"),
-]
-
-SCHEMA_CASES = [
     ("schemaValidateDraft4", "Schema validation (draft-04)"),
     ("schemaValidateDraft6", "Schema validation (draft-06)"),
     ("schemaValidateDraft7", "Schema validation (draft-07)"),
@@ -51,17 +45,8 @@ SCHEMA_CASES = [
     ("schemaValidateDraft202012", "Schema validation (2020-12)"),
 ]
 
-CASE_GROUPS_DETAILED = [
-    ("Map access", MAP_CASES),
-    ("Core workloads", CORE_CASES),
-    ("Schema validation", SCHEMA_CASES),
-]
-
-CASE_LABELS = {key: label for _, pairs in CASE_GROUPS_DETAILED for key, label in pairs}
-CASE_GROUPS = [
-    (title, [key for key, _ in pairs]) for title, pairs in CASE_GROUPS_DETAILED
-]
-CASE_ORDER = [key for _, pairs in CASE_GROUPS_DETAILED for key, _ in pairs]
+CASE_LABELS = {key: label for key, label in CASES}
+CASE_ORDER = [key for key, _ in CASES]
 
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -1223,7 +1208,7 @@ def main() -> int:
         html_parts.append(f"<div class='case-block' id='{case_anchor_id(case_key)}'>")
         html_parts.append(
             f"<div class='case-title'><a class='back-top' href='#summary-table' title='Back to table'>^</a>"
-            "Benchmark — {case_name}</div>"
+            f"Benchmark — {case_name}</div>"
         )
         html_parts.append("<div class='case-divider'></div>")
         html_parts.append("<div class='case-fig'><h4>Latency distributions</h4>")
