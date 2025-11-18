@@ -5,6 +5,8 @@ package jsonschemavalidator.output
  */
 public class OutputFlag <: ToString & Hashable & Equatable<OutputFlag> {
     private let valid: Bool
+    private var hashCodeCache: ?Int64 = Option.None
+    private var toStringValueCache: ?String = Option.None
 
     public init(valid: Bool) {
         this.valid = valid
@@ -15,7 +17,12 @@ public class OutputFlag <: ToString & Hashable & Equatable<OutputFlag> {
     }
 
     public override func hashCode(): Int64 {
-        valid.hashCode()
+        if (let Some(h) <- hashCodeCache) {
+            return h
+        }
+        let hashCode = valid.hashCode()
+        hashCodeCache = hashCode
+        hashCode
     }
 
     public operator override func ==(obj: OutputFlag): Bool {
@@ -23,6 +30,11 @@ public class OutputFlag <: ToString & Hashable & Equatable<OutputFlag> {
     }
 
     public override func toString(): String {
-        "OutputFlag [valid=${this.valid}]"
+        if (let Some(cached) <- toStringValueCache) {
+            return cached
+        }
+        let result = "OutputFlag [valid=${this.valid}]"
+        toStringValueCache = result
+        result
     }
 }

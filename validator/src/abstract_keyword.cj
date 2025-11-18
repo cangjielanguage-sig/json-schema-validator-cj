@@ -2,6 +2,8 @@ package jsonschemavalidator
 
 public abstract class AbstractKeyword <: Keyword {
     private let value: String
+    private var hashCodeCache: ?Int64 = Option.None
+    private var toStringValueCache: ?String = Option.None
 
     public init(value: String) {
         this.value = value
@@ -12,7 +14,12 @@ public abstract class AbstractKeyword <: Keyword {
     }
 
     public func hashCode(): Int64 {
-        getValue().hashCode()
+        if (let Some(h) <- hashCodeCache) {
+            return h
+        }
+        let hashCode = getValue().hashCode()
+        hashCodeCache = hashCode
+        hashCode
     }
 
     public operator func ==(other: Keyword): Bool {
@@ -20,6 +27,11 @@ public abstract class AbstractKeyword <: Keyword {
     }
 
     public func toString(): String {
-        "Keyword(value: ${getValue()})"
+        if (let Some(cached) <- toStringValueCache) {
+            return cached
+        }
+        let result = "Keyword(value: ${getValue()})"
+        toStringValueCache = result
+        result
     }
 }

@@ -6,6 +6,7 @@ import std.regex.MatchData
 
 public class RegexValidator <: ToString {
     let regexs: Array<Regex>
+    private var toStringValueCache: ?String = Option.None
 
     public init(patterns: Array<String>) {
         this.regexs = Array<Regex>(patterns.size, {i => Regex(patterns[i])})
@@ -75,10 +76,15 @@ public class RegexValidator <: ToString {
     }
 
     public func toString(): String {
+        if (let Some(cached) <- toStringValueCache) {
+            return cached
+        }
         var str: String = regexs
             .iterator()
             .fold<String>("RegexValidator{patterns=", {str, regex => str + regex.string() + ","})
         str.trimEnd({ch => ch == r','})
-        return str + "}"
+        let result = str + "}"
+        toStringValueCache = result
+        return result
     }
 }

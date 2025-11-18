@@ -16,6 +16,8 @@ public class JsonNodeResult <: Hashable & Equatable<JsonNodeResult> {
     private let schemaLocation: SchemaLocation
     private let evaluationPath: JsonNodePath
     private let valid: Bool
+    private var hashCodeCache: ?Int64 = Option.None
+    private var toStringValueCache: ?String = Option.None
 
     /**
      * Creates a new JsonNodeResult with the specified validation information.
@@ -92,12 +94,17 @@ public class JsonNodeResult <: Hashable & Equatable<JsonNodeResult> {
      * @return the hash code for this JsonNodeResult
      */
     public func hashCode(): Int64 {
+        if (let Some(h) <- hashCodeCache) {
+            return h
+        }
         var hasher = DefaultHasher()
         hasher.write(this.instanceLocation.toString())
         hasher.write(this.schemaLocation.toString())
         hasher.write(this.evaluationPath.toString())
         hasher.write(this.valid)
-        return hasher.finish()
+        let hashCode = hasher.finish()
+        hashCodeCache = hashCode
+        return hashCode
     }
 
     /**
@@ -108,7 +115,10 @@ public class JsonNodeResult <: Hashable & Equatable<JsonNodeResult> {
      * @return a human-readable string representation of this JsonNodeResult
      */
     public func toString(): String {
-        return """
+        if (let Some(cached) <- toStringValueCache) {
+            return cached
+        }
+        let result = """
         JsonNodeResult {
             instanceLocation: ${this.instanceLocation.toString()},
             schemaLocation: ${this
@@ -118,5 +128,7 @@ public class JsonNodeResult <: Hashable & Equatable<JsonNodeResult> {
             valid: ${this.valid}
         }
         """
+        toStringValueCache = result
+        return result
     }
 }
