@@ -966,7 +966,7 @@ def prepare_summary_table(combined: pd.DataFrame) -> pd.DataFrame:
         anchor = case_anchor_id(row["case_key"])
         return f"<a href='#{anchor}'>{row['Case']}</a>"
 
-    display["Case"] = display.apply(with_anchor, axis=1)
+    display["CaseLink"] = display.apply(with_anchor, axis=1)
     display = display.drop(columns=["case_key"])
 
     for key, _ in SUMMARY_COLUMNS:
@@ -1019,7 +1019,7 @@ def build_table_html(display: pd.DataFrame) -> str:
         for key, _ in SUMMARY_COLUMNS:
             val = r.get(key, "")
             if key == "Case":
-                formatted = val
+                formatted = r.get("CaseLink", val)
             else:
                 formatted = heat_span(val, key)
             tds.append(f"<td>{formatted}</td>")
