@@ -600,55 +600,43 @@ def _add_kde_panel(
 def plot_case_distribution(
     case_key: str, cj_sample: np.ndarray, java_sample: np.ndarray
 ) -> Optional[go.Figure]:
-    if (cj_sample is None or cj_sample.size == 0) and (
-        java_sample is None or java_sample.size == 0
-    ):
+    has_cj = cj_sample is not None and cj_sample.size > 0
+    has_java = java_sample is not None and java_sample.size > 0
+    if not has_cj and not has_java:
         return None
+    columns: list[tuple[str, str]] = []
+    if has_cj:
+        columns.append(("Cangjie KDE (μs/op)", "cj"))
+    if has_java:
+        columns.append(("Java KDE (μs/op)", "java"))
     fig = make_subplots(
         rows=1,
-        cols=2,
-        column_widths=[0.5, 0.5],
-        subplot_titles=("Cangjie KDE (μs/op)", "Java KDE (μs/op)"),
-        horizontal_spacing=0.12,
+        cols=len(columns),
+        column_widths=[1.0 / len(columns)] * len(columns),
+        subplot_titles=[title for title, _ in columns],
+        horizontal_spacing=0.12 if len(columns) > 1 else 0.0,
     )
 
-    if cj_sample is not None and cj_sample.size > 0:
-        _add_kde_panel(fig, cj_sample, 1, "Cangjie", CJ_COLOR)
-    else:
-        fig.add_annotation(
-            text="No Cangjie samples",
-            x=0.5,
-            y=0.5,
-            xref="x1 domain",
-            yref="y1 domain",
-            showarrow=False,
-            font=dict(color="#6b7280"),
-        )
-    if java_sample is not None and java_sample.size > 0:
-        _add_kde_panel(fig, java_sample, 2, "Java", JAVA_COLOR)
-    else:
-        fig.add_annotation(
-            text="No Java samples",
-            x=0.5,
-            y=0.5,
-            xref="x2 domain",
-            yref="y2 domain",
-            showarrow=False,
-            font=dict(color="#6b7280"),
-        )
+    col_idx = 1
+    if has_cj:
+        _add_kde_panel(fig, cj_sample, col_idx, "Cangjie", CJ_COLOR)
+        col_idx += 1
+    if has_java:
+        _add_kde_panel(fig, java_sample, col_idx, "Java", JAVA_COLOR)
 
     fig.update_layout(
         template=THEME_TEMPLATE,
         font=dict(family=FONT_FAMILY, size=12, color="#111827"),
         height=FIG_HEIGHT + 80,
-        width=FIG_WIDTH + 80,
+        width=None,
         title=f"{case_display_name(case_key)} — latency distributions",
         showlegend=False,
     )
     fig.update_xaxes(title_text="μs per op", row=1, col=1)
     fig.update_yaxes(title_text="Density", row=1, col=1)
-    fig.update_xaxes(title_text="μs per op", row=1, col=2)
-    fig.update_yaxes(title_text="Density", row=1, col=2)
+    if len(columns) > 1:
+        fig.update_xaxes(title_text="μs per op", row=1, col=2)
+        fig.update_yaxes(title_text="Density", row=1, col=2)
     return fig
 
 
@@ -672,7 +660,7 @@ def plot_batch_duration(
     fig = make_subplots(
         rows=1,
         cols=2,
-        column_widths=[0.65, 0.35],
+        column_widths=[0.5, 0.5],
         subplot_titles=("Batch duration (ns)", "Overhead (ns)"),
         horizontal_spacing=0.12,
     )
@@ -781,7 +769,7 @@ def plot_batch_duration(
         template=THEME_TEMPLATE,
         font=dict(family=FONT_FAMILY, size=12, color="#111827"),
         height=FIG_HEIGHT + 40,
-        width=FIG_WIDTH + 180,
+        width=None,
         title=f"{case_display_name(case_key)} — raw batch duration & overhead",
         showlegend=True,
     )
@@ -892,7 +880,7 @@ def plot_means(combined: pd.DataFrame) -> go.Figure:
         hovermode="x unified",
         margin=dict(t=70, r=20, b=80, l=60),
         height=FIG_HEIGHT + 40,
-        width=max(FIG_WIDTH_WIDE, len(x) * 70),
+        width=None,
     )
     fig.update_xaxes(showgrid=False, linecolor="#9ca3af")
     fig.update_yaxes(gridcolor="#e5e7eb", zeroline=False, linecolor="#9ca3af")
@@ -952,7 +940,7 @@ def plot_percentile_bars(
         hovermode="x unified",
         margin=dict(t=70, r=20, b=80, l=60),
         height=FIG_HEIGHT + 20,
-        width=max(FIG_WIDTH_WIDE, len(x) * 70),
+        width=None,
     )
     fig.update_xaxes(showgrid=False, linecolor="#9ca3af")
     fig.update_yaxes(gridcolor="#e5e7eb", zeroline=False, linecolor="#9ca3af")
@@ -978,7 +966,7 @@ def prepare_summary_table(combined: pd.DataFrame) -> pd.DataFrame:
         anchor = case_anchor_id(row["case_key"])
         return f"<a href='#{anchor}'>{row['Case']}</a>"
 
-    display["Case"] = display.apply(with_anchor, axis=1)
+    display["CaseLink"] = display.apply(with_anchor, axis=1)
     display = display.drop(columns=["case_key"])
 
     for key, _ in SUMMARY_COLUMNS:
@@ -1031,7 +1019,7 @@ def build_table_html(display: pd.DataFrame) -> str:
         for key, _ in SUMMARY_COLUMNS:
             val = r.get(key, "")
             if key == "Case":
-                formatted = val
+                formatted = r.get("CaseLink", val)
             else:
                 formatted = heat_span(val, key)
             tds.append(f"<td>{formatted}</td>")
@@ -1266,7 +1254,7 @@ def plot_relative_error(combined: pd.DataFrame) -> go.Figure:
         hovermode="x unified",
         margin=dict(t=70, r=20, b=80, l=60),
         height=FIG_HEIGHT + 20,
-        width=max(FIG_WIDTH_WIDE, len(x) * 70),
+        width=None,
     )
     fig.update_xaxes(showgrid=False, linecolor="#9ca3af")
     fig.update_yaxes(gridcolor="#e5e7eb", zeroline=False, linecolor="#9ca3af")
