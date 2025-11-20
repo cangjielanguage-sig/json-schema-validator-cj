@@ -105,7 +105,7 @@ public class StringOperationsJob implements BenchmarkJob {
     @Override
     public void runIteration() {
         int size = testStrings.size();
-        
+
         // Test startsWith
         for (int i = 0; i < size && i < prefixes.size(); i++) {
             boolean result = testStrings.get(i).startsWith(prefixes.get(i));

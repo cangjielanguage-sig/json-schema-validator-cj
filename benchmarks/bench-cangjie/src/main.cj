@@ -2,8 +2,15 @@ package jsonschemavalidatorbenchmarks
 
 import jsonschemavalidatorbenchmarks.jobs.AccessMapByIntKeyJob
 import jsonschemavalidatorbenchmarks.jobs.AccessMapByStringKeyJob
-import jsonschemavalidatorbenchmarks.jobs.EnumValidatorJob
+import jsonschemavalidatorbenchmarks.jobs.ArrayFloatAllocationJob
+import jsonschemavalidatorbenchmarks.jobs.ArrayIntAllocationJob
+import jsonschemavalidatorbenchmarks.jobs.ArrayListFloatAllocationJob
+import jsonschemavalidatorbenchmarks.jobs.ArrayListIntAllocationJob
+import jsonschemavalidatorbenchmarks.jobs.ArrayListStringAllocationJob
+import jsonschemavalidatorbenchmarks.jobs.ArrayStringAllocationJob
 import jsonschemavalidatorbenchmarks.jobs.BenchmarkJob
+import jsonschemavalidatorbenchmarks.jobs.DomainValidatorJob
+import jsonschemavalidatorbenchmarks.jobs.EnumValidatorJob
 import jsonschemavalidatorbenchmarks.jobs.InetAddressValidatorJob
 import jsonschemavalidatorbenchmarks.jobs.ParseJsonFromFileJob
 import jsonschemavalidatorbenchmarks.jobs.ParseJsonFromStringJob
@@ -48,11 +55,21 @@ main(): Unit {
     )
     runJob("String operations", StringOperationsJob(), numberOfWarmupIterations: 60000, numberOfIterations: 120000)
     runJob("String concatenation", StringConcatenationJob(), numberOfWarmupIterations: 60000, numberOfIterations: 120000)
-    runJob("String concatenation plus", StringConcatenationPlusJob(), numberOfWarmupIterations: 60000,
-        numberOfIterations: 120000)
+    runJob(
+        "String concatenation plus",
+        StringConcatenationPlusJob(),
+        numberOfWarmupIterations: 60000,
+        numberOfIterations: 120000
+    )
     runJob("Iterate map entries", IterateMapEntriesJob(), numberOfWarmupIterations: 60000, numberOfIterations: 120000)
     runJob("Array random access", ArrayRandomAccessJob(), numberOfWarmupIterations: 60000, numberOfIterations: 120000)
     runJob("ArrayList random access", ArrayListRandomAccessJob())
+    runJob("Allocate Array<String>", ArrayStringAllocationJob())
+    runJob("Allocate Array<Int64>", ArrayIntAllocationJob())
+    runJob("Allocate Array<Float64>", ArrayFloatAllocationJob())
+    runJob("Allocate ArrayList<String>", ArrayListStringAllocationJob())
+    runJob("Allocate ArrayList<Int64>", ArrayListIntAllocationJob())
+    runJob("Allocate ArrayList<Float64>", ArrayListFloatAllocationJob())
     runJob("Parse JSON from file", ParseJsonFromFileJob())
     runJob("Parse JSON from string", ParseJsonFromStringJob())
     runJob("Inet Address Validator", InetAddressValidatorJob())

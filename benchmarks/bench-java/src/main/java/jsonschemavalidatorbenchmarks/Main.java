@@ -8,6 +8,12 @@ import jsonschemavalidatorbenchmarks.jobs.BenchmarkJob;
 import jsonschemavalidatorbenchmarks.jobs.EnumValidatorJob;
 import jsonschemavalidatorbenchmarks.jobs.DomainValidatorJob;
 import jsonschemavalidatorbenchmarks.jobs.InetAddressValidatorJob;
+import jsonschemavalidatorbenchmarks.jobs.ArrayFloatAllocationJob;
+import jsonschemavalidatorbenchmarks.jobs.ArrayIntAllocationJob;
+import jsonschemavalidatorbenchmarks.jobs.ArrayListFloatAllocationJob;
+import jsonschemavalidatorbenchmarks.jobs.ArrayListIntAllocationJob;
+import jsonschemavalidatorbenchmarks.jobs.ArrayListStringAllocationJob;
+import jsonschemavalidatorbenchmarks.jobs.ArrayStringAllocationJob;
 import jsonschemavalidatorbenchmarks.jobs.IterateMapEntriesJob;
 import jsonschemavalidatorbenchmarks.jobs.ParseJsonFromFileJob;
 import jsonschemavalidatorbenchmarks.jobs.ParseJsonFromStringJob;
@@ -29,6 +35,12 @@ public class Main {
     public static void main(String[] args) throws IOException {
         BenchmarkRunner runner = new BenchmarkRunner();
 
+        runJob(runner, "Allocate Array<String>", new ArrayStringAllocationJob());
+        runJob(runner, "Allocate Array<Long>", new ArrayIntAllocationJob());
+        runJob(runner, "Allocate Array<Double>", new ArrayFloatAllocationJob());
+        runJob(runner, "Allocate ArrayList<String>", new ArrayListStringAllocationJob());
+        runJob(runner, "Allocate ArrayList<Long>", new ArrayListIntAllocationJob());
+        runJob(runner, "Allocate ArrayList<Double>", new ArrayListFloatAllocationJob());
         runJob(runner, "Access Map by Int Key", new AccessMapByIntKeyJob(), 60000, 120000);
         runJob(runner, "Access Map by String Key", new AccessMapByStringKeyJob(), 60000, 120000);
         runJob(runner, "String operations", new StringOperationsJob(), 60000, 120000);

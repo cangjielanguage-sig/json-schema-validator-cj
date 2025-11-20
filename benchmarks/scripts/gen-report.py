@@ -2,6 +2,7 @@
 
 import sys
 import json
+from html import escape
 from pathlib import Path
 from typing import Optional
 import numpy as np
@@ -30,8 +31,20 @@ FIG_WIDTH = 720
 FIG_WIDTH_WIDE = 1100
 
 CASES = [
+    ("allocateArrayString", "Allocate Array of String"),
+    ("allocateArrayInt", "Allocate Array of Int64"),
+    ("allocateArrayFloat", "Allocate Array of Float64"),
+    ("allocateArrayListString", "Allocate ArrayList of String"),
+    ("allocateArrayListInt", "Allocate ArrayList of Int64"),
+    ("allocateArrayListFloat", "Allocate ArrayList of Float64"),
+    ("arrayRandomAccess", "Array random access"),
+    ("arrayListRandomAccess", "ArrayList random access"),
     ("accessMapByIntKey", "Access map (int keys)"),
     ("accessMapByStringKey", "Access map (string keys)"),
+    ("iterateMapEntries", "Iterate map entries"),
+    ("stringOperations", "String operations"),
+    ("stringConcatenation", "String concatenation"),
+    ("stringConcatenationPlus", "String concatenation (interpolation)"),
     ("domainValidation", "Domain validation"),
     ("inetAddressValidation", "Inet address validation"),
     ("parseJsonFromFile", "Parse JSON (file)"),
@@ -47,6 +60,17 @@ CASES = [
 
 CASE_LABELS = {key: label for key, label in CASES}
 CASE_ORDER = [key for key, _ in CASES]
+VALIDATOR_CASES = [
+    "domainValidation",
+    "inetAddressValidation",
+    "enumValidation",
+    "schemaValidateDraft4",
+    "schemaValidateDraft6",
+    "schemaValidateDraft7",
+    "schemaValidateDraft201909",
+    "schemaValidateDraft202012",
+]
+NON_VALIDATOR_CASES = [c for c in CASE_ORDER if c not in VALIDATOR_CASES]
 
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -468,7 +492,12 @@ def read_jmh_results() -> tuple[pd.DataFrame, dict[str, np.ndarray]]:
     rows = []
     raw_samples: dict[str, np.ndarray] = {}
     for entry in data:
-        case = entry["benchmark"].split(".")[-1]
+        raw_case = entry["benchmark"].split(".")[-1]
+        case = raw_case
+        if case not in CASE_LABELS:
+            raise ValueError(
+                f"Unknown JMH case '{case}' not present in CASES; aborting"
+            )
         primary = entry["primaryMetric"]
         mean_us = float(primary.get("score", float("nan")))
         err_us = float(primary.get("scoreError", float("nan")))
@@ -500,7 +529,7 @@ def read_jmh_results() -> tuple[pd.DataFrame, dict[str, np.ndarray]]:
 
 def build_combined(cj: pd.DataFrame, jmh: pd.DataFrame) -> pd.DataFrame:
     """Merge Cangjie and Java stats so both implementations are aligned for plotting."""
-    combined = cj.merge(jmh, on="case", suffixes=("_cangjie", "_java"))
+    combined = cj.merge(jmh, on="case", how="outer", suffixes=("_cangjie", "_java"))
     combined["ratio_cj_over_java"] = (
         combined["mean_us_cangjie"] / combined["mean_us_java"]
     )
@@ -513,7 +542,8 @@ def build_combined(cj: pd.DataFrame, jmh: pd.DataFrame) -> pd.DataFrame:
 
 def case_display_name(key: str) -> str:
     """Return a human-friendly label for the internal benchmark key."""
-    return CASE_LABELS.get(key, key)
+    label = CASE_LABELS.get(key, key)
+    return escape(label)
 
 
 def case_anchor_id(key: str) -> str:
@@ -523,10 +553,11 @@ def case_anchor_id(key: str) -> str:
 
 def subset_cases(combined: pd.DataFrame, cases: list[str]) -> pd.DataFrame:
     """Filter the combined dataframe to a specific ordered subset of cases."""
-    data = combined[combined["case"].isin(cases)].copy()
+    key_col = "case_key" if "case_key" in combined.columns else "case"
+    data = combined[combined[key_col].isin(cases)].copy()
     if not data.empty:
-        data["case"] = pd.Categorical(data["case"], categories=cases, ordered=True)
-        data = data.sort_values("case")
+        data[key_col] = pd.Categorical(data[key_col], categories=cases, ordered=True)
+        data = data.sort_values(key_col)
     return data
 
 
@@ -830,10 +861,21 @@ def _cangjie_kde(
     return np.array(xs, dtype=float), np.array(ys, dtype=float)
 
 
-def plot_means(combined: pd.DataFrame) -> go.Figure:
+def _subset_for_plot(combined: pd.DataFrame, cases: list[str]) -> pd.DataFrame | None:
+    data = combined[combined["case"].isin(cases)].copy()
+    if data.empty:
+        return None
+    data["case"] = pd.Categorical(data["case"], categories=cases, ordered=True)
+    data = data.sort_values("case")
+    return data
+
+
+def plot_means(combined: pd.DataFrame, title: str) -> go.Figure:
     """Create a bar chart showing mean latency per benchmark for both implementations."""
     data = combined.copy()
     x = [case_display_name(s) for s in data["case"]]
+    text_cj = ["" if pd.isna(v) else f"{float(v):.1f}" for v in data["mean_us_cangjie"]]
+    text_java = ["" if pd.isna(v) else f"{float(v):.1f}" for v in data["mean_us_java"]]
     fig = go.Figure()
     fig.add_trace(
         go.Bar(
@@ -847,7 +889,12 @@ def plot_means(combined: pd.DataFrame) -> go.Figure:
                 thickness=1,
             ),
             marker_color=CJ_COLOR,
-            marker_line=dict(color="rgba(31,41,55,0.25)", width=0.5),
+            marker_line=dict(color="rgba(31,41,55,0.15)", width=0.6),
+            opacity=0.9,
+            text=text_cj,
+            textposition="outside",
+            textfont=dict(size=10, color="#111827"),
+            cliponaxis=False,
             hovertemplate="%{x}<br>Cangjie: %{y:.1f} μs ± %{error_y.array:.1f} μs<extra></extra>",
         )
     )
@@ -863,27 +910,34 @@ def plot_means(combined: pd.DataFrame) -> go.Figure:
                 thickness=1,
             ),
             marker_color=JAVA_COLOR,
-            marker_line=dict(color="rgba(31,41,55,0.25)", width=0.5),
+            marker_line=dict(color="rgba(31,41,55,0.15)", width=0.6),
+            opacity=0.9,
+            text=text_java,
+            textposition="outside",
+            textfont=dict(size=10, color="#111827"),
+            cliponaxis=False,
             hovertemplate="%{x}<br>Java: %{y:.1f} μs ± %{error_y.array:.1f} μs<extra></extra>",
         )
     )
     fig.update_layout(
         barmode="group",
-        title="Mean time per operation (μs) — lower is better",
+        title=title,
         xaxis_title="Case",
         yaxis_title="Time (μs per op)",
-        bargap=0.35,
-        bargroupgap=0.2,
+        bargap=0.18,
+        bargroupgap=0.08,
         template=THEME_TEMPLATE,
         font=dict(family=FONT_FAMILY, size=12, color="#111827"),
         legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
         hovermode="x unified",
-        margin=dict(t=70, r=20, b=80, l=60),
+        margin=dict(t=80, r=20, b=80, l=60),
         height=FIG_HEIGHT + 40,
         width=None,
     )
     fig.update_xaxes(showgrid=False, linecolor="#9ca3af")
-    fig.update_yaxes(gridcolor="#e5e7eb", zeroline=False, linecolor="#9ca3af")
+    fig.update_yaxes(
+        gridcolor="#e5e7eb", zeroline=False, linecolor="#9ca3af", automargin=True
+    )
     fig.add_annotation(
         text="lower bar is better",
         xref="paper",
@@ -900,12 +954,15 @@ def plot_percentile_bars(
     combined: pd.DataFrame,
     percentile: str,
     label: str,
+    title: str,
 ) -> go.Figure:
     """Plot P50/P95/P99 bars across all cases to illustrate distribution tails."""
     key_cj = f"p{percentile}_us_cangjie"
     key_java = f"p{percentile}_us_java"
     data = combined.copy()
     x = [case_display_name(s) for s in data["case"]]
+    text_cj = ["" if pd.isna(v) else f"{float(v):.1f}" for v in data[key_cj]]
+    text_java = ["" if pd.isna(v) else f"{float(v):.1f}" for v in data[key_java]]
     fig = go.Figure()
     fig.add_trace(
         go.Bar(
@@ -913,7 +970,12 @@ def plot_percentile_bars(
             x=x,
             y=data[key_cj],
             marker_color=CJ_COLOR,
-            marker_line=dict(color="rgba(31,41,55,0.25)", width=0.5),
+            marker_line=dict(color="rgba(31,41,55,0.15)", width=0.6),
+            opacity=0.9,
+            text=text_cj,
+            textposition="outside",
+            textfont=dict(size=10, color="#111827"),
+            cliponaxis=False,
             hovertemplate=f"%{{x}}<br>Cangjie {label}: %{{y:.1f}} μs<extra></extra>",
         )
     )
@@ -923,27 +985,34 @@ def plot_percentile_bars(
             x=x,
             y=data[key_java],
             marker_color=JAVA_COLOR,
-            marker_line=dict(color="rgba(31,41,55,0.25)", width=0.5),
+            marker_line=dict(color="rgba(31,41,55,0.15)", width=0.6),
+            opacity=0.9,
+            text=text_java,
+            textposition="outside",
+            textfont=dict(size=10, color="#111827"),
+            cliponaxis=False,
             hovertemplate=f"%{{x}}<br>Java {label}: %{{y:.1f}} μs<extra></extra>",
         )
     )
     fig.update_layout(
         barmode="group",
-        title=f"{label} latency (μs) — lower is better",
+        title=title,
         xaxis_title="Case",
         yaxis_title="Time (μs)",
-        bargap=0.35,
-        bargroupgap=0.2,
+        bargap=0.18,
+        bargroupgap=0.08,
         template=THEME_TEMPLATE,
         font=dict(family=FONT_FAMILY, size=12, color="#111827"),
         legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
         hovermode="x unified",
-        margin=dict(t=70, r=20, b=80, l=60),
+        margin=dict(t=80, r=20, b=80, l=60),
         height=FIG_HEIGHT + 20,
         width=None,
     )
     fig.update_xaxes(showgrid=False, linecolor="#9ca3af")
-    fig.update_yaxes(gridcolor="#e5e7eb", zeroline=False, linecolor="#9ca3af")
+    fig.update_yaxes(
+        gridcolor="#e5e7eb", zeroline=False, linecolor="#9ca3af", automargin=True
+    )
     fig.add_annotation(
         text="lower bar is better",
         xref="paper",
@@ -967,7 +1036,6 @@ def prepare_summary_table(combined: pd.DataFrame) -> pd.DataFrame:
         return f"<a href='#{anchor}'>{row['Case']}</a>"
 
     display["CaseLink"] = display.apply(with_anchor, axis=1)
-    display = display.drop(columns=["case_key"])
 
     for key, _ in SUMMARY_COLUMNS:
         if key != "Case" and key in display.columns:
@@ -997,43 +1065,54 @@ def build_table_html(display: pd.DataFrame) -> str:
             f"display:inline-block'>{val:.3f}</span>"
         )
 
-    top_headers = []
-    sub_headers = []
-    for label, columns in COLUMN_GROUPS:
-        heading = label if label else "&nbsp;"
-        if len(columns) == 1:
-            col_label = columns[0][1]
-            if label == col_label:
-                top_headers.append(f'<th rowspan="2">{heading}</th>')
-            else:
-                top_headers.append(f"<th>{heading}</th>")
-                sub_headers.append(f"<th>{col_label}</th>")
-        else:
-            top_headers.append(f'<th colspan="{len(columns)}">{heading}</th>')
-            for _, col_label in columns:
-                sub_headers.append(f"<th>{col_label}</th>")
+    def render_section(data: pd.DataFrame, title: str, anchor: str) -> str:
+        if data.empty:
+            return ""
 
-    rows_html = []
-    for _, r in display.iterrows():
-        tds = []
-        for key, _ in SUMMARY_COLUMNS:
-            val = r.get(key, "")
-            if key == "Case":
-                formatted = r.get("CaseLink", val)
+        top_headers = []
+        sub_headers = []
+        for label, columns in COLUMN_GROUPS:
+            heading = label if label else "&nbsp;"
+            if len(columns) == 1:
+                col_label = columns[0][1]
+                if label == col_label:
+                    top_headers.append(f'<th rowspan="2">{heading}</th>')
+                else:
+                    top_headers.append(f"<th>{heading}</th>")
+                    sub_headers.append(f"<th>{col_label}</th>")
             else:
-                formatted = heat_span(val, key)
-            tds.append(f"<td>{formatted}</td>")
-        rows_html.append(f"<tr>{''.join(tds)}</tr>")
-    return (
-        "<div class='table-wrap' id='summary-table'><h2>Summary table</h2>"
-        '<table class="bench"><thead><tr>'
-        + "".join(top_headers)
-        + "</tr>"
-        + ("<tr>" + "".join(sub_headers) + "</tr>" if sub_headers else "")
-        + "</thead><tbody>"
-        + "".join(rows_html)
-        + "</tbody></table></div>"
-    )
+                top_headers.append(f'<th colspan="{len(columns)}">{heading}</th>')
+                for _, col_label in columns:
+                    sub_headers.append(f"<th>{col_label}</th>")
+
+        rows_html = []
+        for _, r in data.iterrows():
+            tds = []
+            for key, _ in SUMMARY_COLUMNS:
+                val = r.get(key, "")
+                if key == "Case":
+                    formatted = r.get("CaseLink", val)
+                else:
+                    formatted = heat_span(val, key)
+                tds.append(f"<td>{formatted}</td>")
+            rows_html.append(f"<tr>{''.join(tds)}</tr>")
+
+        return (
+            f"<div class='table-wrap' id='{anchor}'><h2>{title}</h2>"
+            '<table class="bench"><thead><tr>'
+            + "".join(top_headers)
+            + "</tr>"
+            + ("<tr>" + "".join(sub_headers) + "</tr>" if sub_headers else "")
+            + "</thead><tbody>"
+            + "".join(rows_html)
+            + "</tbody></table></div>"
+        )
+
+    non_validators = subset_cases(display, NON_VALIDATOR_CASES)
+    validators = subset_cases(display, VALIDATOR_CASES)
+    return render_section(
+        non_validators, "Common operations", "summary-common"
+    ) + render_section(validators, "Schema validation", "summary-validators")
 
 
 def print_table_console(display: pd.DataFrame) -> None:
@@ -1105,10 +1184,59 @@ def main() -> int:
     html_path = OUT_DIR / "report.html"
     figs: list[go.Figure] = []
     case_sections: list[tuple[str, str, Optional[go.Figure], Optional[go.Figure]]] = []
-    figs.append(plot_means(combined))
-    for percentile, label in [("50", "P50"), ("95", "P95"), ("99", "P99")]:
-        figs.append(plot_percentile_bars(combined, percentile, label))
-    figs.append(plot_relative_error(combined))
+    categories = [
+        ("Schema validation", VALIDATOR_CASES),
+        ("Common operations", NON_VALIDATOR_CASES),
+    ]
+    metric_builders = [
+        (
+            "Mean",
+            lambda subset, cat: plot_means(
+                subset,
+                f"{cat}: Mean time per operation (μs)",
+            ),
+        ),
+        (
+            "P50",
+            lambda subset, cat: plot_percentile_bars(
+                subset,
+                "50",
+                "P50",
+                f"{cat}: P50 latency (μs)",
+            ),
+        ),
+        (
+            "P95",
+            lambda subset, cat: plot_percentile_bars(
+                subset,
+                "95",
+                "P95",
+                f"{cat}: P95 latency (μs)",
+            ),
+        ),
+        (
+            "P99",
+            lambda subset, cat: plot_percentile_bars(
+                subset,
+                "99",
+                "P99",
+                f"{cat}: P99 latency (μs)",
+            ),
+        ),
+        (
+            "Relative spread",
+            lambda subset, cat: plot_relative_error(
+                subset,
+                f"{cat}: Relative spread (p99–p01)/2",
+            ),
+        ),
+    ]
+    for _, builder in metric_builders:
+        for cat_label, cat_cases in categories:
+            subset = _subset_for_plot(combined, cat_cases)
+            if subset is None:
+                continue
+            figs.append(builder(subset, cat_label))
     for case_key in CASE_ORDER:
         cj_sample = cj_raw_samples.get(case_key)
         java_sample = jmh_raw.get(case_key)
@@ -1216,10 +1344,12 @@ def main() -> int:
     return 0
 
 
-def plot_relative_error(combined: pd.DataFrame) -> go.Figure:
+def plot_relative_error(combined: pd.DataFrame, title: str) -> go.Figure:
     """Visualize relative error (confidence interval vs median) for each benchmark case."""
     data = combined.copy()
     x = [case_display_name(s) for s in data["case"]]
+    text_cj = ["" if pd.isna(v) else f"{float(v):.1f}" for v in data["err_pct_cangjie"]]
+    text_java = ["" if pd.isna(v) else f"{float(v):.1f}" for v in data["err_pct_java"]]
     fig = go.Figure()
     fig.add_trace(
         go.Bar(
@@ -1227,7 +1357,12 @@ def plot_relative_error(combined: pd.DataFrame) -> go.Figure:
             x=x,
             y=data["err_pct_cangjie"],
             marker_color=CJ_COLOR,
-            marker_line=dict(color="rgba(31,41,55,0.25)", width=0.5),
+            marker_line=dict(color="rgba(31,41,55,0.15)", width=0.6),
+            opacity=0.9,
+            text=text_cj,
+            textposition="outside",
+            textfont=dict(size=10, color="#111827"),
+            cliponaxis=False,
             hovertemplate="%{x}<br>Cangjie error: %{y:.1f}%<extra></extra>",
         )
     )
@@ -1237,27 +1372,34 @@ def plot_relative_error(combined: pd.DataFrame) -> go.Figure:
             x=x,
             y=data["err_pct_java"],
             marker_color=JAVA_COLOR,
-            marker_line=dict(color="rgba(31,41,55,0.25)", width=0.5),
+            marker_line=dict(color="rgba(31,41,55,0.15)", width=0.6),
+            opacity=0.9,
+            text=text_java,
+            textposition="outside",
+            textfont=dict(size=10, color="#111827"),
+            cliponaxis=False,
             hovertemplate="%{x}<br>Java error: %{y:.1f}%<extra></extra>",
         )
     )
     fig.update_layout(
         barmode="group",
-        title="Relative spread (p99–p01)/2 — lower is more stable",
+        title=title,
         xaxis_title="Case",
         yaxis_title="Error (%)",
-        bargap=0.35,
-        bargroupgap=0.2,
+        bargap=0.18,
+        bargroupgap=0.08,
         template=THEME_TEMPLATE,
         font=dict(family=FONT_FAMILY, size=12, color="#111827"),
         legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
         hovermode="x unified",
-        margin=dict(t=70, r=20, b=80, l=60),
+        margin=dict(t=80, r=20, b=80, l=60),
         height=FIG_HEIGHT + 20,
         width=None,
     )
     fig.update_xaxes(showgrid=False, linecolor="#9ca3af")
-    fig.update_yaxes(gridcolor="#e5e7eb", zeroline=False, linecolor="#9ca3af")
+    fig.update_yaxes(
+        gridcolor="#e5e7eb", zeroline=False, linecolor="#9ca3af", automargin=True
+    )
     fig.add_annotation(
         text="lower bar indicates lower noise",
         xref="paper",
