@@ -316,7 +316,8 @@ abstract class BaseJsonValidator <: ValidationMessageHandler & JsonValidator {
             currentDiscriminatorContext.getDiscriminatorForSchemaLocation(schema.schemaLocation).isSome()) {
             if (discriminatorOnSchema.get("propertyName").isSome()) {
                 throw JsonSchemaException(
-                    "\"${instanceLocation.toString()}\" schema \"${schema.toString()}\" attempts redefining the discriminator property")
+                    "\"" + instanceLocation.toString() + "\" schema \"" + schema.toString() +
+                        "\" attempts redefining the discriminator property")
             }
 
             let mappingOnContextDiscriminatorOpt = discriminator.tryObjectField("mapping")

@@ -18,7 +18,7 @@ public class TestSourceJson {
     }
 
     public func getShortPathString(): String {
-        "${path.parent.fileName}${Path.Separator}${path.fileName}"
+        path.parent.fileName + Path.Separator + path.fileName
     }
 
     public func getTestCases(): Array<TestCaseJson> {

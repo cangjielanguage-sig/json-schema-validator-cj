@@ -79,7 +79,7 @@ public class DynamicRefValidator <: BaseJsonValidator & ReferenceValidator {
                         // Check parents
                         var base = parentSchema
                         // cjlint-ignore -start !G.VAR.02
-                        let anchor = "#${PathUtils.extractFragment(ref)}"
+                        let anchor = "#" + PathUtils.extractFragment(ref)
                         var absoluteIri = PathUtils.extractPath(ref)
                         // cjlint-ignore -end !G.VAR.02
 

@@ -59,7 +59,7 @@ public class DiscriminatorContextTest {
         context.registerDiscriminator(schemaLocation, discriminator)
 
         // Test with the same key format that registerDiscriminator uses
-        let result = context.getDiscriminatorForPath("#${schemaLocation.getFragment()}")
+        let result = context.getDiscriminatorForPath("#" + schemaLocation.getFragment())
         @Assert(result.isSome(), true)
     }
 
@@ -151,7 +151,7 @@ public class DiscriminatorContextTest {
         context.registerDiscriminator(schemaLocation, discriminator)
 
         // Test string-based lookup
-        let result = context.getDiscriminatorForPath("#${schemaLocation.getFragment()}")
+        let result = context.getDiscriminatorForPath("#" + schemaLocation.getFragment())
         @Assert(result.isSome(), true)
     }
 

@@ -102,7 +102,7 @@ class DataGeneratingWalkListener <: JsonSchemaWalkListener {
             if (let Some(fakerValue) <- fakerNode) {
                 if (let Some(faker) <- fakerValue.tryAsString()) {
                     if (let Some(fakeData) <- generators.get(faker)) {
-                        let fakeDataNode = JsonValue.fromStr("\"${fakeData}\"")
+                        let fakeDataNode = JsonValue.fromStr("\"" + fakeData + "\"")
                         let parentPath = walkEvent.getInstanceLocation().parent()
                         if (let Some(parentNode) <- JsonNodeUtil.get(walkEvent.getRootNode(), parentPath)) {
                             if (let Some(parentObj) <- parentNode.tryAsObject()) {

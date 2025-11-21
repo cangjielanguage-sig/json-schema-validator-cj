@@ -129,7 +129,7 @@ public class PathUtils {
         let replacement = segment.replace("~1", "/").replace("~0", "~")
         if (replacement.contains("%")) {
             // there is no built in function to decode url. This a workaround
-            return URL.parse("http://host/${replacement}").path[1..]
+            return URL.parse("http://host/" + replacement).path[1..]
         }
         return replacement
     }
@@ -167,7 +167,7 @@ public class PathUtils {
         let idx = iri.indexOf('#')
         match (idx) {
             case Option<Int64>.Some(i) => return iri[(i + 1)..iri.size]
-            case Option<Int64>.None => return ""
+            case Option<Int64>.None => return String.empty
         }
     }
 

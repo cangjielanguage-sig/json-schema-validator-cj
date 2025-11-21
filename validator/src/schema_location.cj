@@ -72,9 +72,9 @@ public class SchemaLocation <: Hashable & Equatable<SchemaLocation> & ToString {
         let result = if (this.jsonPointer.isNullNode() && !this.absoluteIri.isNullIri()) { // cjlint-ignore !G.EXP.03
             iriString
         } else if (this.jsonPointer.getPathType() == PathType.UriReference) {
-            "${iriString}${frag}"
+            iriString + frag
         } else {
-            "${iriString}#${frag}"
+            iriString + "#" + frag
         }
         this.toStringValueCache = result
         return result
@@ -181,7 +181,7 @@ public class SchemaLocation <: Hashable & Equatable<SchemaLocation> & ToString {
             this.absoluteIri.resolve(refIri)
         }
         let fragment = if (!refFragment.isEmpty()) {
-            JsonNodePath.fromString("#${refFragment}")
+            JsonNodePath.fromString("#" + refFragment)
         } else {
             JSON_POINTER
         }
@@ -215,6 +215,6 @@ public class SchemaLocation <: Hashable & Equatable<SchemaLocation> & ToString {
             absoluteIri.toString()
         }
         // cjlint-ignore -end !G.VAR.02
-        return "${resolved}#${refFragment}"
+        return resolved + "#" + refFragment
     }
 }

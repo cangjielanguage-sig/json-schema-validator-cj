@@ -14,11 +14,11 @@ public class DiscriminatorContext {
     }
 
     public func registerDiscriminator(schemaLocation: SchemaLocation, discriminator: JsonObject): Unit {
-        discriminators["#${schemaLocation.getFragment()}"] = discriminator
+        discriminators["#" + schemaLocation.getFragment()] = discriminator
     }
 
     public func getDiscriminatorForSchemaLocation(schemaLocation: SchemaLocation): ?JsonObject {
-        discriminators.get("#${schemaLocation.getFragment()}")
+        discriminators.get("#" + schemaLocation.getFragment())
     }
 
     public func getDiscriminatorForPath(schemaLocation: String): ?JsonObject {

@@ -309,7 +309,7 @@ class ObjectNode <: BaseJsonNode {
             } else {
                 nonFirstItem = true
             }
-            sb.append("\"${key}\":")
+            sb.append("\"" + key + "\":")
             sb.append(value.asText())
         }
         sb.append("}")

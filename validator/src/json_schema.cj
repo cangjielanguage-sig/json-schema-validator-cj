@@ -212,7 +212,7 @@ public class JsonSchema <: BaseJsonValidator & ToString {
             schemaLocation,
             evaluationPath,
             this,
-            HashMap<String, String>()
+            Option<Map<String, String>>.None
         )
     }
 
