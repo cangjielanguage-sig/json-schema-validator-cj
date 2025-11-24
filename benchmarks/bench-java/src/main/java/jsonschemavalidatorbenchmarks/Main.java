@@ -25,6 +25,7 @@ import jsonschemavalidatorbenchmarks.jobs.SchemaValidationDraft6Job;
 import jsonschemavalidatorbenchmarks.jobs.SchemaValidationDraft7Job;
 import jsonschemavalidatorbenchmarks.jobs.StringConcatenationJob;
 import jsonschemavalidatorbenchmarks.jobs.StringOperationsJob;
+import jsonschemavalidatorbenchmarks.jobs.StringReplaceJob;
 
 import java.io.IOException;
 
@@ -45,6 +46,7 @@ public class Main {
         runJob(runner, "Access Map by String Key", new AccessMapByStringKeyJob(), 60000, 120000);
         runJob(runner, "String operations", new StringOperationsJob(), 60000, 120000);
         runJob(runner, "String concatenation", new StringConcatenationJob(), 60000, 120000);
+        runJob(runner, "String replace", new StringReplaceJob(), 60000, 120000);
         runJob(runner, "Iterate map entries", new IterateMapEntriesJob(), 60000, 120000);
         runJob(runner, "Array random access", new ArrayRandomAccessJob(), 60000, 120000);
         runJob(runner, "ArrayList random access", new ArrayListRandomAccessJob(), 60000, 120000);

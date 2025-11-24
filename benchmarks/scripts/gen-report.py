@@ -45,6 +45,7 @@ CASES = [
     ("stringOperations", "String operations"),
     ("stringConcatenation", "String concatenation"),
     ("stringConcatenationPlus", "String concatenation (interpolation)"),
+    ("stringReplace", "String replace operations"),
     ("domainValidation", "Domain validation"),
     ("inetAddressValidation", "Inet address validation"),
     ("parseJsonFromFile", "Parse JSON (file)"),

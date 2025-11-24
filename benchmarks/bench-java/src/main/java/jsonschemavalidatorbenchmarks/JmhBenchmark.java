@@ -24,6 +24,7 @@ import jsonschemavalidatorbenchmarks.jobs.IterateMapEntriesJob;
 import jsonschemavalidatorbenchmarks.jobs.ArrayRandomAccessJob;
 import jsonschemavalidatorbenchmarks.jobs.ArrayListRandomAccessJob;
 import jsonschemavalidatorbenchmarks.jobs.StringConcatenationJob;
+import jsonschemavalidatorbenchmarks.jobs.StringReplaceJob;
 
 import java.io.IOException;
 
@@ -78,6 +79,7 @@ public class JmhBenchmark {
         public final ArrayRandomAccessJob arrayRandomAccess = new ArrayRandomAccessJob();
         public final ArrayListRandomAccessJob arrayListRandomAccess = new ArrayListRandomAccessJob();
         public final StringConcatenationJob stringConcatenation = new StringConcatenationJob();
+        public final StringReplaceJob stringReplace = new StringReplaceJob();
     }
 
     @State(Scope.Thread)
@@ -245,6 +247,14 @@ public class JmhBenchmark {
     @Benchmark
     public void stringConcatenation(JobsState state) {
         state.stringConcatenation.runIteration();
+    }
+
+    @Fork(2)
+    @Warmup(iterations = 1, time = 3)
+    @Measurement(iterations = 3, time = 3)
+    @Benchmark
+    public void stringReplace(JobsState state) {
+        state.stringReplace.runIteration();
     }
 
     @Fork(2)

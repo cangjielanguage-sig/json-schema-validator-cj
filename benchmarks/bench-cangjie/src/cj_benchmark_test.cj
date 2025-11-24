@@ -46,6 +46,7 @@ class CjBenchmarkTest {
     let arrayListRandomAccessJob = ArrayListRandomAccessJob()
     let stringConcatenationJob = StringConcatenationJob()
     let stringConcatenationPlusJob = StringConcatenationPlusJob()
+    let stringReplaceJob = StringReplaceJob()
     let schemaDraft4Job = SchemaValidationDraft4Job()
     let schemaDraft6Job = SchemaValidationDraft6Job()
     let schemaDraft7Job = SchemaValidationDraft7Job()
@@ -150,6 +151,11 @@ class CjBenchmarkTest {
     @Bench
     func stringConcatenationPlus() {
         stringConcatenationPlusJob.runIteration()
+    }
+
+    @Bench
+    func stringReplace() {
+        stringReplaceJob.runIteration()
     }
 
     @Bench
