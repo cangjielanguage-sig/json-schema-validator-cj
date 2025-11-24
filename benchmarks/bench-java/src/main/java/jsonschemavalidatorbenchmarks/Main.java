@@ -2,10 +2,13 @@ package jsonschemavalidatorbenchmarks;
 
 import jsonschemavalidatorbenchmarks.jobs.AccessMapByIntKeyJob;
 import jsonschemavalidatorbenchmarks.jobs.AccessMapByStringKeyJob;
+import jsonschemavalidatorbenchmarks.jobs.ArrayListRandomAccessJob;
+import jsonschemavalidatorbenchmarks.jobs.ArrayRandomAccessJob;
 import jsonschemavalidatorbenchmarks.jobs.BenchmarkJob;
 import jsonschemavalidatorbenchmarks.jobs.EnumValidatorJob;
 import jsonschemavalidatorbenchmarks.jobs.DomainValidatorJob;
 import jsonschemavalidatorbenchmarks.jobs.InetAddressValidatorJob;
+import jsonschemavalidatorbenchmarks.jobs.IterateMapEntriesJob;
 import jsonschemavalidatorbenchmarks.jobs.ParseJsonFromFileJob;
 import jsonschemavalidatorbenchmarks.jobs.ParseJsonFromStringJob;
 import jsonschemavalidatorbenchmarks.jobs.RegexPatternMatchingJob;
@@ -14,6 +17,8 @@ import jsonschemavalidatorbenchmarks.jobs.SchemaValidationDraft202012Job;
 import jsonschemavalidatorbenchmarks.jobs.SchemaValidationDraft4Job;
 import jsonschemavalidatorbenchmarks.jobs.SchemaValidationDraft6Job;
 import jsonschemavalidatorbenchmarks.jobs.SchemaValidationDraft7Job;
+import jsonschemavalidatorbenchmarks.jobs.StringConcatenationJob;
+import jsonschemavalidatorbenchmarks.jobs.StringOperationsJob;
 
 import java.io.IOException;
 
@@ -26,6 +31,11 @@ public class Main {
 
         runJob(runner, "Access Map by Int Key", new AccessMapByIntKeyJob(), 60000, 120000);
         runJob(runner, "Access Map by String Key", new AccessMapByStringKeyJob(), 60000, 120000);
+        runJob(runner, "String operations", new StringOperationsJob(), 60000, 120000);
+        runJob(runner, "String concatenation", new StringConcatenationJob(), 60000, 120000);
+        runJob(runner, "Iterate map entries", new IterateMapEntriesJob(), 60000, 120000);
+        runJob(runner, "Array random access", new ArrayRandomAccessJob(), 60000, 120000);
+        runJob(runner, "ArrayList random access", new ArrayListRandomAccessJob(), 60000, 120000);
         runJob(runner, "Parse JSON from file", new ParseJsonFromFileJob());
         runJob(runner, "Parse JSON from string", new ParseJsonFromStringJob());
         runJob(runner, "Inet Address Validator", new InetAddressValidatorJob());
