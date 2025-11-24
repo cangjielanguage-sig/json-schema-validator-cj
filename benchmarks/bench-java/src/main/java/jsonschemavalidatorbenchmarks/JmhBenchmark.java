@@ -5,6 +5,12 @@ import jsonschemavalidatorbenchmarks.jobs.AccessMapByStringKeyJob;
 import jsonschemavalidatorbenchmarks.jobs.DomainValidatorJob;
 import jsonschemavalidatorbenchmarks.jobs.EnumValidatorJob;
 import jsonschemavalidatorbenchmarks.jobs.InetAddressValidatorJob;
+import jsonschemavalidatorbenchmarks.jobs.ArrayFloatAllocationJob;
+import jsonschemavalidatorbenchmarks.jobs.ArrayIntAllocationJob;
+import jsonschemavalidatorbenchmarks.jobs.ArrayListFloatAllocationJob;
+import jsonschemavalidatorbenchmarks.jobs.ArrayListIntAllocationJob;
+import jsonschemavalidatorbenchmarks.jobs.ArrayListStringAllocationJob;
+import jsonschemavalidatorbenchmarks.jobs.ArrayStringAllocationJob;
 import jsonschemavalidatorbenchmarks.jobs.ParseJsonFromFileJob;
 import jsonschemavalidatorbenchmarks.jobs.ParseJsonFromStringJob;
 import jsonschemavalidatorbenchmarks.jobs.RegexPatternMatchingJob;
@@ -55,6 +61,12 @@ public class JmhBenchmark {
     public static class JobsState {
         public final AccessMapByIntKeyJob accessInt = new AccessMapByIntKeyJob();
         public final AccessMapByStringKeyJob accessString = new AccessMapByStringKeyJob();
+        public final ArrayStringAllocationJob arrayString = new ArrayStringAllocationJob();
+        public final ArrayIntAllocationJob arrayInt = new ArrayIntAllocationJob();
+        public final ArrayFloatAllocationJob arrayFloat = new ArrayFloatAllocationJob();
+        public final ArrayListStringAllocationJob arrayListString = new ArrayListStringAllocationJob();
+        public final ArrayListIntAllocationJob arrayListInt = new ArrayListIntAllocationJob();
+        public final ArrayListFloatAllocationJob arrayListFloat = new ArrayListFloatAllocationJob();
         public final ParseJsonFromFileJob parseFromFile = new ParseJsonFromFileJob();
         public final ParseJsonFromStringJob parseFromString = new ParseJsonFromStringJob();
         public final RegexPatternMatchingJob regex = new RegexPatternMatchingJob();
@@ -233,6 +245,54 @@ public class JmhBenchmark {
     @Benchmark
     public void stringConcatenation(JobsState state) {
         state.stringConcatenation.runIteration();
+    }
+
+    @Fork(2)
+    @Warmup(iterations = 1, time = 3)
+    @Measurement(iterations = 3, time = 3)
+    @Benchmark
+    public void allocateArrayString(JobsState state) {
+        state.arrayString.runIteration();
+    }
+
+    @Fork(2)
+    @Warmup(iterations = 1, time = 3)
+    @Measurement(iterations = 3, time = 3)
+    @Benchmark
+    public void allocateArrayInt(JobsState state) {
+        state.arrayInt.runIteration();
+    }
+
+    @Fork(2)
+    @Warmup(iterations = 1, time = 3)
+    @Measurement(iterations = 3, time = 3)
+    @Benchmark
+    public void allocateArrayFloat(JobsState state) {
+        state.arrayFloat.runIteration();
+    }
+
+    @Fork(2)
+    @Warmup(iterations = 1, time = 3)
+    @Measurement(iterations = 3, time = 3)
+    @Benchmark
+    public void allocateArrayListString(JobsState state) {
+        state.arrayListString.runIteration();
+    }
+
+    @Fork(2)
+    @Warmup(iterations = 1, time = 3)
+    @Measurement(iterations = 3, time = 3)
+    @Benchmark
+    public void allocateArrayListInt(JobsState state) {
+        state.arrayListInt.runIteration();
+    }
+
+    @Fork(2)
+    @Warmup(iterations = 1, time = 3)
+    @Measurement(iterations = 3, time = 3)
+    @Benchmark
+    public void allocateArrayListFloat(JobsState state) {
+        state.arrayListFloat.runIteration();
     }
 
     public static void main(String[] args) throws RunnerException {

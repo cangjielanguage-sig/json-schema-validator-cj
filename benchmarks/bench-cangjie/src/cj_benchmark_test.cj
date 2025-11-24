@@ -26,6 +26,12 @@ import jsonschemavalidatorbenchmarks.jobs.*
 ]
 @Test
 class CjBenchmarkTest {
+    let arrayStringJob = ArrayStringAllocationJob()
+    let arrayIntJob = ArrayIntAllocationJob()
+    let arrayFloatJob = ArrayFloatAllocationJob()
+    let arrayListStringJob = ArrayListStringAllocationJob()
+    let arrayListIntJob = ArrayListIntAllocationJob()
+    let arrayListFloatJob = ArrayListFloatAllocationJob()
     let mapByIntJob = AccessMapByIntKeyJob()
     let mapByStringJob = AccessMapByStringKeyJob()
     let inetJob = InetAddressValidatorJob()
@@ -45,6 +51,36 @@ class CjBenchmarkTest {
     let schemaDraft7Job = SchemaValidationDraft7Job()
     let schemaDraft201909Job = SchemaValidationDraft201909Job()
     let schemaDraft202012Job = SchemaValidationDraft202012Job()
+
+    @Bench
+    func allocateArrayString() {
+        arrayStringJob.runIteration()
+    }
+
+    @Bench
+    func allocateArrayInt() {
+        arrayIntJob.runIteration()
+    }
+
+    @Bench
+    func allocateArrayFloat() {
+        arrayFloatJob.runIteration()
+    }
+
+    @Bench
+    func allocateArrayListString() {
+        arrayListStringJob.runIteration()
+    }
+
+    @Bench
+    func allocateArrayListInt() {
+        arrayListIntJob.runIteration()
+    }
+
+    @Bench
+    func allocateArrayListFloat() {
+        arrayListFloatJob.runIteration()
+    }
 
     @Bench
     func accessMapByIntKey() {

@@ -38,7 +38,7 @@ public class JmhStatisticsResultFormat implements ResultFormat {
             // Convert from throughput (ops/s) to latency (microseconds per operation)
             double meanOpsPerSec = s.getMean();
             double meanLatencyMicros = 1_000_000.0 / meanOpsPerSec;
-            
+
             // Convert all statistics to latency (microseconds)
             double stddevLatencyMicros = (s.getStandardDeviation() / (meanOpsPerSec * meanOpsPerSec)) * 1_000_000.0;
             double errPercent = (stddevLatencyMicros / meanLatencyMicros) * 100.0;
