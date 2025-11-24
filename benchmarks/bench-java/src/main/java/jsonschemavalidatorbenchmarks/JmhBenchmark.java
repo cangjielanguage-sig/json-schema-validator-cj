@@ -13,6 +13,11 @@ import jsonschemavalidatorbenchmarks.jobs.SchemaValidationDraft202012Job;
 import jsonschemavalidatorbenchmarks.jobs.SchemaValidationDraft4Job;
 import jsonschemavalidatorbenchmarks.jobs.SchemaValidationDraft6Job;
 import jsonschemavalidatorbenchmarks.jobs.SchemaValidationDraft7Job;
+import jsonschemavalidatorbenchmarks.jobs.StringOperationsJob;
+import jsonschemavalidatorbenchmarks.jobs.IterateMapEntriesJob;
+import jsonschemavalidatorbenchmarks.jobs.ArrayRandomAccessJob;
+import jsonschemavalidatorbenchmarks.jobs.ArrayListRandomAccessJob;
+import jsonschemavalidatorbenchmarks.jobs.StringConcatenationJob;
 
 import java.io.IOException;
 
@@ -56,6 +61,11 @@ public class JmhBenchmark {
         public final InetAddressValidatorJob inet = new InetAddressValidatorJob();
         public final EnumValidatorJob enumJob = new EnumValidatorJob();
         public final DomainValidatorJob domainJob = new DomainValidatorJob();
+        public final StringOperationsJob stringOps = new StringOperationsJob();
+        public final IterateMapEntriesJob iterateMapEntries = new IterateMapEntriesJob();
+        public final ArrayRandomAccessJob arrayRandomAccess = new ArrayRandomAccessJob();
+        public final ArrayListRandomAccessJob arrayListRandomAccess = new ArrayListRandomAccessJob();
+        public final StringConcatenationJob stringConcatenation = new StringConcatenationJob();
     }
 
     @State(Scope.Thread)
@@ -183,6 +193,46 @@ public class JmhBenchmark {
     @Benchmark
     public void accessMapByStringKey(JobsState state) {
         state.accessString.runIteration();
+    }
+
+    @Fork(2)
+    @Warmup(iterations = 1, time = 3)
+    @Measurement(iterations = 3, time = 3)
+    @Benchmark
+    public void stringOperations(JobsState state) {
+        state.stringOps.runIteration();
+    }
+
+    @Fork(2)
+    @Warmup(iterations = 1, time = 3)
+    @Measurement(iterations = 3, time = 3)
+    @Benchmark
+    public void iterateMapEntries(JobsState state) {
+        state.iterateMapEntries.runIteration();
+    }
+
+    @Fork(2)
+    @Warmup(iterations = 1, time = 3)
+    @Measurement(iterations = 3, time = 3)
+    @Benchmark
+    public void arrayRandomAccess(JobsState state) {
+        state.arrayRandomAccess.runIteration();
+    }
+
+    @Fork(2)
+    @Warmup(iterations = 1, time = 3)
+    @Measurement(iterations = 3, time = 3)
+    @Benchmark
+    public void arrayListRandomAccess(JobsState state) {
+        state.arrayListRandomAccess.runIteration();
+    }
+
+    @Fork(2)
+    @Warmup(iterations = 1, time = 3)
+    @Measurement(iterations = 3, time = 3)
+    @Benchmark
+    public void stringConcatenation(JobsState state) {
+        state.stringConcatenation.runIteration();
     }
 
     public static void main(String[] args) throws RunnerException {

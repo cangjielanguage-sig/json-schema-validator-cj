@@ -14,6 +14,12 @@ import jsonschemavalidatorbenchmarks.jobs.SchemaValidationDraft4Job
 import jsonschemavalidatorbenchmarks.jobs.SchemaValidationDraft6Job
 import jsonschemavalidatorbenchmarks.jobs.SchemaValidationDraft7Job
 import jsonschemavalidatorbenchmarks.jobs.DomainValidatorJob
+import jsonschemavalidatorbenchmarks.jobs.StringOperationsJob
+import jsonschemavalidatorbenchmarks.jobs.IterateMapEntriesJob
+import jsonschemavalidatorbenchmarks.jobs.ArrayRandomAccessJob
+import jsonschemavalidatorbenchmarks.jobs.ArrayListRandomAccessJob
+import jsonschemavalidatorbenchmarks.jobs.StringConcatenationJob
+import jsonschemavalidatorbenchmarks.jobs.StringConcatenationPlusJob
 
 // Benchmarks can be obtained by two different ways.
 //
@@ -40,6 +46,13 @@ main(): Unit {
         numberOfWarmupIterations: 60000,
         numberOfIterations: 120000
     )
+    runJob("String operations", StringOperationsJob(), numberOfWarmupIterations: 60000, numberOfIterations: 120000)
+    runJob("String concatenation", StringConcatenationJob(), numberOfWarmupIterations: 60000, numberOfIterations: 120000)
+    runJob("String concatenation plus", StringConcatenationPlusJob(), numberOfWarmupIterations: 60000,
+        numberOfIterations: 120000)
+    runJob("Iterate map entries", IterateMapEntriesJob(), numberOfWarmupIterations: 60000, numberOfIterations: 120000)
+    runJob("Array random access", ArrayRandomAccessJob(), numberOfWarmupIterations: 60000, numberOfIterations: 120000)
+    runJob("ArrayList random access", ArrayListRandomAccessJob())
     runJob("Parse JSON from file", ParseJsonFromFileJob())
     runJob("Parse JSON from string", ParseJsonFromStringJob())
     runJob("Inet Address Validator", InetAddressValidatorJob())

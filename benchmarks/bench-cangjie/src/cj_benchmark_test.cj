@@ -34,6 +34,12 @@ class CjBenchmarkTest {
     let parseStringJob = ParseJsonFromStringJob()
     let regexJob = RegexPatternMatchingJob()
     let enumJob = EnumValidatorJob()
+    let stringOpsJob = StringOperationsJob()
+    let iterateMapEntriesJob = IterateMapEntriesJob()
+    let arrayRandomAccessJob = ArrayRandomAccessJob()
+    let arrayListRandomAccessJob = ArrayListRandomAccessJob()
+    let stringConcatenationJob = StringConcatenationJob()
+    let stringConcatenationPlusJob = StringConcatenationPlusJob()
     let schemaDraft4Job = SchemaValidationDraft4Job()
     let schemaDraft6Job = SchemaValidationDraft6Job()
     let schemaDraft7Job = SchemaValidationDraft7Job()
@@ -78,6 +84,36 @@ class CjBenchmarkTest {
     @Bench
     func enumValidation() {
         enumJob.runIteration()
+    }
+
+    @Bench
+    func stringOperations() {
+        stringOpsJob.runIteration()
+    }
+
+    @Bench
+    func iterateMapEntries() {
+        iterateMapEntriesJob.runIteration()
+    }
+
+    @Bench
+    func arrayRandomAccess() {
+        arrayRandomAccessJob.runIteration()
+    }
+
+    @Bench
+    func arrayListRandomAccess() {
+        arrayListRandomAccessJob.runIteration()
+    }
+
+    @Bench
+    func stringConcatenation() {
+        stringConcatenationJob.runIteration()
+    }
+
+    @Bench
+    func stringConcatenationPlus() {
+        stringConcatenationPlusJob.runIteration()
     }
 
     @Bench
