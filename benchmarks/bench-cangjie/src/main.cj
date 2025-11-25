@@ -2,6 +2,8 @@ package jsonschemavalidatorbenchmarks
 
 import jsonschemavalidatorbenchmarks.jobs.AccessMapByIntKeyJob
 import jsonschemavalidatorbenchmarks.jobs.AccessMapByStringKeyJob
+import jsonschemavalidatorbenchmarks.jobs.AccessSwissMapByIntKeyJob
+import jsonschemavalidatorbenchmarks.jobs.AccessSwissMapByStringKeyJob
 import jsonschemavalidatorbenchmarks.jobs.ArrayFloatAllocationJob
 import jsonschemavalidatorbenchmarks.jobs.ArrayIntAllocationJob
 import jsonschemavalidatorbenchmarks.jobs.ArrayListFloatAllocationJob
@@ -20,7 +22,6 @@ import jsonschemavalidatorbenchmarks.jobs.SchemaValidationDraft202012Job
 import jsonschemavalidatorbenchmarks.jobs.SchemaValidationDraft4Job
 import jsonschemavalidatorbenchmarks.jobs.SchemaValidationDraft6Job
 import jsonschemavalidatorbenchmarks.jobs.SchemaValidationDraft7Job
-import jsonschemavalidatorbenchmarks.jobs.DomainValidatorJob
 import jsonschemavalidatorbenchmarks.jobs.StringOperationsJob
 import jsonschemavalidatorbenchmarks.jobs.IterateMapEntriesJob
 import jsonschemavalidatorbenchmarks.jobs.ArrayRandomAccessJob
@@ -51,6 +52,18 @@ main(): Unit {
     runJob(
         "Access Map By String Key",
         AccessMapByStringKeyJob(),
+        numberOfWarmupIterations: 60000,
+        numberOfIterations: 120000
+    )
+    runJob(
+        "Access Swiss Map By Int Key",
+        AccessSwissMapByIntKeyJob(),
+        numberOfWarmupIterations: 60000,
+        numberOfIterations: 120000
+    )
+    runJob(
+        "Access Swiss Map By String Key",
+        AccessSwissMapByStringKeyJob(),
         numberOfWarmupIterations: 60000,
         numberOfIterations: 120000
     )

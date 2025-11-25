@@ -34,6 +34,8 @@ class CjBenchmarkTest {
     let arrayListFloatJob = ArrayListFloatAllocationJob()
     let mapByIntJob = AccessMapByIntKeyJob()
     let mapByStringJob = AccessMapByStringKeyJob()
+    let swissMapByIntJob = AccessSwissMapByIntKeyJob()
+    let swissMapByStringJob = AccessSwissMapByStringKeyJob()
     let inetJob = InetAddressValidatorJob()
     let domainJob = DomainValidatorJob()
     let parseFileJob = ParseJsonFromFileJob()
@@ -91,6 +93,16 @@ class CjBenchmarkTest {
     @Bench
     func accessMapByStringKey() {
         mapByStringJob.runIteration()
+    }
+
+    @Bench
+    func accessSwissMapByIntKey() {
+        swissMapByIntJob.runIteration()
+    }
+
+    @Bench
+    func accessSwissMapByStringKey() {
+        swissMapByStringJob.runIteration()
     }
 
     @Bench
