@@ -1118,59 +1118,71 @@ def build_table_html(display: pd.DataFrame) -> str:
 
 
 def print_table_console(display: pd.DataFrame) -> None:
-    column_labels = []
-    top_labels: list[str] = []
-    for label, columns in COLUMN_GROUPS:
-        for idx, (_, col_label) in enumerate(columns):
-            if len(columns) == 1 and label == col_label:
-                top_labels.append(label)
-                column_labels.append("")
-            else:
-                top_labels.append(label if idx == 0 else "")
-                column_labels.append(col_label)
-    rows = []
-    widths = [
-        max(len(column_labels[idx]), len((top_labels[idx] or "")))
-        for idx in range(len(column_labels))
+    sections = [
+        ("Common operations", NON_VALIDATOR_CASES),
+        ("Schema validation", VALIDATOR_CASES),
     ]
-    for _, r in display.iterrows():
-        row = []
-        for idx, (key, _) in enumerate(SUMMARY_COLUMNS):
-            val = r.get(key, "")
-            if key == "Case":
-                cell = str(val)
-            else:
-                cell = "" if pd.isna(val) else f"{float(val):.3f}"
-            row.append(cell)
-            widths[idx] = max(widths[idx], len(cell))
-        rows.append(row)
+    for title, cases in sections:
+        data = subset_cases(display, cases)
+        if data.empty:
+            continue
 
-    def format_row(values, align="left"):
-        cells = []
-        for idx, val in enumerate(values):
-            if align == "center":
-                cells.append(val.center(widths[idx]))
-            elif align == "right":
-                cells.append(val.rjust(widths[idx]))
-            else:
-                cells.append(val.ljust(widths[idx]))
-        return " | ".join(cells)
+        column_labels = []
+        top_labels: list[str] = []
+        for label, columns in COLUMN_GROUPS:
+            for idx, (_, col_label) in enumerate(columns):
+                if len(columns) == 1 and label == col_label:
+                    top_labels.append(label)
+                    column_labels.append("")
+                else:
+                    top_labels.append(label if idx == 0 else "")
+                    column_labels.append(col_label)
 
-    separator = "-+-".join("-" * w for w in widths)
-    group_parts = []
-    idx = 0
-    for label, columns in COLUMN_GROUPS:
-        span_width = sum(widths[idx : idx + len(columns)])
-        if len(columns) > 1:
-            span_width += 3 * (len(columns) - 1)
-        group_parts.append((label or "").center(span_width))
-        idx += len(columns)
-    print(" | ".join(group_parts))
-    print(format_row(column_labels, align="center"))
-    print(separator)
-    for row in rows:
-        print(format_row(row))
-    print(separator)
+        rows = []
+        widths = [
+            max(len(column_labels[idx]), len((top_labels[idx] or "")))
+            for idx in range(len(column_labels))
+        ]
+        for _, r in data.iterrows():
+            row = []
+            for idx, (key, _) in enumerate(SUMMARY_COLUMNS):
+                val = r.get(key, "")
+                if key == "Case":
+                    cell = str(val)
+                else:
+                    cell = "" if pd.isna(val) else f"{float(val):.3f}"
+                row.append(cell)
+                widths[idx] = max(widths[idx], len(cell))
+            rows.append(row)
+
+        def format_row(values, align="left"):
+            cells = []
+            for idx, val in enumerate(values):
+                if align == "center":
+                    cells.append(val.center(widths[idx]))
+                elif align == "right":
+                    cells.append(val.rjust(widths[idx]))
+                else:
+                    cells.append(val.ljust(widths[idx]))
+            return " | ".join(cells)
+
+        separator = "-+-".join("-" * w for w in widths)
+        group_parts = []
+        idx = 0
+        for label, columns in COLUMN_GROUPS:
+            span_width = sum(widths[idx : idx + len(columns)])
+            if len(columns) > 1:
+                span_width += 3 * (len(columns) - 1)
+            group_parts.append((label or "").center(span_width))
+            idx += len(columns)
+
+        print(f"\n{title}\n")
+        print(" | ".join(group_parts))
+        print(format_row(column_labels, align="center"))
+        print(separator)
+        for row in rows:
+            print(format_row(row))
+        print(separator)
 
 
 def main() -> int:
