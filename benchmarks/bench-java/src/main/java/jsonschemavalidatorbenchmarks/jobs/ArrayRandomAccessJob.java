@@ -5,6 +5,7 @@ public class ArrayRandomAccessJob implements BenchmarkJob {
 
     private final String[] testArray = new String[100];
     private final int[] accessIndices = new int[100];
+    private int checksum;
 
     public ArrayRandomAccessJob() {
         // Fill the array with test data
@@ -42,10 +43,11 @@ public class ArrayRandomAccessJob implements BenchmarkJob {
     @Override
     public void runIteration() {
         // Random access to array elements
+        checksum = 0;
         for (int i = 0; i < 100; i++) {
             int index = accessIndices[i];
             String value = testArray[index];
-            // Consume value to prevent optimization
+            checksum += value.length();
             if (value == null) {
                 throw new IllegalStateException("Array element at index " + index + " is null!");
             }
@@ -54,5 +56,8 @@ public class ArrayRandomAccessJob implements BenchmarkJob {
             }
         }
     }
-}
 
+    public int getChecksum() {
+        return checksum;
+    }
+}

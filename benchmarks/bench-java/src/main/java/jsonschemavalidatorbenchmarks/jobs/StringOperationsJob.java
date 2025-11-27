@@ -9,6 +9,7 @@ public class StringOperationsJob implements BenchmarkJob {
     private final ArrayList<String> prefixes = new ArrayList<>();
     private final ArrayList<String> suffixes = new ArrayList<>();
     private final ArrayList<String> searchStrings = new ArrayList<>();
+    private int operationCount;
 
     public StringOperationsJob() {
         // Generate test data with various string lengths and patterns
@@ -105,10 +106,12 @@ public class StringOperationsJob implements BenchmarkJob {
     @Override
     public void runIteration() {
         int size = testStrings.size();
+        operationCount = 0;
 
         // Test startsWith
         for (int i = 0; i < size && i < prefixes.size(); i++) {
             boolean result = testStrings.get(i).startsWith(prefixes.get(i));
+            operationCount += result ? 1 : 0;
             // Consume result to prevent optimization
             if (!result && result) {
                 throw new IllegalStateException("Unexpected startsWith result");
@@ -118,6 +121,7 @@ public class StringOperationsJob implements BenchmarkJob {
         // Test endsWith
         for (int i = 0; i < size && i < suffixes.size(); i++) {
             boolean result = testStrings.get(i).endsWith(suffixes.get(i));
+            operationCount += result ? 1 : 0;
             // Consume result to prevent optimization
             if (!result && result) {
                 throw new IllegalStateException("Unexpected endsWith result");
@@ -127,6 +131,7 @@ public class StringOperationsJob implements BenchmarkJob {
         // Test indexOf
         for (int i = 0; i < size && i < searchStrings.size(); i++) {
             int result = testStrings.get(i).indexOf(searchStrings.get(i));
+            operationCount += result;
             // Consume result to prevent optimization
             if (result < -1 || result > testStrings.get(i).length()) {
                 throw new IllegalStateException("Invalid indexOf result: " + result);
@@ -136,11 +141,14 @@ public class StringOperationsJob implements BenchmarkJob {
         // Test lastIndexOf
         for (int i = 0; i < size && i < searchStrings.size(); i++) {
             int result = testStrings.get(i).lastIndexOf(searchStrings.get(i));
-            // Consume result to prevent optimization
+            operationCount += result;
             if (result < -1 || result > testStrings.get(i).length()) {
                 throw new IllegalStateException("Invalid lastIndexOf result: " + result);
             }
         }
     }
-}
 
+    public int getOperationCount() {
+        return operationCount;
+    }
+}

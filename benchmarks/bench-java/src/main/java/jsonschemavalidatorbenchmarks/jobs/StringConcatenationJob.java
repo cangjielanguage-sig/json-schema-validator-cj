@@ -7,6 +7,7 @@ public class StringConcatenationJob implements BenchmarkJob {
 
     private final String baseString;
     private final ArrayList<String> symbols = new ArrayList<>();
+    private int totalLength;
 
     public StringConcatenationJob() {
         // Base string for concatenation
@@ -34,9 +35,10 @@ public class StringConcatenationJob implements BenchmarkJob {
     @Override
     public void runIteration() {
         // Concatenate base string with each symbol
+        totalLength = 0;
         for (String symbol : symbols) {
             String result = baseString + symbol;
-            // Consume result to prevent optimization
+            totalLength += result.length();
             if (result == null || result.isEmpty()) {
                 throw new IllegalStateException("Concatenation result is null or empty!");
             }
@@ -45,5 +47,8 @@ public class StringConcatenationJob implements BenchmarkJob {
             }
         }
     }
-}
 
+    public int getTotalLength() {
+        return totalLength;
+    }
+}

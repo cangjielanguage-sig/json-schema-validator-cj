@@ -104,7 +104,7 @@ public class JmhBenchmark {
     @Benchmark
     public void schemaValidateDraft4(SchemaJobsState state, Blackhole bh) {
         state.draft4.runIteration();
-        bh.consume(state.draft4);
+        bh.consume(state.draft4.getValidationCount());
     }
 
     @Fork(2)
@@ -113,7 +113,7 @@ public class JmhBenchmark {
     @Benchmark
     public void schemaValidateDraft6(SchemaJobsState state, Blackhole bh) {
         state.draft6.runIteration();
-        bh.consume(state.draft6);
+        bh.consume(state.draft6.getValidationCount());
     }
 
     @Fork(2)
@@ -122,7 +122,7 @@ public class JmhBenchmark {
     @Benchmark
     public void schemaValidateDraft7(SchemaJobsState state, Blackhole bh) {
         state.draft7.runIteration();
-        bh.consume(state.draft7);
+        bh.consume(state.draft7.getValidationCount());
     }
 
     @Fork(2)
@@ -131,7 +131,7 @@ public class JmhBenchmark {
     @Benchmark
     public void schemaValidateDraft201909(SchemaJobsState state, Blackhole bh) {
         state.draft2019_09.runIteration();
-        bh.consume(state.draft2019_09);
+        bh.consume(state.draft2019_09.getValidationCount());
     }
 
     @Fork(2)
@@ -140,7 +140,7 @@ public class JmhBenchmark {
     @Benchmark
     public void schemaValidateDraft202012(SchemaJobsState state, Blackhole bh) {
         state.draft2020_12.runIteration();
-        bh.consume(state.draft2020_12);
+        bh.consume(state.draft2020_12.getValidationCount());
     }
 
     @Fork(2)
@@ -167,7 +167,7 @@ public class JmhBenchmark {
     @Benchmark
     public void regexPatternMatching(JobsState state, Blackhole bh) {
         state.regex.runIteration();
-        bh.consume(state.regex.hashCode());
+        bh.consume(state.regex.getMatchCount());
     }
 
     @Fork(2)
@@ -176,7 +176,7 @@ public class JmhBenchmark {
     @Benchmark
     public void domainValidation(JobsState state, Blackhole bh) {
         state.domainJob.runIteration();
-        bh.consume(state.domainJob.hashCode());
+        bh.consume(state.domainJob.getValidationCount());
     }
 
     @Fork(2)
@@ -185,7 +185,7 @@ public class JmhBenchmark {
     @Benchmark
     public void inetAddressValidation(JobsState state, Blackhole bh) {
         state.inet.runIteration();
-        bh.consume(state.inet.hashCode());
+        bh.consume(state.inet.getValidationCount());
     }
 
     @Fork(2)
@@ -194,7 +194,7 @@ public class JmhBenchmark {
     @Benchmark
     public void enumValidation(JobsState state, Blackhole bh) {
         state.enumJob.runIteration();
-        bh.consume(state.enumJob.hashCode());
+        bh.consume(state.enumJob.getValidationCount());
     }
 
     @Fork(2)
@@ -203,7 +203,7 @@ public class JmhBenchmark {
     @Benchmark
     public void accessMapByIntKey(JobsState state, Blackhole bh) {
         state.accessInt.runIteration();
-        bh.consume(state.accessInt.hashCode());
+        bh.consume(state.accessInt.getTotalLength());
     }
 
     @Fork(2)
@@ -212,7 +212,7 @@ public class JmhBenchmark {
     @Benchmark
     public void accessMapByStringKey(JobsState state, Blackhole bh) {
         state.accessString.runIteration();
-        bh.consume(state.accessString.hashCode());
+        bh.consume(state.accessString.getTotalLength());
     }
 
     @Fork(2)
@@ -221,7 +221,7 @@ public class JmhBenchmark {
     @Benchmark
     public void stringOperations(JobsState state, Blackhole bh) {
         state.stringOps.runIteration();
-        bh.consume(state.stringOps.hashCode());
+        bh.consume(state.stringOps.getOperationCount());
     }
 
     @Fork(2)
@@ -230,7 +230,7 @@ public class JmhBenchmark {
     @Benchmark
     public void iterateMapEntries(JobsState state, Blackhole bh) {
         state.iterateMapEntries.runIteration();
-        bh.consume(state.iterateMapEntries.hashCode());
+        bh.consume(state.iterateMapEntries.getEntryCount());
     }
 
     @Fork(2)
@@ -239,7 +239,7 @@ public class JmhBenchmark {
     @Benchmark
     public void arrayRandomAccess(JobsState state, Blackhole bh) {
         state.arrayRandomAccess.runIteration();
-        bh.consume(state.arrayRandomAccess.hashCode());
+        bh.consume(state.arrayRandomAccess.getChecksum());
     }
 
     @Fork(2)
@@ -248,7 +248,7 @@ public class JmhBenchmark {
     @Benchmark
     public void arrayListRandomAccess(JobsState state, Blackhole bh) {
         state.arrayListRandomAccess.runIteration();
-        bh.consume(state.arrayListRandomAccess.hashCode());
+        bh.consume(state.arrayListRandomAccess.getChecksum());
     }
 
     @Fork(2)
@@ -257,7 +257,7 @@ public class JmhBenchmark {
     @Benchmark
     public void stringConcatenation(JobsState state, Blackhole bh) {
         state.stringConcatenation.runIteration();
-        bh.consume(state.stringConcatenation.hashCode());
+        bh.consume(state.stringConcatenation.getTotalLength());
     }
 
     @Fork(2)
@@ -266,7 +266,7 @@ public class JmhBenchmark {
     @Benchmark
     public void stringReplace(JobsState state, Blackhole bh) {
         state.stringReplace.runIteration();
-        bh.consume(state.stringReplace.hashCode());
+        bh.consume(state.stringReplace.getTotalLength());
     }
 
     @Fork(2)

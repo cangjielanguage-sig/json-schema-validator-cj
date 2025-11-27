@@ -5,6 +5,7 @@ import java.util.List;
 
 import com.networknt.org.apache.commons.validator.routines.InetAddressValidator;
 
+
 public class InetAddressValidatorJob implements BenchmarkJob {
 
     private List<String> validIpAddresses = Arrays.asList(
@@ -25,21 +26,30 @@ public class InetAddressValidatorJob implements BenchmarkJob {
             "1111:2222:33334444:5555:6666:7777:8888"
     );
 
+    private int validationCount;
 
     public InetAddressValidatorJob() {
     }
 
+    @Override
     public void runIteration() {
+        validationCount = 0;
         for (String validAddress : validIpAddresses) {
             if (!InetAddressValidator.getInstance().isValid(validAddress)) {
                 throw new RuntimeException("InetAddressValidator failed to validate correctly IP address (must be valid): " + validAddress);
             }
+            validationCount++;
         }
 
         for (String invalidAddress : invalidIpAddresses) {
             if (InetAddressValidator.getInstance().isValid(invalidAddress)) {
                 throw new RuntimeException("InetAddressValidator failed to validate correctly IP address (must be non-valid): " + invalidAddress);
             }
+            validationCount++;
         }
+    }
+
+    public int getValidationCount() {
+        return validationCount;
     }
 }

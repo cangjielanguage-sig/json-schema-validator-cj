@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 
+export cjHeapSize=4gb
+
 set -eu
 cd -P -- "$(dirname -- "${BASH_SOURCE[0]}")" # cd to the directory of the script
 source ./../../../scripts/bash-functions.sh # Load common clean functions
