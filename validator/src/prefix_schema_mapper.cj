@@ -19,9 +19,7 @@ public class PrefixSchemaMapper <: SchemaMapper {
     public override func map(uri: AbsoluteIri): ?AbsoluteIri {
         let uriString = uri.toString()
         if (uriString.startsWith(this.prefix)) {
-            return AbsoluteIri.of(
-                this.targetUri + uriString[this.prefix.size..]
-            )
+            return AbsoluteIri.of(this.targetUri + uriString[this.prefix.size..])
         }
         return None
     }

@@ -18,7 +18,7 @@ public class StringChecker {
                     return false
                 }
                 let iterator = trimmed.runes()
-               return isValidIntegerPart(iterator)
+                return isValidIntegerPart(iterator)
         }
     }
 
@@ -58,22 +58,18 @@ public class StringChecker {
      * Check if a string is a valid numeric part (before 'e' in scientific notation).
      */
     private static func isValidNumericPart(iterator: Iterator<Rune>): (Bool, Bool) {
-        let skip = if (let Some(first) <- iterator.first()) {
-            if (first == Rune(b'+') || first == Rune(b'-')) {
-                1
-            } else {
-                0
-            }
-        } else {
-            0
-        }
-
         // Check if remaining characters are digits or decimal point
         // cjlint-ignore -start !G.VAR.02
         var hasDecimal = false
         // cjlint-ignore -end !G.VAR.02
         var hasDigit = false
-        for (c in iterator.skip(skip)) {
+        var count = 0
+        for (c in iterator) {
+            if (count == 0 && (c == Rune(b'+') || c == Rune(b'-'))) {
+                count += 1
+                continue
+            }
+            count += 1
             if (c == Rune(b'.')) {
                 if (hasDecimal) {
                     return (false, false) // Multiple decimal points
@@ -94,21 +90,20 @@ public class StringChecker {
      * Check if a string is a valid integer part (exponent in scientific notation).
      */
     private static func isValidIntegerPart(iterator: Iterator<Rune>): Bool {
-        let skip = if (let Some(first) <- iterator.first()) {
-            if (first == Rune(b'+') || first == Rune(b'-')) {
-                1
-            } else {
-                0
-            }
-        } else {
-            0
-        }
         // Check if remaining characters are all digits
-        for (c in iterator.skip(skip)) {
+        var hasDigit = false
+        var count = 0
+        for (c in iterator) {
+            if (count == 0 && (c == Rune(b'+') || c == Rune(b'-'))) {
+                count += 1
+                continue
+            }
+            count += 1
             if (c < Rune(b'0') || c > Rune(b'9')) {
                 return false
             }
+            hasDigit = true
         }
-        return true
+        return hasDigit
     }
 }

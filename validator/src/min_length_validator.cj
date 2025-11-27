@@ -54,7 +54,7 @@ public class MinLengthValidator <: BaseJsonValidator {
         }
 
         if (let Some(textValue) <- node.tryAsString()) {
-            if (textValue.size < minLength) {
+            if (textValue.runes().count() < minLength) {
                 return HashSet<ValidationMessage>(
                     [message()
                         .setInstanceNode(node)
