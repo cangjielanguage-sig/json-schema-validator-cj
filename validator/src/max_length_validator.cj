@@ -54,7 +54,7 @@ public class MaxLengthValidator <: BaseJsonValidator & JsonValidator {
         }
 
         if (let Some(textValue) <- node.tryAsString()) {
-            if (textValue.size > maxLength) {
+            if (textValue.runes().count() > maxLength) {
                 return HashSet<ValidationMessage>(
                     [message()
                         .setInstanceNode(node)
