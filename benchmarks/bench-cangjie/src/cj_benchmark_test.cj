@@ -22,7 +22,7 @@ import jsonschemavalidatorbenchmarks.jobs.*
     warmup: Duration.second * 6,
     minDuration: Duration.second * 18,
     minBatches: 5,
-    explicitGC: ExplicitGcType.Disabled
+    explicitGC: ExplicitGcType.Heavy
 ]
 @Test
 class CjBenchmarkTest {

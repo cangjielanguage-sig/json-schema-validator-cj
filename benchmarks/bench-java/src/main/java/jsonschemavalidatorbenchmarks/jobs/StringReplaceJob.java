@@ -58,7 +58,7 @@ public class StringReplaceJob implements BenchmarkJob {
     @Override
     public void runIteration() {
         int size = testStrings.size();
-        
+
         // Perform string replace operations
         for (int i = 0; i < size && i < searchPatterns.size(); i++) {
             String result = testStrings.get(i).replace(searchPatterns.get(i), replacements.get(i));
