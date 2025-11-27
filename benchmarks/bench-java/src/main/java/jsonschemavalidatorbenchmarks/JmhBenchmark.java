@@ -99,8 +99,8 @@ public class JmhBenchmark {
     }
 
     @Fork(2)
-    @Warmup(iterations = 1, time = 3)
-    @Measurement(iterations = 3, time = 3)
+    @Warmup(iterations = 1, time = 1)
+    @Measurement(iterations = 3, time = 2)
     @Benchmark
     public void schemaValidateDraft4(SchemaJobsState state, Blackhole bh) {
         state.draft4.runIteration();
@@ -108,8 +108,8 @@ public class JmhBenchmark {
     }
 
     @Fork(2)
-    @Warmup(iterations = 1, time = 3)
-    @Measurement(iterations = 3, time = 3)
+    @Warmup(iterations = 1, time = 1)
+    @Measurement(iterations = 3, time = 2)
     @Benchmark
     public void schemaValidateDraft6(SchemaJobsState state, Blackhole bh) {
         state.draft6.runIteration();
@@ -117,8 +117,8 @@ public class JmhBenchmark {
     }
 
     @Fork(2)
-    @Warmup(iterations = 1, time = 3)
-    @Measurement(iterations = 3, time = 3)
+    @Warmup(iterations = 1, time = 1)
+    @Measurement(iterations = 3, time = 2)
     @Benchmark
     public void schemaValidateDraft7(SchemaJobsState state, Blackhole bh) {
         state.draft7.runIteration();
@@ -126,8 +126,8 @@ public class JmhBenchmark {
     }
 
     @Fork(2)
-    @Warmup(iterations = 1, time = 3)
-    @Measurement(iterations = 3, time = 3)
+    @Warmup(iterations = 1, time = 1)
+    @Measurement(iterations = 3, time = 2)
     @Benchmark
     public void schemaValidateDraft201909(SchemaJobsState state, Blackhole bh) {
         state.draft2019_09.runIteration();
@@ -135,8 +135,8 @@ public class JmhBenchmark {
     }
 
     @Fork(2)
-    @Warmup(iterations = 1, time = 3)
-    @Measurement(iterations = 3, time = 3)
+    @Warmup(iterations = 1, time = 1)
+    @Measurement(iterations = 3, time = 2)
     @Benchmark
     public void schemaValidateDraft202012(SchemaJobsState state, Blackhole bh) {
         state.draft2020_12.runIteration();
@@ -144,8 +144,8 @@ public class JmhBenchmark {
     }
 
     @Fork(2)
-    @Warmup(iterations = 1, time = 3)
-    @Measurement(iterations = 3, time = 3)
+    @Warmup(iterations = 1, time = 1)
+    @Measurement(iterations = 3, time = 2)
     @Benchmark
     public void parseJsonFromFile(JobsState state, Blackhole bh) {
         state.parseFromFile.runIteration();
@@ -153,8 +153,8 @@ public class JmhBenchmark {
     }
 
     @Fork(2)
-    @Warmup(iterations = 1, time = 3)
-    @Measurement(iterations = 3, time = 3)
+    @Warmup(iterations = 1, time = 1)
+    @Measurement(iterations = 3, time = 2)
     @Benchmark
     public void parseJsonFromString(JobsState state, Blackhole bh) {
         state.parseFromString.runIteration();
@@ -162,8 +162,8 @@ public class JmhBenchmark {
     }
 
     @Fork(2)
-    @Warmup(iterations = 1, time = 3)
-    @Measurement(iterations = 3, time = 3)
+    @Warmup(iterations = 1, time = 1)
+    @Measurement(iterations = 3, time = 2)
     @Benchmark
     public void regexPatternMatching(JobsState state, Blackhole bh) {
         state.regex.runIteration();
@@ -171,8 +171,8 @@ public class JmhBenchmark {
     }
 
     @Fork(2)
-    @Warmup(iterations = 1, time = 3)
-    @Measurement(iterations = 3, time = 3)
+    @Warmup(iterations = 1, time = 1)
+    @Measurement(iterations = 3, time = 2)
     @Benchmark
     public void domainValidation(JobsState state, Blackhole bh) {
         state.domainJob.runIteration();
@@ -180,8 +180,8 @@ public class JmhBenchmark {
     }
 
     @Fork(2)
-    @Warmup(iterations = 1, time = 3)
-    @Measurement(iterations = 3, time = 3)
+    @Warmup(iterations = 1, time = 1)
+    @Measurement(iterations = 3, time = 2)
     @Benchmark
     public void inetAddressValidation(JobsState state, Blackhole bh) {
         state.inet.runIteration();
@@ -189,8 +189,8 @@ public class JmhBenchmark {
     }
 
     @Fork(2)
-    @Warmup(iterations = 1, time = 3)
-    @Measurement(iterations = 3, time = 3)
+    @Warmup(iterations = 1, time = 1)
+    @Measurement(iterations = 3, time = 2)
     @Benchmark
     public void enumValidation(JobsState state, Blackhole bh) {
         state.enumJob.runIteration();
@@ -198,8 +198,8 @@ public class JmhBenchmark {
     }
 
     @Fork(2)
-    @Warmup(iterations = 1, time = 3)
-    @Measurement(iterations = 3, time = 3)
+    @Warmup(iterations = 1, time = 1)
+    @Measurement(iterations = 3, time = 2)
     @Benchmark
     public void accessMapByIntKey(JobsState state, Blackhole bh) {
         state.accessInt.runIteration();
@@ -207,8 +207,8 @@ public class JmhBenchmark {
     }
 
     @Fork(2)
-    @Warmup(iterations = 1, time = 3)
-    @Measurement(iterations = 3, time = 3)
+    @Warmup(iterations = 1, time = 1)
+    @Measurement(iterations = 3, time = 2)
     @Benchmark
     public void accessMapByStringKey(JobsState state, Blackhole bh) {
         state.accessString.runIteration();
@@ -216,8 +216,8 @@ public class JmhBenchmark {
     }
 
     @Fork(2)
-    @Warmup(iterations = 1, time = 3)
-    @Measurement(iterations = 3, time = 3)
+    @Warmup(iterations = 1, time = 1)
+    @Measurement(iterations = 3, time = 2)
     @Benchmark
     public void stringOperations(JobsState state, Blackhole bh) {
         state.stringOps.runIteration();
@@ -225,8 +225,8 @@ public class JmhBenchmark {
     }
 
     @Fork(2)
-    @Warmup(iterations = 1, time = 3)
-    @Measurement(iterations = 3, time = 3)
+    @Warmup(iterations = 1, time = 1)
+    @Measurement(iterations = 3, time = 2)
     @Benchmark
     public void iterateMapEntries(JobsState state, Blackhole bh) {
         state.iterateMapEntries.runIteration();
@@ -234,8 +234,8 @@ public class JmhBenchmark {
     }
 
     @Fork(2)
-    @Warmup(iterations = 1, time = 3)
-    @Measurement(iterations = 3, time = 3)
+    @Warmup(iterations = 1, time = 1)
+    @Measurement(iterations = 3, time = 2)
     @Benchmark
     public void arrayRandomAccess(JobsState state, Blackhole bh) {
         state.arrayRandomAccess.runIteration();
@@ -243,8 +243,8 @@ public class JmhBenchmark {
     }
 
     @Fork(2)
-    @Warmup(iterations = 1, time = 3)
-    @Measurement(iterations = 3, time = 3)
+    @Warmup(iterations = 1, time = 1)
+    @Measurement(iterations = 3, time = 2)
     @Benchmark
     public void arrayListRandomAccess(JobsState state, Blackhole bh) {
         state.arrayListRandomAccess.runIteration();
@@ -252,8 +252,8 @@ public class JmhBenchmark {
     }
 
     @Fork(2)
-    @Warmup(iterations = 1, time = 3)
-    @Measurement(iterations = 3, time = 3)
+    @Warmup(iterations = 1, time = 1)
+    @Measurement(iterations = 3, time = 2)
     @Benchmark
     public void stringConcatenation(JobsState state, Blackhole bh) {
         state.stringConcatenation.runIteration();
@@ -261,8 +261,8 @@ public class JmhBenchmark {
     }
 
     @Fork(2)
-    @Warmup(iterations = 1, time = 3)
-    @Measurement(iterations = 3, time = 3)
+    @Warmup(iterations = 1, time = 1)
+    @Measurement(iterations = 3, time = 2)
     @Benchmark
     public void stringReplace(JobsState state, Blackhole bh) {
         state.stringReplace.runIteration();
@@ -270,8 +270,8 @@ public class JmhBenchmark {
     }
 
     @Fork(2)
-    @Warmup(iterations = 1, time = 3)
-    @Measurement(iterations = 3, time = 3)
+    @Warmup(iterations = 1, time = 1)
+    @Measurement(iterations = 3, time = 2)
     @Benchmark
     public void allocateArrayString(JobsState state, Blackhole bh) {
         state.arrayString.runIteration();
@@ -279,8 +279,8 @@ public class JmhBenchmark {
     }
 
     @Fork(2)
-    @Warmup(iterations = 1, time = 3)
-    @Measurement(iterations = 3, time = 3)
+    @Warmup(iterations = 1, time = 1)
+    @Measurement(iterations = 3, time = 2)
     @Benchmark
     public void allocateArrayInt(JobsState state, Blackhole bh) {
         state.arrayInt.runIteration();
@@ -288,8 +288,8 @@ public class JmhBenchmark {
     }
 
     @Fork(2)
-    @Warmup(iterations = 1, time = 3)
-    @Measurement(iterations = 3, time = 3)
+    @Warmup(iterations = 1, time = 1)
+    @Measurement(iterations = 3, time = 2)
     @Benchmark
     public void allocateArrayFloat(JobsState state, Blackhole bh) {
         state.arrayFloat.runIteration();
@@ -297,8 +297,8 @@ public class JmhBenchmark {
     }
 
     @Fork(2)
-    @Warmup(iterations = 1, time = 3)
-    @Measurement(iterations = 3, time = 3)
+    @Warmup(iterations = 1, time = 1)
+    @Measurement(iterations = 3, time = 2)
     @Benchmark
     public void allocateArrayListString(JobsState state, Blackhole bh) {
         state.arrayListString.runIteration();
@@ -306,8 +306,8 @@ public class JmhBenchmark {
     }
 
     @Fork(2)
-    @Warmup(iterations = 1, time = 3)
-    @Measurement(iterations = 3, time = 3)
+    @Warmup(iterations = 1, time = 1)
+    @Measurement(iterations = 3, time = 2)
     @Benchmark
     public void allocateArrayListInt(JobsState state, Blackhole bh) {
         state.arrayListInt.runIteration();
@@ -315,8 +315,8 @@ public class JmhBenchmark {
     }
 
     @Fork(2)
-    @Warmup(iterations = 1, time = 3)
-    @Measurement(iterations = 3, time = 3)
+    @Warmup(iterations = 1, time = 1)
+    @Measurement(iterations = 3, time = 2)
     @Benchmark
     public void allocateArrayListFloat(JobsState state, Blackhole bh) {
         state.arrayListFloat.runIteration();

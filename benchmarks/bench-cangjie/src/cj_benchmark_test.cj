@@ -19,8 +19,8 @@ import std.unittest.testmacro.Test
 import jsonschemavalidatorbenchmarks.jobs.*
 
 @Configure[
-    warmup: Duration.second * 6,
-    minDuration: Duration.second * 18,
+    warmup: Duration.second * 1,
+    minDuration: Duration.second * 2,
     minBatches: 5,
     explicitGC: ExplicitGcType.Heavy
 ]

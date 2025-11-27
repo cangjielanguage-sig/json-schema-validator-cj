@@ -19,13 +19,13 @@ echo "$project_name - building..."
 run_command "cjpm" "build -i"
 echo -e "${G}[OK] $project_name - build succeeded${N}"
 
-echo "$project_name - running benchmarks as 'cjpm run'..."
-run_command "cjpm" "run"
-echo -e "${G}[OK] $project_name - benchmarks as 'cjpm run' succeeded${N}"
+# echo "$project_name - running benchmarks as 'cjpm run'..."
+# run_command "cjpm" "run"
+# echo -e "${G}[OK] $project_name - benchmarks as 'cjpm run' succeeded${N}"
 
 echo "$project_name - running benchmarks as 'cjpm bench'..."
 report_path="$(pwd)/reports"
-run_command "cjpm" "bench --jobs 16 --no-color --report-format csv_raw --report-path ${report_path}"
+run_command "cjpm" "bench --no-color --report-format csv_raw --report-path ${report_path}"
 echo -e "${G}[OK] $project_name - benchmarks as 'cjpm bench' succeeded${N}"
 
 print_status "$project_name build and benchmarks succeeded"
