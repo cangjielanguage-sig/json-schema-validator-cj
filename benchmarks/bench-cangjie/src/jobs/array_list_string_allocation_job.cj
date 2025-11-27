@@ -7,19 +7,28 @@ public class ArrayListStringAllocationJob <: BenchmarkJob {
     private let itemCount: Int64
     private var sink: String = ""
 
-    public init(itemCount!: Int64 = 8192) {
+    public init(itemCount!: Int64 = 2048) {
         this.itemCount = itemCount
     }
 
     public override func runIteration(): Unit {
-        let values = ArrayList<String>(itemCount)
+        runIteration(itemCount)
+    }
+
+    public func runIteration(count: Int64): Unit {
+        let n = if (count > 0) {
+            count
+        } else {
+            itemCount
+        }
+        let values = ArrayList<String>(n)
 
         var i: Int64 = 0
-        while (i < itemCount) {
+        while (i < n) {
             values.add("x")
             i++
         }
 
-        sink = values[itemCount - 1]
+        sink = values[n - 1]
     }
 }

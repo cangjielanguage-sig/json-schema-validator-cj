@@ -20,7 +20,7 @@ import jsonschemavalidatorbenchmarks.jobs.*
 
 @Configure[
     warmup: Duration.second * 1,
-    minDuration: Duration.second * 2,
+    minDuration: Duration.second * 4,
     minBatches: 5,
     explicitGC: ExplicitGcType.Heavy
 ]

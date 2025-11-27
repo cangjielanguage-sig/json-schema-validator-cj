@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-export cjHeapSize=4gb
+export cjHeapSize=2gb
 
 set -eu
 cd -P -- "$(dirname -- "${BASH_SOURCE[0]}")" # cd to the directory of the script
