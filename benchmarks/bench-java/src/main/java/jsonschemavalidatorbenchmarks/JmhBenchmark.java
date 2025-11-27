@@ -331,6 +331,7 @@ public class JmhBenchmark {
 
         Options opt = new OptionsBuilder()
                 .include(JmhBenchmark.class.getSimpleName())
+                .shouldDoGC(true)
                 .addProfiler(GCProfiler.class)
                 .resultFormat(ResultFormatType.JSON)
                 .result("build/reports/jmh/jmh.json")
