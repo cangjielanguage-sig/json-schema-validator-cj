@@ -136,12 +136,13 @@ public class DomainValidator {
                     // characters MUST be recognized as dots: U+002E (full stop), U+3002
                     // (ideographic full stop), U+FF0E (fullwidth full stop), U+FF61
                     // (halfwidth ideographic full stop).
-                    let lastChar = str.toRuneArray()[str.size - 1]
-                    match (lastChar) {
-                        case r'\u{002E}' | r'\u{3002}' | r'\u{FF0E}' | r'\u{FF61}' => return Option<String>.Some(
-                            ascii + ".") // restore the missing stop
+                    match (str.runes().last()) {
+                        case Option<Rune>.Some(lastChar) => match (lastChar) {
+                            case r'\u{002E}' | r'\u{3002}' | r'\u{FF0E}' | r'\u{FF61}' => ascii + "." // restore the missing stop
 
-                        case _ => return Option<String>.Some(ascii)
+                            case _ => ascii
+                        }
+                        case Option<Rune>.None => ascii
                     }
             }
         } catch (_: IllegalArgumentException) {

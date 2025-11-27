@@ -130,8 +130,7 @@ public class IDN {
                 throw IllegalArgumentException("The input starts with the ACE Prefix")
             }
         } else {
-            let runes = dest.toRuneArray()
-            if (runes.size == 0) {
+            if (dest.isEmpty()) {
                 return dest
             }
         }
@@ -160,9 +159,8 @@ public class IDN {
         }
 
         if (startsWithACEPrefix(dest)) {
-            let runes = dest.toRuneArray()
             // cjlint-ignore -start !G.VAR.02
-            let temp = dest[ACE_PREFIX_LENGTH..runes.size]
+            let temp = dest[ACE_PREFIX_LENGTH..dest.size]
             // cjlint-ignore -end !G.VAR.02
             try {
                 let decodeOut = Punycode.decode(temp)
@@ -172,7 +170,7 @@ public class IDN {
                 }
             } catch (_: Exception) {
                 // Return input if any step fails
-                return String(runes)
+                return dest
             }
         }
 
@@ -187,9 +185,8 @@ public class IDN {
     // to check if a string only contains US-ASCII code point
     //
     public static func isAllASCII(input: String): Bool {
-        let runes = input.toRuneArray()
-        for (i in 0..runes.size) {
-            if (!runes[i].isAscii()) {
+        for (rune in input.runes()) {
+            if (!rune.isAscii()) {
                 return false
             }
         }
@@ -203,20 +200,24 @@ public class IDN {
     // and \uFF61 (halfwidth ideographic full stop).
     //
     private static func searchDots(input: String, start: Int): Int {
-        let ra = input.toRuneArray()
-        for (i in start..ra.size) {
-            if (isLabelSeparator(ra[i])) {
-                return i
+        var index = 0
+        for (rune in input.runes()) {
+            if (index >= start && isLabelSeparator(rune)) {
+                return index
             }
+            index++
         }
-        return ra.size
+        return index
     }
 
     //
     // to check if a string is a root label, ".".
     //
     private static func isRootLabel(s: String): Bool {
-        return s.size == 1 && isLabelSeparator(s.toRuneArray()[0])
+        match (s.runes().first()) {
+            case Option<Rune>.Some(rune) => return s.size == 1 && isLabelSeparator(rune)
+            case Option<Rune>.None => return false
+        }
     }
 
     //

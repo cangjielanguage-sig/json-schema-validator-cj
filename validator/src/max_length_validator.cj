@@ -54,7 +54,9 @@ public class MaxLengthValidator <: BaseJsonValidator & JsonValidator {
         }
 
         if (let Some(textValue) <- node.tryAsString()) {
-            if (textValue.toRuneArray().size > maxLength) {
+            // `count("")` returns number of Unicode code points + 1 (see string.cj#count); subtract 1 to get rune length
+            let runeCount = textValue.count("") - 1
+            if (runeCount > maxLength) {
                 return HashSet<ValidationMessage>(
                     [message()
                         .setInstanceNode(node)

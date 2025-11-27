@@ -54,7 +54,9 @@ public class MinLengthValidator <: BaseJsonValidator {
         }
 
         if (let Some(textValue) <- node.tryAsString()) {
-            if (textValue.toRuneArray().size < minLength) {
+            // `count("")` returns number of Unicode code points + 1 (see string.cj#count); subtract 1 to get rune length
+            let runeCount = textValue.count("") - 1
+            if (runeCount < minLength) {
                 return HashSet<ValidationMessage>(
                     [message()
                         .setInstanceNode(node)

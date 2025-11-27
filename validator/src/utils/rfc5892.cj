@@ -141,8 +141,7 @@ public class RFC5892 {
         }
 
         // Check for valid characters in local part
-        let runes = localPart.toRuneArray()
-        for (rune in runes) {
+        for (rune in localPart.runes()) {
             if (!isValidLocalPartChar(rune)) {
                 return false
             }
@@ -194,15 +193,26 @@ public class RFC5892 {
      */
     private static func isValidASCIILabel(label: String): Bool {
         // Check for valid characters (LDH: Letters, Digits, Hyphens)
-        let runes = label.toRuneArray()
+        let runesIter = label.runes()
 
         // First and last character cannot be hyphen
-        if (runes[0] == Rune(45) || runes[runes.size - 1] == Rune(45)) {
-            return false
+        match (runesIter.first()) {
+            case Option<Rune>.Some(firstChar) =>
+                if (firstChar == Rune(45)) {
+                    return false
+                }
+            case Option<Rune>.None => return false
+        }
+        match (runesIter.last()) {
+            case Option<Rune>.Some(lastChar) =>
+                if (lastChar == Rune(45)) {
+                    return false
+                }
+            case Option<Rune>.None => return false
         }
 
         // Check all characters are valid
-        for (rune in runes) {
+        for (rune in label.runes()) {
             if (!isValidLDHChar(rune)) {
                 return false
             }
@@ -247,9 +257,12 @@ public class RFC5892 {
         }
 
         // TLD cannot start with a digit (RFC 1123)
-        let firstChar = tld.toRuneArray()[0]
-        if (!(firstChar < Rune(b'0') || firstChar > Rune(b'9'))) {
-            return false
+        match (tld.runes().first()) {
+            case Option<Rune>.Some(firstChar) =>
+                if (!(firstChar < Rune(b'0') || firstChar > Rune(b'9'))) {
+                    return false
+                }
+            case Option<Rune>.None => return false
         }
 
         // Validate the TLD as a label

@@ -1,9 +1,12 @@
 package jsonschemavalidator.utils
 
+import std.collection.ArrayList
 import std.unicode.UnicodeRuneExtension
 
 public func toLowerCase(input: String): String {
-    let existingRunes = input.toRuneArray()
-    let loweredRunes = Array<Rune>(existingRunes.size, {i => existingRunes[i].toLowerCase()})
-    return String(loweredRunes)
+    var runes = ArrayList<Rune>()
+    for (rune in input.runes()) {
+        runes.add(rune.toLowerCase())
+    }
+    return String(runes.toArray())
 }
