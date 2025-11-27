@@ -201,7 +201,7 @@ public class RFC5892 {
         }
 
         // Check all characters are valid
-        for (rune in iterator) {
+        for (rune in label.runes()) {
             if (!isValidLDHChar(rune)) {
                 return false
             }
