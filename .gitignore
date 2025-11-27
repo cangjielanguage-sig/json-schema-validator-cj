@@ -19,6 +19,7 @@ cjlintignore.cfg
 **/*.macrocall
 
 *.log
+**/log.txt
 
 *.class
 *.jar
