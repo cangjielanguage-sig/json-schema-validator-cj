@@ -15,4 +15,8 @@ public class ArrayListStringAllocationJob implements BenchmarkJob {
         }
         sink = values.get(ITEM_COUNT - 1);
     }
+
+    public String getSink() {
+        return sink;
+    }
 }

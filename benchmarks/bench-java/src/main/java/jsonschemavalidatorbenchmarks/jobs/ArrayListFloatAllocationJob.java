@@ -15,4 +15,8 @@ public class ArrayListFloatAllocationJob implements BenchmarkJob {
         }
         checksum = values.get(ITEM_COUNT - 1);
     }
+
+    public double getChecksum() {
+        return checksum;
+    }
 }

@@ -15,4 +15,8 @@ public class ArrayListIntAllocationJob implements BenchmarkJob {
         }
         checksum = values.get(ITEM_COUNT - 1);
     }
+
+    public long getChecksum() {
+        return checksum;
+    }
 }

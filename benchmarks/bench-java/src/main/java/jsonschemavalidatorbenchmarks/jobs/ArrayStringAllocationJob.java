@@ -13,4 +13,8 @@ public class ArrayStringAllocationJob implements BenchmarkJob {
         }
         sink = values[ITEM_COUNT - 1];
     }
+
+    public String getSink() {
+        return sink;
+    }
 }
