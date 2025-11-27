@@ -18,9 +18,8 @@ public class NamePrep {
         let mappedInput = mapCharacters(input)
 
         // Step 2: Check for prohibited characters
-        let runes = mappedInput.toRuneArray()
-        for (i in 0..runes.size) {
-            if (isProhibited(runes[i])) {
+        for (rune in mappedInput.runes()) {
+            if (isProhibited(rune)) {
                 throw IllegalArgumentException("String contains prohibited characters")
             }
         }
@@ -31,11 +30,9 @@ public class NamePrep {
      * Maps characters according to RFC 3491.
      */
     private static func mapCharacters(input: String): String {
-        let runes = input.toRuneArray()
         let result = StringBuilder()
 
-        for (i in 0..runes.size) {
-            let c = runes[i]
+        for (c in input.runes()) {
             let mapped = mapCharacter(c)
             if (mapped != Rune(0)) {
                 result.append(String(mapped))

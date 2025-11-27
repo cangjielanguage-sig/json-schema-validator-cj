@@ -50,11 +50,11 @@ public class MinLengthValidator <: BaseJsonValidator {
         let nodeType = TypeFactory.getValueNodeType(node, validationContext.getConfig())
         if (nodeType != JsonType.STRING) {
             // ignore non-string types
-            return HashSet<ValidationMessage>()
+            return LazyHashSet<ValidationMessage>()
         }
 
         if (let Some(textValue) <- node.tryAsString()) {
-            if (textValue.toRuneArray().size < minLength) {
+            if (textValue.size < minLength) {
                 return HashSet<ValidationMessage>(
                     [message()
                         .setInstanceNode(node)
@@ -63,6 +63,6 @@ public class MinLengthValidator <: BaseJsonValidator {
                         .build()])
             }
         }
-        return HashSet<ValidationMessage>()
+        return LazyHashSet<ValidationMessage>()
     }
 }

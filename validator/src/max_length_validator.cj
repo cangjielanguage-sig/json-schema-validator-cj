@@ -50,11 +50,11 @@ public class MaxLengthValidator <: BaseJsonValidator & JsonValidator {
         let nodeType = TypeFactory.getValueNodeType(node, validationContext.getConfig())
         if (nodeType != JsonType.STRING) {
             // ignore non-string types
-            return HashSet<ValidationMessage>()
+            return LazyHashSet<ValidationMessage>()
         }
 
         if (let Some(textValue) <- node.tryAsString()) {
-            if (textValue.toRuneArray().size > maxLength) {
+            if (textValue.size > maxLength) {
                 return HashSet<ValidationMessage>(
                     [message()
                         .setInstanceNode(node)
@@ -63,6 +63,6 @@ public class MaxLengthValidator <: BaseJsonValidator & JsonValidator {
                         .build()])
             }
         }
-        return HashSet<ValidationMessage>()
+        return LazyHashSet<ValidationMessage>()
     }
 }

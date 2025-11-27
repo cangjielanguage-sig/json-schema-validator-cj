@@ -14,9 +14,8 @@ public class UrlUtils {
      */
     public static func encode(value: String): String {
         let result = StringBuilder()
-        let runes = value.toRuneArray()
 
-        for (rune in runes) {
+        for (rune in value.runes()) {
             let code = UInt32(rune)
 
             if (code == UInt32(b'*')) {

@@ -104,16 +104,11 @@ public class Punycode {
     private static const DECODE_MAX_CHARS: Int64 = 2000
 
     private static func isOnlyAscii(input: String): Bool {
-        let asciiRunes = input.toRuneArray()
         var onlyAscii = true
-        // var hasDigits = false
-        for (i in 0..asciiRunes.size) {
-            if (UInt32(asciiRunes[i]) > 0x7F) {
+        for (rune in input.runes()) {
+            if (UInt32(rune) > 0x7F) {
                 onlyAscii = false
                 break
-            }
-            if (asciiRunes[i] >= Rune(b'0') && asciiRunes[i] <= Rune(b'9')) {
-                // hasDigits = true
             }
         }
         return onlyAscii

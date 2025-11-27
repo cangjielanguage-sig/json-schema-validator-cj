@@ -20,8 +20,8 @@ public class PrefixSchemaMapper <: SchemaMapper {
         let uriString = uri.toString()
         if (uriString.startsWith(this.prefix)) {
             return AbsoluteIri.of(
-                this.targetUri + String(
-                    uriString.toRuneArray().slice(this.prefix.size, uriString.size - this.prefix.size)))
+                this.targetUri + uriString[this.prefix.size..]
+            )
         }
         return None
     }

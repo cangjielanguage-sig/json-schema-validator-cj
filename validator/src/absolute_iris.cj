@@ -141,7 +141,7 @@ public class AbsoluteIris {
             // characters MUST be recognized as dots: U+002E (full stop), U+3002
             // (ideographic full stop), U+FF0E (fullwidth full stop), U+FF61
             // (halfwidth ideographic full stop).
-            let lastChar = value.toRuneArray()[size - 1]
+            let lastChar = value.runes().last()
             if (lastChar == r'\u{002E}' || lastChar == r'\u{3002}' || lastChar == r'\u{FF0E}' || lastChar == r'\u{FF61}') {
                 return ascii + "."
             }
