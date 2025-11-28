@@ -4,6 +4,7 @@ import stdx.encoding.url.Form
 import stdx.encoding.url
 import jsonschemavalidator.utils.IDN
 import jsonschemavalidator.utils.UrlUtils
+import jsonschemavalidator.utils.reversedRunes
 
 /**
  * Utility functions for AbsoluteIri.
@@ -141,9 +142,14 @@ public class AbsoluteIris {
             // characters MUST be recognized as dots: U+002E (full stop), U+3002
             // (ideographic full stop), U+FF0E (fullwidth full stop), U+FF61
             // (halfwidth ideographic full stop).
-            let lastChar = value.toRuneArray()[size - 1]
-            if (lastChar == r'\u{002E}' || lastChar == r'\u{3002}' || lastChar == r'\u{FF0E}' || lastChar == r'\u{FF61}') {
-                return ascii + "."
+            let reversed = reversedRunes(value)
+            match (reversed.next()) {
+                case Option<Rune>.Some(lastChar) =>
+                    if (lastChar == r'\u{002E}' || lastChar == r'\u{3002}' || lastChar == r'\u{FF0E}' || lastChar ==
+                        r'\u{FF61}') {
+                        return ascii + "."
+                    }
+                case Option<Rune>.None => ()
             }
             return ascii
         } catch (_: Exception) {

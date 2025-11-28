@@ -22,10 +22,16 @@ public class RegexPatternMatchingJob implements BenchmarkJob {
     public RegexPatternMatchingJob() {
     }
 
+    private int matchCount;
+
     @Override
     public void runIteration() {
+        matchCount = 0;
         for (int i = 0; i < testData.length; i++) {
             boolean result = USER_REGEX.matcher(testData[i]).matches();
+            if (result) {
+                matchCount++;
+            }
             if ((i == 0 || i == 1) && result) {
                 // result SHOULD BE "false" (pattern should not match !)
                 throw new IllegalStateException("Test data at index <" + i + "> should NOT match the pattern !");
@@ -34,5 +40,9 @@ public class RegexPatternMatchingJob implements BenchmarkJob {
                 throw new IllegalStateException("Test data at index <" + i + "> should match the pattern !");
             }
         }
+    }
+
+    public int getMatchCount() {
+        return matchCount;
     }
 }

@@ -20,6 +20,7 @@ public class ParseJsonFromStringJob implements BenchmarkJob {
         jsonAsText = loadFileToString("../resources/perftest.json");
     }
 
+    @Override
     public void runIteration() {
         Set<Map.Entry<String, JsonNode>> nodes = getNodes(jsonAsText, "schemas", objectMapper);
         // store to a field to prevent DCE elimination

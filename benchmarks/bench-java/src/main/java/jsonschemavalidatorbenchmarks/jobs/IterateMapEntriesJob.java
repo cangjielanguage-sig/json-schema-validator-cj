@@ -7,6 +7,7 @@ import java.util.Map;
 public class IterateMapEntriesJob implements BenchmarkJob {
 
     private final HashMap<String, String> testMap = new HashMap<>();
+    private int entryCount;
 
     public IterateMapEntriesJob() {
         // Fill the map with random test data using English names
@@ -36,14 +37,18 @@ public class IterateMapEntriesJob implements BenchmarkJob {
     @Override
     public void runIteration() {
         // Iterate over all key-value pairs using entrySet
+        entryCount = 0;
         for (Map.Entry<String, String> entry : testMap.entrySet()) {
             String key = entry.getKey();
             String value = entry.getValue();
-            // Consume key and value to prevent optimization
+            entryCount += key.length() + value.length();
             if (key.isEmpty() && !value.isEmpty()) {
                 throw new IllegalStateException("Unexpected empty key with non-empty value");
             }
         }
     }
-}
 
+    public int getEntryCount() {
+        return entryCount;
+    }
+}

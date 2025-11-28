@@ -53,9 +53,11 @@ public class DomainValidatorJob implements BenchmarkJob {
 
     private final DomainValidator internetValidator = DomainValidator.getInstance(false);
     private final DomainValidator localValidator = DomainValidator.getInstance(true);
+    private int validationCount;
 
     @Override
     public void runIteration() {
+        validationCount = 0;
         validateInternetDomains();
         validateLocalDomains();
         validateTopLevelDomains();
@@ -66,6 +68,7 @@ public class DomainValidatorJob implements BenchmarkJob {
             String domain = (String) entry[0];
             boolean expected = (boolean) entry[1];
             boolean actual = internetValidator.isValid(domain);
+            validationCount++;
             if (actual != expected) {
                 throw new IllegalStateException("Unexpected result for domain '" + domain + "': expected " + expected + ", got " + actual);
             }
@@ -95,10 +98,15 @@ public class DomainValidatorJob implements BenchmarkJob {
             String tld = (String) entry[0];
             boolean expected = (boolean) entry[1];
             boolean actual = predicate.test(tld);
+            validationCount++;
             if (actual != expected) {
                 throw new IllegalStateException("Unexpected " + label + " TLD result for '" + tld + "': expected " + expected + ", got " + actual);
             }
         }
+    }
+
+    public int getValidationCount() {
+        return validationCount;
     }
 
     @FunctionalInterface

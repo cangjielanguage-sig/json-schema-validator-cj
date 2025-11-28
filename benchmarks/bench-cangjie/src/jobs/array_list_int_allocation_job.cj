@@ -6,19 +6,28 @@ public class ArrayListIntAllocationJob <: BenchmarkJob {
     private let itemCount: Int64
     private var checksum: Int64 = 0
 
-    public init(itemCount!: Int64 = 8192) {
+    public init(itemCount!: Int64 = 2048) {
         this.itemCount = itemCount
     }
 
     public override func runIteration(): Unit {
-        let values = ArrayList<Int64>(itemCount)
+        runIteration(itemCount)
+    }
+
+    public func runIteration(count: Int64): Unit {
+        let n = if (count > 0) {
+            count
+        } else {
+            itemCount
+        }
+        let values = ArrayList<Int64>(n)
 
         var i: Int64 = 0
-        while (i < itemCount) {
+        while (i < n) {
             values.add(8)
             i++
         }
 
-        checksum = values[itemCount - 1]
+        checksum = values[n - 1]
     }
 }

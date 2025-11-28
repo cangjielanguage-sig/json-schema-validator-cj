@@ -12,6 +12,7 @@ from plotly.offline import plot as plot_offline
 from plotly.subplots import make_subplots
 from scipy.stats import gaussian_kde
 import random
+from datetime import datetime, timezone
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -1281,12 +1282,15 @@ def main() -> int:
         )
         rendered_case_sections.append((case_key, case_name, kde_html, raw_html))
 
+    generated_ts = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S %Z")
     html_parts = [
         "<html><head><meta charset='utf-8'><title>Benchmarks Report</title>",
         "<style>"
         "html{scroll-behavior:smooth;}"
         ".report-container{width:calc(100vw - 32px);margin:0 auto;padding:8px 12px;box-sizing:border-box;}"
-        ".report-container h1{text-align:center;margin-bottom:16px;}"
+        ".report-header{display:flex;align-items:center;justify-content:center;position:relative;}"
+        ".report-header h1{margin:0;font-size:1.8rem;color:#111827;text-align:center;flex:1;}"
+        ".generated-at{font-size:0.85rem;color:#6b7280;position:absolute;right:12px;top:8px;}"
         ".plotly-graph-div{margin:12px 0;}"
         ".full-width-block{width:calc(100vw - 32px);margin:0 auto;padding:0 12px;box-sizing:border-box;}"
         ".table-wrap{width:calc(100vw - 32px);margin:0 auto;padding:0 12px;box-sizing:border-box;}"
@@ -1311,8 +1315,9 @@ def main() -> int:
         ".case-placeholder{min-height:240px;border:1px dashed #d1d5db;border-radius:10px;display:flex;align-items:center;justify-content:center;background:#f9fafb;color:#9ca3af;font-style:italic;}"
         "</style>",
         "</head><body>",
-        "<div class='report-container'>",
+        "<div class='report-container report-header'>",
         "<h1>Benchmarks report</h1>",
+        f"<div class='generated-at'>Generated on {generated_ts}</div>",
         "</div>",
         table_html,
         "<div class='report-container'>",

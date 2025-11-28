@@ -18,6 +18,7 @@ public class ParseJsonFromFileJob implements BenchmarkJob {
         objectMapper = new ObjectMapper();
     }
 
+    @Override
     public void runIteration() {
         String jsonAsText = loadFileToString("../resources/perftest.json");
         Set<Map.Entry<String, JsonNode>> nodes = getNodes(jsonAsText, "schemas", objectMapper);

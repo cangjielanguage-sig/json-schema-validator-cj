@@ -15,6 +15,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
+
 public class EnumValidatorJob implements BenchmarkJob {
 
     private static final ObjectMapper MAPPER = new ObjectMapper();
@@ -55,6 +56,7 @@ public class EnumValidatorJob implements BenchmarkJob {
     private final JsonSchema schema;
     private final List<JsonNode> validNodes;
     private final List<JsonNode> invalidNodes;
+    private int validationCount;
 
     public EnumValidatorJob() {
         try {
@@ -96,11 +98,18 @@ public class EnumValidatorJob implements BenchmarkJob {
 
     @Override
     public void runIteration() {
+        validationCount = 0;
         for (JsonNode node : validNodes) {
             ensureValid(schema.validate(node), node, true);
+            validationCount++;
         }
         for (JsonNode node : invalidNodes) {
             ensureValid(schema.validate(node), node, false);
+            validationCount++;
         }
+    }
+
+    public int getValidationCount() {
+        return validationCount;
     }
 }

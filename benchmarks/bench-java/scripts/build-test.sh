@@ -13,8 +13,8 @@ cd ..
 # run_command "./gradlew" "clean run"
 # echo -e "${G}[OK] $project_name - benchmarks as 'gradlew run' succeeded${N}"
 
-echo "$project_name - running benchmarks as 'gradlew run'..."
-run_command "./gradlew" "clean run"
+# echo "$project_name - running benchmarks as 'gradlew run'..."
+# run_command "./gradlew" "clean run"
 
 echo "$project_name - running benchmarks as 'gradlew jmh'..."
 run_command "./gradlew" "clean jmh"

@@ -8,6 +8,7 @@ public class StringReplaceJob implements BenchmarkJob {
     private final ArrayList<String> testStrings = new ArrayList<>();
     private final ArrayList<String> searchPatterns = new ArrayList<>();
     private final ArrayList<String> replacements = new ArrayList<>();
+    private int totalLength;
 
     public StringReplaceJob() {
         // Base strings for replacement operations
@@ -58,11 +59,12 @@ public class StringReplaceJob implements BenchmarkJob {
     @Override
     public void runIteration() {
         int size = testStrings.size();
-        
+        totalLength = 0;
+
         // Perform string replace operations
         for (int i = 0; i < size && i < searchPatterns.size(); i++) {
             String result = testStrings.get(i).replace(searchPatterns.get(i), replacements.get(i));
-            // Consume result to prevent optimization
+            totalLength += result.length();
             if (result == null) {
                 throw new IllegalStateException("Replace result is null!");
             }
@@ -72,5 +74,8 @@ public class StringReplaceJob implements BenchmarkJob {
             }
         }
     }
-}
 
+    public int getTotalLength() {
+        return totalLength;
+    }
+}

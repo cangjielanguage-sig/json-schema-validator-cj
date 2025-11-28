@@ -12,6 +12,7 @@ import java.io.IOException;
 import java.util.Map;
 import java.util.Set;
 
+
 import static jsonschemavalidatorbenchmarks.jobs.Utils.loadFileToString;
 
 
@@ -21,6 +22,7 @@ public abstract class MetaSchemaValidationJob implements BenchmarkJob {
     private final JsonSchema schema;
     private final Map<String, JsonNode> googleSchemas;
     private final VersionFlag version;
+    private int validationCount;
 
     public MetaSchemaValidationJob(VersionFlag version, String schemaPath) throws IOException {
         this.version = version;
@@ -42,10 +44,12 @@ public abstract class MetaSchemaValidationJob implements BenchmarkJob {
         String name;
         JsonNode value;
         Set<ValidationMessage> errors;
+        validationCount = 0;
         for (final Map.Entry<String, JsonNode> entry : schemas.entrySet()) {
             name = entry.getKey();
             value = entry.getValue();
             errors = schema.validate(value);
+            validationCount++;
             if (errors.size() > 0) {
                 String errMsg = "ERROR: schema " + name + " did not validate for version " + version;
                 System.err.println(errMsg);
@@ -53,5 +57,9 @@ public abstract class MetaSchemaValidationJob implements BenchmarkJob {
                 throw new IllegalStateException(errMsg);
             }
         }
+    }
+
+    public int getValidationCount() {
+        return validationCount;
     }
 }

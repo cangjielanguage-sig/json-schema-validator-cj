@@ -17,24 +17,20 @@ public class StringChecker {
                 if (trimmed.isEmpty()) {
                     return false
                 }
-                // Check for sign
-                var start = 0
-                if (trimmed.startsWith("+") || trimmed.startsWith("-")) {
-                    start = 1
-                }
-                // Must have at least one digit after the sign
-                if (start >= trimmed.size) {
-                    return false
-                }
-                // Check if remaining characters are all digits
-                let trimmedRunes = trimmed.toRuneArray()
-                for (i in start..trimmedRunes.size) {
-                    let c = trimmedRunes[i]
-                    if (c < Rune(b'0') || c > Rune(b'9')) {
+                let runeCount = trimmed.count("") - 1
+                var processed: Int64 = 0
+                var hasDigit = false
+                for (rune in reversedRunes(trimmed)) {
+                    if (isAsciiDigit(rune)) {
+                        hasDigit = true
+                    } else if (isSign(rune) && processed == runeCount - 1) {
+                        return hasDigit
+                    } else {
                         return false
                     }
+                    processed++
                 }
-                return true
+                return hasDigit
         }
     }
 
@@ -61,106 +57,76 @@ public class StringChecker {
                 if (trimmed.isEmpty()) {
                     return false
                 }
-                let runeArray = trimmed.toRuneArray()
+                return isValidNumber(trimmed)
+        }
+    }
 
-                // Check for scientific notation (e.g., 1.23E10, 1.23e-10)
-                let eIndex = findScientificNotation(runeArray)
-                if (eIndex >= 0) {
-                    // Check the part before 'e' or 'E'
-                    let beforeE = String(runeArray.slice(0, eIndex))
-                    if (!isValidNumericPart(beforeE)) {
+    private static func isValidNumber(value: String): Bool {
+        var seenDigitBeforeExponent = false
+        var seenDecimalPoint = false
+        var seenExponent = false
+        var seenDigitAfterExponent = false
+        var expectingDigitAfterExponent = false
+        var allowSignInSection = true
+
+        for (rune in value.runes()) {
+            if (!seenExponent) {
+                if (allowSignInSection && isSign(rune)) {
+                    allowSignInSection = false
+                    continue
+                }
+                allowSignInSection = false
+                if (rune == Rune(b'.')) {
+                    if (seenDecimalPoint) {
                         return false
                     }
-                    // Check the part after 'e' or 'E' (exponent)
-                    let afterE = String(runeArray.slice(eIndex + 1, runeArray.size - eIndex - 1))
-                    return isValidIntegerPart(afterE)
+                    seenDecimalPoint = true
+                    continue
                 }
-
-                // Regular numeric (no scientific notation)
-                return isValidNumericPart(trimmed)
-        }
-    }
-
-    /**
-     * Find the position of 'e' or 'E' for scientific notation.
-     */
-    private static func findScientificNotation(runes: Array<Rune>): Int {
-        for (i in 0..runes.size) {
-            if (runes[i] == Rune(b'e') || runes[i] == Rune(b'E')) {
-                return i
-            }
-        }
-        return -1
-    }
-
-    /**
-     * Check if a string is a valid numeric part (before 'e' in scientific notation).
-     */
-    private static func isValidNumericPart(str: String): Bool {
-        if (str.isEmpty()) {
-            return false
-        }
-        let runeArray = str.toRuneArray()
-
-        // Check for sign
-        var start = 0
-        if (runeArray.size > 0 && (runeArray[0] == Rune(b'+') || runeArray[0] == Rune(b'-'))) {
-            start = 1
-        }
-
-        // Must have at least one digit after the sign
-        if (start >= runeArray.size) {
-            return false
-        }
-
-        // Check if remaining characters are digits or decimal point
-        // cjlint-ignore -start !G.VAR.02
-        var hasDecimal = false
-        // cjlint-ignore -end !G.VAR.02
-        var hasDigit = false
-        for (i in start..runeArray.size) {
-            let c = runeArray[i]
-            if (c == Rune(b'.')) {
-                if (hasDecimal) {
-                    return false // Multiple decimal points
+                if (isExponentMarker(rune)) {
+                    if (!seenDigitBeforeExponent) {
+                        return false
+                    }
+                    seenExponent = true
+                    expectingDigitAfterExponent = true
+                    allowSignInSection = true
+                    continue
                 }
-                hasDecimal = true
-            } else if (c >= Rune(b'0') && c <= Rune(b'9')) {
-                hasDigit = true
+                if (isAsciiDigit(rune)) {
+                    seenDigitBeforeExponent = true
+                    continue
+                }
+                return false
             } else {
+                if (allowSignInSection && isSign(rune)) {
+                    allowSignInSection = false
+                    continue
+                }
+                allowSignInSection = false
+                if (isAsciiDigit(rune)) {
+                    seenDigitAfterExponent = true
+                    expectingDigitAfterExponent = false
+                    continue
+                }
                 return false
             }
         }
-        return hasDigit
+
+        if (!seenExponent) {
+            return seenDigitBeforeExponent
+        }
+        return seenDigitBeforeExponent && seenDigitAfterExponent && !expectingDigitAfterExponent
     }
 
-    /**
-     * Check if a string is a valid integer part (exponent in scientific notation).
-     */
-    private static func isValidIntegerPart(str: String): Bool {
-        if (str.isEmpty()) {
-            return false
-        }
-        let runeArray = str.toRuneArray()
+    private static func isExponentMarker(rune: Rune): Bool {
+        rune == Rune(b'e') || rune == Rune(b'E')
+    }
 
-        // Check for sign
-        var start = 0
-        if (runeArray.size > 0 && (runeArray[0] == Rune(b'+') || runeArray[0] == Rune(b'-'))) {
-            start = 1
-        }
+    private static func isAsciiDigit(rune: Rune): Bool {
+        rune >= Rune(b'0') && rune <= Rune(b'9')
+    }
 
-        // Must have at least one digit after the sign
-        if (start >= runeArray.size) {
-            return false
-        }
-
-        // Check if remaining characters are all digits
-        for (i in start..runeArray.size) {
-            let c = runeArray[i]
-            if (c < Rune(b'0') || c > Rune(b'9')) {
-                return false
-            }
-        }
-        return true
+    private static func isSign(rune: Rune): Bool {
+        rune == Rune(b'+') || rune == Rune(b'-')
     }
 }

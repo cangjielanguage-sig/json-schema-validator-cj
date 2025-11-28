@@ -8,6 +8,7 @@ public class AccessMapByStringKeyJob implements BenchmarkJob {
 
     private final HashMap<String, String> testMap = new HashMap<>();
     private final ArrayList<String> keys = new ArrayList<>();
+    private int totalLength;
 
     public AccessMapByStringKeyJob() {
         // Fill the map with random test data using English names
@@ -38,13 +39,17 @@ public class AccessMapByStringKeyJob implements BenchmarkJob {
     @Override
     public void runIteration() {
         // Access all keys in the map to measure performance
+        totalLength = 0;
         for (String key : keys) {
             String value = testMap.get(key);
             if (value == null) {
                 throw new IllegalStateException("Key \"" + key + "\" not found in map!");
             }
+            totalLength += value.length();
         }
     }
+
+    public int getTotalLength() {
+        return totalLength;
+    }
 }
-
-
