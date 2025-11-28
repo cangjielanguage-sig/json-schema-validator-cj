@@ -549,7 +549,7 @@ public class JsonNodePath <: Comparable<JsonNodePath> & Hashable & ToString {
      */
     public static func fromString(path: String): JsonNodePath {
         let withoutAnchor = if (path.startsWith("#")) {
-            String(path.toRuneArray().slice(1, path.size - 1))
+            path[1..]
         } else {
             path
         }

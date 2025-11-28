@@ -65,7 +65,7 @@ public class PathUtils {
             return ArrayList<String>()
         }
         let pathWithoutPrefix = if (path.startsWith(pathType.getPrefix())) {
-            String(path.toRuneArray().slice(pathType.getPrefix().size, path.size - pathType.getPrefix().size))
+            path[pathType.getPrefix().size..]
         } else {
             path
         }
@@ -94,8 +94,8 @@ public class PathUtils {
                 if (arrayStartIdx >= 0 && arrayEndIdx < 0) {
                     throw JsonSchemaException("Missing end array index: ${path}")
                 }
-                segments.add(unescapeSegment(pathType, String(part.toRuneArray().slice(0, arrayStartIdx))))
-                let numericIdx = String(part.toRuneArray().slice(arrayStartIdx + 1, arrayEndIdx - arrayStartIdx - 1))
+                segments.add(unescapeSegment(pathType, part[0..arrayStartIdx]))
+                let numericIdx = part[(arrayStartIdx + 1)..arrayEndIdx]
                 if (!isNumeric(numericIdx)) {
                     throw JsonSchemaException("Invalid array index: ${path}")
                 }
@@ -250,7 +250,7 @@ public class PathUtils {
                 if (idx == 0) {
                     return "/"
                 }
-                return String(pointer.toRuneArray().slice(0, idx))
+                return pointer[0..idx]
             case Option<Int64>.None => return "/"
         }
     }

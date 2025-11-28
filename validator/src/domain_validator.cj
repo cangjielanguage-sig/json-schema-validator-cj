@@ -3,6 +3,7 @@ package jsonschemavalidator
 import std.collection.HashSet
 import std.collection.List
 import std.deriving.Derive
+import jsonschemavalidator.utils.reversedRunes
 import std.sort.sort
 import std.sync.Mutex
 import jsonschemavalidator.utils.IDN
@@ -136,13 +137,13 @@ public class DomainValidator {
                     // characters MUST be recognized as dots: U+002E (full stop), U+3002
                     // (ideographic full stop), U+FF0E (fullwidth full stop), U+FF61
                     // (halfwidth ideographic full stop).
-                    match (str.runes().last()) {
+                    let reversed = reversedRunes(str)
+                    match (reversed.next()) {
                         case Option<Rune>.Some(lastChar) => match (lastChar) {
                             case r'\u{002E}' | r'\u{3002}' | r'\u{FF0E}' | r'\u{FF61}' => ascii + "." // restore the missing stop
-
                             case _ => ascii
                         }
-                        case Option<Rune>.None => ascii
+                        case Option<Rune>.None => Option<String>.Some(ascii)
                     }
             }
         } catch (_: IllegalArgumentException) {
@@ -368,6 +369,11 @@ public class DomainValidator {
         (setContains || plusSetContains) && !minusSetContains
     }
 
+    private func normalizeTldKey(tld: String): String {
+        let ascii = DomainValidator.unicodeToASCII(Option<String>.Some(tld)) ?? tld
+        chompLeadingDot(ascii).toAsciiLower()
+    }
+
     private func chompLeadingDot(str: String): String {
         return str.removePrefix(".")
     }
@@ -455,8 +461,7 @@ public class DomainValidator {
      * @return true if the parameter is a country code TLD
      */
     public func isValidCountryCodeTld(ccTld: String): Bool {
-        let key: String = chompLeadingDot(unicodeToASCII(ccTld) ?? ccTld).toAsciiLower()
-        containsCountry(key)
+        containsCountry(normalizeTldKey(ccTld))
     }
 
     /**
@@ -467,8 +472,7 @@ public class DomainValidator {
      * @return true if the parameter is a generic TLD
      */
     public func isValidGenericTld(gTld: String): Bool {
-        let key: String = chompLeadingDot(unicodeToASCII(gTld) ?? gTld).toAsciiLower()
-        containsGeneric(key)
+        containsGeneric(normalizeTldKey(gTld))
     }
 
     /**
@@ -479,8 +483,7 @@ public class DomainValidator {
      * @return true if the parameter is an infrastructure TLD
      */
     public func isValidInfrastructureTld(iTld: String): Bool {
-        let key: String = chompLeadingDot(unicodeToASCII(iTld) ?? iTld).toAsciiLower()
-        containsInfrastructure(key)
+        containsInfrastructure(normalizeTldKey(iTld))
     }
 
     /**
@@ -491,8 +494,7 @@ public class DomainValidator {
      * @return true if the parameter is an local TLD
      */
     public func isValidLocalTld(lTld: String): Bool {
-        let key: String = chompLeadingDot(unicodeToASCII(lTld) ?? lTld).toAsciiLower()
-        containsLocal(key)
+        containsLocal(normalizeTldKey(lTld))
     }
 
     /**
@@ -507,18 +509,22 @@ public class DomainValidator {
      * @return true if the parameter is a TLD
      */
     public func isValidTld(tld: String): Bool {
+        let key = normalizeTldKey(tld)
+        if (key.isEmpty()) {
+            return false
+        }
         // Disable linter issue G.EXP.03: "Right operand '...' include side effect"
-        // Splitting && operation to two "if" opeartions reduces code readability.
-        if (allowLocal && isValidLocalTld(tld)) { // cjlint-ignore !G.EXP.03
+        // Splitting && operation to two "if" operations reduces code readability.
+        if (allowLocal && containsLocal(key)) { // cjlint-ignore !G.EXP.03
             return true
         }
-        if (isValidInfrastructureTld(tld)) {
+        if (containsInfrastructure(key)) {
             return true
         }
-        if (isValidGenericTld(tld)) {
+        if (containsGeneric(key)) {
             return true
         }
-        if (isValidCountryCodeTld(tld)) {
+        if (containsCountry(key)) {
             return true
         }
 
