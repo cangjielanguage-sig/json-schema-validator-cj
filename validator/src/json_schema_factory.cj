@@ -254,7 +254,11 @@ public class JsonSchemaFactory {
                 if (node.isJsNull()) {
                     defaultMetaSchemaIri
                 } else {
-                    node.tryAsString().getOrThrow()
+                    if (let Some(iri) <- node.tryAsString()) {
+                        iri
+                    } else {
+                        defaultMetaSchemaIri
+                    }
                 }
         }
         return getMetaSchema(iri, config)

@@ -37,7 +37,7 @@ public class DiscriminatorValidator <: BaseJsonValidator {
         super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, VALIDATOR_KEYWORD,
             validationContext)
 
-        var foundPropertyName = ""
+        var foundPropertyName = String.empty
         let foundMapping = HashMap<String, String>()
 
         if (schemaNode.isJsObject()) {
@@ -63,7 +63,7 @@ public class DiscriminatorValidator <: BaseJsonValidator {
     public func validate(_: ExecutionContext, _: JsonValue, _: JsonValue, _: JsonNodePath): Set<ValidationMessage> {
         // Discriminator validation is typically handled by the containing schema
         // This validator mainly provides access to the discriminator configuration
-        HashSet<ValidationMessage>()
+        LazyHashSet<ValidationMessage>()
     }
 
     /**

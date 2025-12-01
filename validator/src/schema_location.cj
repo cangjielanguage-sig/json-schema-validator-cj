@@ -205,7 +205,7 @@ public class SchemaLocation <: Hashable & Equatable<SchemaLocation> & ToString {
             // cjlint-ignore -end !G.VAR.02
             case Option<Int64>.Some(idx) => (absoluteIriReferenceOrFragment[0..idx], absoluteIriReferenceOrFragment[idx +
                         1..absoluteIriReferenceOrFragment.size])
-            case Option<Int64>.None => (absoluteIriReferenceOrFragment, "")
+            case Option<Int64>.None => (absoluteIriReferenceOrFragment, String.empty)
         }
         let absoluteIri = schemaLocation.getAbsoluteIri()
         // cjlint-ignore -start !G.VAR.02

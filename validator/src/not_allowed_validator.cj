@@ -55,7 +55,7 @@ public class NotAllowedValidator <: BaseJsonValidator {
         logDebug(executionContext, node, rootNode, instanceLocation)
 
         if (fieldNames.isEmpty()) {
-            return HashSet<ValidationMessage>()
+            return LazyHashSet<ValidationMessage>()
         }
 
         var errors: ?Set<ValidationMessage> = None
@@ -79,6 +79,6 @@ public class NotAllowedValidator <: BaseJsonValidator {
             }
         }
 
-        errors.getOrDefault({=> HashSet<ValidationMessage>()})
+        errors.getOrDefault({=> LazyHashSet<ValidationMessage>()})
     }
 }

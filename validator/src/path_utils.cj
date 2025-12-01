@@ -167,7 +167,7 @@ public class PathUtils {
         let idx = iri.indexOf('#')
         match (idx) {
             case Option<Int64>.Some(i) => return iri[(i + 1)..iri.size]
-            case Option<Int64>.None => return ""
+            case Option<Int64>.None => return String.empty
         }
     }
 
@@ -207,7 +207,7 @@ public class PathUtils {
             return "/"
         }
         if (fragment.startsWith("#")) {
-            return String(fragment.toRuneArray().slice(1, fragment.size - 1))
+            return fragment[1..]
         }
         return fragment
     }

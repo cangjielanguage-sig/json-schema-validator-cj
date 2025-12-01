@@ -33,6 +33,6 @@ public class TrueValidator <: BaseJsonValidator {
     }
 
     public func validate(_: ExecutionContext, _: JsonValue, _: JsonValue, _: JsonNodePath): Set<ValidationMessage> {
-        HashSet<ValidationMessage>()
+        LazyHashSet<ValidationMessage>()
     }
 }

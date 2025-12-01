@@ -37,6 +37,7 @@ public open class JsonSchemaRef {
 
 class CachedJsonSchemaRef <: JsonSchemaRef {
     private var schema: ?JsonSchema = None
+    private var schemaLoaded = false
 
     /**
      * @brief Creates a new CachedJsonSchemaRef with the given supplier function.
@@ -62,12 +63,12 @@ class CachedJsonSchemaRef <: JsonSchemaRef {
      * @return the JsonSchema if available, None otherwise
      */
     public func getSchema(): ?JsonSchema {
-        if (let Some(schema) <- this.schema) {
-            return schema
+        if (this.schemaLoaded) {
+            return this.schema
         }
-
         let sch = super.getSchema()
         this.schema = sch
+        this.schemaLoaded = true
         return sch
     }
 }
@@ -212,7 +213,7 @@ public class JsonSchema <: BaseJsonValidator & ToString {
             schemaLocation,
             evaluationPath,
             this,
-            HashMap<String, String>()
+            Option.None,
         )
     }
 

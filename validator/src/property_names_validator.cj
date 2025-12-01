@@ -60,14 +60,14 @@ public class PropertyNamesValidator <: BaseJsonValidator {
                     for (schemaError in schemaErrors) {
                         let path = match (schemaError.getInstanceLocation()) {
                             case Option<JsonNodePath>.Some(p) => p.toString()
-                            case _ => ""
+                            case _ => String.empty
                         }
                         var msg = schemaError.getMessage()
 
-                        if (path != "" && msg.startsWith(path)) {
+                        if (path != String.empty && msg.startsWith(path)) {
                             msg = msg[path.size..]
                             let pattern = Regex("^:\\s*", [RegexFlag.Unicode, RegexFlag.MultiLine])
-                            msg = pattern.replace(msg, "")
+                            msg = pattern.replace(msg, String.empty)
                         }
 
                         errors.add(

@@ -149,7 +149,7 @@ public class JsonNodeAnnotation <: Hashable & Equatable<JsonNodeAnnotation> {
     private var instanceLocation: JsonNodePath = JsonNodePath.root(PathType.JsonPath)
     private var schemaLocation: SchemaLocation = SchemaLocation(AbsoluteIri.of(""), JsonNodePath.root(PathType.JsonPath))
     private var evaluationPath: JsonNodePath = JsonNodePath.root(PathType.JsonPath)
-    private var keyword: String = ""
+    private var keyword: String = String.empty
     private var value: JsonNodeAnnotationValue = JsonNodeAnnotationValue.Null
 
     /**
@@ -265,7 +265,7 @@ public class JsonNodeAnnotationBuilder {
     private var instanceLocation: JsonNodePath = JsonNodePath.root(PathType.JsonPath)
     private var schemaLocation: SchemaLocation = SchemaLocation(AbsoluteIri.of(""), JsonNodePath.root(PathType.JsonPath))
     private var evaluationPath: JsonNodePath = JsonNodePath.root(PathType.JsonPath)
-    private var keyword: String = ""
+    private var keyword: String = String.empty
     private var value: JsonNodeAnnotationValue = JsonNodeAnnotationValue.Null
 
     public func setInstanceLocation(instanceLocation: JsonNodePath): JsonNodeAnnotationBuilder {

@@ -60,7 +60,7 @@ public class MultipleOfValidator <: BaseJsonValidator {
                         .build()])
             }
         }
-        HashSet<ValidationMessage>()
+        LazyHashSet<ValidationMessage>()
     }
 
     /**

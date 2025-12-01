@@ -63,7 +63,7 @@ public abstract class MessageSourceValidationMessageBuilderSupport<T> <: Validat
         var messagePattern = Option<String>.None
         // cjlint-ignore -end !G.VAR.02
         if (let Some(em) <- this.errorMessage && !em.isEmpty()) {
-            messagePattern = em[""]
+            messagePattern = em[String.empty]
             if (let Some(p) <- this.property && em.contains(p)) {
                 messagePattern = em[p]
             }

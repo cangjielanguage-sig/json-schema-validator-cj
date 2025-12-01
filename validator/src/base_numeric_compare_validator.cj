@@ -25,7 +25,7 @@ abstract class BaseNumericCompareValidator <: BaseNumericValidator {
         instanceLocation: JsonNodePath
     ): Set<ValidationMessage> {
         if (!JsonNodeUtil.isNumber(node, getValidationContext().getConfig())) {
-            return HashSet<ValidationMessage>()
+            return LazyHashSet<ValidationMessage>()
         }
 
         let compareResult = thresholdComparator.compareThreshold(node, getValidationContext().getConfig().isTypeLoose())
@@ -39,7 +39,7 @@ abstract class BaseNumericCompareValidator <: BaseNumericValidator {
                     .setArguments([thresholdComparator.thresholdValue()])
                     .build()])
         }
-        return HashSet<ValidationMessage>()
+        return LazyHashSet<ValidationMessage>()
     }
 
     protected func thresholdPredicate(ordering: Ordering): Bool

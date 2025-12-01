@@ -54,6 +54,6 @@ public class MaxPropertiesValidator <: BaseJsonValidator {
                         .build()])
             }
         }
-        HashSet<ValidationMessage>()
+        LazyHashSet<ValidationMessage>()
     }
 }

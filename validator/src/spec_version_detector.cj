@@ -41,22 +41,20 @@ public class SpecVersionDetector {
      */
     public static func detectOptionalVersion(jsonNode: JsonValue, throwIfUnsupported: Bool): Option<VersionFlag> {
         let schemaTagNode = jsonNode.tryStringField(SCHEMA_TAG)
-        if (schemaTagNode.isNone()) {
-            return Option<VersionFlag>.None
-        }
-
-        let schemaTagValue: String = schemaTagNode.getOrThrow()
-        let schemaUri: String = JsonSchemaFactory.normalizeMetaSchemaUri(schemaTagValue)
-        let schemaVersion = VersionFlag.fromId(schemaUri)
-
-        if (schemaVersion.isSome()) {
-            return schemaVersion
-        } else {
-            if (throwIfUnsupported) {
-                throw JsonSchemaException("'" + schemaTagValue + "' is unrecognizable schema")
+        if (let Some(schemaTagValue) <- schemaTagNode) {
+            let schemaUri: String = JsonSchemaFactory.normalizeMetaSchemaUri(schemaTagValue)
+            let schemaVersion = VersionFlag.fromId(schemaUri)
+            if (schemaVersion.isSome()) {
+                return schemaVersion
             } else {
-                return Option<VersionFlag>.None
+                if (throwIfUnsupported) {
+                    throw JsonSchemaException("'" + schemaTagValue + "' is unrecognizable schema")
+                } else {
+                    return Option<VersionFlag>.None
+                }
             }
+        } else {
+            return Option<VersionFlag>.None
         }
     }
 

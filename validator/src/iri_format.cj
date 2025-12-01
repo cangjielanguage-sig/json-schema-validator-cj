@@ -36,7 +36,7 @@ public class IriFormat <: AbstractRFC3986Format {
         let at = if (!user.isEmpty()) {
             "@"
         } else {
-            ""
+            String.empty
         }
         return user + at + host
     }

@@ -79,14 +79,17 @@ public class PropertiesValidator <: BaseJsonValidator {
         logDebug(executionContext, node, rootNode, instanceLocation)
 
         var errors: Set<ValidationMessage> = LazyHashSet<ValidationMessage>()
-        var matchedInstancePropertyNames: Set<String> = HashSet<String>()
+        var matchedInstancePropertyNames: ?Set<String> = Option<Set<String>>.None
         let collectAnnotations = collectAnnotations() || collectAnnotations(executionContext)
-        if (!schemas.isEmpty()) {
+        if (!schemas.isEmpty() && (node.isJsObject() || walk)) {
             for ((propertyName, propertySchema) in schemas) {
                 if (let Some(propertyNode) <- node.tryNestedField(propertyName)) {
                     let path = instanceLocation.append(propertyName)
                     if (collectAnnotations) {
-                        matchedInstancePropertyNames.add(propertyName)
+                        if (matchedInstancePropertyNames.isNone()) {
+                            matchedInstancePropertyNames = HashSet<String>()
+                        }
+                        matchedInstancePropertyNames?.add(propertyName)
                     }
                     if (!walk) {
                         // Validate the child element(s)
@@ -122,7 +125,7 @@ public class PropertiesValidator <: BaseJsonValidator {
                         .setEvaluationPath(evaluationPath)
                         .setSchemaLocation(schemaLocation)
                         .setKeyword(getKeyword())
-                        .setValue(JsonNodeAnnotationValue.ValueOfSet(matchedInstancePropertyNames))
+                        .setValue(JsonNodeAnnotationValue.ValueOfSet(matchedInstancePropertyNames ?? HashSet<String>())) // cjlint-ignore !G.EXP.03
                         .build())
         }
         errors
@@ -184,7 +187,7 @@ public class PropertiesValidator <: BaseJsonValidator {
             if (let Some(defaultValue) <- defaultNode) {
                 if (propertyNode.isNone() || (node.tryNullField(propertyName).isSome() &&
                     validationContext.getConfig().getApplyDefaultsStrategy().shouldApplyPropertyDefaultsIfNull())) {
-                    (node as JsonObject).getOrThrow().put(propertyName, defaultValue)
+                    (node as JsonObject)?.put(propertyName, defaultValue)
                 }
             }
         }

@@ -59,7 +59,7 @@ public class AbsoluteIris {
 
             // authority (domain) + path + query
             var authority = rest
-            var pathAndQuery = ""
+            var pathAndQuery = String.empty
             if (let Some(idx) <- rest.indexOf("/")) {
                 authority = rest[0..idx]
                 pathAndQuery = rest[idx..rest.size]
@@ -69,8 +69,8 @@ public class AbsoluteIris {
             }
 
             // path + query
-            var path = ""
-            var query = ""
+            var path = String.empty
+            var query = String.empty
             if (pathAndQuery.size > 0) {
                 if (let Some(idx) <- pathAndQuery.indexOf("?")) {
                     path = pathAndQuery[0..idx]

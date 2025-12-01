@@ -131,7 +131,7 @@ public class ItemsValidator202012 <: BaseJsonValidator {
             return errors.getOrDefault({=> HashSet<ValidationMessage>()})
         }
 
-        return HashSet<ValidationMessage>()
+        return LazyHashSet<ValidationMessage>()
     }
     // cjlint-ignore -end !G.FUN.01 The function is recommended to have no more than 50 lines of code.
 

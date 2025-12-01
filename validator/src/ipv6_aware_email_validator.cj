@@ -7,7 +7,7 @@ public class IPv6AwareEmailValidator <: EmailValidator {
 
     protected override func isValidDomain(domain: String): Bool {
         let processedDomain = if (domain.startsWith("[IPv6:")) {
-            domain.replace("IPv6:", "")
+            domain.replace("IPv6:", String.empty)
         } else {
             domain
         }

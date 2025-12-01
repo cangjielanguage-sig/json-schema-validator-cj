@@ -92,7 +92,7 @@ public class IfValidator <: BaseJsonValidator {
         elseSchema = foundElseSchema
 
         LOGGER.debug(
-            "Loaded IfThenElseValidator with if=${ifSchema.toString()}, then=${thenSchema?.toString() ?? ""}, else=${elseSchema?.toString() ?? ""}",
+            "Loaded IfThenElseValidator with if=${ifSchema.toString()}, then=${thenSchema?.toString() ?? String.empty}, else=${elseSchema?.toString() ?? String.empty}",
             [])
     }
     // cjlint-ignore -end !G.FUN.01 The function is recommended to have no more than 50 lines of code
@@ -125,7 +125,7 @@ public class IfValidator <: BaseJsonValidator {
             return elseSchema.validate(executionContext, node, rootNode, instanceLocation)
         }
 
-        return HashSet<ValidationMessage>()
+        return LazyHashSet<ValidationMessage>()
     }
 
     public override func preloadJsonSchema(): Unit {

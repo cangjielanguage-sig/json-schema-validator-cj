@@ -145,7 +145,7 @@ abstract class BaseJsonValidator <: ValidationMessageHandler & JsonValidator {
     }
 
     public open func validate(_: ExecutionContext, _: JsonValue, _: JsonValue, _: JsonNodePath): Set<ValidationMessage> {
-        return HashSet<ValidationMessage>()
+        return LazyHashSet<ValidationMessage>()
     }
 
     public open func validate(executionContext: ExecutionContext, jsonNode: JsonValue): Set<ValidationMessage> {
@@ -224,7 +224,7 @@ abstract class BaseJsonValidator <: ValidationMessageHandler & JsonValidator {
                 let schemaObject = schemaNode.asObject()
                 if (let Some(subSchema) <- schemaObject.get("id")) {
                     if (let Some(schema) <- schemaObject.get("$schema")) {
-                        if (subSchema.toJsonString() == schema.toJsonString()) {
+                        if (subSchema == schema) {
                             return Option.None
                         }
                     }
@@ -399,7 +399,7 @@ abstract class BaseJsonValidator <: ValidationMessageHandler & JsonValidator {
     // cjlint-ignore -start !G.SEC.01
     static func checkForExplicitDiscriminatorMappingMatch(currentDiscriminatorContext: DiscriminatorContext,
         discriminatorPropertyValueOpt: Option<String>, discriminatorMapping: JsonValue, schema: JsonSchema): Unit {
-        let discriminatorPropertyValue = discriminatorPropertyValueOpt.getOrDefault {=> ""}
+        let discriminatorPropertyValue = discriminatorPropertyValueOpt.getOrDefault {=> String.empty}
         let fragmentWithHash = "#" + schema.schemaLocation.getFragment().toString()
 
         discriminatorMapping.tryObjectFields {

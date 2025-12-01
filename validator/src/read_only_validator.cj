@@ -37,7 +37,8 @@ public class ReadOnlyValidator <: BaseJsonValidator {
             validationContext)
 
         readOnly = validationContext.getConfig().isReadOnly()
-        LOGGER.debug("Loaded ReadOnlyValidator for property ${parentSchema?.toString() ?? ""} as read mode", [])
+        LOGGER.debug("Loaded ReadOnlyValidator for property ${parentSchema?.toString() ?? String.empty} as read mode",
+            [])
     }
 
     public func validate(
