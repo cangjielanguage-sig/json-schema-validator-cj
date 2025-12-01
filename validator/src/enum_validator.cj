@@ -24,6 +24,7 @@ public class EnumValidator <: BaseJsonValidator {
 
     private let errorMessageArgument: String
     private let nodes = HashSet<BaseJsonNode>()
+    private var singleNodesType: ?JsonType = Option.None
 
     /**
      * @throws IllegalArgumentException when enum contains unsupported JSON kinds for JsonValueWrapperNode
@@ -43,7 +44,7 @@ public class EnumValidator <: BaseJsonValidator {
             let childrenAmount = schemaNodeArray.size()
             let sb = StringBuilder()
             sb.append("[")
-
+            var isSingleNodes = true
             for (i in 0..childrenAmount) {
                 if (i > 0) {
                     sb.append(", ")
@@ -52,7 +53,23 @@ public class EnumValidator <: BaseJsonValidator {
                     let baseJsonNode = BaseJsonNode.create(childJsonValue)
                     nodes.add(baseJsonNode)
                     sb.append(baseJsonNode.asText())
+                    var nodeType = TypeFactory.getValueNodeType(childJsonValue)
+                    if (nodeType == JsonType.INTEGER) {
+                        nodeType = JsonType.NUMBER
+                    }
+                    if (isSingleNodes) {
+                        if (let Some(singleNodesType) <- singleNodesType) {
+                            if (nodeType != singleNodesType) {
+                                isSingleNodes = false
+                            }
+                        } else {
+                            singleNodesType = nodeType
+                        }
+                    }
                 }
+            }
+            if (!isSingleNodes) {
+                singleNodesType = Option.None
             }
 
             if (validationContext.getConfig().isNullableKeywordEnabled() && let Some(parentSchemaValue) <- parentSchema) {
@@ -60,6 +77,7 @@ public class EnumValidator <: BaseJsonValidator {
                     .get("nullable") && nullableNode.asBoolean()) {
                     nodes.add(NULLABLE_NODE_INSTANCE)
                     sb.append(", null")
+                    singleNodesType = Option.None
                 }
             }
             sb.append("]")
@@ -78,8 +96,23 @@ public class EnumValidator <: BaseJsonValidator {
     ): Set<ValidationMessage> {
         logDebug(executionContext, node, rootNode, instanceLocation)
         let result = LazyHashSet<ValidationMessage>()
+        if (!this.validationContext.getConfig().isTypeLoose() && let Some(singleNodesType) <- singleNodesType) {
+            var nodeType = TypeFactory.getValueNodeType(node)
+            if (nodeType == JsonType.INTEGER) {
+                nodeType = JsonType.NUMBER
+            }
+            if (nodeType != singleNodesType) {
+                result.add(
+                    message()
+                        .setInstanceNode(node)
+                        .setInstanceLocation(instanceLocation)
+                        .setFailFast(executionContext.isFailFast())
+                        .setArguments(errorMessageArgument)
+                        .build())
+                return result
+            }
+        }
         let baseJsonNode = BaseJsonNode.create(node)
-
         if (!nodes.contains(baseJsonNode) &&
             !(this.validationContext.getConfig().isTypeLoose() && isTypeLooseContainsInEnum(baseJsonNode))) { // cjlint-ignore !G.EXP.03 Right operand include side effect.
             result.add(
