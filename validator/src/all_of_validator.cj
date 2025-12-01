@@ -41,7 +41,7 @@ public class AllOfValidator <: BaseJsonValidator {
         super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, VALIDATOR_KEYWORD,
             validationContext)
         if (!schemaNode.isJsArray()) {
-            let nodeType = TypeFactory.getValueNodeType(schemaNode, validationContext.getConfig())
+            let nodeType = TypeFactory.getValueNodeType(schemaNode)
             throw JsonSchemaException(
                 ValidationMessageBuilder()
                     .setInstanceNode(schemaNode)
@@ -79,23 +79,19 @@ public class AllOfValidator <: BaseJsonValidator {
         instanceLocation: JsonNodePath,
         walk: Bool
     ): Set<ValidationMessage> {
-        var childSchemaErrors: ?Set<ValidationMessage> = Option<Set<ValidationMessage>>.None
+        var childSchemaErrors = LazyHashSet<ValidationMessage>()
         if (schemas.isEmpty()) {
             return LazyHashSet<ValidationMessage>()
         }
         for (idx in 0..schemas.size) {
             let schema = schemas[idx]
-            var localErrors: ?Set<ValidationMessage> = Option<Set<ValidationMessage>>.None
-            if (walk) {
-                localErrors = schema.walk(executionContext, node, rootNode, instanceLocation, true)
+            let localErrors = if (walk) {
+                schema.walk(executionContext, node, rootNode, instanceLocation, true)
             } else {
-                localErrors = schema.validate(executionContext, node, rootNode, instanceLocation)
+                schema.validate(executionContext, node, rootNode, instanceLocation)
             }
-            if (let Some(localErrors) <- localErrors && localErrors.size > 0) { // cjlint-ignore !G.VAR.02 Prefer variable to follow the principle of minimizing scope.
-                if (childSchemaErrors.isNone()) {
-                    childSchemaErrors = LazyHashSet<ValidationMessage>()
-                }
-                childSchemaErrors?.add(all: localErrors)
+            if (localErrors.size > 0) { // cjlint-ignore !G.VAR.02 Prefer variable to follow the principle of minimizing scope.
+                childSchemaErrors.add(all: localErrors)
             }
 
             if (this.validationContext.getConfig().isDiscriminatorKeywordEnabled()) {
@@ -127,7 +123,7 @@ public class AllOfValidator <: BaseJsonValidator {
             }
         }
 
-        childSchemaErrors.getOrDefault({=> LazyHashSet<ValidationMessage>()})
+        childSchemaErrors
     }
 
     public func walk(executionContext: ExecutionContext, node: JsonValue, rootNode: JsonValue,

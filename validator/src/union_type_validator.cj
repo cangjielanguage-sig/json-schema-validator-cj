@@ -96,7 +96,7 @@ public class UnionTypeValidator <: BaseJsonValidator {
     ): Set<ValidationMessage> {
         logDebug(executionContext, node, rootNode, instanceLocation)
 
-        let nodeType = TypeFactory.getValueNodeType(node, validationContext.getConfig())
+        let nodeType = TypeFactory.getValueNodeType(node)
         var valid = false
 
         // Save flag as nested schema evaluation shouldn't trigger fail fast

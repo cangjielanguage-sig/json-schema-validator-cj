@@ -63,7 +63,7 @@ public class ContentEncodingValidator <: BaseJsonValidator {
         logDebug(executionContext, node, rootNode, instanceLocation)
 
         // Ignore non-strings
-        let nodeType = TypeFactory.getValueNodeType(node, validationContext.getConfig())
+        let nodeType = TypeFactory.getValueNodeType(node)
         if (nodeType != JsonType.STRING) {
             return LazyHashSet<ValidationMessage>()
         }

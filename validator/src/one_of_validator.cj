@@ -42,7 +42,7 @@ public class OneOfValidator <: BaseJsonValidator {
         super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, VALIDATOR_KEYWORD,
             validationContext)
         if (!schemaNode.isJsArray()) {
-            let nodeType = TypeFactory.getValueNodeType(schemaNode, validationContext.getConfig())
+            let nodeType = TypeFactory.getValueNodeType(schemaNode)
             throw JsonSchemaException(
                 ValidationMessageBuilder()
                     .setInstanceNode(schemaNode)
