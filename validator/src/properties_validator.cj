@@ -81,9 +81,15 @@ public class PropertiesValidator <: BaseJsonValidator {
         var errors: Set<ValidationMessage> = LazyHashSet<ValidationMessage>()
         var matchedInstancePropertyNames: ?Set<String> = Option<Set<String>>.None
         let collectAnnotations = collectAnnotations() || collectAnnotations(executionContext)
-        if (!schemas.isEmpty() && (node.isJsObject() || walk)) {
+        let isJsObject = node.isJsObject()
+        if (!schemas.isEmpty() && (isJsObject || walk)) {
+            let n = if (isJsObject) {
+                node.asObject()
+            } else {
+                JsonObject()
+            }
             for ((propertyName, propertySchema) in schemas) {
-                if (let Some(propertyNode) <- node.tryNestedField(propertyName)) {
+                if (let Some(propertyNode) <- n.get(propertyName)) {
                     let path = instanceLocation.append(propertyName)
                     if (collectAnnotations) {
                         if (matchedInstancePropertyNames.isNone()) {

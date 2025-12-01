@@ -47,7 +47,7 @@ public class MinLengthValidator <: BaseJsonValidator {
     ): Set<ValidationMessage> {
         logDebug(executionContext, node, rootNode, instanceLocation)
 
-        let nodeType = TypeFactory.getValueNodeType(node, validationContext.getConfig())
+        let nodeType = TypeFactory.getValueNodeType(node)
         if (nodeType != JsonType.STRING) {
             // ignore non-string types
             return LazyHashSet<ValidationMessage>()

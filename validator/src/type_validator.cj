@@ -66,7 +66,7 @@ public class TypeValidator <: BaseJsonValidator {
         }
 
         if (!equalsToSchemaType(node)) {
-            let nodeType = TypeFactory.getValueNodeType(node, validationContext.getConfig())
+            let nodeType = TypeFactory.getValueNodeType(node)
             let validationMessage = message()
                 .setInstanceNode(node)
                 .setInstanceLocation(instanceLocation)

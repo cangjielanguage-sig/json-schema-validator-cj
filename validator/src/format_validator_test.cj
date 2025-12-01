@@ -242,8 +242,8 @@ public class CustomNumberFormat <: Format {
         this.compare = compare
     }
 
-    public func matches(_: ExecutionContext, validationContext: ValidationContext, value: JsonValue): Bool {
-        let nodeType = TypeFactory.getValueNodeType(value, validationContext.getConfig())
+    public func matches(_: ExecutionContext, _: ValidationContext, value: JsonValue): Bool {
+        let nodeType = TypeFactory.getValueNodeType(value)
         if (nodeType != JsonType.NUMBER && nodeType != JsonType.INTEGER) {
             return true
         }

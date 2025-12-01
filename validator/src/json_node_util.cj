@@ -47,7 +47,7 @@ public class JsonNodeUtil {
         // cjlint-ignore -start !G.VAR.02
         let config = validationContext.getConfig()
         // cjlint-ignore -end !G.VAR.02
-        let nodeType = TypeFactory.getValueNodeType(node, config)
+        let nodeType = TypeFactory.getValueNodeType(node)
 
         // In the case that node type is not the same as schema type, try to convert node to the
         // same type of schema. In REST API, query parameters, path parameters and headers are all

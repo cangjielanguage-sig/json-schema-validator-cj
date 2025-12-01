@@ -47,7 +47,7 @@ public interface Format {
      * Determines if the value matches the format.
      */
     func matches(executionContext: ExecutionContext, validationContext: ValidationContext, value: JsonValue): Bool {
-        let nodeType = TypeFactory.getValueNodeType(value, validationContext.getConfig())
+        let nodeType = TypeFactory.getValueNodeType(value)
         if (nodeType != JsonType.STRING) {
             return true
         }

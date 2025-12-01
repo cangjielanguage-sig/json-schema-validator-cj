@@ -95,8 +95,7 @@ public class EnumValidator <: BaseJsonValidator {
 
     private func isTypeLooseContainsInEnum(baseJsonValue: BaseJsonNode): Bool {
         if (let Some(jsonValueWrapperNode) <- (baseJsonValue as JsonValueWrapperNode)) {
-            if (TypeFactory.getValueNodeType(jsonValueWrapperNode.jsonValue, this.validationContext.getConfig()) == JsonType
-                .STRING) {
+            if (TypeFactory.getValueNodeType(jsonValueWrapperNode.jsonValue) == JsonType.STRING) {
                 // cjlint-ignore -start !G.VAR.02
                 let textValue = jsonValueWrapperNode.asText()
                 // cjlint-ignore -end !G.VAR.02
