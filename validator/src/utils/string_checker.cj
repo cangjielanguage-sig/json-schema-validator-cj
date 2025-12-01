@@ -71,7 +71,7 @@ public class StringChecker {
 
         for (rune in value.runes()) {
             if (!seenExponent) {
-                if (allowSignInSection && isSign(rune)) {
+                if (allowSignInSection && isSign(rune)) { // cjlint-ignore !G.EXP.03
                     allowSignInSection = false
                     continue
                 }
@@ -98,7 +98,7 @@ public class StringChecker {
                 }
                 return false
             } else {
-                if (allowSignInSection && isSign(rune)) {
+                if (allowSignInSection && isSign(rune)) { // cjlint-ignore !G.EXP.03
                     allowSignInSection = false
                     continue
                 }

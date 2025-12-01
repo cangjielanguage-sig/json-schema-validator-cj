@@ -241,7 +241,7 @@ public class OneOfValidator <: BaseJsonValidator {
                     [numberOfValidSchema.toString(), if (numberOfValidSchema > 1 && let Some(indexes) <- indexes) {
                         String.join(indexes.toArray(), delimiter: ", ")
                     } else {
-                        ""
+                        String.empty
                     }])
                 .build()
 

@@ -54,9 +54,13 @@ public class DependenciesValidator <: BaseJsonValidator {
                     // Property dependencies - array of required property names
                     let pvalueArray = pvalue.asArray()
                     var depsProps = propertyDeps.get(pname)
-                    if (depsProps.isNone()) {
-                        depsProps = ArrayList<String>()
-                        propertyDeps.add(pname, depsProps.getOrThrow())
+                    if (let Some(depsProps) <- depsProps) {
+                        depsProps.add(pname)
+                    } else {
+                        let props = ArrayList<String>()
+                        props.add(pname)
+                        depsProps = props
+                        propertyDeps.add(pname, props)
                     }
 
                     for (i in 0..pvalueArray.size()) {

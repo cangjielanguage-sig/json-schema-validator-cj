@@ -25,7 +25,7 @@ public class UnionTypeValidator <: BaseJsonValidator {
         ValidatorTypeCodeValues.UNION_TYPE,
         NEW_INSTANCE
     )
-    private let schemas: Array<JsonValidator>
+    private let schemas: ArrayList<JsonValidator>
     private let error: String
 
     /**
@@ -50,9 +50,9 @@ public class UnionTypeValidator <: BaseJsonValidator {
         }
 
         let schemaArray = schemaNode.asArray()
-        let localSchemas = ArrayList<JsonValidator>()
+        let localSchemas = ArrayList<JsonValidator>(schemaArray.size())
         // cjlint-ignore -start !G.VAR.02
-        var sep = ""
+        var sep = String.empty
         // cjlint-ignore -end !G.VAR.02
 
         for (i in 0..schemaArray.size()) {
@@ -83,7 +83,7 @@ public class UnionTypeValidator <: BaseJsonValidator {
         errorBuilder.append(']')
 
         this.error = errorBuilder.toString()
-        this.schemas = localSchemas.toArray()
+        this.schemas = localSchemas
 
         LOGGER.debug("Loaded UnionTypeValidator with ${localSchemas.size} schemas", [])
     }
@@ -105,11 +105,13 @@ public class UnionTypeValidator <: BaseJsonValidator {
         // cjlint-ignore -end !G.VAR.02
         try {
             executionContext.setFailFast(false)
-            for (schema in schemas) {
-                let errors = schema.validate(executionContext, node, rootNode, instanceLocation)
-                if (errors.isEmpty()) {
-                    valid = true
-                    break
+            if (!schemas.isEmpty()) {
+                for (schema in schemas) {
+                    let errors = schema.validate(executionContext, node, rootNode, instanceLocation)
+                    if (errors.isEmpty()) {
+                        valid = true
+                        break
+                    }
                 }
             }
         } finally {

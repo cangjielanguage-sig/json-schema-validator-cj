@@ -104,7 +104,7 @@ public class PrefixItemsValidator <: BaseJsonValidator {
             return errors.getOrDefault({=> HashSet<ValidationMessage>()})
         }
 
-        return HashSet<ValidationMessage>()
+        return LazyHashSet<ValidationMessage>()
     }
     // cjlint-ignore -end !G.FUN.01 The maximum depth of nested code blocks in a function is recommended to be no more than 4 levels.
 

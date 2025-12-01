@@ -81,7 +81,7 @@ public class NotValidator <: BaseJsonValidator {
         }
 
         // If nested schema has errors, NOT validator succeeds
-        return HashSet<ValidationMessage>()
+        return LazyHashSet<ValidationMessage>()
     }
 
     public func walk(

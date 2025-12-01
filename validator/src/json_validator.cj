@@ -21,12 +21,12 @@ public interface JsonValidator <: JsonSchemaWalker {
         shouldValidateSchema: Bool
     ): Set<ValidationMessage> {
         if (refEq(node, NULL_NODE)) {
-            return HashSet<ValidationMessage>()
+            return LazyHashSet<ValidationMessage>()
         }
         if (shouldValidateSchema) {
             return validate(executionContext, node, rootNode, instanceLocation)
         }
-        HashSet<ValidationMessage>()
+        LazyHashSet<ValidationMessage>()
     }
 
     func getSchemaLocation(): SchemaLocation

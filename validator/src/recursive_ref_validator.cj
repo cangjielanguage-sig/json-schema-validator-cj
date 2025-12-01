@@ -87,7 +87,7 @@ public class RecursiveRefValidator <: BaseJsonValidator & ReferenceValidator {
         var current = refSchema
         // cjlint-ignore -start !G.VAR.02
         var base = current.getSchemaLocation().getAbsoluteIri().toString()
-        var baseCheck: String = ""
+        var baseCheck: String = String.empty
         // cjlint-ignore -end !G.VAR.02
 
         if (current.isRecursiveAnchor()) {
@@ -130,7 +130,7 @@ public class RecursiveRefValidator <: BaseJsonValidator & ReferenceValidator {
                 .setMessage("{0}: Reference {1} cannot be resolved")
                 .setInstanceLocation(instanceLocation)
                 .setEvaluationPath(getEvaluationPath())
-                .setArguments([schemaNode.tryAsString() ?? ""])
+                .setArguments([schemaNode.tryAsString() ?? String.empty])
                 .build()
             throw InvalidSchemaRefException(validationMessage)
         }
@@ -164,7 +164,7 @@ public class RecursiveRefValidator <: BaseJsonValidator & ReferenceValidator {
                 .setMessage("{0}: Reference {1} cannot be resolved")
                 .setInstanceLocation(instanceLocation)
                 .setEvaluationPath(getEvaluationPath())
-                .setArguments([schemaNode.tryAsString() ?? ""])
+                .setArguments([schemaNode.tryAsString() ?? String.empty])
                 .build()
             throw InvalidSchemaRefException(validationMessage)
         }

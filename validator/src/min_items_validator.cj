@@ -62,6 +62,6 @@ public class MinItemsValidator <: BaseJsonValidator {
                     .setArguments([this.minItems, 1])
                     .build()])
         }
-        HashSet<ValidationMessage>()
+        LazyHashSet<ValidationMessage>()
     }
 }

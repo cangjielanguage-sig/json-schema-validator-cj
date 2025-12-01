@@ -167,7 +167,7 @@ public class AbsoluteIri {
      */
     protected static func parseSchemeAuthority(iri: String): String {
         if (iri.isEmpty()) {
-            return ""
+            return String.empty
         }
         // iri refers to root
         let schemeIndex = iri.indexOf("://")
@@ -191,13 +191,13 @@ public class AbsoluteIri {
      */
     public static func parseScheme(iri: String): String {
         if (iri.isEmpty()) {
-            return ""
+            return String.empty
         }
         // iri refers to root
         let colonIndex = iri.indexOf(':')
         match (colonIndex) {
             case Some(index) => return iri[0..index]
-            case None => return ""
+            case None => return String.empty
         }
     }
 

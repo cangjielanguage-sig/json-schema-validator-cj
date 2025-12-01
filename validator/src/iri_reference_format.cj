@@ -32,12 +32,12 @@ public class IriReferenceFormat <: AbstractRFC3986Format {
         let at = if (!user.isEmpty()) {
             "@"
         } else {
-            ""
+            String.empty
         }
         let colonPort = if (!port.isEmpty()) {
             ":" + port
         } else {
-            ""
+            String.empty
         }
         return user + at + host + colonPort
     }

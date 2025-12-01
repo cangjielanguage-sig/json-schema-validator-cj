@@ -55,7 +55,7 @@ public class RequiredValidator <: BaseJsonValidator {
         logDebug(executionContext, node, rootNode, instanceLocation)
 
         if (!node.isJsObject()) {
-            return HashSet<ValidationMessage>()
+            return LazyHashSet<ValidationMessage>()
         }
 
         let errors = LazyHashSet<ValidationMessage>()

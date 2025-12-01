@@ -59,8 +59,8 @@ public class ItemsValidator <: BaseJsonValidator {
             foundSchema = validationContext.newSchema(schemaLocation, evaluationPath, schemaNode, parentSchema)
             tupleSchema = ArrayList<JsonSchema>()
         } else if (schemaNode.isJsArray()) {
-            tupleSchema = ArrayList<JsonSchema>()
             let array = schemaNode.asArray()
+            tupleSchema = ArrayList<JsonSchema>(array.size())
             let size = array.size()
             if (size > 0) {
                 for (i in 0..size) {
@@ -122,7 +122,7 @@ public class ItemsValidator <: BaseJsonValidator {
 
         if (!node.isJsArray() && !validationContext.getConfig().isTypeLoose()) {
             // ignores non-arrays
-            return HashSet<ValidationMessage>()
+            return LazyHashSet<ValidationMessage>()
         }
 
         let shouldCollectAnnotations = collectAnnotations()

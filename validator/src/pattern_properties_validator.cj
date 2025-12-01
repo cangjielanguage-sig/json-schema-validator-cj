@@ -82,7 +82,7 @@ public class PatternPropertiesValidator <: BaseJsonValidator {
         logDebug(executionContext, node, rootNode, instanceLocation)
 
         if (!node.isJsObject()) {
-            return HashSet<ValidationMessage>()
+            return LazyHashSet<ValidationMessage>()
         }
 
         var errors = LazyHashSet<ValidationMessage>()

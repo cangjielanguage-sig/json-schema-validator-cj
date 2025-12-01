@@ -308,7 +308,7 @@ public class ContentMediaTypeValidator <: BaseJsonValidator {
         // Ignore non-strings
         let nodeType = TypeFactory.getValueNodeType(node, validationContext.getConfig())
         if (nodeType != JsonType.STRING) {
-            return HashSet<ValidationMessage>()
+            return LazyHashSet<ValidationMessage>()
         }
 
         if (collectAnnotations(executionContext)) {
@@ -330,6 +330,6 @@ public class ContentMediaTypeValidator <: BaseJsonValidator {
                         .build())
             }
         }
-        HashSet<ValidationMessage>()
+        LazyHashSet<ValidationMessage>()
     }
 }

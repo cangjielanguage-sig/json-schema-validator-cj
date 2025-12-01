@@ -72,7 +72,7 @@ public class UnevaluatedItemsValidator <: BaseJsonValidator {
         instanceLocation: JsonNodePath
     ): Set<ValidationMessage> {
         if (!node.isJsArray()) {
-            return HashSet<ValidationMessage>()
+            return LazyHashSet<ValidationMessage>()
         }
 
         logDebug(executionContext, node, rootNode, instanceLocation)

@@ -123,7 +123,7 @@ public abstract class ValidationMessageHandler {
                                 }
                                 return result
                             case JsonKind.JsString | JsonKind.JsInt | JsonKind.JsFloat | JsonKind.JsBool => return HashMap<String, String>(
-                                Array<(String, String)>(1, repeat: ("", messageNode.toJsonString())))
+                                Array<(String, String)>(1, repeat: (String.empty, messageNode.toJsonString())))
                             case _ => return HashMap<String, String>()
                         }
                     } else {

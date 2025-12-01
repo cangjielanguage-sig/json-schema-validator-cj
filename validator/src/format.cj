@@ -26,7 +26,7 @@ public interface Format {
      * Gets the error message description.
      */
     func getErrorMessageDescription(): String {
-        return ""
+        return String.empty
     }
 
     /**

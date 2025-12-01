@@ -90,7 +90,7 @@ public open class MinMaxContainsValidator <: BaseJsonValidator {
         instanceLocation: JsonNodePath
     ): Set<ValidationMessage> {
         logDebug(executionContext, node, rootNode, instanceLocation)
-        let results = HashSet<ValidationMessage>()
+        let results = LazyHashSet<ValidationMessage>()
         if (analysis.isEmpty()) {
             return results
         }
@@ -102,7 +102,7 @@ public open class MinMaxContainsValidator <: BaseJsonValidator {
                     .setInstanceNode(node)
                     .setMessageKey(msg)
                     .setType(msg)
-                    .setArguments([parentSchema?.getSchemaNode().toJsonString() ?? ""])
+                    .setArguments([parentSchema?.getSchemaNode().toJsonString() ?? String.empty])
                     .build())
         }
         results

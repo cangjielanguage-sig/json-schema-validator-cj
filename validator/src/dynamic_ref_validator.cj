@@ -40,7 +40,7 @@ public class DynamicRefValidator <: BaseJsonValidator & ReferenceValidator {
         super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, VALIDATOR_KEYWORD,
             validationContext)
 
-        let refValue = schemaNode.tryAsString() ?? ""
+        let refValue = schemaNode.tryAsString() ?? String.empty
         this.schema = getRefSchema(parentSchema.getOrDefault({=> throw Exception("parentSchema is None")}),
             validationContext, refValue, evaluationPath)
     }
@@ -138,7 +138,7 @@ public class DynamicRefValidator <: BaseJsonValidator & ReferenceValidator {
                 .setMessage("{0}: Reference {1} cannot be resolved")
                 .setInstanceLocation(instanceLocation)
                 .setEvaluationPath(getEvaluationPath())
-                .setArguments([schemaNode.tryAsString() ?? ""])
+                .setArguments([schemaNode.tryAsString() ?? String.empty])
                 .build()
             throw InvalidSchemaRefException(validationMessage)
         }
@@ -172,7 +172,7 @@ public class DynamicRefValidator <: BaseJsonValidator & ReferenceValidator {
                 .setMessage("{0}: Reference {1} cannot be resolved")
                 .setInstanceLocation(instanceLocation)
                 .setEvaluationPath(getEvaluationPath())
-                .setArguments([schemaNode.tryAsString() ?? ""])
+                .setArguments([schemaNode.tryAsString() ?? String.empty])
                 .build()
             throw InvalidSchemaRefException(validationMessage)
         }

@@ -166,7 +166,7 @@ public class InetAddressValidator {
         if (containsCompressedZeroes) {
             if (realAddress.endsWith("::")) {
                 // String.split() drops ending empty segments
-                octetList.add("")
+                octetList.add(String.empty)
             } else if (realAddress.startsWith("::") && !octetList.isEmpty()) {
                 octetList.remove(at: 0)
             }

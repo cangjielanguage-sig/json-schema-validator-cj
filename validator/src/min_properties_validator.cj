@@ -54,6 +54,6 @@ public class MinPropertiesValidator <: BaseJsonValidator {
                         .build()])
             }
         }
-        HashSet<ValidationMessage>()
+        LazyHashSet<ValidationMessage>()
     }
 }

@@ -102,7 +102,7 @@ public class FormatValidator <: BaseFormatJsonValidator & JsonValidator {
                 .build()
             return HashSet<ValidationMessage>(validationMessage)
         }
-        HashSet<ValidationMessage>()
+        LazyHashSet<ValidationMessage>()
     }
 
     protected func createUnknownFormatAssertions(executionContext: ExecutionContext): Bool {

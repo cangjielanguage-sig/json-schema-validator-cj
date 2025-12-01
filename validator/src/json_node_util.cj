@@ -206,7 +206,7 @@ public class JsonNodeUtil {
      * @return the node given the property or index or None if not found
      */
     public static func get(node: JsonValue, propertyOrIndex: String): ?JsonValue {
-        if (let Some(intValue) <- Int64.tryParse(propertyOrIndex) && node.isJsArray()) {
+        if (node.isJsArray() && let Some(intValue) <- Int64.tryParse(propertyOrIndex)) {
             // It's a numeric index and the node is an array
             let array = node.asArray()
             if (intValue >= 0 && intValue < array.size()) {

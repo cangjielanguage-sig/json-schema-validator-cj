@@ -55,7 +55,7 @@ public class UnevaluatedPropertiesValidator <: BaseJsonValidator {
         instanceLocation: JsonNodePath
     ): Set<ValidationMessage> {
         if (!node.isJsObject()) {
-            return HashSet<ValidationMessage>()
+            return LazyHashSet<ValidationMessage>()
         }
 
         logDebug(executionContext, node, rootNode, instanceLocation)

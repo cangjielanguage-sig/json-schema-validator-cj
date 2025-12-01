@@ -94,7 +94,7 @@ public class PatternValidator <: BaseJsonValidator {
         instanceLocation: JsonNodePath
     ): Set<ValidationMessage> {
         if (!node.isJsString()) {
-            return HashSet<ValidationMessage>()
+            return LazyHashSet<ValidationMessage>()
         }
 
         try {
@@ -104,7 +104,7 @@ public class PatternValidator <: BaseJsonValidator {
                         [message()
                             .setInstanceNode(node)
                             .setInstanceLocation(instanceLocation)
-                            .setArguments([this.pattern ?? ""])
+                            .setArguments([this.pattern ?? String.empty])
                             .build()])
                 }
             }
@@ -113,10 +113,10 @@ public class PatternValidator <: BaseJsonValidator {
                 e
             } else {
                 JsonSchemaException(
-                    "Failed to apply pattern '${this.pattern ?? ""}' at ${instanceLocation.toString()}: ${e.message}")
+                    "Failed to apply pattern '${this.pattern ?? String.empty}' at ${instanceLocation.toString()}: ${e.message}")
             }
         }
 
-        HashSet<ValidationMessage>()
+        LazyHashSet<ValidationMessage>()
     }
 }

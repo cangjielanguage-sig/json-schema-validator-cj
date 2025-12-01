@@ -68,6 +68,6 @@ public class MaxItemsValidator <: BaseJsonValidator & JsonValidator {
             }
         }
 
-        return HashSet<ValidationMessage>()
+        return LazyHashSet<ValidationMessage>()
     }
 }

@@ -165,13 +165,13 @@ public class AdditionalPropertiesValidator <: BaseJsonValidator {
 
         if (refEq(node, NULL_NODE) || node.isJsNull() || !node.isJsObject()) {
             // ignore no object
-            return HashSet<ValidationMessage>()
+            return LazyHashSet<ValidationMessage>()
         }
 
         // Else continue walking.
         let fields = node.asObject().getFields()
         if (fields.isEmpty()) {
-            return HashSet<ValidationMessage>()
+            return LazyHashSet<ValidationMessage>()
         }
         for ((pname, _) in fields) { // cjlint-ignore !G.FUN.01 The maximum depth of nested code blocks in a function is recommended to be no more than 4 levels.
             // skip the context items
@@ -198,7 +198,7 @@ public class AdditionalPropertiesValidator <: BaseJsonValidator {
                 }
             }
         }
-        return HashSet<ValidationMessage>()
+        return LazyHashSet<ValidationMessage>()
     }
 
     private func validateProperties(
