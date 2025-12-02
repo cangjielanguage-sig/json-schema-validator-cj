@@ -25,6 +25,7 @@ public class EnumValidator <: BaseJsonValidator {
     private let errorMessageArgument: String
     private let nodes = HashSet<BaseJsonNode>()
     private var singleNodesType: ?JsonType = Option.None
+    private var hasNullableNode = false
 
     /**
      * @throws IllegalArgumentException when enum contains unsupported JSON kinds for JsonValueWrapperNode
@@ -78,6 +79,7 @@ public class EnumValidator <: BaseJsonValidator {
                     nodes.add(NULLABLE_NODE_INSTANCE)
                     sb.append(", null")
                     singleNodesType = Option.None
+                    hasNullableNode = true
                 }
             }
             sb.append("]")
@@ -96,6 +98,9 @@ public class EnumValidator <: BaseJsonValidator {
     ): Set<ValidationMessage> {
         logDebug(executionContext, node, rootNode, instanceLocation)
         let result = LazyHashSet<ValidationMessage>()
+        if (hasNullableNode && node.isJsNull()) {
+            return result
+        }
         if (!this.validationContext.getConfig().isTypeLoose() && let Some(singleNodesType) <- singleNodesType) {
             var nodeType = TypeFactory.getValueNodeType(node)
             if (nodeType == JsonType.INTEGER) {
