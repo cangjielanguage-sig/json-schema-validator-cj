@@ -199,6 +199,7 @@ public class SwissMapTest {
         map.put(1, "value1")
         map.put(2, "value2")
         map.put(3, "value3")
+        @Assert(map.size, 3)
         
         if (let Some(removed) <- map.remove(2)) {
             @Assert(removed, "value2")

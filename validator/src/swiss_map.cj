@@ -7,7 +7,7 @@ import std.collection.MapEntryView
 import std.collection.Set
 import std.collection.HashSet
 import std.core.Iterator
-
+import std.binary.*
 /**
  * Swiss Map - A high-performance hash map implementation ported from Java.
  * 
@@ -185,13 +185,32 @@ public class SwissMap<K, V> <: Map<K, V> where K <: Hashable & Equatable<K> {
         while (true) {
             let x = i << s
             let simd = p.simd(x, d)
-            let t = p.empty(simd)
-            if (t != 0) {
+            var t = p.eq(simd, lo)
+            while (t != 0) {
                 let n = numberOfTrailingZeros(t)
                 let y = p.next(n)
                 let j = x + y
-                m.add(j, lo)
+                let key = g.getKey(j)
+                if (key != k) {
+                    t = t & !(1 << n)
+                } else {
+                    g.set(j, Option.Some(k), Option.Some(v))
+                    return
+                }
+            }
+            
+            t = p.empty(simd)
+            if (t != 0) {
+                if (resize()) {
+                    add(k, v, hi, lo)
+                    return
+                }
+                
+                let n = numberOfTrailingZeros(t)
+                let y = p.next(n)
+                let j = x + y
                 g.add(j, k, v)
+                m.add(j, lo)
                 resident += 1
                 return
             }
@@ -272,7 +291,7 @@ public class SwissMap<K, V> <: Map<K, V> where K <: Hashable & Equatable<K> {
                 let j = x + y
                 let k = g.getKey(j)
                 if (k != key) {
-                    t = t & !(1 << n)
+                    t = t & !(Int64(1) << n)
                 } else {
                     return true
                 }
@@ -800,9 +819,11 @@ private interface Platform {
  */
 private class Platform64Ex <: Platform {
     private static let LO: Int64 = 0x0101010101010101
-    // private static let HI: Int64 = 0x8080808080808080
+    // private static let HI: Int64 = -9187201950435737472
+    private let bytes: Array<UInt8> = Array<UInt8>(8) {_ => 0x00}
+    private let bytes2: Array<UInt8> = Array<UInt8>(8) {_ => 0x80}
     // private static let HI: Int64 = 0b1000000010000000100000001000000010000000100000001000000010000000
-    private static let HI: Int64 = 0b0111111101111111011111110111111101111111011111110111111101111111
+    // private static let HI: Int64 = 0b0111111101111111011111110111111101111111011111110111111101111111
     
     public func shift(): Int {
         return 3
@@ -836,14 +857,44 @@ private class Platform64Ex <: Platform {
     }
     
     public func empty(v: Int64): Int64 {
-        let r = v ^ !HI
-        return (r - LO) & !r & !HI
+        var r2 = Int64.readBigEndian(bytes2)
+        v.writeBigEndian(bytes)
+        bytes[0] = bytes[0] ^ 0x80
+        bytes[1] = bytes[1] ^ 0x80
+        bytes[2] = bytes[2] ^ 0x80
+        bytes[3] = bytes[3] ^ 0x80
+        bytes[4] = bytes[4] ^ 0x80
+        bytes[5] = bytes[5] ^ 0x80
+        bytes[6] = bytes[6] ^ 0x80
+        bytes[7] = bytes[7] ^ 0x80
+        var r = Int64.readBigEndian(bytes)
+        r = (r - LO) & !r
+        r.writeBigEndian(bytes)
+        bytes[0] = bytes[0] & 0x80
+        bytes[1] = bytes[1] & 0x80
+        bytes[2] = bytes[2] & 0x80
+        bytes[3] = bytes[3] & 0x80
+        bytes[4] = bytes[4] & 0x80
+        bytes[5] = bytes[5] & 0x80
+        bytes[6] = bytes[6] & 0x80
+        bytes[7] = bytes[7] & 0x80
+        return Int64.readBigEndian(bytes)
     }
     
     public func eq(v: Int64, w: Int8): Int64 {
         let w64 = Int64(w)
-        let r = v ^ (LO * w64)
-        return (r - LO) & !r & !HI
+        var r = v ^ (LO * w64)
+        r = (r - LO) & !r
+        r.writeBigEndian(bytes)
+        bytes[0] = bytes[0] & 0x80
+        bytes[1] = bytes[1] & 0x80
+        bytes[2] = bytes[2] & 0x80
+        bytes[3] = bytes[3] & 0x80
+        bytes[4] = bytes[4] & 0x80
+        bytes[5] = bytes[5] & 0x80
+        bytes[6] = bytes[6] & 0x80
+        bytes[7] = bytes[7] & 0x80
+        return Int64.readBigEndian(bytes)
     }
 }
 
