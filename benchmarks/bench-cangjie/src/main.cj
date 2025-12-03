@@ -2,6 +2,7 @@ package jsonschemavalidatorbenchmarks
 
 import jsonschemavalidatorbenchmarks.jobs.AccessMapByIntKeyJob
 import jsonschemavalidatorbenchmarks.jobs.AccessMapByStringKeyJob
+import jsonschemavalidatorbenchmarks.jobs.AccessMapByStringWithCacheKeyJob
 import jsonschemavalidatorbenchmarks.jobs.ArrayFloatAllocationJob
 import jsonschemavalidatorbenchmarks.jobs.ArrayIntAllocationJob
 import jsonschemavalidatorbenchmarks.jobs.ArrayListFloatAllocationJob
@@ -54,6 +55,8 @@ main(): Unit {
         numberOfWarmupIterations: 60000,
         numberOfIterations: 120000
     )
+    runJob("Access Map by StringWithCache Key", AccessMapByStringWithCacheKeyJob(), numberOfWarmupIterations: 60000,
+        numberOfIterations: 120000)
     runJob("String operations", StringOperationsJob(), numberOfWarmupIterations: 60000, numberOfIterations: 120000)
     runJob("String concatenation", StringConcatenationJob(), numberOfWarmupIterations: 60000, numberOfIterations: 120000)
     runJob(

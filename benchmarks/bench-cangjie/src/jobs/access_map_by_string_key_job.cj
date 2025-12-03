@@ -92,13 +92,15 @@ public class AccessMapByStringKeyJob <: BenchmarkJob {
     public override func runIteration(): Unit {
         // Access all keys in the map to measure performance
         var i = 0
-        while (i < keys.size) {
-            let key = keys[i]
-            let value = testMap.get(key)
-            if (value.isNone()) {
-                throw IllegalStateException("Key \"${key}\" not found in map!")
+        for (j in 0..100000) {
+            while (i < keys.size) {
+                let key = keys[i]
+                let value = testMap.get(key)
+                if (value.isNone()) {
+                    throw IllegalStateException("Key \"${key}\" not found in map!")
+                }
+                i++
             }
-            i++
         }
     }
 }
