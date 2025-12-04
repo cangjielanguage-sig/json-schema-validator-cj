@@ -222,7 +222,7 @@ class DecimalValueNode <: BaseJsonNode {
 }
 
 class ArrayNode <: BaseJsonNode {
-    private let items = ArrayList<BaseJsonNode>()
+    private var items: ?ArrayList<BaseJsonNode> = Option.None
     private var cachedHashCode: ?Int64 = Option.None
     private var asTextCache: ?String = Option.None
 
@@ -231,8 +231,16 @@ class ArrayNode <: BaseJsonNode {
         if (jsonItems.isEmpty()) {
             return
         }
-        for (jsonValue in jsonItems) {
-            items.add(BaseJsonNode.create(jsonValue))
+        for (i in 0..jsonItems.size) {
+            let jsonValue = jsonItems[i]
+            if (let Some(itemsLocal) <- items) {
+                itemsLocal.add(BaseJsonNode.create(jsonValue))
+            } else {
+                items = ArrayList<BaseJsonNode>()
+                if (let Some(itemsLocal) <- items) {
+                    itemsLocal.add(BaseJsonNode.create(jsonValue))
+                }
+            }
         }
     }
 
@@ -241,11 +249,13 @@ class ArrayNode <: BaseJsonNode {
             return asText
         }
         let sb = StringBuilder("[")
-        for (i in 0..items.size) {
-            if (i > 0) {
-                sb.append(",")
+        if (let Some(itemsLocal) <- items) {
+            for (i in 0..itemsLocal.size) {
+                if (i > 0) {
+                    sb.append(",")
+                }
+                sb.append(itemsLocal[i].asText())
             }
-            sb.append(items[i].asText())
         }
         sb.append("]")
         let asText = sb.toString()
@@ -258,8 +268,10 @@ class ArrayNode <: BaseJsonNode {
             return hashCode
         }
         var hasher = DefaultHasher(res: 0)
-        for (i in 0..items.size) {
-            hasher.write(items[i].hashCode())
+        if (let Some(itemsLocal) <- items) {
+            for (i in 0..itemsLocal.size) {
+                hasher.write(itemsLocal[i].hashCode())
+            }
         }
         let hashCode = hasher.finish()
         cachedHashCode = hashCode
@@ -280,7 +292,7 @@ class ArrayNode <: BaseJsonNode {
 }
 
 class ObjectNode <: BaseJsonNode {
-    private let items = HashMap<String, BaseJsonNode>()
+    private var items: ?HashMap<String, BaseJsonNode> = Option.None
     private var cachedHashCode: ?Int64 = Option.None
     private var asTextCache: ?String = Option.None
 
@@ -290,7 +302,14 @@ class ObjectNode <: BaseJsonNode {
             return
         }
         for ((fieldName, fieldValue) in fields) {
-            items.add(fieldName, BaseJsonNode.create(fieldValue))
+            if (let Some(itemsLocal) <- items) {
+                itemsLocal.add(fieldName, BaseJsonNode.create(fieldValue))
+            } else {
+                items = HashMap<String, BaseJsonNode>()
+                if (let Some(itemsLocal) <- items) {
+                    itemsLocal.add(fieldName, BaseJsonNode.create(fieldValue))
+                }
+            }
         }
     }
 
@@ -302,14 +321,18 @@ class ObjectNode <: BaseJsonNode {
         // cjlint-ignore -start !G.VAR.02
         var nonFirstItem = false
         // cjlint-ignore -end !G.VAR.02
-        for ((key, value) in items) {
-            if (nonFirstItem) {
-                sb.append(",")
-            } else {
-                nonFirstItem = true
+        if (let Some(itemsLocal) <- items) {
+            for ((key, value) in itemsLocal) {
+                if (nonFirstItem) {
+                    sb.append(",")
+                } else {
+                    nonFirstItem = true
+                }
+                sb.append("\"")
+                sb.append(key)
+                sb.append("\":")
+                sb.append(value.asText())
             }
-            sb.append("\"${key}\":")
-            sb.append(value.asText())
         }
         sb.append("}")
         let asText = sb.toString()
@@ -322,9 +345,11 @@ class ObjectNode <: BaseJsonNode {
             return hashCode
         }
         var hasher = DefaultHasher(res: 0)
-        for ((key, value) in items) {
-            hasher.write(key.hashCode())
-            hasher.write(value.hashCode())
+        if (let Some(itemsLocal) <- items) {
+            for ((key, value) in itemsLocal) {
+                hasher.write(key.hashCode())
+                hasher.write(value.hashCode())
+            }
         }
         let hashCode = hasher.finish()
         cachedHashCode = hashCode
