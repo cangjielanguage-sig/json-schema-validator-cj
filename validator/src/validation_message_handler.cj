@@ -42,9 +42,8 @@ public abstract class ValidationMessageHandler {
         errorMessage = if (let Some(k) <- keyword) {
             // cjlint-ignore -end !G.VAR.02
             if (let Some(errorMessageKeyword) <- errorMessageKeyword && let Some(parentSchema) <- parentSchema) {
-                Option.Some(
                     getErrorMessageInternal(errorMessageKeyword, parentSchema.getSchemaNode(), parentSchema,
-                        k.getValue()))
+                        k.getValue())
             } else {
                 Option.None
             }
@@ -73,7 +72,7 @@ public abstract class ValidationMessageHandler {
         this.errorMessage = errorMessage
     }
 
-    public func getErrorMessage(errorMessageKeyword: String, schemaNode: JsonValue, keyword: String): Map<String, String> {
+    public func getErrorMessage(errorMessageKeyword: String, schemaNode: JsonValue, keyword: String): ?Map<String, String> {
         return getErrorMessageInternal(errorMessageKeyword, schemaNode, this.parentSchema, keyword)
     }
 
@@ -103,7 +102,7 @@ public abstract class ValidationMessageHandler {
      * Returns the message from the schema or errorMessage map, or the key itself if not found.
      */
     private static func getErrorMessageInternal(errorMessageKeyword: String, schemaNode: JsonValue,
-        parentSchema: ?JsonSchema, keyword: String): Map<String, String> {
+        parentSchema: ?JsonSchema, keyword: String): ?Map<String, String> {
         // First try to get message from schema using getMessageNode
 
         let message = getMessageNode(errorMessageKeyword, schemaNode, parentSchema, keyword)
@@ -124,16 +123,16 @@ public abstract class ValidationMessageHandler {
                                 return result
                             case JsonKind.JsString | JsonKind.JsInt | JsonKind.JsFloat | JsonKind.JsBool => return HashMap<String, String>(
                                 Array<(String, String)>(1, repeat: (String.empty, messageNode.toJsonString())))
-                            case _ => return HashMap<String, String>()
+                            case _ => return Option<Map<String, String>>.None
                         }
                     } else {
-                        return HashMap<String, String>()
+                        return Option<Map<String, String>>.None
                     }
-                case _ => return HashMap<String, String>()
+                case _ => return Option<Map<String, String>>.None
             }
-            case None => return HashMap<String, String>()
+            case None => return Option<Map<String, String>>.None
         }
-        return HashMap<String, String>()
+        return Option.None
     }
 
     /**
@@ -152,10 +151,9 @@ public abstract class ValidationMessageHandler {
                             if (let Some(pname) <- messageObject.get(pname)) {
                                 return pname
                             }
-                        case _ => ()
+                        case _ => return Option<JsonValue>.None
                     }
-                }
-                if (schemaObject.get(errorMessageKeyword).isNone()) {
+                } else {
                     if (let Some(ps) <- parentSchema) {
                         if (let Some(psn) <- (ps.schemaNode as JsonObject)?.get(errorMessageKeyword)) {
                             return psn
@@ -165,7 +163,7 @@ public abstract class ValidationMessageHandler {
                         return Option<JsonValue>.None
                     }
                 }
-            case _ => ()
+            case _ => return Option<JsonValue>.None
         }
         return Option<JsonValue>.None
     }

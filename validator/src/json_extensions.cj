@@ -448,7 +448,13 @@ extend JsonValue {
     public func hashCode(): Int64 {
         if (let Some(stringNode) <- (this as JsonString)) {
             return stringNode.getValue().hashCode()
-        }
+        } else if (let Some(intNode) <- (this as JsonInt)) {
+            return intNode.getValue().hashCode()
+        } else if (let Some(floatNode) <- (this as JsonFloat)) {
+            return floatNode.getValue().hashCode()
+        } else if (let Some(boolNode) <- (this as JsonBool)) {
+            return boolNode.getValue().hashCode()
+        } 
         return this.toString().hashCode()
     }
 }

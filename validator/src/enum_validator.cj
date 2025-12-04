@@ -222,43 +222,19 @@ class DecimalValueNode <: BaseJsonNode {
 }
 
 class ArrayNode <: BaseJsonNode {
-    private var items: ?ArrayList<BaseJsonNode> = Option.None
+    public let jsonArray: JsonArray
     private var cachedHashCode: ?Int64 = Option.None
     private var asTextCache: ?String = Option.None
 
     public init(jsonArray: JsonArray) {
-        let jsonItems = jsonArray.getItems()
-        if (jsonItems.isEmpty()) {
-            return
-        }
-        for (i in 0..jsonItems.size) {
-            let jsonValue = jsonItems[i]
-            if (let Some(itemsLocal) <- items) {
-                itemsLocal.add(BaseJsonNode.create(jsonValue))
-            } else {
-                items = ArrayList<BaseJsonNode>()
-                if (let Some(itemsLocal) <- items) {
-                    itemsLocal.add(BaseJsonNode.create(jsonValue))
-                }
-            }
-        }
+        this.jsonArray = jsonArray
     }
 
     public func asText(): String {
         if (let Some(asText) <- asTextCache) {
             return asText
         }
-        let sb = StringBuilder("[")
-        if (let Some(itemsLocal) <- items) {
-            for (i in 0..itemsLocal.size) {
-                if (i > 0) {
-                    sb.append(",")
-                }
-                sb.append(itemsLocal[i].asText())
-            }
-        }
-        sb.append("]")
-        let asText = sb.toString()
+        let asText = jsonArray.toString()
         asTextCache = asText
         asText
     }
@@ -268,9 +244,9 @@ class ArrayNode <: BaseJsonNode {
             return hashCode
         }
         var hasher = DefaultHasher(res: 0)
-        if (let Some(itemsLocal) <- items) {
-            for (i in 0..itemsLocal.size) {
-                hasher.write(itemsLocal[i].hashCode())
+        if (!jsonArray.getItems().isEmpty()) {
+            for (item in jsonArray.getItems()) {
+                hasher.write(item.hashCode())
             }
         }
         let hashCode = hasher.finish()
@@ -284,58 +260,26 @@ class ArrayNode <: BaseJsonNode {
             if (hashCode() != other.hashCode()) {
                 return false
             }
-            return asText() == other.asText()
+            return this.jsonArray == other.jsonArray
         }
         return false
     }
-    // cjlint-ignore -end !G.OPR.01
 }
 
 class ObjectNode <: BaseJsonNode {
-    private var items: ?HashMap<String, BaseJsonNode> = Option.None
+    public let jsonObject: JsonObject
     private var cachedHashCode: ?Int64 = Option.None
     private var asTextCache: ?String = Option.None
 
     public init(jsonObject: JsonObject) {
-        let fields = jsonObject.getFields()
-        if (fields.isEmpty()) {
-            return
-        }
-        for ((fieldName, fieldValue) in fields) {
-            if (let Some(itemsLocal) <- items) {
-                itemsLocal.add(fieldName, BaseJsonNode.create(fieldValue))
-            } else {
-                items = HashMap<String, BaseJsonNode>()
-                if (let Some(itemsLocal) <- items) {
-                    itemsLocal.add(fieldName, BaseJsonNode.create(fieldValue))
-                }
-            }
-        }
+        this.jsonObject = jsonObject
     }
 
     public func asText(): String {
         if (let Some(asText) <- asTextCache) {
             return asText
         }
-        let sb = StringBuilder("{")
-        // cjlint-ignore -start !G.VAR.02
-        var nonFirstItem = false
-        // cjlint-ignore -end !G.VAR.02
-        if (let Some(itemsLocal) <- items) {
-            for ((key, value) in itemsLocal) {
-                if (nonFirstItem) {
-                    sb.append(",")
-                } else {
-                    nonFirstItem = true
-                }
-                sb.append("\"")
-                sb.append(key)
-                sb.append("\":")
-                sb.append(value.asText())
-            }
-        }
-        sb.append("}")
-        let asText = sb.toString()
+        let asText = jsonObject.toString()
         asTextCache = asText
         asText
     }
@@ -345,8 +289,8 @@ class ObjectNode <: BaseJsonNode {
             return hashCode
         }
         var hasher = DefaultHasher(res: 0)
-        if (let Some(itemsLocal) <- items) {
-            for ((key, value) in itemsLocal) {
+        if (!jsonObject.getFields().isEmpty()) {
+            for ((key, value) in jsonObject.getFields()) {
                 hasher.write(key.hashCode())
                 hasher.write(value.hashCode())
             }
@@ -362,7 +306,7 @@ class ObjectNode <: BaseJsonNode {
             if (hashCode() != other.hashCode()) {
                 return false
             }
-            return asText() == other.asText()
+            return this.jsonObject == other.jsonObject
         }
         return false
     }

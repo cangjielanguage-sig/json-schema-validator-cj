@@ -648,15 +648,6 @@ public class JsonSchema <: BaseJsonValidator & ToString {
     }
 
     /**
-     * @brief Gets the keyword associated with this schema.
-     *
-     * @return the keyword string
-     */
-    public func getKeyword(): String {
-        return "STUB: getKeyword()"
-    }
-
-    /**
      * @brief Gets the parent schema.
      *
      * @return the parent schema if present, None otherwise
