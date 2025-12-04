@@ -11,7 +11,7 @@ package jsonschemavalidator
 public class AbsoluteIri {
     public static let NULL_IRI: AbsoluteIri = AbsoluteIri(String.empty)
     private let value: String
-
+    private var hashCodeCache: ?Int64 = None
     /**
      * Constructs a new IRI given the value.
      *
@@ -206,10 +206,18 @@ public class AbsoluteIri {
     }
 
     public func hashCode(): Int64 {
-        return this.value.hashCode()
+        if (let Some(cached) <- this.hashCodeCache) {
+            return cached
+        }
+        let hashcode = this.value.hashCode()
+        this.hashCodeCache = hashcode
+        hashcode
     }
 
     public operator func ==(other: AbsoluteIri): Bool {
+        if (this.hashCode() != other.hashCode()) {
+            return false
+        }
         return this.value == other.value
     }
 
