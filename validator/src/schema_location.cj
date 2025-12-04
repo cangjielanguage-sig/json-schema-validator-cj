@@ -17,6 +17,7 @@ public class SchemaLocation <: Hashable & Equatable<SchemaLocation> & ToString {
     private let jsonPointer: JsonNodePath
     private static let JSON_POINTER: JsonNodePath = JsonNodePath.root(PathType.JsonPointer)
     private var toStringValueCache: ?String = None
+    private var hashCodeCache: ?Int64 = None
     /**
      * Document schema location constant.
      */
@@ -112,6 +113,9 @@ public class SchemaLocation <: Hashable & Equatable<SchemaLocation> & ToString {
      * @return true if both absolute IRI and JSON pointer are equal, false otherwise
      */
     public operator func ==(other: SchemaLocation): Bool {
+        if (this.hashCode() != other.hashCode()) {
+            return false
+        }
         // cjlint-ignore -start !G.EXP.03
         return this.absoluteIri == other.absoluteIri && this.jsonPointer == other.jsonPointer
         // cjlint-ignore -end !G.EXP.03
@@ -122,10 +126,15 @@ public class SchemaLocation <: Hashable & Equatable<SchemaLocation> & ToString {
      * @return the hash code based on absolute IRI and JSON pointer
      */
     public func hashCode(): Int64 {
+        if (let Some(cached) <- this.hashCodeCache) {
+            return cached
+        }
         var hasher = DefaultHasher()
         hasher.write(this.absoluteIri.toString())
         hasher.write(this.jsonPointer.toString())
-        return hasher.finish()
+        let hashcode = hasher.finish()
+        this.hashCodeCache = hashcode
+        hashcode
     }
 
     /**

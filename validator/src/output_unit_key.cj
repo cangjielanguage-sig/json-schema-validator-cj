@@ -13,6 +13,7 @@ public class OutputUnitKey <: ToString & Hashable & Equatable<OutputUnitKey> {
     private let evaluationPath: ?JsonNodePath
     private let schemaLocation: ?SchemaLocation
     private let instanceLocation: ?JsonNodePath
+    private var hashCodeCache: ?Int64 = Option.None
 
     public init(evaluationPath: ?JsonNodePath, schemaLocation: ?SchemaLocation, instanceLocation: ?JsonNodePath) {
         this.evaluationPath = evaluationPath
@@ -33,13 +34,21 @@ public class OutputUnitKey <: ToString & Hashable & Equatable<OutputUnitKey> {
     }
 
     public override func hashCode(): Int64 {
+        if (let Some(hashCode) <- hashCodeCache) {
+            return hashCode
+        }
         var hasher = DefaultHasher(res: evaluationPath?.hashCode() ?? 0)
         hasher.write(instanceLocation?.hashCode() ?? 0)
         hasher.write(schemaLocation?.hashCode() ?? 0)
-        hasher.finish()
+        let hashCode = hasher.finish()
+        hashCodeCache = hashCode
+        hashCode
     }
 
     public operator override func ==(obj: OutputUnitKey): Bool {
+        if (this.hashCode() != obj.hashCode()) {
+            return false
+        }
         evaluationPath == obj.evaluationPath && instanceLocation == obj.instanceLocation && schemaLocation == obj
             .schemaLocation
     }
