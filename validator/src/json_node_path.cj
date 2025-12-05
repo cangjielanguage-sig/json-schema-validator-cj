@@ -411,7 +411,7 @@ public class JsonNodePath <: Comparable<JsonNodePath> & Hashable & ToString {
      */
     // cjlint-ignore -start !G.OPR.01
     public operator func ==(other: JsonNodePath): Bool {
-        if (this.pathType != other.pathType || this.hashCode() != other.hashCode()) {
+        if (this.pathType != other.pathType || this.hashCode() != other.hashCode()) { // cjlint-ignore !G.EXP.03
             return false
         }
         let thisSegments = toString()
