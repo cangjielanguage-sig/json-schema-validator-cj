@@ -29,6 +29,7 @@ import jsonschemavalidatorbenchmarks.jobs.StringConcatenationJob
 import jsonschemavalidatorbenchmarks.jobs.StringConcatenationPlusJob
 import jsonschemavalidatorbenchmarks.jobs.StringReplaceJob
 import jsonschemavalidatorbenchmarks.jobs.StringEqualsJob
+import jsonschemavalidatorbenchmarks.jobs.StringEqualsManyDuplicatesJob
 
 // Benchmarks can be obtained by two different ways.
 //
@@ -65,6 +66,8 @@ main(): Unit {
     )
     runJob("String replace", StringReplaceJob(), numberOfWarmupIterations: 60000, numberOfIterations: 120000)
     runJob("String equals", StringEqualsJob(), numberOfWarmupIterations: 60000, numberOfIterations: 120000)
+    runJob("String equals many duplicates", StringEqualsManyDuplicatesJob(), numberOfWarmupIterations: 60000,
+        numberOfIterations: 120000)
     runJob("Iterate map entries", IterateMapEntriesJob(), numberOfWarmupIterations: 60000, numberOfIterations: 120000)
     runJob("Array random access", ArrayRandomAccessJob(), numberOfWarmupIterations: 60000, numberOfIterations: 120000)
     runJob("ArrayList random access", ArrayListRandomAccessJob())

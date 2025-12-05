@@ -26,6 +26,7 @@ import jsonschemavalidatorbenchmarks.jobs.ArrayListRandomAccessJob;
 import jsonschemavalidatorbenchmarks.jobs.StringConcatenationJob;
 import jsonschemavalidatorbenchmarks.jobs.StringReplaceJob;
 import jsonschemavalidatorbenchmarks.jobs.StringEqualsJob;
+import jsonschemavalidatorbenchmarks.jobs.StringEqualsManyDuplicatesJob;
 
 import org.openjdk.jmh.annotations.Benchmark;
 import org.openjdk.jmh.annotations.BenchmarkMode;
@@ -77,6 +78,7 @@ public class JmhBenchmark {
         public final StringConcatenationJob stringConcatenation = new StringConcatenationJob();
         public final StringReplaceJob stringReplace = new StringReplaceJob();
         public final StringEqualsJob stringEquals = new StringEqualsJob();
+        public final StringEqualsManyDuplicatesJob stringEqualsManyDuplicates = new StringEqualsManyDuplicatesJob();
     }
 
     @State(Scope.Thread)
@@ -278,6 +280,15 @@ public class JmhBenchmark {
     public void stringEquals(JobsState state, Blackhole bh) {
         state.stringEquals.runIteration();
         bh.consume(state.stringEquals.getComparisonCount());
+    }
+
+    @Fork(2)
+    @Warmup(iterations = 1, time = 1)
+    @Measurement(iterations = 3, time = 2)
+    @Benchmark
+    public void stringEqualsManyDuplicates(JobsState state, Blackhole bh) {
+        state.stringEqualsManyDuplicates.runIteration();
+        bh.consume(state.stringEqualsManyDuplicates.getComparisonCount());
     }
 
     @Fork(2)

@@ -45,6 +45,7 @@ CASES = [
     ("iterateMapEntries", "Iterate map entries"),
     ("stringOperations", "String operations"),
     ("stringEquals", "String equals"),
+    ("stringEqualsManyDuplicates", "String equals many duplicates"),
     ("stringConcatenation", "String concatenation"),
     ("stringConcatenationPlus", "String concatenation (interpolation)"),
     ("stringReplace", "String replace operations"),
