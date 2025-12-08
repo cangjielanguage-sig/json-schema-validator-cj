@@ -1,0 +1,456 @@
+{
+ "kind": "discovery#restDescription",
+ "etag": "\"ye6orv2F-1npMW3u9suM3a7C5Bo/q8F4VhSI6PKWBTjcScStS6NHBic\"",
+ "discoveryVersion": "v1",
+ "id": "plus:v1",
+ "name": "plus",
+ "version": "v1",
+ "revision": "20151202",
+ "title": "Google+ API",
+ "description": "The Google+ API enables developers to build on top of the Google+ platform.",
+ "ownerDomain": "google.com",
+ "ownerName": "Google",
+ "icons": {
+  "x16": "http://www.google.com/images/icons/product/gplus-16.png",
+  "x32": "http://www.google.com/images/icons/product/gplus-32.png"
+ },
+ "documentationLink": "https://developers.google.com/+/api/",
+ "protocol": "rest",
+ "baseUrl": "https://www.googleapis.com/plus/v1/",
+ "basePath": "/plus/v1/",
+ "rootUrl": "https://www.googleapis.com/",
+ "servicePath": "plus/v1/",
+ "batchPath": "batch",
+ "parameters": {
+  "alt": {
+   "type": "string",
+   "description": "Data format for the response.",
+   "default": "json",
+   "enum": [
+    "json"
+   ],
+   "enumDescriptions": [
+    "Responses with Content-Type of application/json"
+   ],
+   "location": "query"
+  },
+  "fields": {
+   "type": "string",
+   "description": "Selector specifying which fields to include in a partial response.",
+   "location": "query"
+  },
+  "key": {
+   "type": "string",
+   "description": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+   "location": "query"
+  },
+  "oauth_token": {
+   "type": "string",
+   "description": "OAuth 2.0 token for the current user.",
+   "location": "query"
+  },
+  "prettyPrint": {
+   "type": "boolean",
+   "description": "Returns response with indentations and line breaks.",
+   "default": "true",
+   "location": "query"
+  },
+  "quotaUser": {
+   "type": "string",
+   "description": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters. Overrides userIp if both are provided.",
+   "location": "query"
+  },
+  "userIp": {
+   "type": "string",
+   "description": "IP address of the site where the request originates. Use this if you want to enforce per-user limits.",
+   "location": "query"
+  }
+ },
+ "auth": {
+  "oauth2": {
+   "scopes": {
+    "https://www.googleapis.com/auth/plus.login": {
+     "description": "Know your basic profile info and list of people in your circles."
+    },
+    "https://www.googleapis.com/auth/plus.me": {
+     "description": "Know who you are on Google"
+    },
+    "https://www.googleapis.com/auth/userinfo.email": {
+     "description": "View your email address"
+    },
+    "https://www.googleapis.com/auth/userinfo.profile": {
+     "description": "View your basic profile info"
+    }
+   }
+  }
+ },
+ "schemas": {
+  "Acl": {
+   "type": "invalidType",
+   "properties": {
+    "description": {
+     "type": "string",
+     "description": "Description of the access granted, suitable for display.",
+     "minLength": -5
+    },
+    "items": {
+     "type": "array",
+     "description": "The list of access entries.",
+     "items": {
+      "$ref": "NonExistentSchema"
+     }
+    },
+    "kind": {
+     "type": "string",
+     "description": "Identifies this resource as a collection of access controls. Value: \"plus#acl\".",
+     "default": "plus#acl",
+     "enum": []
+    }
+   },
+   "invalidProperty": "This property is not allowed in JSON Schema"
+  },
+  "Activity": {
+   "type": "object",
+   "properties": {
+    "access": {
+     "$ref": "Acl",
+     "description": "Identifies who has access to see this activity."
+    },
+    "actor": {
+     "type": 123,
+     "description": "The person who performed this activity.",
+     "properties": {
+      "displayName": {
+       "type": "string",
+       "description": "The name of the actor, suitable for display.",
+       "maxLength": -10
+      },
+      "id": {
+       "type": "string",
+       "description": "The ID of the actor's Person resource.",
+       "pattern": "[invalid regex (("
+      }
+     }
+    },
+    "address": {
+     "type": "string",
+     "description": "Street address where this activity occurred.",
+     "format": "invalidFormat"
+    },
+    "id": {
+     "type": "string",
+     "description": "The ID of this activity."
+    },
+    "kind": {
+     "type": "string",
+     "description": "Identifies this resource as an activity. Value: \"plus#activity\".",
+     "default": "plus#activity"
+    },
+    "location": {
+     "$ref": "NonExistentPlace",
+     "description": "The location where this activity occurred."
+    },
+    "published": {
+     "type": "string",
+     "description": "The time at which this activity was initially published. Formatted as an RFC 3339 timestamp.",
+     "format": "date-time",
+     "multipleOf": "not a number"
+    }
+   },
+   "required": 42,
+   "additionalProperties": "invalid"
+  },
+  "ActivityFeed": {
+   "type": "object",
+   "properties": {
+    "items": {
+     "type": "array",
+     "description": "The activities in this page of results.",
+     "items": {
+      "$ref": "Activity"
+     },
+     "minItems": -1,
+     "maxItems": "not a number"
+    },
+    "kind": {
+     "type": "string",
+     "description": "Identifies this resource as a collection of activities. Value: \"plus#activityFeed\".",
+     "default": "plus#activityFeed"
+    }
+   }
+  },
+  "Comment": {
+   "type": ["object", "invalidTypeInArray"],
+   "properties": {
+    "actor": {
+     "type": "object",
+     "description": "The person who posted this comment.",
+     "properties": {
+      "displayName": {
+       "type": "string",
+       "description": "The name of this actor, suitable for display."
+      }
+     }
+    },
+    "id": {
+     "type": "string",
+     "description": "The ID of this comment.",
+     "minLength": "not a number"
+    },
+    "kind": {
+     "type": "string",
+     "description": "Identifies this resource as a comment. Value: \"plus#comment\".",
+     "default": "plus#comment"
+    },
+    "published": {
+     "type": "string",
+     "description": "The time at which this comment was initially published. Formatted as an RFC 3339 timestamp.",
+     "format": "date-time"
+    }
+   },
+   "allOf": "not an array"
+  },
+  "CommentFeed": {
+   "type": "object",
+   "properties": {
+    "items": {
+     "type": "array",
+     "description": "The comments in this page of results.",
+     "items": {
+      "$ref": "Comment"
+     }
+    },
+    "kind": {
+     "type": "int",
+     "description": "Identifies this resource as a collection of comments. Value: \"plus#commentFeed\".",
+     "default": "plus#commentFeed"
+    }
+   }
+  },
+  "ItemScope": {
+   "type": "object",
+   "properties": {
+    "about": {
+     "$ref": "ItemScope",
+     "description": "The subject matter of the content."
+    },
+    "additionalName": {
+     "type": "array",
+     "description": "An additional name for a Person, can be used for a middle name.",
+     "items": {
+      "type": "string"
+     },
+     "uniqueItems": "not a boolean"
+    },
+    "id": {
+     "type": "string",
+     "description": "An identifier for the object.",
+     "pattern": 123
+    },
+    "kind": {
+     "type": "string",
+     "description": "Identifies this resource as an itemScope.",
+     "default": "plus#itemScope"
+    },
+    "latitude": {
+     "type": "number",
+     "description": "Latitude.",
+     "format": "double",
+     "minimum": "not a number",
+     "maximum": "not a number"
+    }
+   },
+   "patternProperties": "not an object"
+  },
+  "Moment": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "description": "The moment ID."
+    },
+    "kind": {
+     "type": "string",
+     "description": "Identifies this resource as a moment.",
+     "default": "plus#moment"
+    },
+    "object": {
+     "$ref": "ItemScope",
+     "description": "The object on which the action was performed."
+    }
+   },
+   "anyOf": 42,
+   "oneOf": false
+  },
+  "MomentsFeed": {
+   "type": "object",
+   "properties": {
+    "items": {
+     "type": "array",
+     "description": "The moments in this page of results.",
+     "items": {
+      "$ref": "Moment"
+     }
+    },
+    "kind": {
+     "type": "int",
+     "description": "Identifies this resource as a collection of moments. Value: \"plus#momentsFeed\".",
+     "default": "plus#momentsFeed"
+    }
+   }
+  },
+  "PeopleFeed": {
+   "type": "object",
+   "properties": {
+    "items": {
+     "type": "array",
+     "description": "The people in this page of results.",
+     "items": {
+      "$ref": "Person"
+     }
+    },
+    "kind": {
+     "type": "string",
+     "description": "Identifies this resource as a collection of people. Value: \"plus#peopleFeed\".",
+     "default": "plus#peopleFeed"
+    },
+    "totalItems": {
+     "type": "integer",
+     "description": "The total number of people available in this list.",
+     "format": "int32",
+     "exclusiveMinimum": "not a boolean",
+     "exclusiveMaximum": "not a boolean"
+    }
+   }
+  },
+  "Person": {
+   "type": "object",
+   "properties": {
+    "aboutMe": {
+     "type": "string",
+     "description": "A short biography for this person."
+    },
+    "ageRange": {
+     "type": "object",
+     "description": "The age range of the person.",
+     "properties": {
+      "max": {
+       "type": "integer",
+       "description": "The age range's upper bound.",
+       "format": "int32"
+      },
+      "min": {
+       "type": "integer",
+       "description": "The age range's lower bound.",
+       "format": "int32"
+      }
+     }
+    },
+    "id": {
+     "type": "string",
+     "description": "The ID of this person."
+    },
+    "kind": {
+     "type": "string",
+     "description": "Identifies this resource as a person. Value: \"plus#person\".",
+     "default": "plus#person"
+    }
+   },
+   "not": "not a schema object",
+   "definitions": "not an object"
+  },
+  "Place": {
+   "type": "object",
+   "properties": {
+    "address": {
+     "type": "object",
+     "description": "The physical address of the place.",
+     "properties": {
+      "formatted": {
+       "type": "string",
+       "description": "The formatted address for display."
+      }
+     }
+    },
+    "displayName": {
+     "type": "int",
+     "description": "The display name of the place."
+    },
+    "id": {
+     "type": "int",
+     "description": "The id of the place."
+    },
+    "kind": {
+     "type": "string",
+     "description": "Identifies this resource as a place. Value: \"plus#place\".",
+     "default": "plus#place"
+    },
+    "position": {
+     "type": "object",
+     "description": "The position of the place.",
+     "properties": {
+      "latitude": {
+       "type": "number",
+       "description": "The latitude of this position.",
+       "format": "double"
+      },
+      "longitude": {
+       "type": "number",
+       "description": "The longitude of this position.",
+       "format": "double"
+      }
+     }
+    }
+   }
+  },
+  "PlusAclentryResource": {
+   "type": "object",
+   "properties": {
+    "displayName": {
+     "type": "string",
+     "description": "A descriptive name for this entry. Suitable for display."
+    },
+    "id": {
+     "type": "int",
+     "description": "The ID of the entry."
+    },
+    "type": {
+     "type": "int",
+     "description": "The type of entry describing to whom access is granted."
+    }
+   },
+   "dependencies": "invalid dependencies structure"
+  }
+ },
+ "resources": {
+  "activities": {
+   "methods": {
+    "get": {
+     "id": "plus.activities.get",
+     "path": "activities/{activityId}",
+     "httpMethod": "GET",
+     "description": "Get an activity.",
+     "parameters": {
+      "activityId": {
+       "type": "string",
+       "description": "The ID of the activity to get.",
+       "required": true,
+       "location": "path"
+      }
+     },
+     "parameterOrder": [
+      "activityId"
+     ],
+     "response": {
+      "$ref": "Activity"
+     },
+     "scopes": [
+      "https://www.googleapis.com/auth/plus.login",
+      "https://www.googleapis.com/auth/plus.me"
+     ]
+    }
+   }
+  }
+ }
+}
+

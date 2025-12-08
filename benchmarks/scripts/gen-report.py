@@ -60,6 +60,11 @@ CASES = [
     ("schemaValidateDraft7", "Schema validation (draft-07)"),
     ("schemaValidateDraft201909", "Schema validation (2019-09)"),
     ("schemaValidateDraft202012", "Schema validation (2020-12)"),
+    ("schemaValidateInvalidDraft4", "Schema validation with errors (draft-04)"),
+    ("schemaValidateInvalidDraft6", "Schema validation with errors (draft-04)"),
+    ("schemaValidateInvalidDraft7", "Schema validation with errors (draft-04)"),
+    ("schemaValidateInvalidDraft201909", "Schema validation with errors (2020-12)"),
+    ("schemaValidateInvalidDraft202012", "Schema validation with errors (2020-12)"),
 ]
 
 CASE_LABELS = {key: label for key, label in CASES}
@@ -73,6 +78,11 @@ VALIDATOR_CASES = [
     "schemaValidateDraft7",
     "schemaValidateDraft201909",
     "schemaValidateDraft202012",
+    "schemaValidateInvalidDraft4",
+    "schemaValidateInvalidDraft6",
+    "schemaValidateInvalidDraft7",
+    "schemaValidateInvalidDraft201909",
+    "schemaValidateInvalidDraft202012",
 ]
 NON_VALIDATOR_CASES = [c for c in CASE_ORDER if c not in VALIDATOR_CASES]
 

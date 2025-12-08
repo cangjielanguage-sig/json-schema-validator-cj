@@ -23,6 +23,11 @@ import jsonschemavalidatorbenchmarks.jobs.SchemaValidationDraft202012Job;
 import jsonschemavalidatorbenchmarks.jobs.SchemaValidationDraft4Job;
 import jsonschemavalidatorbenchmarks.jobs.SchemaValidationDraft6Job;
 import jsonschemavalidatorbenchmarks.jobs.SchemaValidationDraft7Job;
+import jsonschemavalidatorbenchmarks.jobs.SchemaValidationInvalidDraft4Job;
+import jsonschemavalidatorbenchmarks.jobs.SchemaValidationInvalidDraft6Job;
+import jsonschemavalidatorbenchmarks.jobs.SchemaValidationInvalidDraft7Job;
+import jsonschemavalidatorbenchmarks.jobs.SchemaValidationInvalidDraft201909Job;
+import jsonschemavalidatorbenchmarks.jobs.SchemaValidationInvalidDraft202012Job;
 import jsonschemavalidatorbenchmarks.jobs.StringConcatenationJob;
 import jsonschemavalidatorbenchmarks.jobs.StringOperationsJob;
 import jsonschemavalidatorbenchmarks.jobs.StringReplaceJob;
@@ -65,6 +70,11 @@ public class Main {
         runJob(runner, "Schema validation Draft 7", new SchemaValidationDraft7Job());
         runJob(runner, "Schema validation Draft 2019-09", new SchemaValidationDraft201909Job());
         runJob(runner, "Schema validation Draft 2020-12", new SchemaValidationDraft202012Job());
+        runJob(runner, "Schema validation invalid Draft 4", new SchemaValidationInvalidDraft4Job());
+        runJob(runner, "Schema validation invalid Draft 6", new SchemaValidationInvalidDraft6Job());
+        runJob(runner, "Schema validation invalid Draft 7", new SchemaValidationInvalidDraft7Job());
+        runJob(runner, "Schema validation invalid Draft 2019-09", new SchemaValidationInvalidDraft201909Job());
+        runJob(runner, "Schema validation invalid Draft 2020-12", new SchemaValidationInvalidDraft202012Job());
         System.out.println("====================");
     }
 

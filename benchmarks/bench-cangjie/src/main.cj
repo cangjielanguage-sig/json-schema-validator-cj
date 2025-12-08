@@ -20,6 +20,11 @@ import jsonschemavalidatorbenchmarks.jobs.SchemaValidationDraft202012Job
 import jsonschemavalidatorbenchmarks.jobs.SchemaValidationDraft4Job
 import jsonschemavalidatorbenchmarks.jobs.SchemaValidationDraft6Job
 import jsonschemavalidatorbenchmarks.jobs.SchemaValidationDraft7Job
+import jsonschemavalidatorbenchmarks.jobs.SchemaValidationInvalidDraft4Job
+import jsonschemavalidatorbenchmarks.jobs.SchemaValidationInvalidDraft6Job
+import jsonschemavalidatorbenchmarks.jobs.SchemaValidationInvalidDraft7Job
+import jsonschemavalidatorbenchmarks.jobs.SchemaValidationInvalidDraft201909Job
+import jsonschemavalidatorbenchmarks.jobs.SchemaValidationInvalidDraft202012Job
 import jsonschemavalidatorbenchmarks.jobs.DomainValidatorJob
 import jsonschemavalidatorbenchmarks.jobs.StringOperationsJob
 import jsonschemavalidatorbenchmarks.jobs.IterateMapEntriesJob
@@ -88,6 +93,11 @@ main(): Unit {
     runJob("Schema validation Draft 7", SchemaValidationDraft7Job())
     runJob("Schema validation Draft 2019-09", SchemaValidationDraft201909Job())
     runJob("Schema validation Draft 2020-12", SchemaValidationDraft202012Job())
+    runJob("Schema validation invalid Draft 4", SchemaValidationInvalidDraft4Job())
+    runJob("Schema validation invalid Draft 6", SchemaValidationInvalidDraft6Job())
+    runJob("Schema validation invalid Draft 7", SchemaValidationInvalidDraft7Job())
+    runJob("Schema validation invalid Draft 2019-09", SchemaValidationInvalidDraft201909Job())
+    runJob("Schema validation invalid Draft 2020-12", SchemaValidationInvalidDraft202012Job())
     println("====================")
 }
 

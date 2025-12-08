@@ -54,6 +54,11 @@ class CjBenchmarkTest {
     let schemaDraft7Job = SchemaValidationDraft7Job()
     let schemaDraft201909Job = SchemaValidationDraft201909Job()
     let schemaDraft202012Job = SchemaValidationDraft202012Job()
+    let schemaInvalidDraft4Job = SchemaValidationInvalidDraft4Job()
+    let schemaInvalidDraft6Job = SchemaValidationInvalidDraft6Job()
+    let schemaInvalidDraft7Job = SchemaValidationInvalidDraft7Job()
+    let schemaInvalidDraft201909Job = SchemaValidationInvalidDraft201909Job()
+    let schemaInvalidDraft202012Job = SchemaValidationInvalidDraft202012Job()
 
     @Bench
     func allocateArrayString() {
@@ -193,5 +198,30 @@ class CjBenchmarkTest {
     @Bench
     func schemaValidateDraft202012() {
         schemaDraft202012Job.runIteration()
+    }
+
+    @Bench
+    func schemaValidateInvalidDraft4() {
+        schemaInvalidDraft4Job.runIteration()
+    }
+
+    @Bench
+    func schemaValidateInvalidDraft6() {
+        schemaInvalidDraft6Job.runIteration()
+    }
+
+    @Bench
+    func schemaValidateInvalidDraft7() {
+        schemaInvalidDraft7Job.runIteration()
+    }
+
+    @Bench
+    func schemaValidateInvalidDraft201909() {
+        schemaInvalidDraft201909Job.runIteration()
+    }
+
+    @Bench
+    func schemaValidateInvalidDraft202012() {
+        schemaInvalidDraft202012Job.runIteration()
     }
 }

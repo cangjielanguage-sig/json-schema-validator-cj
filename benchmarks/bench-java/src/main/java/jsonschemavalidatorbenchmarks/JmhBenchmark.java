@@ -19,6 +19,11 @@ import jsonschemavalidatorbenchmarks.jobs.SchemaValidationDraft202012Job;
 import jsonschemavalidatorbenchmarks.jobs.SchemaValidationDraft4Job;
 import jsonschemavalidatorbenchmarks.jobs.SchemaValidationDraft6Job;
 import jsonschemavalidatorbenchmarks.jobs.SchemaValidationDraft7Job;
+import jsonschemavalidatorbenchmarks.jobs.SchemaValidationInvalidDraft4Job;
+import jsonschemavalidatorbenchmarks.jobs.SchemaValidationInvalidDraft6Job;
+import jsonschemavalidatorbenchmarks.jobs.SchemaValidationInvalidDraft7Job;
+import jsonschemavalidatorbenchmarks.jobs.SchemaValidationInvalidDraft201909Job;
+import jsonschemavalidatorbenchmarks.jobs.SchemaValidationInvalidDraft202012Job;
 import jsonschemavalidatorbenchmarks.jobs.StringOperationsJob;
 import jsonschemavalidatorbenchmarks.jobs.IterateMapEntriesJob;
 import jsonschemavalidatorbenchmarks.jobs.ArrayRandomAccessJob;
@@ -102,6 +107,27 @@ public class JmhBenchmark {
         }
     }
 
+    @State(Scope.Thread)
+    public static class SchemaJobsInvalidState {
+        public final SchemaValidationInvalidDraft4Job draft4;
+        public final SchemaValidationInvalidDraft6Job draft6;
+        public final SchemaValidationInvalidDraft7Job draft7;
+        public final SchemaValidationInvalidDraft201909Job draft2019_09;
+        public final SchemaValidationInvalidDraft202012Job draft2020_12;
+
+        public SchemaJobsInvalidState() {
+            try {
+                draft4 = new SchemaValidationInvalidDraft4Job();
+                draft6 = new SchemaValidationInvalidDraft6Job();
+                draft7 = new SchemaValidationInvalidDraft7Job();
+                draft2019_09 = new SchemaValidationInvalidDraft201909Job();
+                draft2020_12 = new SchemaValidationInvalidDraft202012Job();
+            } catch (IOException e) {
+                throw new RuntimeException("Failed to initialize invalid schema validation jobs", e);
+            }
+        }
+    }
+
     @Fork(2)
     @Warmup(iterations = 1, time = 1)
     @Measurement(iterations = 3, time = 2)
@@ -143,6 +169,51 @@ public class JmhBenchmark {
     @Measurement(iterations = 3, time = 2)
     @Benchmark
     public void schemaValidateDraft202012(SchemaJobsState state, Blackhole bh) {
+        state.draft2020_12.runIteration();
+        bh.consume(state.draft2020_12.getValidationCount());
+    }
+
+    @Fork(2)
+    @Warmup(iterations = 1, time = 1)
+    @Measurement(iterations = 3, time = 2)
+    @Benchmark
+    public void schemaValidateInvalidDraft4(SchemaJobsInvalidState state, Blackhole bh) {
+        state.draft4.runIteration();
+        bh.consume(state.draft4.getValidationCount());
+    }
+
+    @Fork(2)
+    @Warmup(iterations = 1, time = 1)
+    @Measurement(iterations = 3, time = 2)
+    @Benchmark
+    public void schemaValidateInvalidDraft6(SchemaJobsInvalidState state, Blackhole bh) {
+        state.draft6.runIteration();
+        bh.consume(state.draft6.getValidationCount());
+    }
+
+    @Fork(2)
+    @Warmup(iterations = 1, time = 1)
+    @Measurement(iterations = 3, time = 2)
+    @Benchmark
+    public void schemaValidateInvalidDraft7(SchemaJobsInvalidState state, Blackhole bh) {
+        state.draft7.runIteration();
+        bh.consume(state.draft7.getValidationCount());
+    }
+
+    @Fork(2)
+    @Warmup(iterations = 1, time = 1)
+    @Measurement(iterations = 3, time = 2)
+    @Benchmark
+    public void schemaValidateInvalidDraft201909(SchemaJobsInvalidState state, Blackhole bh) {
+        state.draft2019_09.runIteration();
+        bh.consume(state.draft2019_09.getValidationCount());
+    }
+
+    @Fork(2)
+    @Warmup(iterations = 1, time = 1)
+    @Measurement(iterations = 3, time = 2)
+    @Benchmark
+    public void schemaValidateInvalidDraft202012(SchemaJobsInvalidState state, Blackhole bh) {
         state.draft2020_12.runIteration();
         bh.consume(state.draft2020_12.getValidationCount());
     }
