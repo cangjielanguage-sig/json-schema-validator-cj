@@ -6,72 +6,36 @@ public class StringEqualsJob <: BenchmarkJob {
     let testArray: Array<String>
 
     public init() {
-        // Create 50 unique strings using names and surnames
-        let names = [
-            "James",
-            "John",
-            "Robert",
-            "Michael",
-            "William",
-            "David",
-            "Richard",
-            "Joseph",
-            "Thomas",
-            "Charles",
-            "Christopher",
-            "Daniel",
-            "Matthew",
-            "Anthony",
-            "Mark",
-            "Donald",
-            "Steven",
-            "Paul",
-            "Andrew",
-            "Joshua",
-            "Kenneth",
-            "Kevin",
-            "Brian",
-            "George",
-            "Edward",
-            "Ronald",
-            "Timothy",
-            "Jason",
-            "Jeffrey",
-            "Ryan",
-            "Jacob",
-            "Gary",
-            "Nicholas",
-            "Eric",
-            "Jonathan",
-            "Stephen",
-            "Larry",
-            "Justin",
-            "Scott",
-            "Brandon",
-            "Benjamin",
-            "Samuel",
-            "Raymond",
-            "Gregory",
-            "Alexander",
-            "Patrick",
-            "Frank",
-            "Dennis",
-            "Jerry",
-            "Tyler"
-        ]
-        let surnames = ["Smith", "Johnson", "Williams", "Brown", "Jones", "Garcia", "Miller", "Davis"]
-
-        // Create 50 unique strings using name_surname combinations
+        // Create 50 unique strings with length between 32 and 64 bytes
+        let base = "abcdefghijklmnopqrstuvwxyz0123456789"
         let uniqueStrings = ArrayList<String>()
-        var index = 0
+
         var i = 0
-        while (i < names.size && index < 50) {
-            var j = 0
-            while (j < surnames.size && index < 50) {
-                uniqueStrings.add("${names[i]}_${surnames[j]}")
-                index++
-                j++
+        while (i < 50) {
+            // Generate string length between 32 and 64 bytes
+            let length = 32 + (i % 33) // Lengths from 32 to 64
+            var str = ""
+            // Repeat base pattern to reach desired length
+            while (str.size < length) {
+                let remaining = length - str.size
+                if (remaining >= base.size) {
+                    str = str + base
+                } else {
+                    str = str + base[0..remaining - 1]
+                }
             }
+            // Make each string unique by adding index suffix
+            if (i > 0) {
+                // Make unique by modifying last few characters
+                let suffix = if (i < 10) {
+                    "0${i}"
+                } else {
+                    "${i}"
+                }
+                // Replace last 2 characters with suffix to maintain length
+                str = str[0..length - 2] + suffix
+            }
+            uniqueStrings.add(str)
             i++
         }
 

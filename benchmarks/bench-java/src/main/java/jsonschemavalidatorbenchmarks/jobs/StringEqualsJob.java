@@ -7,26 +7,30 @@ public class StringEqualsJob implements BenchmarkJob {
     private int comparisonCount;
 
     public StringEqualsJob() {
-        // Create 50 unique strings using names and surnames
-        String[] names = {
-                "James", "John", "Robert", "Michael", "William", "David", "Richard", "Joseph",
-                "Thomas", "Charles", "Christopher", "Daniel", "Matthew", "Anthony", "Mark", "Donald",
-                "Steven", "Paul", "Andrew", "Joshua", "Kenneth", "Kevin", "Brian", "George",
-                "Edward", "Ronald", "Timothy", "Jason", "Jeffrey", "Ryan", "Jacob", "Gary",
-                "Nicholas", "Eric", "Jonathan", "Stephen", "Larry", "Justin", "Scott", "Brandon",
-                "Benjamin", "Samuel", "Raymond", "Gregory", "Alexander", "Patrick", "Frank", "Dennis",
-                "Jerry", "Tyler"
-        };
-        String[] surnames = {"Smith", "Johnson", "Williams", "Brown", "Jones", "Garcia", "Miller", "Davis"};
-
-        // Create 50 unique strings using name_surname combinations
+        // Create 50 unique strings with length between 32 and 64 bytes
         String[] uniqueStrings = new String[50];
-        int index = 0;
-        for (int i = 0; i < names.length && index < 50; i++) {
-            for (int j = 0; j < surnames.length && index < 50; j++) {
-                uniqueStrings[index] = names[i] + "_" + surnames[j];
-                index++;
+        String base = "abcdefghijklmnopqrstuvwxyz0123456789";
+        
+        for (int i = 0; i < 50; i++) {
+            // Generate string length between 32 and 64 bytes
+            int length = 32 + (i % 33); // Lengths from 32 to 64
+            StringBuilder sb = new StringBuilder();
+            // Repeat base pattern to reach desired length
+            while (sb.length() < length) {
+                int remaining = length - sb.length();
+                if (remaining >= base.length()) {
+                    sb.append(base);
+                } else {
+                    sb.append(base.substring(0, remaining));
+                }
             }
+            // Make each string unique by adding index suffix
+            String uniqueStr = sb.toString();
+            if (i > 0) {
+                // Make unique by modifying last few characters
+                uniqueStr = uniqueStr.substring(0, length - 2) + String.format("%02d", i);
+            }
+            uniqueStrings[i] = uniqueStr;
         }
 
         // Fill array with 100 elements: 50 unique strings, each appearing twice (50% duplicates)
