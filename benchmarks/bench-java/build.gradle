@@ -39,7 +39,7 @@ compileJava {
     options.forkOptions.jvmArgs += [
         '-server',                   // Use server VM for compilation
         '-XX:+UseG1GC',             // Use G1 garbage collector
-        '-Xmx2g',                   // Increase heap for faster compilation
+        '-Xmx4g',                   // Increase heap for faster compilation
     ]
     options.fork = true
     options.incremental = false      // Disable incremental compilation for JMH annotation processing
@@ -56,7 +56,7 @@ application {
     mainClass = 'jsonschemavalidatorbenchmarks.Main'
     // JVM arguments for runtime optimization
     applicationDefaultJvmArgs = [
-        '-server',                          // Use server VM for better performance
+        '-server',                         // Use server VM for better performance
         '-XX:+UseG1GC',                    // G1 garbage collector for low latency
         '-XX:+UseStringDeduplication',     // Reduce memory usage
         '-XX:+OptimizeStringConcat',       // Optimize string operations
@@ -64,7 +64,7 @@ application {
         '-XX:+TieredCompilation',          // Enable tiered compilation
         '-XX:TieredStopAtLevel=4',         // Use C2 compiler for best optimization
         '-Xms512m',                        // Initial heap size
-        '-Xmx2g'                          // Maximum heap size
+        '-Xmx4g'                           // Maximum heap size
     ]
 }
 
@@ -75,15 +75,15 @@ task jmh(type: JavaExec) {
 
     // JVM arguments optimized for JMH benchmarking
     jvmArgs = [
-            '-server',                          // Use server VM for better performance
+            '-server',                         // Use server VM for better performance
             '-XX:+UseG1GC',                    // G1 garbage collector for consistent performance
             '-XX:+UseStringDeduplication',     // Reduce memory usage
             '-XX:+OptimizeStringConcat',       // Optimize string operations
             '-XX:+UseCompressedOops',          // Compress object pointers (64-bit JVMs)
             '-XX:+TieredCompilation',          // Enable tiered compilation
             '-XX:TieredStopAtLevel=4',         // Use C2 compiler for best optimization
-            '-Xms512m',                          // Initial heap size (larger for benchmarks)
-            '-Xmx2g'                          // Maximum heap size (larger for benchmarks
+            '-Xms512m',                        // Initial heap size (larger for benchmarks)
+            '-Xmx4g'                           // Maximum heap size (larger for benchmarks
     ]
 
     // Forward system properties to JMH
@@ -96,7 +96,7 @@ test {
     jvmArgs = [
         '-server',
         '-XX:+UseG1GC',
-        '-Xmx1g'
+        '-Xmx4g'
     ]
 }
 
