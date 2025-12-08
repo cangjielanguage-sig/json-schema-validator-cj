@@ -359,12 +359,14 @@ public class MinMaxContainsValidatorTest {
 
     // Helper methods
     private func validate(validator: JsonValidator, node: JsonValue): Set<ValidationMessage> {
-        return validator.validate(
-            ExecutionContext(),
+        let executionContext = ExecutionContext()
+        validator.validate(
+            executionContext,
             node,
             node,
             TEST_INSTANCE_LOCATION
         )
+        return executionContext.getValidationErrors()
     }
 
     private func createValidator(): MinMaxContainsValidator {

@@ -127,8 +127,12 @@ class TestNumericValidator <: BaseNumericValidator {
     }
 
     // cjlint-ignore -start !G.ITF.04
-    public override func validate(_: ExecutionContext, _: JsonValue, _: JsonValue, _: JsonNodePath): Set<ValidationMessage> {
-        HashSet<ValidationMessage>()
+    public override func validate(_: ExecutionContext, _: JsonValue, _: JsonValue, _: JsonNodePath): Unit {
+        // Test validator doesn't produce validation errors
+    }
+
+    public override func walk(_: ExecutionContext, _: JsonValue, _: JsonValue, _: JsonNodePath, _: Bool): Unit {
+        // Test validator doesn't produce validation errors
     }
     // cjlint-ignore -end !G.ITF.04
 

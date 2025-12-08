@@ -40,7 +40,8 @@ public class ReadOnlyValidatorTest {
         let rootNode = JsonValue.fromStr("{\"firstName\": \"John\"}")
         let instanceLocation = JsonNodePath.fromString("/firstName", PathType.JsonPointer)
 
-        let errors = validator.validate(executionContext, instanceNode, rootNode, instanceLocation)
+        validator.validate(executionContext, instanceNode, rootNode, instanceLocation)
+        let errors = executionContext.getValidationErrors()
 
         // Should have errors because readOnly config = true
         @Assert(errors.isEmpty(), false)
@@ -75,7 +76,8 @@ public class ReadOnlyValidatorTest {
         let rootNode = JsonValue.fromStr("{\"firstName\": \"John\"}")
         let instanceLocation = JsonNodePath.fromString("/firstName", PathType.JsonPointer)
 
-        let errors = validator.validate(executionContext, instanceNode, rootNode, instanceLocation)
+        validator.validate(executionContext, instanceNode, rootNode, instanceLocation)
+        let errors = executionContext.getValidationErrors()
 
         // Should NOT have errors because readOnly config = false
         @Assert(errors.isEmpty(), true)

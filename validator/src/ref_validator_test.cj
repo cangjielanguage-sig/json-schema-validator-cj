@@ -155,7 +155,9 @@ public class RefValidatorTest {
         }
         "##)
 
-        let result = validator.walk(ExecutionContext(), input, rootNode, TEST_INSTANCE_LOCATION, true)
+        let executionContext = ExecutionContext()
+        validator.walk(executionContext, input, rootNode, TEST_INSTANCE_LOCATION, true)
+        let result = executionContext.getValidationErrors()
         @Assert(result.size >= 0, true) // Should not throw
     }
 
@@ -392,7 +394,8 @@ public class RefValidatorTest {
         let executionContext = ExecutionContext()
         let instanceLocation = JsonNodePath.fromString("", PathType.JsonPointer)
 
-        let messages = jsonSchema.walk(executionContext, inputNode, rootNode, instanceLocation, true)
+        jsonSchema.walk(executionContext, inputNode, rootNode, instanceLocation, true)
+        let messages = executionContext.getValidationErrors()
         // Should not throw exception or cause infinite recursion
         @Assert(messages.size >= 0, true)
     }
@@ -436,7 +439,8 @@ public class RefValidatorTest {
         let executionContext = ExecutionContext()
         let instanceLocation = JsonNodePath.fromString("", PathType.JsonPointer)
 
-        let messages = jsonSchema.walk(executionContext, inputNode, rootNode, instanceLocation, true)
+        jsonSchema.walk(executionContext, inputNode, rootNode, instanceLocation, true)
+        let messages = executionContext.getValidationErrors()
         // Should not throw exception or cause infinite recursion
         @Assert(messages.size >= 0, true)
     }
@@ -481,7 +485,8 @@ public class RefValidatorTest {
         let executionContext = ExecutionContext()
         let instanceLocation = JsonNodePath.fromString("", PathType.JsonPointer)
 
-        let messages = jsonSchema.walk(executionContext, inputNode, rootNode, instanceLocation, true)
+        jsonSchema.walk(executionContext, inputNode, rootNode, instanceLocation, true)
+        let messages = executionContext.getValidationErrors()
         // Should not throw exception or cause infinite recursion
         @Assert(messages.size >= 0, true)
     }
@@ -521,7 +526,8 @@ public class RefValidatorTest {
         let executionContext = ExecutionContext()
         let instanceLocation = JsonNodePath.fromString("", PathType.JsonPointer)
 
-        let messages = jsonSchema.walk(executionContext, inputNode, rootNode, instanceLocation, true)
+        jsonSchema.walk(executionContext, inputNode, rootNode, instanceLocation, true)
+        let messages = executionContext.getValidationErrors()
         // Should not throw exception or cause infinite recursion
         @Assert(messages.size >= 0, true)
     }
@@ -529,7 +535,8 @@ public class RefValidatorTest {
     // Helper methods
     private func validate(validator: JsonValidator, node: JsonValue): Set<ValidationMessage> {
         let executionContext = ExecutionContext()
-        return validator.validate(executionContext, node, node, TEST_INSTANCE_LOCATION)
+        validator.validate(executionContext, node, node, TEST_INSTANCE_LOCATION)
+        return executionContext.getValidationErrors()
     }
 
     private func createValidator(refValue: JsonValue, parentNode: JsonValue,
