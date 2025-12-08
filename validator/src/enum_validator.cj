@@ -75,14 +75,13 @@ public class EnumValidator <: BaseJsonValidator {
         node: JsonValue,
         rootNode: JsonValue,
         instanceLocation: JsonNodePath
-    ): Set<ValidationMessage> {
+    ): Unit {
         logDebug(executionContext, node, rootNode, instanceLocation)
-        let result = LazyHashSet<ValidationMessage>()
         let baseJsonNode = BaseJsonNode.create(node)
 
         if (!nodes.contains(baseJsonNode) &&
             !(this.validationContext.getConfig().isTypeLoose() && isTypeLooseContainsInEnum(baseJsonNode))) { // cjlint-ignore !G.EXP.03 Right operand include side effect.
-            result.add(
+            executionContext.getValidationErrors().add(
                 message()
                     .setInstanceNode(node)
                     .setInstanceLocation(instanceLocation)
@@ -90,7 +89,6 @@ public class EnumValidator <: BaseJsonValidator {
                     .setArguments(errorMessageArgument)
                     .build())
         }
-        return result
     }
 
     private func isTypeLooseContainsInEnum(baseJsonValue: BaseJsonNode): Bool {

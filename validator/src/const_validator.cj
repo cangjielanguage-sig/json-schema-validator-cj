@@ -39,14 +39,13 @@ public class ConstValidator <: BaseJsonValidator {
         node: JsonValue,
         rootNode: JsonValue,
         instanceLocation: JsonNodePath
-    ): Set<ValidationMessage> {
+    ): Unit {
         logDebug(executionContext, node, rootNode, instanceLocation)
-        let result = LazyHashSet<ValidationMessage>()
 
         if (schemaNode.isJsNumber() && node.isJsNumber()) {
             if (let Some(schemaDecimal) <- schemaNode.tryAsDecimal() && let Some(nodeDecimal) <- node.tryAsDecimal() &&
                 schemaDecimal != nodeDecimal) {
-                result.add(
+                executionContext.getValidationErrors().add(
                     message()
                         .setInstanceNode(node)
                         .setInstanceLocation(instanceLocation)
@@ -55,13 +54,12 @@ public class ConstValidator <: BaseJsonValidator {
                         .build())
             }
         } else if (!(schemaNode == node)) {
-            result.add(
+            executionContext.getValidationErrors().add(
                 message()
                     .setInstanceNode(node)
                     .setInstanceLocation(instanceLocation)
                     .setArguments(schemaNode.toString(), node.toString())
                     .build())
         }
-        return result
     }
 }

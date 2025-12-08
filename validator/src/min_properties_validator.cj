@@ -37,23 +37,22 @@ public class MinPropertiesValidator <: BaseJsonValidator {
     }
 
     public func validate(
-        _: ExecutionContext,
+        executionContext: ExecutionContext,
         node: JsonValue,
         _: JsonValue,
         instanceLocation: JsonNodePath
-    ): Set<ValidationMessage> {
+    ): Unit {
         if (node.isJsObject()) {
             let object = node.asObject()
             if (object.size() < this.minProperties) {
-                return HashSet<ValidationMessage>(
-                    [message()
+                executionContext.getValidationErrors().add(
+                    message()
                         .setInstanceLocation(instanceLocation)
                         .setInstanceNode(node)
                         .setSchemaNode(getSchemaNode())
                         .setArguments([object.size(), this.minProperties])
-                        .build()])
+                        .build())
             }
         }
-        LazyHashSet<ValidationMessage>()
     }
 }

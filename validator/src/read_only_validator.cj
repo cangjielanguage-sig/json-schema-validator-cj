@@ -46,19 +46,16 @@ public class ReadOnlyValidator <: BaseJsonValidator {
         node: JsonValue,
         rootNode: JsonValue,
         instanceLocation: JsonNodePath
-    ): Set<ValidationMessage> {
+    ): Unit {
         logDebug(executionContext, node, rootNode, instanceLocation)
-        let result = LazyHashSet<ValidationMessage>()
 
         if (readOnly) {
-            result.add(
+            executionContext.getValidationErrors().add(
                 message()
                     .setInstanceNode(node)
                     .setInstanceLocation(instanceLocation)
                     .setFailFast(executionContext.isFailFast())
                     .build())
         }
-
-        return result
     }
 }

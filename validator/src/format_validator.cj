@@ -42,7 +42,7 @@ public class FormatValidator <: BaseFormatJsonValidator & JsonValidator {
         node: JsonValue,
         rootNode: JsonValue,
         instanceLocation: JsonNodePath
-    ): Set<ValidationMessage> {
+    ): Unit {
         logDebug(executionContext, node, rootNode, instanceLocation)
 
         /*
@@ -63,7 +63,7 @@ public class FormatValidator <: BaseFormatJsonValidator & JsonValidator {
         // cjlint-ignore -start !G.VAR.02
         if (let Some(fmt) <- format) {
             // cjlint-ignore -end !G.VAR.02
-            return fmt.validate(
+            fmt.validate(
                 executionContext,
                 validationContext,
                 node,
@@ -79,7 +79,7 @@ public class FormatValidator <: BaseFormatJsonValidator & JsonValidator {
                     .setFailFast(executionContext.isFailFast())
             }
         } else {
-            return validateUnknownFormat(executionContext, node, rootNode, instanceLocation)
+            validateUnknownFormat(executionContext, node, rootNode, instanceLocation)
         }
     }
 
@@ -88,21 +88,20 @@ public class FormatValidator <: BaseFormatJsonValidator & JsonValidator {
         node: JsonValue,
         _: JsonValue,
         instanceLocation: JsonNodePath
-    ): Set<ValidationMessage> {
+    ): Unit {
         /*
          * Unknown formats should create an assertion if the vocab is specified
          * according to the specification.
          */
         if (createUnknownFormatAssertions(executionContext) && schemaNode.isJsString()) {
-            let validationMessage = message()
-                .setInstanceLocation(instanceLocation)
-                .setInstanceNode(node)
-                .setMessageKey("format.unknown")
-                .setArguments(schemaNode.tryAsString())
-                .build()
-            return HashSet<ValidationMessage>(validationMessage)
+            executionContext.getValidationErrors().add(
+                message()
+                    .setInstanceLocation(instanceLocation)
+                    .setInstanceNode(node)
+                    .setMessageKey("format.unknown")
+                    .setArguments(schemaNode.tryAsString())
+                    .build())
         }
-        LazyHashSet<ValidationMessage>()
     }
 
     protected func createUnknownFormatAssertions(executionContext: ExecutionContext): Bool {

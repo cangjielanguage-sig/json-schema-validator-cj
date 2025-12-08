@@ -117,12 +117,12 @@ public class ItemsValidator <: BaseJsonValidator {
         node: JsonValue,
         rootNode: JsonValue,
         instanceLocation: JsonNodePath
-    ): Set<ValidationMessage> {
+    ): Unit {
         logDebug(executionContext, node, rootNode, instanceLocation)
 
         if (!node.isJsArray() && !validationContext.getConfig().isTypeLoose()) {
             // ignores non-arrays
-            return LazyHashSet<ValidationMessage>()
+            return
         }
 
         let shouldCollectAnnotations = collectAnnotations()
@@ -178,7 +178,6 @@ public class ItemsValidator <: BaseJsonValidator {
         }
 
         var hasAdditionalItem = false
-        let errors = LazyHashSet<ValidationMessage>()
 
         if (node.isJsArray()) {
             let nodeArray = node.asArray()
@@ -186,14 +185,14 @@ public class ItemsValidator <: BaseJsonValidator {
             if (size > 0) {
                 for (i in 0..size) {
                     if (let Some(value) <- nodeArray.get(i)) {
-                        if (doValidate(executionContext, errors, i, value, rootNode, instanceLocation)) {
+                        if (doValidate(executionContext, i, value, rootNode, instanceLocation)) {
                             hasAdditionalItem = true
                         }
                     }
                 }
             }
         } else {
-            if (doValidate(executionContext, errors, 0, node, rootNode, instanceLocation)) {
+            if (doValidate(executionContext, 0, node, rootNode, instanceLocation)) {
                 hasAdditionalItem = true
             }
         }
@@ -212,13 +211,10 @@ public class ItemsValidator <: BaseJsonValidator {
                             .build())
             }
         }
-
-        return errors
     }
 
     private func doValidate(
         executionContext: ExecutionContext,
-        errors: Set<ValidationMessage>,
         i: Int,
         node: JsonValue,
         rootNode: JsonValue,
@@ -229,17 +225,11 @@ public class ItemsValidator <: BaseJsonValidator {
 
         if (let Some(itemSchema) <- schema) {
             // validate with item schema (the whole array has the same item schema)
-            let results = itemSchema.validate(executionContext, node, rootNode, path)
-            if (!results.isEmpty()) {
-                errors.add(all: results)
-            }
+            itemSchema.validate(executionContext, node, rootNode, path)
         } else if (!tupleSchema.isEmpty()) {
             if (i < tupleSchema.size) {
                 // validate against tuple schema
-                let results = tupleSchema[i].validate(executionContext, node, rootNode, path)
-                if (!results.isEmpty()) {
-                    errors.add(all: results)
-                }
+                tupleSchema[i].validate(executionContext, node, rootNode, path)
             } else {
                 // cjlint-ignore -start !G.VAR.02
                 if (let Some(addItems) <- additionalItems && addItems) {
@@ -250,25 +240,22 @@ public class ItemsValidator <: BaseJsonValidator {
                 if (let Some(addSchema) <- additionalSchema) {
                     isAdditionalItem = true
                     // validate against additional item schema
-                    let results = addSchema.validate(executionContext, node, rootNode, path)
-                    if (!results.isEmpty()) {
-                        errors.add(all: results)
-                    }
+                    addSchema.validate(executionContext, node, rootNode, path)
                 } else if (let Some(addItems) <- additionalItems) {
                     if (!addItems) {
-                        // no additional item allowed, return error
-                        let validationMessage = message()
-                            .setInstanceNode(rootNode)
-                            .setInstanceLocation(instanceLocation)
-                            .setType("additionalItems")
-                            .setMessageKey("additionalItems")
-                            .setEvaluationPath(additionalItemsEvaluationPath)
-                            .setSchemaLocation(additionalItemsSchemaLocation)
-                            .setSchemaNode(additionalItemsSchemaNode)
-                            .setFailFast(executionContext.isFailFast())
-                            .setArguments([i.toString()])
-                            .build()
-                        errors.add(validationMessage)
+                        // no additional item allowed, add error
+                        executionContext.getValidationErrors().add(
+                            message()
+                                .setInstanceNode(rootNode)
+                                .setInstanceLocation(instanceLocation)
+                                .setType("additionalItems")
+                                .setMessageKey("additionalItems")
+                                .setEvaluationPath(additionalItemsEvaluationPath)
+                                .setSchemaLocation(additionalItemsSchemaLocation)
+                                .setSchemaNode(additionalItemsSchemaNode)
+                                .setFailFast(executionContext.isFailFast())
+                                .setArguments([i.toString()])
+                                .build())
                     }
                 }
             }
@@ -282,8 +269,7 @@ public class ItemsValidator <: BaseJsonValidator {
         rootNode: JsonValue,
         instanceLocation: JsonNodePath,
         shouldValidateSchema: Bool
-    ): Set<ValidationMessage> {
-        let validationMessages = LazyHashSet<ValidationMessage>()
+    ): Unit {
         let shouldCollectAnnotations = collectAnnotations()
 
         // Add items annotation
@@ -362,7 +348,6 @@ public class ItemsValidator <: BaseJsonValidator {
                             rootNode,
                             instanceLocation.append(i),
                             shouldValidateSchema,
-                            validationMessages,
                             ValidatorTypeCodeValues.ITEMS
                         )
                     }
@@ -375,7 +360,6 @@ public class ItemsValidator <: BaseJsonValidator {
                     rootNode,
                     instanceLocation.append("0"),
                     shouldValidateSchema,
-                    validationMessages,
                     ValidatorTypeCodeValues.ITEMS
                 )
             }
@@ -401,7 +385,6 @@ public class ItemsValidator <: BaseJsonValidator {
                         rootNode,
                         instanceLocation.append(i),
                         shouldValidateSchema,
-                        validationMessages,
                         ValidatorTypeCodeValues.ITEMS
                     )
                 } else {
@@ -412,7 +395,6 @@ public class ItemsValidator <: BaseJsonValidator {
                         rootNode,
                         instanceLocation.append(i),
                         shouldValidateSchema,
-                        validationMessages,
                         ValidatorTypeCodeValues.ITEMS
                     )
                 }
@@ -447,7 +429,6 @@ public class ItemsValidator <: BaseJsonValidator {
                             rootNode,
                             instanceLocation.append(i),
                             shouldValidateSchema,
-                            validationMessages,
                             PROPERTY_ADDITIONAL_ITEMS
                         )
                         if (!refEq(currentNode ?? NULL_NODE, NULL_NODE)) {
@@ -461,7 +442,6 @@ public class ItemsValidator <: BaseJsonValidator {
                             rootNode,
                             instanceLocation.append(i),
                             shouldValidateSchema,
-                            validationMessages,
                             PROPERTY_ADDITIONAL_ITEMS
                         )
                     }
@@ -481,8 +461,6 @@ public class ItemsValidator <: BaseJsonValidator {
                 }
             }
         }
-
-        return validationMessages
     }
 
     private static func getDefaultNode(schema: JsonSchema): ?JsonValue {
@@ -502,7 +480,6 @@ public class ItemsValidator <: BaseJsonValidator {
         rootNode: JsonValue,
         instanceLocation: JsonNodePath,
         shouldValidateSchema: Bool,
-        validationMessages: Set<ValidationMessage>,
         keyword: String
     ): Unit {
         let executeWalk = validationContext.getConfig().getItemWalkListenerRunner().runPreWalkListeners(
@@ -515,14 +492,12 @@ public class ItemsValidator <: BaseJsonValidator {
             this
         )
         if (executeWalk) {
-            validationMessages.add(
-                all: walkSchema.walk(
-                    executionContext,
-                    node,
-                    rootNode,
-                    instanceLocation,
-                    shouldValidateSchema
-                )
+            walkSchema.walk(
+                executionContext,
+                node,
+                rootNode,
+                instanceLocation,
+                shouldValidateSchema
             )
         }
         validationContext.getConfig().getItemWalkListenerRunner().runPostWalkListeners(
@@ -533,7 +508,7 @@ public class ItemsValidator <: BaseJsonValidator {
             instanceLocation,
             walkSchema,
             this,
-            validationMessages
+            executionContext.getValidationErrors()
         )
     }
 

@@ -65,8 +65,8 @@ public class AllOfValidator <: BaseJsonValidator {
     }
 
     public func validate(executionContext: ExecutionContext, node: JsonValue, rootNode: JsonValue,
-        instanceLocation: JsonNodePath): Set<ValidationMessage> {
-        return validate(executionContext, node, rootNode, instanceLocation, false)
+        instanceLocation: JsonNodePath): Unit {
+        validate(executionContext, node, rootNode, instanceLocation, false)
     }
 
     /**
@@ -78,21 +78,18 @@ public class AllOfValidator <: BaseJsonValidator {
         rootNode: JsonValue,
         instanceLocation: JsonNodePath,
         walk: Bool
-    ): Set<ValidationMessage> {
-        var childSchemaErrors = LazyHashSet<ValidationMessage>()
+    ): Unit {
         if (schemas.isEmpty()) {
-            return LazyHashSet<ValidationMessage>()
+            return
         }
         for (idx in 0..schemas.size) {
             let schema = schemas[idx]
-            let localErrors = if (walk) {
+            if (walk) {
                 schema.walk(executionContext, node, rootNode, instanceLocation, true)
             } else {
                 schema.validate(executionContext, node, rootNode, instanceLocation)
             }
-            if (localErrors.size > 0) { // cjlint-ignore !G.VAR.02 Prefer variable to follow the principle of minimizing scope.
-                childSchemaErrors.add(all: localErrors)
-            }
+            // Errors are automatically added to executionContext.getValidationErrors()
 
             if (this.validationContext.getConfig().isDiscriminatorKeywordEnabled()) {
                 for (i in 0..jsonArray.size()) {
@@ -122,24 +119,22 @@ public class AllOfValidator <: BaseJsonValidator {
                 }
             }
         }
-
-        childSchemaErrors
     }
 
     public func walk(executionContext: ExecutionContext, node: JsonValue, rootNode: JsonValue,
-        instanceLocation: JsonNodePath, shouldValidateSchema: Bool): Set<ValidationMessage> {
+        instanceLocation: JsonNodePath, shouldValidateSchema: Bool): Unit {
         if (shouldValidateSchema && !refEq(node, NULL_NODE)) {
-            return validate(executionContext, node, rootNode, instanceLocation, true)
+            validate(executionContext, node, rootNode, instanceLocation, true)
+        } else {
+            if (this.schemas.isEmpty()) {
+                return
+            }
+            for (idx in 0..this.schemas.size) {
+                let schema = this.schemas[idx]
+                // Walk through the schema
+                schema.walk(executionContext, node, rootNode, instanceLocation, false);
+            }
         }
-        if (this.schemas.isEmpty()) {
-            return LazyHashSet<ValidationMessage>()
-        }
-        for (idx in 0..this.schemas.size) {
-            let schema = this.schemas[idx]
-            // Walk through the schema
-            schema.walk(executionContext, node, rootNode, instanceLocation, false);
-        }
-        return LazyHashSet<ValidationMessage>()
     }
 
     public override func preloadJsonSchema(): Unit {

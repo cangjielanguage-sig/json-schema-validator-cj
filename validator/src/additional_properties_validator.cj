@@ -101,8 +101,8 @@ public class AdditionalPropertiesValidator <: BaseJsonValidator {
         node: JsonValue,
         rootNode: JsonValue,
         instanceLocation: JsonNodePath
-    ): Set<ValidationMessage> {
-        return validate(executionContext, node, rootNode, instanceLocation, false)
+    ): Unit {
+        validate(executionContext, node, rootNode, instanceLocation, false)
     }
 
     protected func validate(
@@ -111,12 +111,12 @@ public class AdditionalPropertiesValidator <: BaseJsonValidator {
         rootNode: JsonValue,
         instanceLocation: JsonNodePath,
         walk: Bool
-    ): Set<ValidationMessage> {
+    ): Unit {
         logDebug(executionContext, node, rootNode, instanceLocation)
 
         if (!node.isJsObject()) {
             // ignore no object
-            return LazyHashSet<ValidationMessage>()
+            return
         }
 
         let collectAnnotations = collectAnnotations() || collectAnnotations(executionContext)
@@ -137,7 +137,7 @@ public class AdditionalPropertiesValidator <: BaseJsonValidator {
             Option<Set<String>>.None
         }
 
-        let errors = validateProperties(executionContext, node, rootNode, instanceLocation, walk)
+        validateProperties(executionContext, node, rootNode, instanceLocation, walk)
 
         if (collectAnnotations) {
             putAnnotation(executionContext) {
@@ -148,8 +148,6 @@ public class AdditionalPropertiesValidator <: BaseJsonValidator {
                             matchedInstancePropertyNames.getOrDefault({=> HashSet<String>()})))
             }
         }
-
-        return errors
     }
 
     public func walk(
@@ -158,20 +156,21 @@ public class AdditionalPropertiesValidator <: BaseJsonValidator {
         rootNode: JsonValue,
         instanceLocation: JsonNodePath,
         shouldValidateSchema: Bool
-    ): Set<ValidationMessage> {
+    ): Unit {
         if (shouldValidateSchema && !refEq(node, NULL_NODE)) {
-            return validate(executionContext, node, rootNode, instanceLocation, true)
+            validate(executionContext, node, rootNode, instanceLocation, true)
+            return
         }
 
         if (refEq(node, NULL_NODE) || node.isJsNull() || !node.isJsObject()) {
             // ignore no object
-            return LazyHashSet<ValidationMessage>()
+            return
         }
 
         // Else continue walking.
         let fields = node.asObject().getFields()
         if (fields.isEmpty()) {
-            return LazyHashSet<ValidationMessage>()
+            return
         }
         for ((pname, _) in fields) { // cjlint-ignore !G.FUN.01 The maximum depth of nested code blocks in a function is recommended to be no more than 4 levels.
             // skip the context items
@@ -198,7 +197,6 @@ public class AdditionalPropertiesValidator <: BaseJsonValidator {
                 }
             }
         }
-        return LazyHashSet<ValidationMessage>()
     }
 
     private func validateProperties(
@@ -207,13 +205,11 @@ public class AdditionalPropertiesValidator <: BaseJsonValidator {
         rootNode: JsonValue,
         instanceLocation: JsonNodePath,
         walk: Bool
-    ): Set<ValidationMessage> {
-        var errors = LazyHashSet<ValidationMessage>()
-
+    ): Unit {
         // cjlint-ignore -start !G.FUN.01 The maximum depth of nested code blocks in a function is recommended to be no more than 4 levels.
         let fields = node.asObject().getFields()
         if (fields.isEmpty()) {
-            return errors
+            return
         }
         for ((pname, entry) in fields) { // cjlint-ignore !G.VAR.02 Prefer variable to follow the principle of minimizing scope.
             // cjlint-ignore -end !G.FUN.01 The maximum depth of nested code blocks in a function is recommended to be no more than 4 levels.
@@ -225,7 +221,7 @@ public class AdditionalPropertiesValidator <: BaseJsonValidator {
             // Splitting && operation to two "if" opeartions reduces code readability.
             if (!allowedProperties.contains(pname) && !handledByPatternProperties(pname)) { // cjlint-ignore !G.EXP.03
                 if (!allowAdditionalProperties) {
-                    errors.add(
+                    executionContext.getValidationErrors().add(
                         message()
                             .setInstanceNode(node)
                             .setProperty(pname)
@@ -235,20 +231,16 @@ public class AdditionalPropertiesValidator <: BaseJsonValidator {
                             .build())
                 } else {
                     if (let Some(additionalSchema) <- additionalPropertiesSchema) {
-                        let results = if (!walk) {
+                        if (!walk) {
                             additionalSchema.validate(executionContext, entry, rootNode, instanceLocation.append(pname))
                         } else {
                             additionalSchema.walk(executionContext, entry, rootNode, instanceLocation.append(pname),
                                 true)
                         }
-                        if (!results.isEmpty()) {
-                            errors.add(all: results)
-                        }
                     }
                 }
             }
         }
-        return errors
     }
 
     private func handledByPatternProperties(pname: String): Bool {

@@ -88,24 +88,24 @@ public class PatternValidator <: BaseJsonValidator {
      * @throws JsonSchemaException when applying pattern fails unexpectedly
      */
     public func validate(
-        _: ExecutionContext,
+        executionContext: ExecutionContext,
         node: JsonValue,
         _: JsonValue,
         instanceLocation: JsonNodePath
-    ): Set<ValidationMessage> {
+    ): Unit {
         if (!node.isJsString()) {
-            return LazyHashSet<ValidationMessage>()
+            return
         }
 
         try {
             if (let Some(stringValue) <- node.tryAsString()) {
                 if (!matches(stringValue)) {
-                    return HashSet<ValidationMessage>(
-                        [message()
+                    executionContext.getValidationErrors().add(
+                        message()
                             .setInstanceNode(node)
                             .setInstanceLocation(instanceLocation)
                             .setArguments([this.pattern ?? String.empty])
-                            .build()])
+                            .build())
                 }
             }
         } catch (e: Exception) {
@@ -116,7 +116,5 @@ public class PatternValidator <: BaseJsonValidator {
                     "Failed to apply pattern '${this.pattern ?? String.empty}' at ${instanceLocation.toString()}: ${e.message}")
             }
         }
-
-        LazyHashSet<ValidationMessage>()
     }
 }

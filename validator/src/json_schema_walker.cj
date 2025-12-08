@@ -21,7 +21,6 @@ public interface JsonSchemaWalker {
      * @param rootNode             JsonValue
      * @param instanceLocation     JsonNodePath
      * @param shouldValidateSchema boolean
-     * @return a set of validation messages if shouldValidateSchema is true.
      */
     func walk(
         executionContext: ExecutionContext,
@@ -29,5 +28,5 @@ public interface JsonSchemaWalker {
         rootNode: JsonValue,
         instanceLocation: JsonNodePath,
         shouldValidateSchema: Bool
-    ): Set<ValidationMessage>
+    ): Unit
 }

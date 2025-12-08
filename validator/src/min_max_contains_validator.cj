@@ -88,15 +88,14 @@ public open class MinMaxContainsValidator <: BaseJsonValidator {
         node: JsonValue,
         rootNode: JsonValue,
         instanceLocation: JsonNodePath
-    ): Set<ValidationMessage> {
+    ): Unit {
         logDebug(executionContext, node, rootNode, instanceLocation)
-        let results = LazyHashSet<ValidationMessage>()
         if (analysis.isEmpty()) {
-            return results
+            return
         }
         for (i in 0..analysis.size) {
             let (msg, _) = analysis[i]
-            results.add(
+            executionContext.getValidationErrors().add(
                 message()
                     .setInstanceLocation(instanceLocation)
                     .setInstanceNode(node)
@@ -105,6 +104,5 @@ public open class MinMaxContainsValidator <: BaseJsonValidator {
                     .setArguments([parentSchema?.getSchemaNode().toJsonString() ?? String.empty])
                     .build())
         }
-        results
     }
 }

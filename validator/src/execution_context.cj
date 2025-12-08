@@ -1,6 +1,7 @@
 package jsonschemavalidator
 
 import std.collection.ArrayStack as Stack
+import std.collection.HashSet
 
 /**
  * @brief Context for validation execution, provides configuration options.
@@ -19,6 +20,7 @@ public class ExecutionContext {
     private var discriminatorContexts: ?Stack<DiscriminatorContext> = None
     private var annotations: ?JsonNodeAnnotations = None
     private var results: ?JsonNodeResults = None
+    private var error: HashSet<ValidationMessage> = HashSet<ValidationMessage>()
 
     /**
      * This is used during the execution to determine if the validator should fail fast.
@@ -119,6 +121,14 @@ public class ExecutionContext {
         let newResults = JsonNodeResults()
         results = Some(newResults)
         return newResults
+    }
+
+    /**
+     * @brief Gets the validation errors.
+     * @return the set of validation errors
+     */
+    public func getValidationErrors(): HashSet<ValidationMessage> {
+        return error
     }
 
     /**

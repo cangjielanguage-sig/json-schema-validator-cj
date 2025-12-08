@@ -44,27 +44,26 @@ public class MaxLengthValidator <: BaseJsonValidator & JsonValidator {
         node: JsonValue,
         rootNode: JsonValue,
         instanceLocation: JsonNodePath
-    ): Set<ValidationMessage> {
+    ): Unit {
         logDebug(executionContext, node, rootNode, instanceLocation)
 
         let nodeType = TypeFactory.getValueNodeType(node)
         if (nodeType != JsonType.STRING) {
             // ignore non-string types
-            return LazyHashSet<ValidationMessage>()
+            return
         }
 
         if (let Some(textValue) <- node.tryAsString()) {
             // `count("")` returns number of Unicode code points + 1 (see string.cj#count); subtract 1 to get rune length
             let runeCount = textValue.count(String.empty) - 1
             if (runeCount > maxLength) {
-                return HashSet<ValidationMessage>(
-                    [message()
+                executionContext.getValidationErrors().add(
+                    message()
                         .setInstanceNode(node)
                         .setInstanceLocation(instanceLocation)
                         .setArguments([maxLength])
-                        .build()])
+                        .build())
             }
         }
-        return LazyHashSet<ValidationMessage>()
     }
 }

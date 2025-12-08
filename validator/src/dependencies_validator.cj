@@ -92,17 +92,15 @@ public class DependenciesValidator <: BaseJsonValidator {
         node: JsonValue,
         rootNode: JsonValue,
         instanceLocation: JsonNodePath
-    ): Set<ValidationMessage> {
+    ): Unit {
         logDebug(executionContext, node, rootNode, instanceLocation)
-
-        var errors = LazyHashSet<ValidationMessage>()
 
         if (node.isJsObject()) { // // cjlint-ignore !G.FUN.01 The maximum depth of nested code blocks in a function is recommended to be no more than 4 levels.
             let nodeObject = node.asObject()
             let fields = nodeObject.getFields()
 
             if (fields.isEmpty()) {
-                return LazyHashSet<ValidationMessage>()
+                return
             }
             for ((pname, _) in fields) {
                 // Check property dependencies
@@ -111,15 +109,15 @@ public class DependenciesValidator <: BaseJsonValidator {
                     for (field in dependencies) {
                         if (nodeObject.get(field).isNone()) {
                             // cjlint-ignore -start !G.VAR.02
-                            let validationMessage = message()
-                                .setInstanceNode(node)
-                                .setProperty(pname)
-                                .setInstanceLocation(instanceLocation)
-                                .setFailFast(executionContext.isFailFast())
-                                .setArguments([propertyDeps.toString()])
-                                .build()
+                            executionContext.getValidationErrors().add(
+                                message()
+                                    .setInstanceNode(node)
+                                    .setProperty(pname)
+                                    .setInstanceLocation(instanceLocation)
+                                    .setFailFast(executionContext.isFailFast())
+                                    .setArguments([propertyDeps.toString()])
+                                    .build())
                             // cjlint-ignore -end !G.VAR.02
-                            errors.add(validationMessage)
                         }
                     }
                 }
@@ -127,15 +125,10 @@ public class DependenciesValidator <: BaseJsonValidator {
                 // Check schema dependencies
                 let schema = schemaDeps.get(pname)
                 if (let Some(schemaToValidate) <- schema) {
-                    let schemaDepsErrors = schemaToValidate.validate(executionContext, node, rootNode, instanceLocation)
-                    if (!schemaDepsErrors.isEmpty()) {
-                        errors.add(all: schemaDepsErrors)
-                    }
+                    schemaToValidate.validate(executionContext, node, rootNode, instanceLocation)
                 }
             }
         }
-
-        return errors
     }
 
     public override func preloadJsonSchema(): Unit {

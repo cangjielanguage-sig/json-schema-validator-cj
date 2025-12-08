@@ -77,34 +77,23 @@ public class PrefixItemsValidator <: BaseJsonValidator {
         node: JsonValue,
         rootNode: JsonValue,
         instanceLocation: JsonNodePath
-    ): Set<ValidationMessage> {
+    ): Unit {
         logDebug(executionContext, node, rootNode, instanceLocation)
 
         // ignores non-arrays
         if (node.isJsArray()) {
-            var errors: ?Set<ValidationMessage> = None
             let nodeArray = node.asArray()
             let count = min(nodeArray.size(), tupleSchema.size)
 
             for (i in 0..count) {
                 let path = instanceLocation.append(i)
                 if (let Some(nodeItem) <- nodeArray.get(i)) {
-                    let results = tupleSchema[i].validate(executionContext, nodeItem, rootNode, path)
-                    if (!results.isEmpty()) {
-                        if (errors.isNone()) {
-                            errors = LazyHashSet<ValidationMessage>()
-                        }
-                        errors?.add(all: results)
-                    }
+                    tupleSchema[i].validate(executionContext, nodeItem, rootNode, path)
                 }
             }
 
             addAnnotation(executionContext, node, instanceLocation)
-
-            return errors.getOrDefault({=> HashSet<ValidationMessage>()})
         }
-
-        return LazyHashSet<ValidationMessage>()
     }
     // cjlint-ignore -end !G.FUN.01 The maximum depth of nested code blocks in a function is recommended to be no more than 4 levels.
 
@@ -115,9 +104,7 @@ public class PrefixItemsValidator <: BaseJsonValidator {
         rootNode: JsonValue,
         instanceLocation: JsonNodePath,
         shouldValidateSchema: Bool
-    ): Set<ValidationMessage> {
-        let validationMessages = LazyHashSet<ValidationMessage>()
-
+    ): Unit {
         if (node.isJsArray()) {
             // cjlint-ignore -start !G.VAR.02
             let nodeArray = node.asArray()
@@ -140,7 +127,6 @@ public class PrefixItemsValidator <: BaseJsonValidator {
 
                 doWalk(
                     executionContext,
-                    validationMessages,
                     i,
                     currentNode ?? NULL_NODE,
                     rootNode,
@@ -153,12 +139,10 @@ public class PrefixItemsValidator <: BaseJsonValidator {
             addAnnotation(executionContext, node, instanceLocation)
         } else {
             for (i in 0..tupleSchema.size) {
-                doWalk(executionContext, validationMessages, i, NULL_NODE, rootNode, instanceLocation,
+                doWalk(executionContext, i, NULL_NODE, rootNode, instanceLocation,
                     shouldValidateSchema, getValidator())
             }
         }
-
-        return validationMessages
     }
     // cjlint-ignore -end !G.FUN.01 The maximum depth of nested code blocks in a function is recommended to be no more than 4 levels.
 
@@ -174,7 +158,6 @@ public class PrefixItemsValidator <: BaseJsonValidator {
 
     private func doWalk( // cjlint-ignore !G.FUN.01 The function is recommended to have no more than 5 parameters.
         executionContext: ExecutionContext,
-        validationMessages: Set<ValidationMessage>,
         i: Int64,
         node: JsonValue,
         rootNode: JsonValue,
@@ -189,7 +172,6 @@ public class PrefixItemsValidator <: BaseJsonValidator {
             rootNode,
             instanceLocation.append(i),
             shouldValidateSchema,
-            validationMessages,
             validator
         )
     }
@@ -201,7 +183,6 @@ public class PrefixItemsValidator <: BaseJsonValidator {
         rootNode: JsonValue,
         instanceLocation: JsonNodePath,
         shouldValidateSchema: Bool,
-        validationMessages: Set<ValidationMessage>,
         validator: JsonValidator
     ): Unit {
         let executeWalk = validationContext.getConfig().getItemWalkListenerRunner().runPreWalkListeners(
@@ -215,14 +196,12 @@ public class PrefixItemsValidator <: BaseJsonValidator {
         )
 
         if (executeWalk) {
-            validationMessages.add(
-                all: walkSchema.walk(
-                    executionContext,
-                    node,
-                    rootNode,
-                    instanceLocation,
-                    shouldValidateSchema
-                )
+            walkSchema.walk(
+                executionContext,
+                node,
+                rootNode,
+                instanceLocation,
+                shouldValidateSchema
             )
         }
 
@@ -234,7 +213,7 @@ public class PrefixItemsValidator <: BaseJsonValidator {
             instanceLocation,
             walkSchema,
             validator,
-            validationMessages
+            executionContext.getValidationErrors()
         )
     }
 

@@ -290,7 +290,7 @@ public class JsonSchema <: BaseJsonValidator & ToString {
      * @return a set of validation messages (empty if validation passes)
      */
     public func validate(executionContext: ExecutionContext, jsonNode: JsonValue, rootNode: JsonValue,
-        instanceLocation: JsonNodePath): Set<ValidationMessage> {
+        instanceLocation: JsonNodePath): Unit {
         if (this.validationContext.getConfig().isDiscriminatorKeywordEnabled()) {
             if (let Some(discriminator) <- this.schemaNode.tryObjectField("discriminator") && let Some(discriminatorContext) <- executionContext
                 .getCurrentDiscriminatorContext()) {
@@ -298,16 +298,11 @@ public class JsonSchema <: BaseJsonValidator & ToString {
             }
         }
 
-        var errors: Set<ValidationMessage> = LazyHashSet<ValidationMessage>()
-
         let validators = getValidators()
         if (!validators.isEmpty()) {
             for (i in 0..validators.size) {
                 let v = validators[i]
-                let results = v.validate(executionContext, jsonNode, rootNode, instanceLocation)
-                if (!results.isEmpty()) {
-                    errors.add(all: results)
-                }
+                v.validate(executionContext, jsonNode, rootNode, instanceLocation)
             }
         }
 
@@ -331,13 +326,12 @@ public class JsonSchema <: BaseJsonValidator & ToString {
             }
         }
 
-        if (!errors.isEmpty()) {
+        if (!executionContext.getValidationErrors().isEmpty()) {
             // Failed with assertion set result and drop all annotations from this schema
             // and all subschemas
             let result = JsonNodeResult(instanceLocation, getSchemaLocation(), getEvaluationPath(), false)
             executionContext.getResults().add(result)
         }
-        return errors
     }
 
     /**
@@ -348,7 +342,9 @@ public class JsonSchema <: BaseJsonValidator & ToString {
      */
     public func validate(jsonString: String): Set<ValidationMessage> {
         let node = JsonValue.fromStr(jsonString)
-        return this.validate(createExecutionContext(), node, node, JsonNodePath.root(PathType.JsonPointer))
+        let executionContext = createExecutionContext()
+        this.validate(executionContext, node, node, JsonNodePath.root(PathType.JsonPointer))
+        return executionContext.getValidationErrors()
     }
 
     /**
@@ -416,9 +412,11 @@ public class JsonSchema <: BaseJsonValidator & ToString {
         inputFormat: InputFormat,
         executionCustomizer: (ExecutionContext) -> Unit
     ): Set<ValidationMessage> {
-        validate(createExecutionContext(), deserialize(input, inputFormat), OutputFormats.DEFAULT, {
-            executionContext: ExecutionContext, _: ValidationContext => executionCustomizer(executionContext)
-        })
+        let executionContext = createExecutionContext()
+        executionCustomizer(executionContext)
+        let node = deserialize(input, inputFormat)
+        validate(executionContext, node, node, JsonNodePath.root(PathType.JsonPointer))
+        return executionContext.getValidationErrors()
     }
 
     /**
@@ -432,7 +430,8 @@ public class JsonSchema <: BaseJsonValidator & ToString {
         input: String,
         inputFormat: InputFormat
     ): Set<ValidationMessage> {
-        validate(deserialize(input, inputFormat), OutputFormats.DEFAULT)
+        let node = deserialize(input, inputFormat)
+        validate(node, OutputFormats.DEFAULT)
     }
 
     /**
@@ -442,7 +441,9 @@ public class JsonSchema <: BaseJsonValidator & ToString {
      * @return a set of validation messages (empty if validation passes)
      */
     public func validate(jsonValue: JsonValue): Set<ValidationMessage> {
-        validate(jsonValue, OutputFormats.DEFAULT)
+        let executionContext = createExecutionContext()
+        validate(executionContext, jsonValue, jsonValue, JsonNodePath.root(PathType.JsonPointer))
+        return executionContext.getValidationErrors()
     }
 
     /**
@@ -494,13 +495,13 @@ public class JsonSchema <: BaseJsonValidator & ToString {
         if (let Some(executionContextCustomizer) <- executionContextCustomizer) {
             executionContextCustomizer(executionContext, validationContext)
         }
-        var validationMessages = try {
+        try {
             this.validate(executionContext, jsonNode)
         } catch (e: FailFastAssertionException) {
-            e.getValidationMessages()
+            // Errors from exception are already in executionContext
         }
 
-        return outputFormat.format(this, validationMessages, executionContext, validationContext)
+        return outputFormat.format(this, executionContext.getValidationErrors(), executionContext, validationContext)
     }
 
     /**
@@ -1238,35 +1239,34 @@ public class JsonSchema <: BaseJsonValidator & ToString {
             executionCustomizer(executionContext, this.validationContext)
         }
         // Walk through the schema.
-        let errors = walk(executionContext, node, rootNode, instanceLocation, validate)
+        walk(executionContext, node, rootNode, instanceLocation, validate)
         // Get the collector context.
         let collectorContext = executionContext.getCollectorContext()
 
         // Load all the data from collectors into the context.
         collectorContext.loadCollectors()
-        return format.format(this, errors, executionContext, this.validationContext)
+        return format.format(this, executionContext.getValidationErrors(), executionContext, this.validationContext)
     }
 
     /**
      * @brief Override method to walk through the schema and its validators.
      *
-     * This method walks through all validators in the schema, calling their walk methods
-     * and collecting any validation errors. It also handles pre and post walk listeners.
+     * This method walks through all validators in the schema, calling their walk methods.
+     * Validation errors are added to executionContext.getValidationErrors().
+     * It also handles pre and post walk listeners.
      *
      * @param executionContext the execution context for validation
      * @param node the current JSON node being validated
      * @param rootNode the root JSON node
      * @param instanceLocation the location of the instance being validated
      * @param shouldValidateSchema whether to validate against the schema
-     * @return a set of validation messages (empty if validation passes)
      */
-    public override func walk(executionContext: ExecutionContext, node: JsonValue, rootNode: JsonValue,
-        instanceLocation: JsonNodePath, shouldValidateSchema: Bool): Set<ValidationMessage> {
-        let errors = LazyHashSet<ValidationMessage>()
+    public func walk(executionContext: ExecutionContext, node: JsonValue, rootNode: JsonValue,
+        instanceLocation: JsonNodePath, shouldValidateSchema: Bool): Unit {
         // Walk through all the JSONWalker's.
         let validators = getValidators()
         if (validators.isEmpty()) {
-            return errors
+            return
         }
         for (validator in validators) {
             let evaluationPathWithKeyword = validator.getEvaluationPath()
@@ -1279,9 +1279,8 @@ public class JsonSchema <: BaseJsonValidator & ToString {
                     .getKeywordWalkListenerRunner()
                     .runPreWalkListeners(executionContext, evaluationPathWithKeyword.last(), node, rootNode,
                         instanceLocation, this, validator)) {
-                    let errorsLocal = validator.walk(executionContext, node, rootNode, instanceLocation,
+                    validator.walk(executionContext, node, rootNode, instanceLocation,
                         shouldValidateSchema)
-                    errors.add(all: errorsLocal)
                 }
             } finally {
                 // Call all the post-walk listeners.
@@ -1290,10 +1289,9 @@ public class JsonSchema <: BaseJsonValidator & ToString {
                     .getConfig()
                     .getKeywordWalkListenerRunner()
                     .runPostWalkListeners(executionContext, evaluationPathWithKeyword.last(), node, rootNode,
-                        instanceLocation, this, validator, errors)
+                        instanceLocation, this, validator, executionContext.getValidationErrors())
             }
         }
-        return errors
     }
 
     /**
