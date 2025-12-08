@@ -46,6 +46,8 @@ CASES = [
     ("stringOperations", "String operations"),
     ("stringEquals", "String equals"),
     ("stringEqualsManyDuplicates", "String equals many duplicates"),
+    ("stringEqualsLong", "Long String (> 32 symbols) equals"),
+    ("stringEqualsManyDuplicatesLong", "Long String (> 32 symbols) equals many duplicates"),
     ("stringConcatenation", "String concatenation"),
     ("stringConcatenationPlus", "String concatenation (interpolation)"),
     ("stringReplace", "String replace operations"),

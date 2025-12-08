@@ -49,6 +49,8 @@ class CjBenchmarkTest {
     let stringReplaceJob = StringReplaceJob()
     let stringEqualsJob = StringEqualsJob()
     let stringEqualsManyDuplicatesJob = StringEqualsManyDuplicatesJob()
+    let stringEqualsLongJob = StringEqualsLongJob()
+    let stringEqualsManyDuplicatesLongJob = StringEqualsManyDuplicatesLongJob()
     let schemaDraft4Job = SchemaValidationDraft4Job()
     let schemaDraft6Job = SchemaValidationDraft6Job()
     let schemaDraft7Job = SchemaValidationDraft7Job()
@@ -173,6 +175,16 @@ class CjBenchmarkTest {
     @Bench
     func stringEqualsManyDuplicates() {
         stringEqualsManyDuplicatesJob.runIteration()
+    }
+
+    @Bench
+    func stringEqualsLong() {
+        stringEqualsLongJob.runIteration()
+    }
+
+    @Bench
+    func stringEqualsManyDuplicatesLong() {
+        stringEqualsManyDuplicatesLongJob.runIteration()
     }
 
     @Bench

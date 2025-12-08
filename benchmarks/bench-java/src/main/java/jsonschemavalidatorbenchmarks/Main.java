@@ -33,6 +33,8 @@ import jsonschemavalidatorbenchmarks.jobs.StringOperationsJob;
 import jsonschemavalidatorbenchmarks.jobs.StringReplaceJob;
 import jsonschemavalidatorbenchmarks.jobs.StringEqualsJob;
 import jsonschemavalidatorbenchmarks.jobs.StringEqualsManyDuplicatesJob;
+import jsonschemavalidatorbenchmarks.jobs.StringEqualsLongJob;
+import jsonschemavalidatorbenchmarks.jobs.StringEqualsManyDuplicatesLongJob;
 
 import java.io.IOException;
 
@@ -56,6 +58,8 @@ public class Main {
         runJob(runner, "String replace", new StringReplaceJob(), 60000, 120000);
         runJob(runner, "String equals", new StringEqualsJob(), 60000, 120000);
         runJob(runner, "String equals many duplicates", new StringEqualsManyDuplicatesJob(), 60000, 120000);
+        runJob(runner, "String equals long", new StringEqualsLongJob(), 60000, 120000);
+        runJob(runner, "String equals many duplicates long", new StringEqualsManyDuplicatesLongJob(), 60000, 120000);
         runJob(runner, "Iterate map entries", new IterateMapEntriesJob(), 60000, 120000);
         runJob(runner, "Array random access", new ArrayRandomAccessJob(), 60000, 120000);
         runJob(runner, "ArrayList random access", new ArrayListRandomAccessJob(), 60000, 120000);
