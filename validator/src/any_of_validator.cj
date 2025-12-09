@@ -169,10 +169,10 @@ public class AnyOfValidator <: BaseJsonValidator {
                                 }
                             }
                         }
-                        if (allErrors.isNone()) {
-                            allErrors = LazyHashSet<ValidationMessage>()
-                        }
                         if (!walkErrors.isEmpty()) {
+                            if (allErrors.isNone()) {
+                                allErrors = LazyHashSet<ValidationMessage>()
+                            }
                             allErrors?.add(all: walkErrors)
                         }
                     }
