@@ -107,10 +107,9 @@ public class UnionTypeValidator <: BaseJsonValidator {
             executionContext.setFailFast(false)
             if (!schemas.isEmpty()) {
                 for (schema in schemas) {
-                    let errorCountBefore = executionContext.getValidationErrors().size
-                    schema.validate(executionContext, node, rootNode, instanceLocation)
-                    let errorCountAfter = executionContext.getValidationErrors().size
-                    if (errorCountAfter == errorCountBefore) {
+                    let newContext = executionContext.copy()
+                    schema.validate(newContext, node, rootNode, instanceLocation)
+                    if (newContext.getValidationErrors().isEmpty()) {
                         valid = true
                         break
                     }
