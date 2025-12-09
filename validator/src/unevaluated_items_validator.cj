@@ -194,17 +194,17 @@ public class UnevaluatedItemsValidator <: BaseJsonValidator {
                 }
             }
 
-            // cjlint-ignore -start !G.VAR.02
-            let errorCountBefore = executionContext.getValidationErrors().size
-            // cjlint-ignore -end !G.VAR.02
-            let evaluatedResult = getValidationMessages(executionContext, node, instanceLocation,
+            let newContext = executionContext.copy()
+            let evaluated = getValidationMessages(newContext, node, instanceLocation,
                 validCount, containsEvaluated, containsEvaluatedAll)
-            if (evaluatedResult) {
-                valid = true
-            }
             // cjlint-ignore -start !G.VAR.02
-            let errorCountAfter = executionContext.getValidationErrors().size
-            if (errorCountAfter == errorCountBefore) {
+            let validationMessages = newContext.getValidationErrors()
+            if (validationMessages.isEmpty()) {
+                valid = true
+            } else {
+                executionContext.getValidationErrors().add(all: validationMessages)
+            }
+            if (evaluated) {
                 valid = true
             }
             // cjlint-ignore -end !G.VAR.02
