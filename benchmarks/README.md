@@ -539,8 +539,8 @@ The most significant bottleneck in Cangjie/Java ration across all environments (
 
 | Test Environment | August 2025 | November 2025 | December 2025 |
 |:-----------------|------------:|--------------:|--------------:|
-| Linux AArch64    | 49.1×       | 5.0×          | **3.7**       |
-| macOS AArch64    | 60.8×       | 5.3×          | **4.6**       |
+| Linux AArch64    | 49.1×       | 5.0×          | **3.7×**       |
+| macOS AArch64    | 60.8×       | 5.3×          | **4.6×**       |
 | Windows x86-64   | 65.9×       | 6.3×          | **3.8×**      |
 | Linux x86-64     | 70.6×       | 6.5×          | **4.4×**      |
 
