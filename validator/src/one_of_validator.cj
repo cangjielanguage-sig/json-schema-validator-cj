@@ -86,12 +86,12 @@ public class OneOfValidator <: BaseJsonValidator {
         var numberOfValidSchema: Int64 = 0
         // cjlint-ignore -start !G.VAR.02
         var index: Int64 = 0
-        var indexes: ?ArrayList<String> = Option<ArrayList<String>>.None
+        var errors: ?LazyHashSet<ValidationMessage> = Option<LazyHashSet<ValidationMessage>>.None
         var childErrors: ?LazyHashSet<ValidationMessage> = Option<LazyHashSet<ValidationMessage>>.None
+        var indexes: ?ArrayList<String> = Option<ArrayList<String>>.None
 
         // Save flag as nested schema evaluation shouldn't trigger fail fast
         var failFast = executionContext.isFailFast()
-        let initialErrorCount = executionContext.getValidationErrors().size
         // cjlint-ignore -end !G.VAR.02
 
         try {
@@ -120,16 +120,15 @@ public class OneOfValidator <: BaseJsonValidator {
             executionContext.setFailFast(false)
             if (!schemas.isEmpty()) {
                 for (schema in schemas) {
-                    let errorCountBefore = executionContext.getValidationErrors().size
+                    let newContext = executionContext.copy()
                     if (walk) {
-                        schema.walk(executionContext, node, rootNode, instanceLocation, true)
+                        schema.walk(newContext, node, rootNode, instanceLocation, true)
                     } else {
-                        schema.validate(executionContext, node, rootNode, instanceLocation)
+                        schema.validate(newContext, node, rootNode, instanceLocation)
                     }
-                    let errorCountAfter = executionContext.getValidationErrors().size
-
+                    let schemaErrors = newContext.getValidationErrors()
                     // check if any validation errors have occurred
-                    if (errorCountAfter == errorCountBefore) {
+                    if (schemaErrors.isEmpty()) {
                         numberOfValidSchema++
                         if (indexes.isNone()) {
                             indexes = ArrayList<String>()
@@ -176,9 +175,8 @@ public class OneOfValidator <: BaseJsonValidator {
                                 // Note that the match is set if found and not reset so checking if childErrors
                                 // found is empty triggers on the correct schema
                                 childErrors = LazyHashSet<ValidationMessage>()
-                                if (errorCountAfter > errorCountBefore) {
-                                    // Collect errors that were added for this schema
-                                    // Note: This is a simplified approach - in practice, we'd need to track which errors belong to which schema
+                                if (schemaErrors.size > 0) {
+                                    childErrors?.add(all: schemaErrors)
                                 }
                             } else if (currentDiscriminatorContext.isDiscriminatorIgnore() ||
                                 !currentDiscriminatorContext.isActive()) {
@@ -186,15 +184,19 @@ public class OneOfValidator <: BaseJsonValidator {
                                 if (childErrors.isNone()) {
                                     childErrors = LazyHashSet<ValidationMessage>()
                                 }
-                                // Errors are already in executionContext
+                                if (schemaErrors.size > 0) {
+                                    childErrors?.add(all: schemaErrors)
+                                }
                             }
                         }
-                    } else if (errorCountAfter > errorCountBefore && reportChildErrors(executionContext)) {
+                    } else if (!schemaErrors.isEmpty() && reportChildErrors(executionContext)) {
                         // This is the normal handling when discriminators aren't enabled
                         if (childErrors.isNone()) {
                             childErrors = LazyHashSet<ValidationMessage>()
                         }
-                        // Errors are already in executionContext
+                        if (schemaErrors.size > 0) {
+                            childErrors?.add(all: schemaErrors)
+                        }
                     }
                     index++
                 }
@@ -205,13 +207,13 @@ public class OneOfValidator <: BaseJsonValidator {
                 .getCurrentDiscriminatorContext() && (discriminatorValidatorOpt.isSome() ||
                 currentDiscriminatorContext.isActive()) && !currentDiscriminatorContext.isDiscriminatorMatchFound() &&
                 !currentDiscriminatorContext.isDiscriminatorIgnore()) {
-                executionContext.getValidationErrors().add(
-                    ValidationMessageBuilder()
+                errors = LazyHashSet<ValidationMessage>(
+                    [ValidationMessageBuilder()
                         .setInstanceNode(node)
                         .setInstanceLocation(instanceLocation)
                         .setArguments(
                             ["based on the provided discriminator. No alternative could be chosen based on the discriminator property"])
-                        .build())
+                        .build()])
             }
         } finally {
             // Restore flag
@@ -224,24 +226,30 @@ public class OneOfValidator <: BaseJsonValidator {
 
         // ensure there is always an "OneOf" error reported if number of valid schemas
         // is not equal to 1.
-        if (numberOfValidSchema != 1) {
-            executionContext.getValidationErrors().add(
-                message()
-                    .setInstanceNode(node)
-                    .setInstanceLocation(instanceLocation)
-                    .setFailFast(executionContext.isFailFast())
-                    .setMessageKey(if (numberOfValidSchema > 1) {
-                        "oneOf.indexes"
+        // errors will only not be null in the discriminator case where no match is found
+        if (numberOfValidSchema != 1 && errors.isNone()) {
+            let validationMessage = message()
+                .setInstanceNode(node)
+                .setInstanceLocation(instanceLocation)
+                .setFailFast(executionContext.isFailFast())
+                .setMessageKey(if (numberOfValidSchema > 1) {
+                    "oneOf.indexes"
+                } else {
+                    "oneOf"
+                })
+                .setArguments(
+                    [numberOfValidSchema.toString(), if (numberOfValidSchema > 1 && let Some(indexes) <- indexes) {
+                        String.join(indexes.toArray(), delimiter: ", ")
                     } else {
-                        "oneOf"
-                    })
-                    .setArguments(
-                        [numberOfValidSchema.toString(), if (numberOfValidSchema > 1 && let Some(indexes) <- indexes) {
-                            String.join(indexes.toArray(), delimiter: ", ")
-                        } else {
-                            String.empty
-                        }])
-                    .build())
+                        String.empty
+                    }])
+                .build()
+            executionContext.getValidationErrors().add(validationMessage)
+            if (let Some(childErrors) <- childErrors) {
+                executionContext.getValidationErrors().add(all: childErrors)
+            }
+        } else if (let Some(errors) <- errors) {
+            executionContext.getValidationErrors().add(all: errors)
         }
     }
     // cjlint-ignore -end !G.FUN.01 The function 'validate' is recommended to have no more than 50 lines of code.

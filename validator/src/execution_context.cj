@@ -2,6 +2,7 @@ package jsonschemavalidator
 
 import std.collection.ArrayStack as Stack
 import std.collection.HashSet
+import std.collection.Set
 
 /**
  * @brief Context for validation execution, provides configuration options.
@@ -20,7 +21,7 @@ public class ExecutionContext {
     private var discriminatorContexts: ?Stack<DiscriminatorContext> = None
     private var annotations: ?JsonNodeAnnotations = None
     private var results: ?JsonNodeResults = None
-    private var error: HashSet<ValidationMessage> = HashSet<ValidationMessage>()
+    private var error: Set<ValidationMessage> = LazyHashSet<ValidationMessage>()
 
     /**
      * This is used during the execution to determine if the validator should fail fast.
@@ -127,7 +128,7 @@ public class ExecutionContext {
      * @brief Gets the validation errors.
      * @return the set of validation errors
      */
-    public func getValidationErrors(): HashSet<ValidationMessage> {
+    public func getValidationErrors(): Set<ValidationMessage> {
         return error
     }
 
@@ -183,5 +184,25 @@ public class ExecutionContext {
      */
     public func leaveDiscriminatorContextImmediately(_: JsonNodePath): Unit {
         discriminatorContexts?.remove()
+    }
+
+    /**
+     * @brief Creates a shallow copy of this execution context.
+     * 
+     * Creates a new ExecutionContext with references to the same objects
+     * (executionConfig, collectorContext, discriminatorContexts, annotations,
+     * results, and failFast) as this context. This is a shallow copy,
+     * so changes to shared objects will be visible in both contexts.
+     * 
+     * @return a new ExecutionContext that is a shallow copy of this one
+     */
+    public func copy(): ExecutionContext {
+        let newContext = ExecutionContext(executionConfig, collectorContext)
+        newContext.discriminatorContexts = discriminatorContexts
+        newContext.annotations = annotations
+        newContext.results = results
+        newContext.error = LazyHashSet<ValidationMessage>()
+        newContext.failFast = failFast
+        return newContext
     }
 }
