@@ -56,21 +56,16 @@ public class NotValidator <: BaseJsonValidator {
         // cjlint-ignore -start !G.VAR.02
         let failFast = executionContext.isFailFast()
         // cjlint-ignore -end !G.VAR.02
-        let errorCountBefore = executionContext.getValidationErrors().size
         try {
             executionContext.setFailFast(false)
+            let newContext = executionContext.copy()
             if (!walk) {
-                schema.validate(executionContext, node, rootNode, instanceLocation)
+                schema.validate(newContext, node, rootNode, instanceLocation)
             } else {
-                schema.walk(executionContext, node, rootNode, instanceLocation, true)
+                schema.walk(newContext, node, rootNode, instanceLocation, true)
             }
-        } finally {
-            // Restore flag
-            executionContext.setFailFast(failFast)
-        }
-        let errorCountAfter = executionContext.getValidationErrors().size
-
-        if (errorCountAfter == errorCountBefore) {
+            let errors = newContext.getValidationErrors()
+            if (errors.isEmpty()) {
             // If nested schema is valid (no errors added), NOT validator should fail
             executionContext.getValidationErrors().add(
                 message()
@@ -79,6 +74,10 @@ public class NotValidator <: BaseJsonValidator {
                     .setFailFast(executionContext.isFailFast())
                     .setArguments(this.schema.toString())
                     .build())
+        }
+        } finally {
+            // Restore flag
+            executionContext.setFailFast(failFast)
         }
         // If nested schema has errors, NOT validator succeeds (errors already in executionContext)
     }
