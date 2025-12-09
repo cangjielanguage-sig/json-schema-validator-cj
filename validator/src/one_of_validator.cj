@@ -245,10 +245,10 @@ public class OneOfValidator <: BaseJsonValidator {
                     }])
                 .build()
             executionContext.getValidationErrors().add(validationMessage)
-            if (let Some(childErrors) <- childErrors) {
+            if (let Some(childErrors) <- childErrors && !childErrors.isEmpty()) {
                 executionContext.getValidationErrors().add(all: childErrors)
             }
-        } else if (let Some(errors) <- errors) {
+        } else if (let Some(errors) <- errors && !errors.isEmpty()) {
             executionContext.getValidationErrors().add(all: errors)
         }
     }
