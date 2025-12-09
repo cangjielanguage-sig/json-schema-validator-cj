@@ -49,22 +49,36 @@ public class PropertyNamesValidator <: BaseJsonValidator {
     ): Unit {
         logDebug(executionContext, node, rootNode, instanceLocation)
 
-        let errorCountBefore = executionContext.getValidationErrors().size
-
         node.tryObjectFields {
             pname: String, _ =>
                 let pnameText = JsonString(pname)
-                let errorCountBeforeProperty = executionContext.getValidationErrors().size
-                innerSchema.validate(executionContext, pnameText, node,
+                let newContext = executionContext.copy()
+                innerSchema.validate(newContext, pnameText, node,
                     instanceLocation.append(pname))
-                let errorCountAfterProperty = executionContext.getValidationErrors().size
-                
-                if (errorCountAfterProperty > errorCountBeforeProperty) {
-                    // Errors were added, process them to update the message
-                    // Note: This is a simplified approach - in practice, we'd need to track which errors belong to this property
-                    // For now, we'll add a property-specific error message
-                    let path = instanceLocation.append(pname).toString()
-                    // The errors are already in executionContext, but we may want to add additional context
+                let schemaErrors = newContext.getValidationErrors()
+                if (!schemaErrors.isEmpty()) {
+                    for (schemaError in schemaErrors) {
+                        let path = match (schemaError.getInstanceLocation()) {
+                            case Option<JsonNodePath>.Some(p) => p.toString()
+                            case _ => String.empty
+                        }
+                        var msg = schemaError.getMessage()
+
+                        if (path != String.empty && msg.startsWith(path)) {
+                            msg = msg[path.size..]
+                            let pattern = Regex("^:\\s*", [RegexFlag.Unicode, RegexFlag.MultiLine])
+                            msg = pattern.replace(msg, String.empty)
+                        }
+
+                        executionContext.getValidationErrors().add(
+                            message()
+                                .setProperty(pname)
+                                .setInstanceNode(node)
+                                .setInstanceLocation(instanceLocation)
+                                .setFailFast(executionContext.isFailFast())
+                                .setArguments([pname, msg])
+                                .build())
+                    }
                 }
         }
     }

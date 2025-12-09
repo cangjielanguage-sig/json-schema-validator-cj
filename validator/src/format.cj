@@ -82,7 +82,7 @@ public interface Format {
         assertionsEnabled: Bool,
         formatValidator: FormatValidator,
         messageBuilder: () -> MessageSourceValidationMessageBuilder
-    ): HashSet<ValidationMessage> {
+    ): Unit {
         if (assertionsEnabled) {
             if (!matches(
                 executionContext,
@@ -93,13 +93,12 @@ public interface Format {
                 assertionsEnabled,
                 formatValidator
             )) {
-                return HashSet<ValidationMessage>(messageBuilder().setArguments(
+                executionContext.getValidationErrors().add(messageBuilder().setArguments(
                     getName(),
                     getErrorMessageDescription(),
                     node.tryAsString()
                 ).build())
             }
         }
-        return HashSet<ValidationMessage>()
     }
 }
