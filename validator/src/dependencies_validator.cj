@@ -109,14 +109,16 @@ public class DependenciesValidator <: BaseJsonValidator {
                     for (field in dependencies) {
                         if (nodeObject.get(field).isNone()) {
                             // cjlint-ignore -start !G.VAR.02
-                            executionContext.getValidationErrors().add(
-                                message()
-                                    .setInstanceNode(node)
-                                    .setProperty(pname)
-                                    .setInstanceLocation(instanceLocation)
-                                    .setFailFast(executionContext.isFailFast())
-                                    .setArguments([propertyDeps.toString()])
-                                    .build())
+                            executionContext
+                                .getValidationErrors()
+                                .add(
+                                    message()
+                                        .setInstanceNode(node)
+                                        .setProperty(pname)
+                                        .setInstanceLocation(instanceLocation)
+                                        .setFailFast(executionContext.isFailFast())
+                                        .setArguments([propertyDeps.toString()])
+                                        .build())
                             // cjlint-ignore -end !G.VAR.02
                         }
                     }

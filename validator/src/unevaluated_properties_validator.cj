@@ -75,8 +75,7 @@ public class UnevaluatedPropertiesValidator <: BaseJsonValidator {
         var evaluatedProperties = HashSet<String>() // The properties that unevaluatedProperties schema
         var existingEvaluatedProperties = getExistingEvaluatedProperties(instanceLocationAnnotations,
             validEvaluationPathFilter, adjacentEvaluationPathFilter)
-        getValidationMessages(executionContext, node, instanceLocation, evaluatedProperties,
-            existingEvaluatedProperties)
+        getValidationMessages(executionContext, node, instanceLocation, evaluatedProperties, existingEvaluatedProperties)
         executionContext
             .getAnnotations()
             .add(
@@ -197,19 +196,20 @@ public class UnevaluatedPropertiesValidator <: BaseJsonValidator {
                         evaluatedProperties.add(fieldName)
                         if (schemaNode.isJsBool() && schemaNode.tryAsBool() == false) {
                             // All fails as "unevaluatedProperties: false"
-                            executionContext.getValidationErrors().add(
-                                message()
-                                    .setInstanceNode(node)
-                                    .setInstanceLocation(instanceLocation)
-                                    .setProperty(fieldName)
-                                    .setArguments([fieldName])
-                                    .setFailFast(executionContext.isFailFast())
-                                    .build())
+                            executionContext
+                                .getValidationErrors()
+                                .add(
+                                    message()
+                                        .setInstanceNode(node)
+                                        .setInstanceLocation(instanceLocation)
+                                        .setProperty(fieldName)
+                                        .setArguments([fieldName])
+                                        .setFailFast(executionContext.isFailFast())
+                                        .build())
                         } else {
                             // Schema errors will be reported as is
                             if (let Some(fieldValue) <- node.tryNestedField(fieldName)) {
-                                schema.validate(executionContext, fieldValue, node,
-                                    instanceLocation.append(fieldName))
+                                schema.validate(executionContext, fieldValue, node, instanceLocation.append(fieldName))
                             }
                         }
                     }

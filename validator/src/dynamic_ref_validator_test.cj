@@ -578,8 +578,7 @@ public class DynamicRefValidatorTest {
         let nestedExecutionContext = ExecutionContext()
         let nestedInstanceLocation = JsonNodePath.fromString("", PathType.JsonPointer)
 
-        jsonSchema.walk(nestedExecutionContext, nestedInputNode, nestedRootNode,
-            nestedInstanceLocation, true)
+        jsonSchema.walk(nestedExecutionContext, nestedInputNode, nestedRootNode, nestedInstanceLocation, true)
         let nestedMessages = nestedExecutionContext.getValidationErrors()
         @Assert(nestedMessages.size >= 0, true) // Should not throw or cause infinite recursion
     }

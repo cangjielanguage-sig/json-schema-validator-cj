@@ -53,8 +53,8 @@ public class PropertyNamesValidator <: BaseJsonValidator {
             pname: String, _ =>
                 let pnameText = JsonString(pname)
                 let newContext = executionContext.copy()
-                innerSchema.validate(newContext, pnameText, node,
-                    instanceLocation.append(pname))
+                innerSchema.validate(newContext, pnameText, node, instanceLocation.append(pname))
+                executionContext.restoreState(newContext)
                 let schemaErrors = newContext.getValidationErrors()
                 if (!schemaErrors.isEmpty()) {
                     for (schemaError in schemaErrors) {
@@ -70,14 +70,16 @@ public class PropertyNamesValidator <: BaseJsonValidator {
                             msg = pattern.replace(msg, String.empty)
                         }
 
-                        executionContext.getValidationErrors().add(
-                            message()
-                                .setProperty(pname)
-                                .setInstanceNode(node)
-                                .setInstanceLocation(instanceLocation)
-                                .setFailFast(executionContext.isFailFast())
-                                .setArguments([pname, msg])
-                                .build())
+                        executionContext
+                            .getValidationErrors()
+                            .add(
+                                message()
+                                    .setProperty(pname)
+                                    .setInstanceNode(node)
+                                    .setInstanceLocation(instanceLocation)
+                                    .setFailFast(executionContext.isFailFast())
+                                    .setArguments([pname, msg])
+                                    .build())
                     }
                 }
         }

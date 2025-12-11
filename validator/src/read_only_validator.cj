@@ -50,12 +50,14 @@ public class ReadOnlyValidator <: BaseJsonValidator {
         logDebug(executionContext, node, rootNode, instanceLocation)
 
         if (readOnly) {
-            executionContext.getValidationErrors().add(
-                message()
-                    .setInstanceNode(node)
-                    .setInstanceLocation(instanceLocation)
-                    .setFailFast(executionContext.isFailFast())
-                    .build())
+            executionContext
+                .getValidationErrors()
+                .add(
+                    message()
+                        .setInstanceNode(node)
+                        .setInstanceLocation(instanceLocation)
+                        .setFailFast(executionContext.isFailFast())
+                        .build())
         }
     }
 }

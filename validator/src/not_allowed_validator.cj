@@ -63,14 +63,16 @@ public class NotAllowedValidator <: BaseJsonValidator {
             if (node.isJsObject()) {
                 let nodeObject = node.asObject()
                 if (let Some(_) <- nodeObject.get(fieldName)) {
-                    executionContext.getValidationErrors().add(
-                        message()
-                            .setProperty(fieldName)
-                            .setInstanceNode(node)
-                            .setInstanceLocation(instanceLocation.append(fieldName))
-                            .setFailFast(executionContext.isFailFast())
-                            .setArguments(fieldName)
-                            .build())
+                    executionContext
+                        .getValidationErrors()
+                        .add(
+                            message()
+                                .setProperty(fieldName)
+                                .setInstanceNode(node)
+                                .setInstanceLocation(instanceLocation.append(fieldName))
+                                .setFailFast(executionContext.isFailFast())
+                                .setArguments(fieldName)
+                                .build())
                 }
             }
         }

@@ -81,13 +81,15 @@ public class EnumValidator <: BaseJsonValidator {
 
         if (!nodes.contains(baseJsonNode) &&
             !(this.validationContext.getConfig().isTypeLoose() && isTypeLooseContainsInEnum(baseJsonNode))) { // cjlint-ignore !G.EXP.03 Right operand include side effect.
-            executionContext.getValidationErrors().add(
-                message()
-                    .setInstanceNode(node)
-                    .setInstanceLocation(instanceLocation)
-                    .setFailFast(executionContext.isFailFast())
-                    .setArguments(errorMessageArgument)
-                    .build())
+            executionContext
+                .getValidationErrors()
+                .add(
+                    message()
+                        .setInstanceNode(node)
+                        .setInstanceLocation(instanceLocation)
+                        .setFailFast(executionContext.isFailFast())
+                        .setArguments(errorMessageArgument)
+                        .build())
         }
     }
 

@@ -1279,8 +1279,7 @@ public class JsonSchema <: BaseJsonValidator & ToString {
                     .getKeywordWalkListenerRunner()
                     .runPreWalkListeners(executionContext, evaluationPathWithKeyword.last(), node, rootNode,
                         instanceLocation, this, validator)) {
-                    validator.walk(executionContext, node, rootNode, instanceLocation,
-                        shouldValidateSchema)
+                    validator.walk(executionContext, node, rootNode, instanceLocation, shouldValidateSchema)
                 }
             } finally {
                 // Call all the post-walk listeners.

@@ -321,13 +321,15 @@ public class ContentMediaTypeValidator <: BaseJsonValidator {
 
         if (let Some(value) <- node.tryAsString()) {
             if (!matches(value)) {
-                executionContext.getValidationErrors().add(
-                    message()
-                        .setInstanceNode(node)
-                        .setInstanceLocation(instanceLocation)
-                        .setFailFast(executionContext.isFailFast())
-                        .setArguments([contentMediaType])
-                        .build())
+                executionContext
+                    .getValidationErrors()
+                    .add(
+                        message()
+                            .setInstanceNode(node)
+                            .setInstanceLocation(instanceLocation)
+                            .setFailFast(executionContext.isFailFast())
+                            .setArguments([contentMediaType])
+                            .build())
             }
         }
     }

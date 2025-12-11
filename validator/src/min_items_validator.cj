@@ -45,22 +45,26 @@ public class MinItemsValidator <: BaseJsonValidator {
         if (node.isJsArray()) {
             let array = node.asArray()
             if (array.size() < this.minItems) {
-                executionContext.getValidationErrors().add(
+                executionContext
+                    .getValidationErrors()
+                    .add(
+                        message()
+                            .setInstanceLocation(instanceLocation)
+                            .setInstanceNode(node)
+                            .setSchemaNode(getSchemaNode())
+                            .setArguments([this.minItems, array.size()])
+                            .build())
+            }
+        } else if (this.validationContext.getConfig().isTypeLoose() && minItems > 1) {
+            executionContext
+                .getValidationErrors()
+                .add(
                     message()
                         .setInstanceLocation(instanceLocation)
                         .setInstanceNode(node)
                         .setSchemaNode(getSchemaNode())
-                        .setArguments([this.minItems, array.size()])
+                        .setArguments([this.minItems, 1])
                         .build())
-            }
-        } else if (this.validationContext.getConfig().isTypeLoose() && minItems > 1) {
-            executionContext.getValidationErrors().add(
-                message()
-                    .setInstanceLocation(instanceLocation)
-                    .setInstanceNode(node)
-                    .setSchemaNode(getSchemaNode())
-                    .setArguments([this.minItems, 1])
-                    .build())
         }
     }
 }

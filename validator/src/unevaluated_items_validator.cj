@@ -195,8 +195,9 @@ public class UnevaluatedItemsValidator <: BaseJsonValidator {
             }
 
             let newContext = executionContext.copy()
-            let evaluated = getValidationMessages(newContext, node, instanceLocation,
-                validCount, containsEvaluated, containsEvaluatedAll)
+            let evaluated = getValidationMessages(newContext, node, instanceLocation, validCount, containsEvaluated,
+                containsEvaluatedAll)
+            executionContext.restoreState(newContext)
             // cjlint-ignore -start !G.VAR.02
             let validationMessages = newContext.getValidationErrors()
             if (validationMessages.isEmpty()) {
@@ -315,13 +316,15 @@ public class UnevaluatedItemsValidator <: BaseJsonValidator {
                 if (!containsEvaluated.contains(x)) {
                     if (schemaNode.tryAsBool().getOrDefault({=> false})) {
                         // All fails as "unevaluatedItems: false"
-                        executionContext.getValidationErrors().add(
-                            message()
-                                .setInstanceNode(node)
-                                .setInstanceLocation(instanceLocation)
-                                .setArguments([x.toString()])
-                                .setFailFast(executionContext.isFailFast())
-                                .build())
+                        executionContext
+                            .getValidationErrors()
+                            .add(
+                                message()
+                                    .setInstanceNode(node)
+                                    .setInstanceLocation(instanceLocation)
+                                    .setArguments([x.toString()])
+                                    .setFailFast(executionContext.isFailFast())
+                                    .build())
                     } else {
                         // Schema errors will be reported as is
                         if (let Some(arrayItem) <- nodeArray.get(x)) {

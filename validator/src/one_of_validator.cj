@@ -123,6 +123,7 @@ public class OneOfValidator <: BaseJsonValidator {
                     } else {
                         schema.validate(newContext, node, rootNode, instanceLocation)
                     }
+                    executionContext.restoreState(newContext)
                     let schemaErrors = newContext.getValidationErrors()
                     // check if any validation errors have occurred
                     if (schemaErrors.isEmpty()) {
@@ -243,10 +244,10 @@ public class OneOfValidator <: BaseJsonValidator {
                     }])
                 .build()
             executionContext.getValidationErrors().add(validationMessage)
-            if (let Some(childErrors) <- childErrors && !childErrors.isEmpty()) {
+            if (let Some(childErrors) <- childErrors && !childErrors.isEmpty()) { // cjlint-ignore !G.EXP.03
                 executionContext.getValidationErrors().add(all: childErrors)
             }
-        } else if (let Some(errors) <- errors && !errors.isEmpty()) {
+        } else if (let Some(errors) <- errors && !errors.isEmpty()) { // cjlint-ignore !G.EXP.03
             println("!! errors = ${errors.size}")
             executionContext.getValidationErrors().add(all: errors)
         }

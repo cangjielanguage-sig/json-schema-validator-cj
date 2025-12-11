@@ -287,17 +287,16 @@ class TestKeyword <: Keyword {
  */
 // cjlint-ignore -start !G.ITF.04
 class TestValidator <: JsonValidator {
-    public func validate(executionContext: ExecutionContext, node: JsonValue, rootNode: JsonValue,
-        instanceLocation: JsonNodePath): Unit {
+    public func validate(_: ExecutionContext, _: JsonValue, _: JsonValue, _: JsonNodePath): Unit {
         // Test validator doesn't produce validation errors
     }
 
     public func walk(
-        executionContext: ExecutionContext,
-        node: JsonValue,
-        rootNode: JsonValue,
-        instanceLocation: JsonNodePath,
-        shouldValidateSchema: Bool
+        _: ExecutionContext,
+        _: JsonValue,
+        _: JsonValue,
+        _: JsonNodePath,
+        _: Bool
     ): Unit {
         // Test validator doesn't produce validation errors
     }

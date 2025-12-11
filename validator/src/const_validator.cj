@@ -45,21 +45,25 @@ public class ConstValidator <: BaseJsonValidator {
         if (schemaNode.isJsNumber() && node.isJsNumber()) {
             if (let Some(schemaDecimal) <- schemaNode.tryAsDecimal() && let Some(nodeDecimal) <- node.tryAsDecimal() &&
                 schemaDecimal != nodeDecimal) {
-                executionContext.getValidationErrors().add(
+                executionContext
+                    .getValidationErrors()
+                    .add(
+                        message()
+                            .setInstanceNode(node)
+                            .setInstanceLocation(instanceLocation)
+                            .setFailFast(executionContext.isFailFast())
+                            .setArguments(schemaNode.toString(), node.toString())
+                            .build())
+            }
+        } else if (!(schemaNode == node)) {
+            executionContext
+                .getValidationErrors()
+                .add(
                     message()
                         .setInstanceNode(node)
                         .setInstanceLocation(instanceLocation)
-                        .setFailFast(executionContext.isFailFast())
                         .setArguments(schemaNode.toString(), node.toString())
                         .build())
-            }
-        } else if (!(schemaNode == node)) {
-            executionContext.getValidationErrors().add(
-                message()
-                    .setInstanceNode(node)
-                    .setInstanceLocation(instanceLocation)
-                    .setArguments(schemaNode.toString(), node.toString())
-                    .build())
         }
     }
 }

@@ -68,13 +68,15 @@ public class TypeValidator <: BaseJsonValidator {
 
         if (!equalsToSchemaType(node)) {
             let nodeType = TypeFactory.getValueNodeType(node)
-            executionContext.getValidationErrors().add(
-                message()
-                    .setInstanceNode(node)
-                    .setInstanceLocation(instanceLocation)
-                    .setFailFast(executionContext.isFailFast())
-                    .setArguments(nodeType.toString(), schemaType.toString())
-                    .build())
+            executionContext
+                .getValidationErrors()
+                .add(
+                    message()
+                        .setInstanceNode(node)
+                        .setInstanceLocation(instanceLocation)
+                        .setFailFast(executionContext.isFailFast())
+                        .setArguments(nodeType.toString(), schemaType.toString())
+                        .build())
         }
     }
 }

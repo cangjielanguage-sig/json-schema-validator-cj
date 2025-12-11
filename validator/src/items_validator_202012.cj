@@ -89,13 +89,15 @@ public class ItemsValidator202012 <: BaseJsonValidator {
                     } else {
                         // This handles the case where "items": false as the boolean false schema doesn't
                         // generate a helpful message
-                        executionContext.getValidationErrors().add(
-                            message()
-                                .setInstanceNode(node)
-                                .setInstanceLocation(instanceLocation)
-                                .setFailFast(executionContext.isFailFast())
-                                .setArguments([i.toString()])
-                                .build())
+                        executionContext
+                            .getValidationErrors()
+                            .add(
+                                message()
+                                    .setInstanceNode(node)
+                                    .setInstanceLocation(instanceLocation)
+                                    .setFailFast(executionContext.isFailFast())
+                                    .setArguments([i.toString()])
+                                    .build())
                     }
                     evaluated = true
                 }

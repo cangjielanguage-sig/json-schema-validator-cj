@@ -113,10 +113,10 @@ public class IfValidator <: BaseJsonValidator {
         // cjlint-ignore -end !G.VAR.02
         try {
             executionContext.setFailFast(false)
-            let errorCountBefore = executionContext.getValidationErrors().size
-            ifSchema.validate(executionContext, node, rootNode, instanceLocation)
-            let errorCountAfter = executionContext.getValidationErrors().size
-            ifConditionPassed = (errorCountAfter == errorCountBefore)
+            let newContext = executionContext.copy()
+            ifSchema.validate(newContext, node, rootNode, instanceLocation)
+            executionContext.restoreState(newContext)
+            ifConditionPassed = newContext.getValidationErrors().isEmpty()
         } finally {
             // Restore flag
             executionContext.setFailFast(failFast)
@@ -157,10 +157,10 @@ public class IfValidator <: BaseJsonValidator {
         // cjlint-ignore -end !G.VAR.02
         try {
             executionContext.setFailFast(false)
-            let errorCountBefore = executionContext.getValidationErrors().size
-            ifSchema.walk(executionContext, node, rootNode, instanceLocation, shouldValidateSchema)
-            let errorCountAfter = executionContext.getValidationErrors().size
-            ifConditionPassed = (errorCountAfter == errorCountBefore)
+            let newContext = executionContext.copy()
+            ifSchema.walk(newContext, node, rootNode, instanceLocation, shouldValidateSchema)
+            executionContext.restoreState(newContext)
+            ifConditionPassed = newContext.getValidationErrors().isEmpty()
         } finally {
             // Restore flag
             executionContext.setFailFast(failFast)

@@ -95,14 +95,16 @@ public open class MinMaxContainsValidator <: BaseJsonValidator {
         }
         for (i in 0..analysis.size) {
             let (msg, _) = analysis[i]
-            executionContext.getValidationErrors().add(
-                message()
-                    .setInstanceLocation(instanceLocation)
-                    .setInstanceNode(node)
-                    .setMessageKey(msg)
-                    .setType(msg)
-                    .setArguments([parentSchema?.getSchemaNode().toJsonString() ?? String.empty])
-                    .build())
+            executionContext
+                .getValidationErrors()
+                .add(
+                    message()
+                        .setInstanceLocation(instanceLocation)
+                        .setInstanceNode(node)
+                        .setMessageKey(msg)
+                        .setType(msg)
+                        .setArguments([parentSchema?.getSchemaNode().toJsonString() ?? String.empty])
+                        .build())
         }
     }
 }

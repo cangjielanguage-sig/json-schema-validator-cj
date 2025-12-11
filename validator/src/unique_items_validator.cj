@@ -67,12 +67,14 @@ public class UniqueItemsValidator <: BaseJsonValidator & JsonValidator {
                     }
                     if (duplicate) {
                         // Element already exists, add validation error
-                        executionContext.getValidationErrors().add(
-                            message()
-                                .setInstanceNode(node)
-                                .setInstanceLocation(instanceLocation)
-                                .setFailFast(executionContext.isFailFast())
-                                .build())
+                        executionContext
+                            .getValidationErrors()
+                            .add(
+                                message()
+                                    .setInstanceNode(node)
+                                    .setInstanceLocation(instanceLocation)
+                                    .setFailFast(executionContext.isFailFast())
+                                    .build())
                         return
                     } else {
                         seenElements.add(element)

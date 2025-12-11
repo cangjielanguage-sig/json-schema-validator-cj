@@ -57,12 +57,14 @@ public class MaxLengthValidator <: BaseJsonValidator & JsonValidator {
             // `count("")` returns number of Unicode code points + 1 (see string.cj#count); subtract 1 to get rune length
             let runeCount = textValue.count(String.empty) - 1
             if (runeCount > maxLength) {
-                executionContext.getValidationErrors().add(
-                    message()
-                        .setInstanceNode(node)
-                        .setInstanceLocation(instanceLocation)
-                        .setArguments([maxLength])
-                        .build())
+                executionContext
+                    .getValidationErrors()
+                    .add(
+                        message()
+                            .setInstanceNode(node)
+                            .setInstanceLocation(instanceLocation)
+                            .setArguments([maxLength])
+                            .build())
             }
         }
     }

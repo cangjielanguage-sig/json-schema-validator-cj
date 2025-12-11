@@ -66,14 +66,16 @@ public class DependentRequired <: BaseJsonValidator & JsonValidator {
             pname: String, _ => if (let Some(dependencies) <- propertyDependencies.get(pname)) {
                 for (field in dependencies) {
                     if (node.tryNestedField(field).isNone()) {
-                        executionContext.getValidationErrors().add(
-                            message()
-                                .setInstanceNode(node)
-                                .setProperty(pname)
-                                .setInstanceLocation(instanceLocation)
-                                .setFailFast(executionContext.isFailFast())
-                                .setArguments([field, pname])
-                                .build())
+                        executionContext
+                            .getValidationErrors()
+                            .add(
+                                message()
+                                    .setInstanceNode(node)
+                                    .setProperty(pname)
+                                    .setInstanceLocation(instanceLocation)
+                                    .setFailFast(executionContext.isFailFast())
+                                    .setArguments([field, pname])
+                                    .build())
                     }
                 }
             }

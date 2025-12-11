@@ -94,13 +94,15 @@ public class FormatValidator <: BaseFormatJsonValidator & JsonValidator {
          * according to the specification.
          */
         if (createUnknownFormatAssertions(executionContext) && schemaNode.isJsString()) {
-            executionContext.getValidationErrors().add(
-                message()
-                    .setInstanceLocation(instanceLocation)
-                    .setInstanceNode(node)
-                    .setMessageKey("format.unknown")
-                    .setArguments(schemaNode.tryAsString())
-                    .build())
+            executionContext
+                .getValidationErrors()
+                .add(
+                    message()
+                        .setInstanceLocation(instanceLocation)
+                        .setInstanceNode(node)
+                        .setMessageKey("format.unknown")
+                        .setArguments(schemaNode.tryAsString())
+                        .build())
         }
     }
 

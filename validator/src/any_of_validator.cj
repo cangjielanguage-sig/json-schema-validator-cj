@@ -111,6 +111,7 @@ public class AnyOfValidator <: BaseJsonValidator {
                                 !typeValidator.equalsToSchemaType(node)) {
                                 let newContext = executionContext.copy()
                                 typeValidator.validate(newContext, node, rootNode, instanceLocation)
+                                executionContext.restoreState(newContext)
                                 let result = newContext.getValidationErrors()
                                 if (!result.isEmpty()) {
                                     if (allErrors.isNone()) {
@@ -121,13 +122,14 @@ public class AnyOfValidator <: BaseJsonValidator {
                                 continue
                             }
                         }
-                        
+
                         let newContext = executionContext.copy()
                         if (walk) {
                             schema.walk(newContext, node, rootNode, instanceLocation, true)
                         } else {
                             schema.validate(newContext, node, rootNode, instanceLocation)
                         }
+                        executionContext.restoreState(newContext)
                         let walkErrors = newContext.getValidationErrors()
                         // check if any validation errors have occurred
                         if (walkErrors.isEmpty()) {
@@ -161,7 +163,7 @@ public class AnyOfValidator <: BaseJsonValidator {
                                                 .setFailFast(executionContext.isFailFast())
                                                 .setArguments([DISCRIMINATOR_REMARK])
                                                 .build())
-                                    executionContext.getValidationErrors().add(all: walkErrors)
+                                        executionContext.getValidationErrors().add(all: walkErrors)
                                     } else {
                                         allErrors = Option.None
                                     }
@@ -184,13 +186,15 @@ public class AnyOfValidator <: BaseJsonValidator {
             if (validationContext.getConfig().isDiscriminatorKeywordEnabled()) {
                 if (let Some(currentDiscriminatorContext) <- executionContext.getCurrentDiscriminatorContext()) {
                     if (currentDiscriminatorContext.isActive() && !currentDiscriminatorContext.isDiscriminatorIgnore()) {
-                        executionContext.getValidationErrors().add(
-                            ValidationMessageBuilder()
-                                .setInstanceNode(node)
-                                .setInstanceLocation(instanceLocation)
-                                .setArguments(
-                                    ["based on the provided discriminator. No alternative could be chosen based on the discriminator property"])
-                                .build())
+                        executionContext
+                            .getValidationErrors()
+                            .add(
+                                ValidationMessageBuilder()
+                                    .setInstanceNode(node)
+                                    .setInstanceLocation(instanceLocation)
+                                    .setArguments(
+                                        ["based on the provided discriminator. No alternative could be chosen based on the discriminator property"])
+                                    .build())
                         return
                     }
                 }
@@ -258,4 +262,3 @@ public class AnyOfValidator <: BaseJsonValidator {
         canShortCircuit()
     }
 }
-

@@ -100,12 +100,14 @@ public class PatternValidator <: BaseJsonValidator {
         try {
             if (let Some(stringValue) <- node.tryAsString()) {
                 if (!matches(stringValue)) {
-                    executionContext.getValidationErrors().add(
-                        message()
-                            .setInstanceNode(node)
-                            .setInstanceLocation(instanceLocation)
-                            .setArguments([this.pattern ?? String.empty])
-                            .build())
+                    executionContext
+                        .getValidationErrors()
+                        .add(
+                            message()
+                                .setInstanceNode(node)
+                                .setInstanceLocation(instanceLocation)
+                                .setArguments([this.pattern ?? String.empty])
+                                .build())
                 }
             }
         } catch (e: Exception) {

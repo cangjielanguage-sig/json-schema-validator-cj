@@ -471,8 +471,7 @@ public class ContentMediaTypeValidatorTest {
             validationContext
         )
         let executionContext = ExecutionContext()
-        validator.validate(executionContext, JsonString("x"), JsonString("x"),
-            JsonNodePath.root(PathType.JsonPointer))
+        validator.validate(executionContext, JsonString("x"), JsonString("x"), JsonNodePath.root(PathType.JsonPointer))
         let messages = executionContext.getValidationErrors()
         @Assert(messages.size > 0)
     }
@@ -491,8 +490,7 @@ public class ContentMediaTypeValidatorTest {
             validationContext
         )
         let executionContext = ExecutionContext()
-        validator.validate(executionContext, JsonString("y"), JsonString("y"),
-            JsonNodePath.root(PathType.JsonPointer))
+        validator.validate(executionContext, JsonString("y"), JsonString("y"), JsonNodePath.root(PathType.JsonPointer))
         let messages = executionContext.getValidationErrors()
         @Assert(messages.size > 0)
     }

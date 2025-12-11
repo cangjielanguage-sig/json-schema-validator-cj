@@ -222,8 +222,7 @@ public class PropertiesValidator <: BaseJsonValidator {
         )
 
         if (executeWalk) {
-            propertySchema.walk(executionContext, propertyNode ?? NULL_NODE, rootNode, path,
-                shouldValidateSchema)
+            propertySchema.walk(executionContext, propertyNode ?? NULL_NODE, rootNode, path, shouldValidateSchema)
         }
 
         propertyWalkListenerRunner.runPostWalkListeners(

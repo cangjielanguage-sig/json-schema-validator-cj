@@ -118,10 +118,10 @@ public class ContainsValidator <: BaseJsonValidator {
                     // cjlint-ignore -end !G.VAR.02
                     if (let Some(iNode) <- nodeArray.get(i)) {
                         let path = instanceLocation.append(i.toString())
-                        let errorCountBefore = executionContext.getValidationErrors().size
-                        schema.validate(executionContext, iNode, rootNode, path)
-                        let errorCountAfter = executionContext.getValidationErrors().size
-                        if (errorCountAfter == errorCountBefore) {
+                        let newContext = executionContext.copy()
+                        schema.validate(newContext, iNode, rootNode, path)
+                        executionContext.restoreState(newContext)
+                        if (newContext.getValidationErrors().isEmpty()) {
                             actual++
                             indexes.add(i)
                         }
@@ -137,21 +137,27 @@ public class ContainsValidator <: BaseJsonValidator {
                 m = minValue
             }
             if (actual < m) {
-                executionContext.getValidationErrors().add(all: boundsViolated(if (isMinV201909) {
-                    ValidatorTypeCodeValues.MIN_CONTAINS
-                } else {
-                    ValidatorTypeCodeValues.CONTAINS
-                }, executionContext.isFailFast(), node, instanceLocation, m))
+                executionContext
+                    .getValidationErrors()
+                    .add(
+                        all: boundsViolated(if (isMinV201909) {
+                            ValidatorTypeCodeValues.MIN_CONTAINS
+                        } else {
+                            ValidatorTypeCodeValues.CONTAINS
+                        }, executionContext.isFailFast(), node, instanceLocation, m))
             }
 
             // cjlint-ignore -start !G.VAR.02
             if (let Some(maxValue) <- max && actual > maxValue) {
                 // cjlint-ignore -end !G.VAR.02
-                executionContext.getValidationErrors().add(all: boundsViolated(if (isMinV201909) {
-                    ValidatorTypeCodeValues.MAX_CONTAINS
-                } else {
-                    ValidatorTypeCodeValues.CONTAINS
-                }, executionContext.isFailFast(), node, instanceLocation, maxValue))
+                executionContext
+                    .getValidationErrors()
+                    .add(
+                        all: boundsViolated(if (isMinV201909) {
+                            ValidatorTypeCodeValues.MAX_CONTAINS
+                        } else {
+                            ValidatorTypeCodeValues.CONTAINS
+                        }, executionContext.isFailFast(), node, instanceLocation, maxValue))
             }
         }
 

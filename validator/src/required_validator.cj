@@ -68,14 +68,16 @@ public class RequiredValidator <: BaseJsonValidator {
                  *
                  * @see <a href="https://json-schema.org/draft/2020-12/draft-bhutton-json-schema-01#name-basic">Basic</a>
                  */
-                executionContext.getValidationErrors().add(
-                    message()
-                        .setInstanceNode(node)
-                        .setProperty(fieldName)
-                        .setInstanceLocation(instanceLocation)
-                        .setFailFast(executionContext.isFailFast())
-                        .setArguments(fieldName)
-                        .build())
+                executionContext
+                    .getValidationErrors()
+                    .add(
+                        message()
+                            .setInstanceNode(node)
+                            .setProperty(fieldName)
+                            .setInstanceLocation(instanceLocation)
+                            .setFailFast(executionContext.isFailFast())
+                            .setArguments(fieldName)
+                            .build())
             }
         }
     }

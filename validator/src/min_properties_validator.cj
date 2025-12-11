@@ -45,13 +45,15 @@ public class MinPropertiesValidator <: BaseJsonValidator {
         if (node.isJsObject()) {
             let object = node.asObject()
             if (object.size() < this.minProperties) {
-                executionContext.getValidationErrors().add(
-                    message()
-                        .setInstanceLocation(instanceLocation)
-                        .setInstanceNode(node)
-                        .setSchemaNode(getSchemaNode())
-                        .setArguments([object.size(), this.minProperties])
-                        .build())
+                executionContext
+                    .getValidationErrors()
+                    .add(
+                        message()
+                            .setInstanceLocation(instanceLocation)
+                            .setInstanceNode(node)
+                            .setSchemaNode(getSchemaNode())
+                            .setArguments([object.size(), this.minProperties])
+                            .build())
             }
         }
     }

@@ -244,18 +244,20 @@ public class ItemsValidator <: BaseJsonValidator {
                 } else if (let Some(addItems) <- additionalItems) {
                     if (!addItems) {
                         // no additional item allowed, add error
-                        executionContext.getValidationErrors().add(
-                            message()
-                                .setInstanceNode(rootNode)
-                                .setInstanceLocation(instanceLocation)
-                                .setType("additionalItems")
-                                .setMessageKey("additionalItems")
-                                .setEvaluationPath(additionalItemsEvaluationPath)
-                                .setSchemaLocation(additionalItemsSchemaLocation)
-                                .setSchemaNode(additionalItemsSchemaNode)
-                                .setFailFast(executionContext.isFailFast())
-                                .setArguments([i.toString()])
-                                .build())
+                        executionContext
+                            .getValidationErrors()
+                            .add(
+                                message()
+                                    .setInstanceNode(rootNode)
+                                    .setInstanceLocation(instanceLocation)
+                                    .setType("additionalItems")
+                                    .setMessageKey("additionalItems")
+                                    .setEvaluationPath(additionalItemsEvaluationPath)
+                                    .setSchemaLocation(additionalItemsSchemaLocation)
+                                    .setSchemaNode(additionalItemsSchemaNode)
+                                    .setFailFast(executionContext.isFailFast())
+                                    .setArguments([i.toString()])
+                                    .build())
                     }
                 }
             }

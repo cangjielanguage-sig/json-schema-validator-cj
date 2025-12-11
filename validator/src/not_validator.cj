@@ -64,17 +64,20 @@ public class NotValidator <: BaseJsonValidator {
             } else {
                 schema.walk(newContext, node, rootNode, instanceLocation, true)
             }
+            executionContext.restoreState(newContext)
             let errors = newContext.getValidationErrors()
             if (errors.isEmpty()) {
-            // If nested schema is valid (no errors added), NOT validator should fail
-            executionContext.getValidationErrors().add(
-                message()
-                    .setInstanceNode(node)
-                    .setInstanceLocation(instanceLocation)
-                    .setFailFast(executionContext.isFailFast())
-                    .setArguments(this.schema.toString())
-                    .build())
-        }
+                // If nested schema is valid (no errors added), NOT validator should fail
+                executionContext
+                    .getValidationErrors()
+                    .add(
+                        message()
+                            .setInstanceNode(node)
+                            .setInstanceLocation(instanceLocation)
+                            .setFailFast(executionContext.isFailFast())
+                            .setArguments(this.schema.toString())
+                            .build())
+            }
         } finally {
             // Restore flag
             executionContext.setFailFast(failFast)

@@ -124,6 +124,13 @@ public class ExecutionContext {
         return newResults
     }
 
+    public func restoreState(executionContext: ExecutionContext): Unit {
+        this.annotations = executionContext.getAnnotations()
+        this.collectorContext = executionContext.collectorContext
+        this.discriminatorContexts = executionContext.discriminatorContexts
+        this.results = executionContext.results
+    }
+
     /**
      * @brief Gets the validation errors.
      * @return the set of validation errors
@@ -188,12 +195,12 @@ public class ExecutionContext {
 
     /**
      * @brief Creates a shallow copy of this execution context.
-     * 
+     *
      * Creates a new ExecutionContext with references to the same objects
      * (executionConfig, collectorContext, discriminatorContexts, annotations,
      * results, and failFast) as this context. This is a shallow copy,
      * so changes to shared objects will be visible in both contexts.
-     * 
+     *
      * @return a new ExecutionContext that is a shallow copy of this one
      */
     public func copy(): ExecutionContext {

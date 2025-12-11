@@ -51,13 +51,15 @@ public class MultipleOfValidator <: BaseJsonValidator {
                 .divWithPrecision(DECIMAL_ONE, PRECISION)
                 .divAndMod(_divisor.divWithPrecision(DECIMAL_ONE, PRECISION))
             if (reminder != DECIMAL_ZERO) {
-                executionContext.getValidationErrors().add(
-                    message()
-                        .setInstanceNode(node)
-                        .setInstanceLocation(instanceLocation)
-                        .setFailFast(executionContext.isFailFast())
-                        .setArguments([_divisor])
-                        .build())
+                executionContext
+                    .getValidationErrors()
+                    .add(
+                        message()
+                            .setInstanceNode(node)
+                            .setInstanceLocation(instanceLocation)
+                            .setFailFast(executionContext.isFailFast())
+                            .setArguments([_divisor])
+                            .build())
             }
         }
     }

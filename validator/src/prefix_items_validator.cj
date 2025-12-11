@@ -139,8 +139,7 @@ public class PrefixItemsValidator <: BaseJsonValidator {
             addAnnotation(executionContext, node, instanceLocation)
         } else {
             for (i in 0..tupleSchema.size) {
-                doWalk(executionContext, i, NULL_NODE, rootNode, instanceLocation,
-                    shouldValidateSchema, getValidator())
+                doWalk(executionContext, i, NULL_NODE, rootNode, instanceLocation, shouldValidateSchema, getValidator())
             }
         }
     }

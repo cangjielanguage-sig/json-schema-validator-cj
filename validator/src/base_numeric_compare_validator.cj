@@ -31,13 +31,15 @@ abstract class BaseNumericCompareValidator <: BaseNumericValidator {
         let compareResult = thresholdComparator.compareThreshold(node, getValidationContext().getConfig().isTypeLoose())
 
         if (thresholdPredicate(compareResult)) {
-            executionContext.getValidationErrors().add(
-                message()
-                    .setInstanceLocation(instanceLocation)
-                    .setInstanceNode(node)
-                    .setSchemaNode(getSchemaNode())
-                    .setArguments([thresholdComparator.thresholdValue()])
-                    .build())
+            executionContext
+                .getValidationErrors()
+                .add(
+                    message()
+                        .setInstanceLocation(instanceLocation)
+                        .setInstanceNode(node)
+                        .setSchemaNode(getSchemaNode())
+                        .setArguments([thresholdComparator.thresholdValue()])
+                        .build())
         }
     }
 

@@ -48,23 +48,27 @@ public class MaxItemsValidator <: BaseJsonValidator & JsonValidator {
         if (node.isJsArray()) {
             let array = node.asArray()
             if (array.size() > max) {
-                executionContext.getValidationErrors().add(
-                    message()
-                        .setInstanceNode(node)
-                        .setInstanceLocation(instanceLocation)
-                        .setFailFast(executionContext.isFailFast())
-                        .setArguments([max.toString(), array.size().toString()])
-                        .build())
+                executionContext
+                    .getValidationErrors()
+                    .add(
+                        message()
+                            .setInstanceNode(node)
+                            .setInstanceLocation(instanceLocation)
+                            .setFailFast(executionContext.isFailFast())
+                            .setArguments([max.toString(), array.size().toString()])
+                            .build())
             }
         } else if (validationContext.getConfig().isTypeLoose()) {
             if (max < 1) {
-                executionContext.getValidationErrors().add(
-                    message()
-                        .setInstanceNode(node)
-                        .setInstanceLocation(instanceLocation)
-                        .setFailFast(executionContext.isFailFast())
-                        .setArguments([max.toString(), "1"])
-                        .build())
+                executionContext
+                    .getValidationErrors()
+                    .add(
+                        message()
+                            .setInstanceNode(node)
+                            .setInstanceLocation(instanceLocation)
+                            .setFailFast(executionContext.isFailFast())
+                            .setArguments([max.toString(), "1"])
+                            .build())
             }
         }
     }

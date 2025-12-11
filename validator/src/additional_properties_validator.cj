@@ -221,14 +221,16 @@ public class AdditionalPropertiesValidator <: BaseJsonValidator {
             // Splitting && operation to two "if" opeartions reduces code readability.
             if (!allowedProperties.contains(pname) && !handledByPatternProperties(pname)) { // cjlint-ignore !G.EXP.03
                 if (!allowAdditionalProperties) {
-                    executionContext.getValidationErrors().add(
-                        message()
-                            .setInstanceNode(node)
-                            .setProperty(pname)
-                            .setInstanceLocation(instanceLocation)
-                            .setFailFast(executionContext.isFailFast())
-                            .setArguments([pname])
-                            .build())
+                    executionContext
+                        .getValidationErrors()
+                        .add(
+                            message()
+                                .setInstanceNode(node)
+                                .setProperty(pname)
+                                .setInstanceLocation(instanceLocation)
+                                .setFailFast(executionContext.isFailFast())
+                                .setArguments([pname])
+                                .build())
                 } else {
                     if (let Some(additionalSchema) <- additionalPropertiesSchema) {
                         if (!walk) {

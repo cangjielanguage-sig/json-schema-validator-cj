@@ -45,13 +45,15 @@ public class MaxPropertiesValidator <: BaseJsonValidator {
         if (node.isJsObject()) {
             let object = node.asObject()
             if (object.size() > this.maxProperties) {
-                executionContext.getValidationErrors().add(
-                    message()
-                        .setInstanceLocation(instanceLocation)
-                        .setInstanceNode(node)
-                        .setSchemaNode(getSchemaNode())
-                        .setArguments([object.size(), this.maxProperties])
-                        .build())
+                executionContext
+                    .getValidationErrors()
+                    .add(
+                        message()
+                            .setInstanceLocation(instanceLocation)
+                            .setInstanceNode(node)
+                            .setSchemaNode(getSchemaNode())
+                            .setArguments([object.size(), this.maxProperties])
+                            .build())
             }
         }
     }

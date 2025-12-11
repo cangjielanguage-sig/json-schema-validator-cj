@@ -109,6 +109,7 @@ public class UnionTypeValidator <: BaseJsonValidator {
                 for (schema in schemas) {
                     let newContext = executionContext.copy()
                     schema.validate(newContext, node, rootNode, instanceLocation)
+                    executionContext.restoreState(newContext)
                     if (newContext.getValidationErrors().isEmpty()) {
                         valid = true
                         break
@@ -121,14 +122,16 @@ public class UnionTypeValidator <: BaseJsonValidator {
         }
 
         if (!valid) {
-            executionContext.getValidationErrors().add(
-                message()
-                    .setInstanceNode(node)
-                    .setInstanceLocation(instanceLocation)
-                    .setType("type")
-                    .setFailFast(executionContext.isFailFast())
-                    .setArguments([nodeType.toString(), error])
-                    .build())
+            executionContext
+                .getValidationErrors()
+                .add(
+                    message()
+                        .setInstanceNode(node)
+                        .setInstanceLocation(instanceLocation)
+                        .setType("type")
+                        .setFailFast(executionContext.isFailFast())
+                        .setArguments([nodeType.toString(), error])
+                        .build())
         }
     }
 

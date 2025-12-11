@@ -41,12 +41,14 @@ public class FalseValidator <: BaseJsonValidator {
         instanceLocation: JsonNodePath
     ): Unit {
         logDebug(executionContext, node, rootNode, instanceLocation)
-        executionContext.getValidationErrors().add(
-            message()
-                .setInstanceNode(node)
-                .setInstanceLocation(instanceLocation)
-                .setFailFast(executionContext.isFailFast())
-                .setArguments(reason)
-                .build())
+        executionContext
+            .getValidationErrors()
+            .add(
+                message()
+                    .setInstanceNode(node)
+                    .setInstanceLocation(instanceLocation)
+                    .setFailFast(executionContext.isFailFast())
+                    .setArguments(reason)
+                    .build())
     }
 }
