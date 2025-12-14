@@ -70,8 +70,8 @@ public class AnyOfValidator <: BaseJsonValidator {
     }
 
     public func validate(executionContext: ExecutionContext, node: JsonValue, rootNode: JsonValue,
-        instanceLocation: JsonNodePath): Set<ValidationMessage> {
-        return validate(executionContext, node, rootNode, instanceLocation, false)
+        instanceLocation: JsonNodePath): Unit {
+        validate(executionContext, node, rootNode, instanceLocation, false)
     }
 
     /**
@@ -83,7 +83,7 @@ public class AnyOfValidator <: BaseJsonValidator {
         rootNode: JsonValue,
         instanceLocation: JsonNodePath,
         walk: Bool
-    ): Set<ValidationMessage> {
+    ): Unit {
         logDebug(executionContext, node, rootNode, instanceLocation)
 
         if (validationContext.getConfig().isDiscriminatorKeywordEnabled()) {
@@ -109,7 +109,10 @@ public class AnyOfValidator <: BaseJsonValidator {
                             // For union type, it is a must to call TypeValidator
                             if (typeValidator.getSchemaType() != JsonType.UNION &&
                                 !typeValidator.equalsToSchemaType(node)) {
-                                let result = typeValidator.validate(executionContext, node, rootNode, instanceLocation)
+                                let newContext = executionContext.copy()
+                                typeValidator.validate(newContext, node, rootNode, instanceLocation)
+                                executionContext.restoreState(newContext)
+                                let result = newContext.getValidationErrors()
                                 if (!result.isEmpty()) {
                                     if (allErrors.isNone()) {
                                         allErrors = LazyHashSet<ValidationMessage>()
@@ -119,19 +122,15 @@ public class AnyOfValidator <: BaseJsonValidator {
                                 continue
                             }
                         }
-                        let walkErrors = LazyHashSet<ValidationMessage>()
-                        if (walk) {
-                            let results = schema.walk(executionContext, node, rootNode, instanceLocation, true)
-                            if (!results.isEmpty()) {
-                                walkErrors.add(all: results)
-                            }
-                        } else {
-                            let results = schema.validate(executionContext, node, rootNode, instanceLocation)
-                            if (!results.isEmpty()) {
-                                walkErrors.add(all: results)
-                            }
-                        }
 
+                        let newContext = executionContext.copy()
+                        if (walk) {
+                            schema.walk(newContext, node, rootNode, instanceLocation, true)
+                        } else {
+                            schema.validate(newContext, node, rootNode, instanceLocation)
+                        }
+                        executionContext.restoreState(newContext)
+                        let walkErrors = newContext.getValidationErrors()
                         // check if any validation errors have occurred
                         if (walkErrors.isEmpty()) {
                             // we found a valid subschema, so increase counter
@@ -144,7 +143,7 @@ public class AnyOfValidator <: BaseJsonValidator {
                             // Clear all errors. Note that this is checked in finally.
                             allErrors = Option.None
                             // return empty errors.
-                            return walkErrors
+                            return
                         } else if (validationContext.getConfig().isDiscriminatorKeywordEnabled()) {
                             if (let Some(currentDiscriminatorContext) <- executionContext
                                 .getCurrentDiscriminatorContext()) {
@@ -164,17 +163,18 @@ public class AnyOfValidator <: BaseJsonValidator {
                                                 .setFailFast(executionContext.isFailFast())
                                                 .setArguments([DISCRIMINATOR_REMARK])
                                                 .build())
+                                        executionContext.getValidationErrors().add(all: walkErrors)
                                     } else {
                                         allErrors = Option.None
                                     }
-                                    return walkErrors
+                                    return
                                 }
                             }
                         }
-                        if (allErrors.isNone()) {
-                            allErrors = LazyHashSet<ValidationMessage>()
-                        }
                         if (!walkErrors.isEmpty()) {
+                            if (allErrors.isNone()) {
+                                allErrors = LazyHashSet<ValidationMessage>()
+                            }
                             allErrors?.add(all: walkErrors)
                         }
                     }
@@ -186,13 +186,16 @@ public class AnyOfValidator <: BaseJsonValidator {
             if (validationContext.getConfig().isDiscriminatorKeywordEnabled()) {
                 if (let Some(currentDiscriminatorContext) <- executionContext.getCurrentDiscriminatorContext()) {
                     if (currentDiscriminatorContext.isActive() && !currentDiscriminatorContext.isDiscriminatorIgnore()) {
-                        return HashSet<ValidationMessage>(
-                            [ValidationMessageBuilder()
-                                .setInstanceNode(node)
-                                .setInstanceLocation(instanceLocation)
-                                .setArguments(
-                                    ["based on the provided discriminator. No alternative could be chosen based on the discriminator property"])
-                                .build()])
+                        executionContext
+                            .getValidationErrors()
+                            .add(
+                                ValidationMessageBuilder()
+                                    .setInstanceNode(node)
+                                    .setInstanceLocation(instanceLocation)
+                                    .setArguments(
+                                        ["based on the provided discriminator. No alternative could be chosen based on the discriminator property"])
+                                    .build())
+                        return
                     }
                 }
             }
@@ -202,21 +205,23 @@ public class AnyOfValidator <: BaseJsonValidator {
             }
         }
         if (numberOfValidSubSchemas >= 1) {
-            return LazyHashSet<ValidationMessage>()
+            return
         }
-        allErrors.getOrDefault({=> LazyHashSet<ValidationMessage>()})
+        if (let Some(errors) <- allErrors && !errors.isEmpty()) {
+            executionContext.getValidationErrors().add(all: errors)
+        }
     }
 
     public func walk(executionContext: ExecutionContext, node: JsonValue, rootNode: JsonValue,
-        instanceLocation: JsonNodePath, shouldValidateSchema: Bool): Set<ValidationMessage> {
+        instanceLocation: JsonNodePath, shouldValidateSchema: Bool): Unit {
         if (shouldValidateSchema && !refEq(node, NULL_NODE)) {
-            return validate(executionContext, node, rootNode, instanceLocation, true)
+            validate(executionContext, node, rootNode, instanceLocation, true)
+        } else {
+            for (idx in 0..schemas.size) {
+                // Walk through the schema
+                schemas[idx].walk(executionContext, node, rootNode, instanceLocation, false);
+            }
         }
-        for (idx in 0..schemas.size) {
-            // Walk through the schema
-            schemas[idx].walk(executionContext, node, rootNode, instanceLocation, false);
-        }
-        return LazyHashSet<ValidationMessage>()
     }
 
     /**

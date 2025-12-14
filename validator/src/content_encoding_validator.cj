@@ -59,13 +59,13 @@ public class ContentEncodingValidator <: BaseJsonValidator {
         node: JsonValue,
         rootNode: JsonValue,
         instanceLocation: JsonNodePath
-    ): Set<ValidationMessage> {
+    ): Unit {
         logDebug(executionContext, node, rootNode, instanceLocation)
 
         // Ignore non-strings
         let nodeType = TypeFactory.getValueNodeType(node)
         if (nodeType != JsonType.STRING) {
-            return LazyHashSet<ValidationMessage>()
+            return
         }
 
         if (collectAnnotations(executionContext)) {
@@ -78,15 +78,16 @@ public class ContentEncodingValidator <: BaseJsonValidator {
 
         if (let Some(value) <- node.tryAsString()) {
             if (!matches(value)) {
-                return HashSet<ValidationMessage>(
-                    message()
-                        .setInstanceNode(node)
-                        .setInstanceLocation(instanceLocation)
-                        .setFailFast(executionContext.isFailFast())
-                        .setArguments([contentEncoding])
-                        .build())
+                executionContext
+                    .getValidationErrors()
+                    .add(
+                        message()
+                            .setInstanceNode(node)
+                            .setInstanceLocation(instanceLocation)
+                            .setFailFast(executionContext.isFailFast())
+                            .setArguments([contentEncoding])
+                            .build())
             }
         }
-        return LazyHashSet<ValidationMessage>()
     }
 }

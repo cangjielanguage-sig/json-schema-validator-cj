@@ -55,7 +55,7 @@ public class DependentSchemas <: BaseJsonValidator & JsonValidator {
         node: JsonValue,
         rootNode: JsonValue,
         instanceLocation: JsonNodePath
-    ): Set<ValidationMessage> {
+    ): Unit {
         validate(executionContext, node, rootNode, instanceLocation, false)
     }
 
@@ -65,24 +65,20 @@ public class DependentSchemas <: BaseJsonValidator & JsonValidator {
         rootNode: JsonValue,
         instanceLocation: JsonNodePath,
         walk: Bool
-    ): Set<ValidationMessage> {
+    ): Unit {
         logDebug(executionContext, node, rootNode, instanceLocation)
 
-        let errors: Set<ValidationMessage> = LazyHashSet<ValidationMessage>()
         if (let Some(object) <- node.tryAsObject()) {
             for (pname in object.getFields().keys()) {
                 if (let Some(schema) <- schemaDependencies.get(pname)) {
-                    let schemaDependenciesErrors = if (!walk) {
+                    if (!walk) {
                         schema.validate(executionContext, node, rootNode, instanceLocation)
                     } else {
                         schema.walk(executionContext, node, rootNode, instanceLocation, true)
                     }
-
-                    errors.add(all: schemaDependenciesErrors)
                 }
             }
         }
-        return errors
     }
 
     public func preloadJsonSchema(): Unit {
@@ -95,15 +91,13 @@ public class DependentSchemas <: BaseJsonValidator & JsonValidator {
         rootNode: JsonValue,
         instanceLocation: JsonNodePath,
         shouldValidateSchema: Bool
-    ): Set<ValidationMessage> {
+    ): Unit {
         if (shouldValidateSchema) {
-            return validate(executionContext, node, rootNode, instanceLocation, true)
+            validate(executionContext, node, rootNode, instanceLocation, true)
+        } else {
+            for ((pname, schema) in schemaDependencies) {
+                schema.walk(executionContext, node, rootNode, instanceLocation, false)
+            }
         }
-
-        for ((pname, schema) in schemaDependencies) {
-            schema.walk(executionContext, node, rootNode, instanceLocation, false)
-        }
-
-        return HashSet<ValidationMessage>()
     }
 }

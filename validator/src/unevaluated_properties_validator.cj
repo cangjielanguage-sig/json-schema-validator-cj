@@ -53,9 +53,9 @@ public class UnevaluatedPropertiesValidator <: BaseJsonValidator {
         node: JsonValue,
         rootNode: JsonValue,
         instanceLocation: JsonNodePath
-    ): Set<ValidationMessage> {
+    ): Unit {
         if (!node.isJsObject()) {
-            return LazyHashSet<ValidationMessage>()
+            return
         }
 
         logDebug(executionContext, node, rootNode, instanceLocation)
@@ -75,8 +75,7 @@ public class UnevaluatedPropertiesValidator <: BaseJsonValidator {
         var evaluatedProperties = HashSet<String>() // The properties that unevaluatedProperties schema
         var existingEvaluatedProperties = getExistingEvaluatedProperties(instanceLocationAnnotations,
             validEvaluationPathFilter, adjacentEvaluationPathFilter)
-        var messages = getValidationMessages(executionContext, node, instanceLocation, evaluatedProperties,
-            existingEvaluatedProperties)
+        getValidationMessages(executionContext, node, instanceLocation, evaluatedProperties, existingEvaluatedProperties)
         executionContext
             .getAnnotations()
             .add(
@@ -87,8 +86,6 @@ public class UnevaluatedPropertiesValidator <: BaseJsonValidator {
                     .setKeyword(getKeyword())
                     .setValue(JsonNodeAnnotationValue.ValueOfSet(evaluatedProperties))
                     .build())
-
-        return messages
     }
 
     private func getExistingEvaluatedProperties(instanceLocationAnnotations: List<JsonNodeAnnotation>,
@@ -184,8 +181,7 @@ public class UnevaluatedPropertiesValidator <: BaseJsonValidator {
 
     private func getValidationMessages(executionContext: ExecutionContext, node: JsonValue,
         instanceLocation: JsonNodePath, evaluatedProperties: HashSet<String>,
-        existingEvaluatedProperties: HashSet<String>): Set<ValidationMessage> {
-        let messages = LazyHashSet<ValidationMessage>()
+        existingEvaluatedProperties: HashSet<String>): Unit {
         // Save flag as nested schema evaluation shouldn't trigger fail fast
         // TODO: Remove cjling-ignore after fixing the Cangjie compiler issue
         // https://gitcode.com/Cangjie-TPC/json-schema-validator-cj/issues/86
@@ -200,20 +196,20 @@ public class UnevaluatedPropertiesValidator <: BaseJsonValidator {
                         evaluatedProperties.add(fieldName)
                         if (schemaNode.isJsBool() && schemaNode.tryAsBool() == false) {
                             // All fails as "unevaluatedProperties: false"
-                            messages.add(
-                                message()
-                                    .setInstanceNode(node)
-                                    .setInstanceLocation(instanceLocation)
-                                    .setProperty(fieldName)
-                                    .setArguments([fieldName])
-                                    .setFailFast(executionContext.isFailFast())
-                                    .build())
+                            executionContext
+                                .getValidationErrors()
+                                .add(
+                                    message()
+                                        .setInstanceNode(node)
+                                        .setInstanceLocation(instanceLocation)
+                                        .setProperty(fieldName)
+                                        .setArguments([fieldName])
+                                        .setFailFast(executionContext.isFailFast())
+                                        .build())
                         } else {
                             // Schema errors will be reported as is
                             if (let Some(fieldValue) <- node.tryNestedField(fieldName)) {
-                                messages.add(
-                                    all: schema.validate(executionContext, fieldValue, node,
-                                        instanceLocation.append(fieldName)))
+                                schema.validate(executionContext, fieldValue, node, instanceLocation.append(fieldName))
                             }
                         }
                     }
@@ -222,6 +218,5 @@ public class UnevaluatedPropertiesValidator <: BaseJsonValidator {
         } finally {
             executionContext.setFailFast(failFast) // restore flag
         }
-        return messages
     }
 }

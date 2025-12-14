@@ -44,23 +44,24 @@ public class MultipleOfValidator <: BaseJsonValidator {
     }
 
     public override func validate(executionContext: ExecutionContext, node: JsonValue, _: JsonValue,
-        instanceLocation: JsonNodePath): Set<ValidationMessage> {
+        instanceLocation: JsonNodePath): Unit {
         if (let Some(_divisor) <- divisor && let Some(dividend) <- getDecimalFromJsonValue(node, this.validationContext,
             true, true)) {
             let (_, reminder) = dividend
                 .divWithPrecision(DECIMAL_ONE, PRECISION)
                 .divAndMod(_divisor.divWithPrecision(DECIMAL_ONE, PRECISION))
             if (reminder != DECIMAL_ZERO) {
-                return HashSet<ValidationMessage>(
-                    [message()
-                        .setInstanceNode(node)
-                        .setInstanceLocation(instanceLocation)
-                        .setFailFast(executionContext.isFailFast())
-                        .setArguments([_divisor])
-                        .build()])
+                executionContext
+                    .getValidationErrors()
+                    .add(
+                        message()
+                            .setInstanceNode(node)
+                            .setInstanceLocation(instanceLocation)
+                            .setFailFast(executionContext.isFailFast())
+                            .setArguments([_divisor])
+                            .build())
             }
         }
-        LazyHashSet<ValidationMessage>()
     }
 
     /**

@@ -1,6 +1,8 @@
 package jsonschemavalidator
 
 import std.collection.ArrayStack as Stack
+import std.collection.HashSet
+import std.collection.Set
 
 /**
  * @brief Context for validation execution, provides configuration options.
@@ -19,6 +21,7 @@ public class ExecutionContext {
     private var discriminatorContexts: ?Stack<DiscriminatorContext> = None
     private var annotations: ?JsonNodeAnnotations = None
     private var results: ?JsonNodeResults = None
+    private var error: Set<ValidationMessage> = LazyHashSet<ValidationMessage>()
 
     /**
      * This is used during the execution to determine if the validator should fail fast.
@@ -121,6 +124,21 @@ public class ExecutionContext {
         return newResults
     }
 
+    public func restoreState(executionContext: ExecutionContext): Unit {
+        this.annotations = executionContext.getAnnotations()
+        this.collectorContext = executionContext.collectorContext
+        this.discriminatorContexts = executionContext.discriminatorContexts
+        this.results = executionContext.results
+    }
+
+    /**
+     * @brief Gets the validation errors.
+     * @return the set of validation errors
+     */
+    public func getValidationErrors(): Set<ValidationMessage> {
+        return error
+    }
+
     /**
      * @brief Determines if the validator should immediately throw a fail fast exception if an error has occurred.
      * @return true if fail fast is enabled, false otherwise
@@ -173,5 +191,25 @@ public class ExecutionContext {
      */
     public func leaveDiscriminatorContextImmediately(_: JsonNodePath): Unit {
         discriminatorContexts?.remove()
+    }
+
+    /**
+     * @brief Creates a shallow copy of this execution context.
+     *
+     * Creates a new ExecutionContext with references to the same objects
+     * (executionConfig, collectorContext, discriminatorContexts, annotations,
+     * results, and failFast) as this context. This is a shallow copy,
+     * so changes to shared objects will be visible in both contexts.
+     *
+     * @return a new ExecutionContext that is a shallow copy of this one
+     */
+    public func copy(): ExecutionContext {
+        let newContext = ExecutionContext(executionConfig, collectorContext)
+        newContext.discriminatorContexts = discriminatorContexts
+        newContext.annotations = annotations
+        newContext.results = results
+        newContext.error = LazyHashSet<ValidationMessage>()
+        newContext.failFast = failFast
+        return newContext
     }
 }

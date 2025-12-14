@@ -39,8 +39,8 @@ public class NotValidator <: BaseJsonValidator {
         node: JsonValue,
         rootNode: JsonValue,
         instanceLocation: JsonNodePath
-    ): Set<ValidationMessage> {
-        return validate(executionContext, node, rootNode, instanceLocation, false)
+    ): Unit {
+        validate(executionContext, node, rootNode, instanceLocation, false)
     }
 
     protected func validate(
@@ -49,8 +49,7 @@ public class NotValidator <: BaseJsonValidator {
         rootNode: JsonValue,
         instanceLocation: JsonNodePath,
         walk: Bool
-    ): Set<ValidationMessage> {
-        var errors: Set<ValidationMessage> = LazyHashSet<ValidationMessage>()
+    ): Unit {
         logDebug(executionContext, node, rootNode, instanceLocation)
 
         // Save flag as nested schema evaluation shouldn't trigger fail fast
@@ -59,29 +58,31 @@ public class NotValidator <: BaseJsonValidator {
         // cjlint-ignore -end !G.VAR.02
         try {
             executionContext.setFailFast(false)
-            errors = if (!walk) {
-                schema.validate(executionContext, node, rootNode, instanceLocation)
+            let newContext = executionContext.copy()
+            if (!walk) {
+                schema.validate(newContext, node, rootNode, instanceLocation)
             } else {
-                schema.walk(executionContext, node, rootNode, instanceLocation, true)
+                schema.walk(newContext, node, rootNode, instanceLocation, true)
+            }
+            executionContext.restoreState(newContext)
+            let errors = newContext.getValidationErrors()
+            if (errors.isEmpty()) {
+                // If nested schema is valid (no errors added), NOT validator should fail
+                executionContext
+                    .getValidationErrors()
+                    .add(
+                        message()
+                            .setInstanceNode(node)
+                            .setInstanceLocation(instanceLocation)
+                            .setFailFast(executionContext.isFailFast())
+                            .setArguments(this.schema.toString())
+                            .build())
             }
         } finally {
             // Restore flag
             executionContext.setFailFast(failFast)
         }
-
-        if (errors.isEmpty()) {
-            // If nested schema is valid, NOT validator should fail
-            return HashSet<ValidationMessage>(
-                message()
-                    .setInstanceNode(node)
-                    .setInstanceLocation(instanceLocation)
-                    .setFailFast(executionContext.isFailFast())
-                    .setArguments(this.schema.toString())
-                    .build())
-        }
-
-        // If nested schema has errors, NOT validator succeeds
-        return LazyHashSet<ValidationMessage>()
+        // If nested schema has errors, NOT validator succeeds (errors already in executionContext)
     }
 
     public func walk(
@@ -90,12 +91,12 @@ public class NotValidator <: BaseJsonValidator {
         rootNode: JsonValue,
         instanceLocation: JsonNodePath,
         shouldValidateSchema: Bool
-    ): Set<ValidationMessage> {
+    ): Unit {
         if (shouldValidateSchema && !refEq(node, NULL_NODE)) {
-            return validate(executionContext, node, rootNode, instanceLocation, true)
+            validate(executionContext, node, rootNode, instanceLocation, true)
+        } else {
+            schema.walk(executionContext, node, rootNode, instanceLocation, false)
         }
-
-        return schema.walk(executionContext, node, rootNode, instanceLocation, false)
     }
 
     public func preloadJsonSchema(): Unit {

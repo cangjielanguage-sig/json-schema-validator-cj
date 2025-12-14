@@ -144,11 +144,11 @@ abstract class BaseJsonValidator <: ValidationMessageHandler & JsonValidator {
         }
     }
 
-    public open func validate(_: ExecutionContext, _: JsonValue, _: JsonValue, _: JsonNodePath): Set<ValidationMessage> {
-        return LazyHashSet<ValidationMessage>()
+    public open func validate(_: ExecutionContext, _: JsonValue, _: JsonValue, _: JsonNodePath): Unit {
+        // Default implementation does nothing
     }
 
-    public open func validate(executionContext: ExecutionContext, jsonNode: JsonValue): Set<ValidationMessage> {
+    public open func validate(executionContext: ExecutionContext, jsonNode: JsonValue): Unit {
         validate(executionContext, jsonNode, jsonNode, atRoot())
     }
 

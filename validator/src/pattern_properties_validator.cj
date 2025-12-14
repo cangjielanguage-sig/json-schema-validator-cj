@@ -78,14 +78,13 @@ public class PatternPropertiesValidator <: BaseJsonValidator {
         node: JsonValue,
         rootNode: JsonValue,
         instanceLocation: JsonNodePath
-    ): Set<ValidationMessage> {
+    ): Unit {
         logDebug(executionContext, node, rootNode, instanceLocation)
 
         if (!node.isJsObject()) {
-            return LazyHashSet<ValidationMessage>()
+            return
         }
 
-        var errors = LazyHashSet<ValidationMessage>()
         var matchedInstancePropertyNames = LazyHashSet<String>()
         let object = node.asObject()
         let fields = object.getFields()
@@ -98,14 +97,14 @@ public class PatternPropertiesValidator <: BaseJsonValidator {
                     // cjlint-ignore -end !G.VAR.02
                     if (pattern.matches(name)) {
                         let path = instanceLocation.append(name)
-                        let results = schema.validate(executionContext, n, rootNode, path)
+                        let errorCountBefore = executionContext.getValidationErrors().size
+                        schema.validate(executionContext, n, rootNode, path)
+                        let errorCountAfter = executionContext.getValidationErrors().size
 
-                        if (results.isEmpty()) {
+                        if (errorCountAfter == errorCountBefore) {
                             if (collectAnnotations) {
                                 matchedInstancePropertyNames.add(name)
                             }
-                        } else {
-                            errors.add(all: results)
                         }
                     }
                 }
@@ -122,8 +121,6 @@ public class PatternPropertiesValidator <: BaseJsonValidator {
             )
             executionContext.getAnnotations().add(annotation)
         }
-
-        return errors
     }
     // cjlint-ignore -end !G.FUN.01 The maximum depth of nested code blocks in a function is recommended to be no more than 4 levels.
 

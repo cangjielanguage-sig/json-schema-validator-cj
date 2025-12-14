@@ -7,7 +7,7 @@ import stdx.encoding.json.JsonValue
 
 public interface JsonValidator <: JsonSchemaWalker {
     func validate(executionContext: ExecutionContext, node: JsonValue, rootNode: JsonValue,
-        instanceLocation: JsonNodePath): Set<ValidationMessage>
+        instanceLocation: JsonNodePath): Unit
 
     func preloadJsonSchema() {
         // do nothing by default - to be overridden in subclasses
@@ -19,14 +19,13 @@ public interface JsonValidator <: JsonSchemaWalker {
         rootNode: JsonValue,
         instanceLocation: JsonNodePath,
         shouldValidateSchema: Bool
-    ): Set<ValidationMessage> {
+    ): Unit {
         if (refEq(node, NULL_NODE)) {
-            return LazyHashSet<ValidationMessage>()
+            return
         }
         if (shouldValidateSchema) {
-            return validate(executionContext, node, rootNode, instanceLocation)
+            validate(executionContext, node, rootNode, instanceLocation)
         }
-        LazyHashSet<ValidationMessage>()
     }
 
     func getSchemaLocation(): SchemaLocation

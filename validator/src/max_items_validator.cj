@@ -42,32 +42,34 @@ public class MaxItemsValidator <: BaseJsonValidator & JsonValidator {
         node: JsonValue,
         rootNode: JsonValue,
         instanceLocation: JsonNodePath
-    ): Set<ValidationMessage> {
+    ): Unit {
         logDebug(executionContext, node, rootNode, instanceLocation)
 
         if (node.isJsArray()) {
             let array = node.asArray()
             if (array.size() > max) {
-                return HashSet<ValidationMessage>(
-                    [message()
-                        .setInstanceNode(node)
-                        .setInstanceLocation(instanceLocation)
-                        .setFailFast(executionContext.isFailFast())
-                        .setArguments([max.toString(), array.size().toString()])
-                        .build()])
+                executionContext
+                    .getValidationErrors()
+                    .add(
+                        message()
+                            .setInstanceNode(node)
+                            .setInstanceLocation(instanceLocation)
+                            .setFailFast(executionContext.isFailFast())
+                            .setArguments([max.toString(), array.size().toString()])
+                            .build())
             }
         } else if (validationContext.getConfig().isTypeLoose()) {
             if (max < 1) {
-                return HashSet<ValidationMessage>(
-                    [message()
-                        .setInstanceNode(node)
-                        .setInstanceLocation(instanceLocation)
-                        .setFailFast(executionContext.isFailFast())
-                        .setArguments([max.toString(), "1"])
-                        .build()])
+                executionContext
+                    .getValidationErrors()
+                    .add(
+                        message()
+                            .setInstanceNode(node)
+                            .setInstanceLocation(instanceLocation)
+                            .setFailFast(executionContext.isFailFast())
+                            .setArguments([max.toString(), "1"])
+                            .build())
             }
         }
-
-        return LazyHashSet<ValidationMessage>()
     }
 }

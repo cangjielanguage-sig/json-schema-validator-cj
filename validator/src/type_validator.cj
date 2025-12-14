@@ -56,26 +56,27 @@ public class TypeValidator <: BaseJsonValidator {
         node: JsonValue,
         rootNode: JsonValue,
         instanceLocation: JsonNodePath
-    ): Set<ValidationMessage> {
+    ): Unit {
         logDebug(executionContext, node, rootNode, instanceLocation)
 
         if (schemaType == JsonType.UNION) {
             if (let Some(unionValidator) <- unionTypeValidator) {
-                return unionValidator.validate(executionContext, node, rootNode, instanceLocation)
+                unionValidator.validate(executionContext, node, rootNode, instanceLocation)
+                return
             }
         }
 
         if (!equalsToSchemaType(node)) {
             let nodeType = TypeFactory.getValueNodeType(node)
-            let validationMessage = message()
-                .setInstanceNode(node)
-                .setInstanceLocation(instanceLocation)
-                .setFailFast(executionContext.isFailFast())
-                .setArguments(nodeType.toString(), schemaType.toString())
-                .build()
-            return HashSet<ValidationMessage>(validationMessage)
+            executionContext
+                .getValidationErrors()
+                .add(
+                    message()
+                        .setInstanceNode(node)
+                        .setInstanceLocation(instanceLocation)
+                        .setFailFast(executionContext.isFailFast())
+                        .setArguments(nodeType.toString(), schemaType.toString())
+                        .build())
         }
-
-        return LazyHashSet<ValidationMessage>()
     }
 }

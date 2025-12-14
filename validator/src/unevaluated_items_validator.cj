@@ -70,9 +70,9 @@ public class UnevaluatedItemsValidator <: BaseJsonValidator {
         node: JsonValue,
         rootNode: JsonValue,
         instanceLocation: JsonNodePath
-    ): Set<ValidationMessage> {
+    ): Unit {
         if (!node.isJsArray()) {
-            return LazyHashSet<ValidationMessage>()
+            return
         }
 
         logDebug(executionContext, node, rootNode, instanceLocation)
@@ -163,7 +163,6 @@ public class UnevaluatedItemsValidator <: BaseJsonValidator {
                 }
             }
         }
-        let messages = LazyHashSet<ValidationMessage>()
         if (!valid) {
             // Get all the "contains" for the instanceLocation
             let contains = ArrayList<JsonNodeAnnotation>()
@@ -195,13 +194,16 @@ public class UnevaluatedItemsValidator <: BaseJsonValidator {
                 }
             }
 
-            let (validationMessages, evaluated) = getValidationMessages(executionContext, node, instanceLocation,
-                validCount, containsEvaluated, containsEvaluatedAll)
+            let newContext = executionContext.copy()
+            let evaluated = getValidationMessages(newContext, node, instanceLocation, validCount, containsEvaluated,
+                containsEvaluatedAll)
+            executionContext.restoreState(newContext)
             // cjlint-ignore -start !G.VAR.02
+            let validationMessages = newContext.getValidationErrors()
             if (validationMessages.isEmpty()) {
                 valid = true
             } else {
-                messages.add(all: validationMessages)
+                executionContext.getValidationErrors().add(all: validationMessages)
             }
             if (evaluated) {
                 valid = true
@@ -227,8 +229,6 @@ public class UnevaluatedItemsValidator <: BaseJsonValidator {
                         .setValue(JsonNodeAnnotationValue.ValueOfBool(true))
                         .build())
         }
-
-        return messages
     }
 
     public override func preloadJsonSchema(): Unit {
@@ -306,9 +306,7 @@ public class UnevaluatedItemsValidator <: BaseJsonValidator {
 
     private func getValidationMessages( // cjlint-ignore !G.FUN.01 The function is recommended to have no more than 5 parameters.
         executionContext: ExecutionContext, node: JsonValue,
-        instanceLocation: JsonNodePath, validCount: Int64, containsEvaluated: HashSet<Int64>, containsEvaluatedAll: Bool): (Set<ValidationMessage>, 
-        Bool) {
-        let messages = LazyHashSet<ValidationMessage>()
+        instanceLocation: JsonNodePath, validCount: Int64, containsEvaluated: HashSet<Int64>, containsEvaluatedAll: Bool): Bool {
         var evaluated = false
         if (!containsEvaluatedAll) { // cjlint-ignore !G.FUN.01 The maximum depth of nested code blocks in a function is recommended to be no more than 4 levels.
             let nodeArray = node.asArray()
@@ -318,23 +316,23 @@ public class UnevaluatedItemsValidator <: BaseJsonValidator {
                 if (!containsEvaluated.contains(x)) {
                     if (schemaNode.tryAsBool().getOrDefault({=> false})) {
                         // All fails as "unevaluatedItems: false"
-                        messages.add(
-                            message()
-                                .setInstanceNode(node)
-                                .setInstanceLocation(instanceLocation)
-                                .setArguments([x.toString()])
-                                .setFailFast(executionContext.isFailFast())
-                                .build())
+                        executionContext
+                            .getValidationErrors()
+                            .add(
+                                message()
+                                    .setInstanceNode(node)
+                                    .setInstanceLocation(instanceLocation)
+                                    .setArguments([x.toString()])
+                                    .setFailFast(executionContext.isFailFast())
+                                    .build())
                     } else {
                         // Schema errors will be reported as is
                         if (let Some(arrayItem) <- nodeArray.get(x)) {
-                            messages.add(
-                                all: schema.validate(
-                                    executionContext,
-                                    arrayItem,
-                                    node,
-                                    instanceLocation.append(x)
-                                )
+                            schema.validate(
+                                executionContext,
+                                arrayItem,
+                                node,
+                                instanceLocation.append(x)
                             )
                         }
                     }
@@ -342,6 +340,6 @@ public class UnevaluatedItemsValidator <: BaseJsonValidator {
                 }
             }
         }
-        return (messages, evaluated)
+        return evaluated
     }
 }

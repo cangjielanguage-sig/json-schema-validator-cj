@@ -36,7 +36,7 @@ public class AnnotationKeywordValidator <: AbstractJsonValidator {
         _: JsonValue,
         _: JsonValue,
         instanceLocation: JsonNodePath
-    ): Set<ValidationMessage> {
+    ): Unit {
         if (collectAnnotations(executionContext)) {
             let value = getAnnotationValue(getSchemaNode())
             match (value) {
@@ -46,7 +46,6 @@ public class AnnotationKeywordValidator <: AbstractJsonValidator {
                 })
             }
         }
-        return LazyHashSet<ValidationMessage>()
     }
 
     private func getAnnotationValue(schemaNode: JsonValue): JsonNodeAnnotationValue {

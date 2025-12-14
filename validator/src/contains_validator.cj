@@ -93,11 +93,10 @@ public class ContainsValidator <: BaseJsonValidator {
         node: JsonValue,
         rootNode: JsonValue,
         instanceLocation: JsonNodePath
-    ): Set<ValidationMessage> {
+    ): Unit {
         logDebug(executionContext, node, rootNode, instanceLocation)
 
         // ignores non-arrays
-        var results: Set<ValidationMessage> = LazyHashSet<ValidationMessage>()
         var actual = 0
         var nodeArrayIndex = 0
         let indexes = ArrayList<Int64>() // for the annotation
@@ -119,7 +118,10 @@ public class ContainsValidator <: BaseJsonValidator {
                     // cjlint-ignore -end !G.VAR.02
                     if (let Some(iNode) <- nodeArray.get(i)) {
                         let path = instanceLocation.append(i.toString())
-                        if (schema.validate(executionContext, iNode, rootNode, path).isEmpty()) {
+                        let newContext = executionContext.copy()
+                        schema.validate(newContext, iNode, rootNode, path)
+                        executionContext.restoreState(newContext)
+                        if (newContext.getValidationErrors().isEmpty()) {
                             actual++
                             indexes.add(i)
                         }
@@ -135,21 +137,27 @@ public class ContainsValidator <: BaseJsonValidator {
                 m = minValue
             }
             if (actual < m) {
-                results = boundsViolated(if (isMinV201909) {
-                    ValidatorTypeCodeValues.MIN_CONTAINS
-                } else {
-                    ValidatorTypeCodeValues.CONTAINS
-                }, executionContext.isFailFast(), node, instanceLocation, m)
+                executionContext
+                    .getValidationErrors()
+                    .add(
+                        all: boundsViolated(if (isMinV201909) {
+                            ValidatorTypeCodeValues.MIN_CONTAINS
+                        } else {
+                            ValidatorTypeCodeValues.CONTAINS
+                        }, executionContext.isFailFast(), node, instanceLocation, m))
             }
 
             // cjlint-ignore -start !G.VAR.02
             if (let Some(maxValue) <- max && actual > maxValue) {
                 // cjlint-ignore -end !G.VAR.02
-                results = boundsViolated(if (isMinV201909) {
-                    ValidatorTypeCodeValues.MAX_CONTAINS
-                } else {
-                    ValidatorTypeCodeValues.CONTAINS
-                }, executionContext.isFailFast(), node, instanceLocation, maxValue)
+                executionContext
+                    .getValidationErrors()
+                    .add(
+                        all: boundsViolated(if (isMinV201909) {
+                            ValidatorTypeCodeValues.MAX_CONTAINS
+                        } else {
+                            ValidatorTypeCodeValues.CONTAINS
+                        }, executionContext.isFailFast(), node, instanceLocation, maxValue))
             }
         }
 
@@ -217,8 +225,6 @@ public class ContainsValidator <: BaseJsonValidator {
                 }
             }
         }
-
-        return results
     }
 
     public override func preloadJsonSchema(): Unit {

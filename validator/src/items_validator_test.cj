@@ -542,7 +542,8 @@ public class ItemsValidatorTest {
 
         let array = createArray(["hello", "world"])
         let executionContext = ExecutionContext()
-        let walkResult = validator.walk(executionContext, array, array, TEST_INSTANCE_LOCATION, true)
+        validator.walk(executionContext, array, array, TEST_INSTANCE_LOCATION, true)
+        let walkResult = executionContext.getValidationErrors()
 
         // Walk should return validation messages if validation is enabled
         @Assert(walkResult.size >= 0, true)
@@ -601,7 +602,8 @@ public class ItemsValidatorTest {
         let executionContext = ExecutionContext(execCfg)
 
         let arr = createArray(["null", "x"]) // first element is null to trigger default application
-        let result = validator.walk(executionContext, arr, arr, TEST_INSTANCE_LOCATION, true)
+        validator.walk(executionContext, arr, arr, TEST_INSTANCE_LOCATION, true)
+        let result = executionContext.getValidationErrors()
         @Assert(true, result.isEmpty())
 
         match (executionContext.getCollectorContext().get("items").getOrThrow()) {
@@ -642,7 +644,8 @@ public class ItemsValidatorTest {
         let executionContext = ExecutionContext(execCfg)
 
         let arr = createArray(["a", 2]) // items == schemas
-        let result = validator.walk(executionContext, arr, arr, TEST_INSTANCE_LOCATION, true)
+        validator.walk(executionContext, arr, arr, TEST_INSTANCE_LOCATION, true)
+        let result = executionContext.getValidationErrors()
         @Assert(true, result.isEmpty())
         match (executionContext.getCollectorContext().get("items").getOrThrow()) {
             case CollectorMapValue.ArrayListValueOfWalkEvent(items) => @Assert(2, items.size)
@@ -681,7 +684,8 @@ public class ItemsValidatorTest {
         let executionContext = ExecutionContext(execCfg)
 
         let arr = createArray(["a", "b", "c"]) // items (3) > schemas (1)
-        let result = validator.walk(executionContext, arr, arr, TEST_INSTANCE_LOCATION, true)
+        validator.walk(executionContext, arr, arr, TEST_INSTANCE_LOCATION, true)
+        let result = executionContext.getValidationErrors()
         @Assert(true, result.isEmpty())
         match (executionContext.getCollectorContext().get("items").getOrThrow()) {
             case CollectorMapValue.ArrayListValueOfWalkEvent(items) => @Assert(items.size >= 1, true)
@@ -726,7 +730,8 @@ public class ItemsValidatorTest {
         let executionContext = ExecutionContext(execCfg)
 
         let arr = createArray([1, "x"]) // index 1 triggers additional schema walk
-        let result = validator.walk(executionContext, arr, arr, TEST_INSTANCE_LOCATION, true)
+        validator.walk(executionContext, arr, arr, TEST_INSTANCE_LOCATION, true)
+        let result = executionContext.getValidationErrors()
         @Assert(true, result.isEmpty())
 
         match (executionContext.getCollectorContext().get("items").getOrThrow()) {
@@ -766,7 +771,8 @@ public class ItemsValidatorTest {
         let executionContext = ExecutionContext(execCfg)
 
         let nonArray = JsonObject()
-        let result = validator.walk(executionContext, nonArray, nonArray, TEST_INSTANCE_LOCATION, true)
+        validator.walk(executionContext, nonArray, nonArray, TEST_INSTANCE_LOCATION, true)
+        let result = executionContext.getValidationErrors()
         @Assert(true, result.isEmpty())
     }
 
@@ -774,7 +780,8 @@ public class ItemsValidatorTest {
     // cjlint-ignore -start !G.ITF.04
     private func validate(validator: JsonValidator, node: JsonValue): Set<ValidationMessage> {
         let executionContext = ExecutionContext()
-        return validator.validate(executionContext, node, node, TEST_INSTANCE_LOCATION)
+        validator.validate(executionContext, node, node, TEST_INSTANCE_LOCATION)
+        return executionContext.getValidationErrors()
     }
     // cjlint-ignore -end !G.ITF.04
 

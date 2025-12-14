@@ -102,7 +102,7 @@ public class IfValidator <: BaseJsonValidator {
         node: JsonValue,
         rootNode: JsonValue,
         instanceLocation: JsonNodePath
-    ): Set<ValidationMessage> {
+    ): Unit {
         logDebug(executionContext, node, rootNode, instanceLocation)
 
         var ifConditionPassed = false
@@ -113,19 +113,20 @@ public class IfValidator <: BaseJsonValidator {
         // cjlint-ignore -end !G.VAR.02
         try {
             executionContext.setFailFast(false)
-            ifConditionPassed = ifSchema.validate(executionContext, node, rootNode, instanceLocation).isEmpty()
+            let newContext = executionContext.copy()
+            ifSchema.validate(newContext, node, rootNode, instanceLocation)
+            executionContext.restoreState(newContext)
+            ifConditionPassed = newContext.getValidationErrors().isEmpty()
         } finally {
             // Restore flag
             executionContext.setFailFast(failFast)
         }
 
         if (ifConditionPassed && let Some(thenSchema) <- thenSchema) {
-            return thenSchema.validate(executionContext, node, rootNode, instanceLocation)
+            thenSchema.validate(executionContext, node, rootNode, instanceLocation)
         } else if (!ifConditionPassed && let Some(elseSchema) <- elseSchema) {
-            return elseSchema.validate(executionContext, node, rootNode, instanceLocation)
+            elseSchema.validate(executionContext, node, rootNode, instanceLocation)
         }
-
-        return LazyHashSet<ValidationMessage>()
     }
 
     public override func preloadJsonSchema(): Unit {
@@ -146,7 +147,7 @@ public class IfValidator <: BaseJsonValidator {
         rootNode: JsonValue,
         instanceLocation: JsonNodePath,
         shouldValidateSchema: Bool
-    ): Set<ValidationMessage> {
+    ): Unit {
         let checkCondition = !refEq(node, NULL_NODE) && shouldValidateSchema
         var ifConditionPassed = false
 
@@ -156,9 +157,10 @@ public class IfValidator <: BaseJsonValidator {
         // cjlint-ignore -end !G.VAR.02
         try {
             executionContext.setFailFast(false)
-            ifConditionPassed = ifSchema
-                .walk(executionContext, node, rootNode, instanceLocation, shouldValidateSchema)
-                .isEmpty()
+            let newContext = executionContext.copy()
+            ifSchema.walk(newContext, node, rootNode, instanceLocation, shouldValidateSchema)
+            executionContext.restoreState(newContext)
+            ifConditionPassed = newContext.getValidationErrors().isEmpty()
         } finally {
             // Restore flag
             executionContext.setFailFast(failFast)
@@ -173,12 +175,10 @@ public class IfValidator <: BaseJsonValidator {
             }
         } else {
             if (let Some(thenSch) <- thenSchema && ifConditionPassed) {
-                return thenSch.walk(executionContext, node, rootNode, instanceLocation, shouldValidateSchema)
+                thenSch.walk(executionContext, node, rootNode, instanceLocation, shouldValidateSchema)
             } else if (let Some(elseSch) <- elseSchema && !ifConditionPassed) {
-                return elseSch.walk(executionContext, node, rootNode, instanceLocation, shouldValidateSchema)
+                elseSch.walk(executionContext, node, rootNode, instanceLocation, shouldValidateSchema)
             }
         }
-
-        return HashSet<ValidationMessage>()
     }
 }

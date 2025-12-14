@@ -311,7 +311,9 @@ public class MultipleOfValidatorTest {
         let input = JsonInt(10)
         let rootNode = JsonInt(10)
 
-        let result = validator.walk(ExecutionContext(), input, rootNode, TEST_INSTANCE_LOCATION, true)
+        let executionContext = ExecutionContext()
+        validator.walk(executionContext, input, rootNode, TEST_INSTANCE_LOCATION, true)
+        let result = executionContext.getValidationErrors()
         @Assert(result.size >= 0, true) // Should not throw
     }
 
@@ -321,7 +323,9 @@ public class MultipleOfValidatorTest {
         let input = JsonInt(10)
         let rootNode = JsonInt(10)
 
-        let result = validator.walk(ExecutionContext(), input, rootNode, TEST_INSTANCE_LOCATION, false)
+        let executionContext = ExecutionContext()
+        validator.walk(executionContext, input, rootNode, TEST_INSTANCE_LOCATION, false)
+        let result = executionContext.getValidationErrors()
         @Assert(result.size, 0) // Should return empty set when validation is disabled
     }
 
@@ -374,7 +378,8 @@ public class MultipleOfValidatorTest {
 
         let executionContext = ExecutionContext()
         let rootNode = JsonInt(4)
-        let result = validator.validate(executionContext, invalidValue, rootNode, customLocation)
+        validator.validate(executionContext, invalidValue, rootNode, customLocation)
+        let result = executionContext.getValidationErrors()
 
         @Assert(result.size, 1)
 
@@ -386,7 +391,8 @@ public class MultipleOfValidatorTest {
     private func validate(validator: JsonValidator, node: JsonValue): Set<ValidationMessage> {
         let executionContext = ExecutionContext()
         let rootNode = JsonInt(0)
-        return validator.validate(executionContext, node, rootNode, TEST_INSTANCE_LOCATION)
+        validator.validate(executionContext, node, rootNode, TEST_INSTANCE_LOCATION)
+        return executionContext.getValidationErrors()
     }
 
     private func createValidator(schemaNode: JsonValue): MultipleOfValidator {

@@ -36,7 +36,8 @@ public class ContentMediaTypeValidatorTest {
         // Test with valid base64 JSON
         let testNode = JsonString("eyJuYW1lIjogInRlc3QiLCAidmFsdWUiOiAxMjN9") // {"name": "test", "value": 123}
         let executionContext = ExecutionContext()
-        let messages = validator.validate(executionContext, testNode, testNode, JsonNodePath.root(PathType.JsonPointer))
+        validator.validate(executionContext, testNode, testNode, JsonNodePath.root(PathType.JsonPointer))
+        let messages = executionContext.getValidationErrors()
 
         @Assert(messages.size, 0) // Should be valid
     }
@@ -58,7 +59,8 @@ public class ContentMediaTypeValidatorTest {
         // Test with invalid base64
         let testNode = JsonString("invalid-base64!")
         let executionContext = ExecutionContext()
-        let messages = validator.validate(executionContext, testNode, testNode, JsonNodePath.root(PathType.JsonPointer))
+        validator.validate(executionContext, testNode, testNode, JsonNodePath.root(PathType.JsonPointer))
+        let messages = executionContext.getValidationErrors()
 
         @Assert(messages.size > 0) // Should be invalid
         @Assert(messages.iterator().next().getOrThrow().getMessage(), ": is not a content media type application/json")
@@ -81,7 +83,8 @@ public class ContentMediaTypeValidatorTest {
         // Test with valid content
         let testNode = JsonString("some text content")
         let executionContext = ExecutionContext()
-        let messages = validator.validate(executionContext, testNode, testNode, JsonNodePath.root(PathType.JsonPointer))
+        validator.validate(executionContext, testNode, testNode, JsonNodePath.root(PathType.JsonPointer))
+        let messages = executionContext.getValidationErrors()
 
         @Assert(messages.size, 0) // Should be valid
     }
@@ -102,7 +105,8 @@ public class ContentMediaTypeValidatorTest {
 
         let testNode = JsonString("{\"a\":1}")
         let executionContext = ExecutionContext()
-        let messages = validator.validate(executionContext, testNode, testNode, JsonNodePath.root(PathType.JsonPointer))
+        validator.validate(executionContext, testNode, testNode, JsonNodePath.root(PathType.JsonPointer))
+        let messages = executionContext.getValidationErrors()
         @Assert(messages.size, 0)
     }
 
@@ -122,7 +126,8 @@ public class ContentMediaTypeValidatorTest {
 
         let testNode = JsonString("not json")
         let executionContext = ExecutionContext()
-        let messages = validator.validate(executionContext, testNode, testNode, JsonNodePath.root(PathType.JsonPointer))
+        validator.validate(executionContext, testNode, testNode, JsonNodePath.root(PathType.JsonPointer))
+        let messages = executionContext.getValidationErrors()
         @Assert(messages.size > 0)
     }
 
@@ -143,7 +148,8 @@ public class ContentMediaTypeValidatorTest {
         // base64("not json") = bm90IGpzb24=
         let testNode = JsonString("bm90IGpzb24=")
         let executionContext = ExecutionContext()
-        let messages = validator.validate(executionContext, testNode, testNode, JsonNodePath.root(PathType.JsonPointer))
+        validator.validate(executionContext, testNode, testNode, JsonNodePath.root(PathType.JsonPointer))
+        let messages = executionContext.getValidationErrors()
         @Assert(messages.size > 0)
     }
 
@@ -164,7 +170,8 @@ public class ContentMediaTypeValidatorTest {
         // bytes 0xFF 0xFF in base64 is //8= (invalid UTF-8)
         let testNode = JsonString("//8=")
         let executionContext = ExecutionContext()
-        let messages = validator.validate(executionContext, testNode, testNode, JsonNodePath.root(PathType.JsonPointer))
+        validator.validate(executionContext, testNode, testNode, JsonNodePath.root(PathType.JsonPointer))
+        let messages = executionContext.getValidationErrors()
         // Strict behavior: undecodable UTF-8 must be rejected
         @Assert(messages.size > 0)
     }
@@ -186,7 +193,8 @@ public class ContentMediaTypeValidatorTest {
         // Test with non-string value (should be ignored)
         let testNode = JsonValue.fromStr("123")
         let executionContext = ExecutionContext()
-        let messages = validator.validate(executionContext, testNode, testNode, JsonNodePath.root(PathType.JsonPointer))
+        validator.validate(executionContext, testNode, testNode, JsonNodePath.root(PathType.JsonPointer))
+        let messages = executionContext.getValidationErrors()
 
         @Assert(messages.size, 0) // Should be ignored
     }
@@ -209,7 +217,8 @@ public class ContentMediaTypeValidatorTest {
 
         let testNode = JsonString("some content")
         let executionContext = ExecutionContext()
-        let messages = validator.validate(executionContext, testNode, testNode, JsonNodePath.root(PathType.JsonPointer))
+        validator.validate(executionContext, testNode, testNode, JsonNodePath.root(PathType.JsonPointer))
+        let messages = executionContext.getValidationErrors()
 
         @Assert(messages.size, 0) // Should be valid (no validation errors)
     }
@@ -231,7 +240,8 @@ public class ContentMediaTypeValidatorTest {
 
         let testNode = JsonString("abc")
         let executionContext = ExecutionContext()
-        let messages = validator.validate(executionContext, testNode, testNode, JsonNodePath.root(PathType.JsonPointer))
+        validator.validate(executionContext, testNode, testNode, JsonNodePath.root(PathType.JsonPointer))
+        let messages = executionContext.getValidationErrors()
         @Assert(messages.size, 0)
     }
 
@@ -252,7 +262,8 @@ public class ContentMediaTypeValidatorTest {
 
         let testNode = JsonString("content")
         let executionContext = ExecutionContext()
-        let messages = validator.validate(executionContext, testNode, testNode, JsonNodePath.root(PathType.JsonPointer))
+        validator.validate(executionContext, testNode, testNode, JsonNodePath.root(PathType.JsonPointer))
+        let messages = executionContext.getValidationErrors()
         @Assert(messages.size, 0)
     }
 
@@ -275,7 +286,8 @@ public class ContentMediaTypeValidatorTest {
 
         let testNode = JsonString("{\"k\":1}")
         let executionContext = ExecutionContext()
-        let messages = validator.validate(executionContext, testNode, testNode, JsonNodePath.root(PathType.JsonPointer))
+        validator.validate(executionContext, testNode, testNode, JsonNodePath.root(PathType.JsonPointer))
+        let messages = executionContext.getValidationErrors()
         @Assert(messages.size, 0)
     }
 
@@ -297,7 +309,8 @@ public class ContentMediaTypeValidatorTest {
 
         let testNode = JsonString("any content")
         let executionContext = ExecutionContext()
-        let messages = validator.validate(executionContext, testNode, testNode, JsonNodePath.root(PathType.JsonPointer))
+        validator.validate(executionContext, testNode, testNode, JsonNodePath.root(PathType.JsonPointer))
+        let messages = executionContext.getValidationErrors()
         @Assert(messages.size, 0)
     }
 
@@ -316,7 +329,8 @@ public class ContentMediaTypeValidatorTest {
         )
         let testNode = JsonString("content")
         let executionContext = ExecutionContext()
-        let messages = validator.validate(executionContext, testNode, testNode, JsonNodePath.root(PathType.JsonPointer))
+        validator.validate(executionContext, testNode, testNode, JsonNodePath.root(PathType.JsonPointer))
+        let messages = executionContext.getValidationErrors()
         @Assert(messages.size, 0)
     }
 
@@ -336,7 +350,8 @@ public class ContentMediaTypeValidatorTest {
 
         let testNode = JsonString("content")
         let executionContext = ExecutionContext()
-        let messages = validator.validate(executionContext, testNode, testNode, JsonNodePath.root(PathType.JsonPointer))
+        validator.validate(executionContext, testNode, testNode, JsonNodePath.root(PathType.JsonPointer))
+        let messages = executionContext.getValidationErrors()
         @Assert(messages.size > 0)
     }
 
@@ -356,7 +371,8 @@ public class ContentMediaTypeValidatorTest {
 
         let testNode = JsonString("content")
         let executionContext = ExecutionContext()
-        let messages = validator.validate(executionContext, testNode, testNode, JsonNodePath.root(PathType.JsonPointer))
+        validator.validate(executionContext, testNode, testNode, JsonNodePath.root(PathType.JsonPointer))
+        let messages = executionContext.getValidationErrors()
         @Assert(messages.size > 0)
     }
 
@@ -375,7 +391,8 @@ public class ContentMediaTypeValidatorTest {
         )
         let testNode = JsonString("content")
         let executionContext = ExecutionContext()
-        let messages = validator.validate(executionContext, testNode, testNode, JsonNodePath.root(PathType.JsonPointer))
+        validator.validate(executionContext, testNode, testNode, JsonNodePath.root(PathType.JsonPointer))
+        let messages = executionContext.getValidationErrors()
         @Assert(messages.size > 0)
     }
 
@@ -395,7 +412,8 @@ public class ContentMediaTypeValidatorTest {
         )
         let testNode = JsonString("content")
         let executionContext = ExecutionContext()
-        let messages = validator.validate(executionContext, testNode, testNode, JsonNodePath.root(PathType.JsonPointer))
+        validator.validate(executionContext, testNode, testNode, JsonNodePath.root(PathType.JsonPointer))
+        let messages = executionContext.getValidationErrors()
         @Assert(messages.size > 0)
     }
 
@@ -412,8 +430,10 @@ public class ContentMediaTypeValidatorTest {
             parentSchema,
             validationContext
         )
-        let messages = validator.validate(ExecutionContext(), JsonString("content"), JsonString("content"),
+        let executionContext = ExecutionContext()
+        validator.validate(executionContext, JsonString("content"), JsonString("content"),
             JsonNodePath.root(PathType.JsonPointer))
+        let messages = executionContext.getValidationErrors()
         @Assert(messages.size > 0)
     }
 
@@ -430,8 +450,10 @@ public class ContentMediaTypeValidatorTest {
             parentSchema,
             validationContext
         )
-        let messages = validator.validate(ExecutionContext(), JsonString("content"), JsonString("content"),
+        let executionContext = ExecutionContext()
+        validator.validate(executionContext, JsonString("content"), JsonString("content"),
             JsonNodePath.root(PathType.JsonPointer))
+        let messages = executionContext.getValidationErrors()
         @Assert(messages.size > 0)
     }
 
@@ -448,8 +470,9 @@ public class ContentMediaTypeValidatorTest {
             parentSchema,
             validationContext
         )
-        let messages = validator.validate(ExecutionContext(), JsonString("x"), JsonString("x"),
-            JsonNodePath.root(PathType.JsonPointer))
+        let executionContext = ExecutionContext()
+        validator.validate(executionContext, JsonString("x"), JsonString("x"), JsonNodePath.root(PathType.JsonPointer))
+        let messages = executionContext.getValidationErrors()
         @Assert(messages.size > 0)
     }
 
@@ -466,8 +489,9 @@ public class ContentMediaTypeValidatorTest {
             parentSchema,
             validationContext
         )
-        let messages = validator.validate(ExecutionContext(), JsonString("y"), JsonString("y"),
-            JsonNodePath.root(PathType.JsonPointer))
+        let executionContext = ExecutionContext()
+        validator.validate(executionContext, JsonString("y"), JsonString("y"), JsonNodePath.root(PathType.JsonPointer))
+        let messages = executionContext.getValidationErrors()
         @Assert(messages.size > 0)
     }
     // Note: annotations branch is exercised in integration tests for validators that support it.
@@ -489,7 +513,8 @@ public class ContentMediaTypeValidatorTest {
         // Test with content
         let testNode = JsonString("some content")
         let executionContext = ExecutionContext()
-        let messages = validator.validate(executionContext, testNode, testNode, JsonNodePath.root(PathType.JsonPointer))
+        validator.validate(executionContext, testNode, testNode, JsonNodePath.root(PathType.JsonPointer))
+        let messages = executionContext.getValidationErrors()
 
         @Assert(messages.size > 0) // Should be invalid
         @Assert(messages.iterator().next().isSome())

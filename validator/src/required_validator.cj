@@ -51,16 +51,15 @@ public class RequiredValidator <: BaseJsonValidator {
         node: JsonValue,
         rootNode: JsonValue,
         instanceLocation: JsonNodePath
-    ): Set<ValidationMessage> {
+    ): Unit {
         logDebug(executionContext, node, rootNode, instanceLocation)
 
         if (!node.isJsObject()) {
-            return LazyHashSet<ValidationMessage>()
+            return
         }
 
-        let errors = LazyHashSet<ValidationMessage>()
         if (fieldNames.isEmpty()) {
-            return errors
+            return
         }
         for (fieldName in fieldNames) {
             if (node.isJsObject() && node.asObject().get(fieldName).isNone()) {
@@ -69,17 +68,17 @@ public class RequiredValidator <: BaseJsonValidator {
                  *
                  * @see <a href="https://json-schema.org/draft/2020-12/draft-bhutton-json-schema-01#name-basic">Basic</a>
                  */
-                errors.add(
-                    message()
-                        .setInstanceNode(node)
-                        .setProperty(fieldName)
-                        .setInstanceLocation(instanceLocation)
-                        .setFailFast(executionContext.isFailFast())
-                        .setArguments(fieldName)
-                        .build())
+                executionContext
+                    .getValidationErrors()
+                    .add(
+                        message()
+                            .setInstanceNode(node)
+                            .setProperty(fieldName)
+                            .setInstanceLocation(instanceLocation)
+                            .setFailFast(executionContext.isFailFast())
+                            .setArguments(fieldName)
+                            .build())
             }
         }
-
-        return errors
     }
 }

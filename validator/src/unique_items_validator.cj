@@ -44,13 +44,13 @@ public class UniqueItemsValidator <: BaseJsonValidator & JsonValidator {
         node: JsonValue,
         rootNode: JsonValue,
         instanceLocation: JsonNodePath
-    ): Set<ValidationMessage> {
+    ): Unit {
         logDebug(executionContext, node, rootNode, instanceLocation)
 
         if (unique && node.isJsArray()) {
             let nodeArray = node.asArray()
             if (nodeArray.size() == 0) {
-                return LazyHashSet<ValidationMessage>()
+                return
             }
 
             let seenElements = ArrayList<JsonValue>() //cjlint-ignore !G.VAR.02 // Prefer variable to follow the principle of minimizing scope.
@@ -66,20 +66,21 @@ public class UniqueItemsValidator <: BaseJsonValidator & JsonValidator {
                         }
                     }
                     if (duplicate) {
-                        // Element already exists, return validation error
-                        return LazyHashSet<ValidationMessage>(
-                            [message()
-                                .setInstanceNode(node)
-                                .setInstanceLocation(instanceLocation)
-                                .setFailFast(executionContext.isFailFast())
-                                .build()])
+                        // Element already exists, add validation error
+                        executionContext
+                            .getValidationErrors()
+                            .add(
+                                message()
+                                    .setInstanceNode(node)
+                                    .setInstanceLocation(instanceLocation)
+                                    .setFailFast(executionContext.isFailFast())
+                                    .build())
+                        return
                     } else {
                         seenElements.add(element)
                     }
                 }
             }
         }
-
-        return LazyHashSet<ValidationMessage>()
     }
 }

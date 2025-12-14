@@ -37,31 +37,34 @@ public class MinItemsValidator <: BaseJsonValidator {
     }
 
     public func validate(
-        _: ExecutionContext,
+        executionContext: ExecutionContext,
         node: JsonValue,
         _: JsonValue,
         instanceLocation: JsonNodePath
-    ): Set<ValidationMessage> {
+    ): Unit {
         if (node.isJsArray()) {
             let array = node.asArray()
             if (array.size() < this.minItems) {
-                return HashSet<ValidationMessage>(
-                    [message()
+                executionContext
+                    .getValidationErrors()
+                    .add(
+                        message()
+                            .setInstanceLocation(instanceLocation)
+                            .setInstanceNode(node)
+                            .setSchemaNode(getSchemaNode())
+                            .setArguments([this.minItems, array.size()])
+                            .build())
+            }
+        } else if (this.validationContext.getConfig().isTypeLoose() && minItems > 1) {
+            executionContext
+                .getValidationErrors()
+                .add(
+                    message()
                         .setInstanceLocation(instanceLocation)
                         .setInstanceNode(node)
                         .setSchemaNode(getSchemaNode())
-                        .setArguments([this.minItems, array.size()])
-                        .build()])
-            }
-        } else if (this.validationContext.getConfig().isTypeLoose() && minItems > 1) {
-            return HashSet<ValidationMessage>(
-                [message()
-                    .setInstanceLocation(instanceLocation)
-                    .setInstanceNode(node)
-                    .setSchemaNode(getSchemaNode())
-                    .setArguments([this.minItems, 1])
-                    .build()])
+                        .setArguments([this.minItems, 1])
+                        .build())
         }
-        LazyHashSet<ValidationMessage>()
     }
 }

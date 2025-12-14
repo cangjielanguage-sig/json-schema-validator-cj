@@ -46,16 +46,16 @@ public class PropertyNamesValidator <: BaseJsonValidator {
         node: JsonValue,
         rootNode: JsonValue,
         instanceLocation: JsonNodePath
-    ): Set<ValidationMessage> {
+    ): Unit {
         logDebug(executionContext, node, rootNode, instanceLocation)
-
-        let errors: Set<ValidationMessage> = LazyHashSet<ValidationMessage>()
 
         node.tryObjectFields {
             pname: String, _ =>
                 let pnameText = JsonString(pname)
-                let schemaErrors = innerSchema.validate(executionContext, pnameText, node,
-                    instanceLocation.append(pname))
+                let newContext = executionContext.copy()
+                innerSchema.validate(newContext, pnameText, node, instanceLocation.append(pname))
+                executionContext.restoreState(newContext)
+                let schemaErrors = newContext.getValidationErrors()
                 if (!schemaErrors.isEmpty()) {
                     for (schemaError in schemaErrors) {
                         let path = match (schemaError.getInstanceLocation()) {
@@ -70,19 +70,19 @@ public class PropertyNamesValidator <: BaseJsonValidator {
                             msg = pattern.replace(msg, String.empty)
                         }
 
-                        errors.add(
-                            message()
-                                .setProperty(pname)
-                                .setInstanceNode(node)
-                                .setInstanceLocation(instanceLocation)
-                                .setFailFast(executionContext.isFailFast())
-                                .setArguments([pname, msg])
-                                .build())
+                        executionContext
+                            .getValidationErrors()
+                            .add(
+                                message()
+                                    .setProperty(pname)
+                                    .setInstanceNode(node)
+                                    .setInstanceLocation(instanceLocation)
+                                    .setFailFast(executionContext.isFailFast())
+                                    .setArguments([pname, msg])
+                                    .build())
                     }
                 }
         }
-
-        return errors
     }
 
     public override func preloadJsonSchema(): Unit {
