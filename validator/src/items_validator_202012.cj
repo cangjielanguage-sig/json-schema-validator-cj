@@ -71,42 +71,33 @@ public class ItemsValidator202012 <: BaseJsonValidator {
         node: JsonValue,
         rootNode: JsonValue,
         instanceLocation: JsonNodePath
-    ): Set<ValidationMessage> {
+    ): Unit {
         logDebug(executionContext, node, rootNode, instanceLocation)
 
         // ignores non-arrays
         if (node.isJsArray()) {
-            var errors: ?Set<ValidationMessage> = None
             var evaluated = false
             let nodeArray = node.asArray()
 
             for (i in prefixCount..nodeArray.size()) {
                 // cjlint-ignore -start !G.VAR.02
                 let path = instanceLocation.append(i.toString())
-                // validate with item schema (the whole array has the same item schema)
-                var results: Set<ValidationMessage> = LazyHashSet<ValidationMessage>()
                 // cjlint-ignore -end !G.VAR.02
                 if (let Some(arrayItem) <- nodeArray.get(i)) {
                     if (additionalItems) {
-                        results = schema.validate(executionContext, arrayItem, rootNode, path)
+                        schema.validate(executionContext, arrayItem, rootNode, path)
                     } else {
                         // This handles the case where "items": false as the boolean false schema doesn't
                         // generate a helpful message
-                        let validationMessage = message()
-                            .setInstanceNode(node)
-                            .setInstanceLocation(instanceLocation)
-                            .setFailFast(executionContext.isFailFast())
-                            .setArguments([i.toString()])
-                            .build()
-                        results = LazyHashSet<ValidationMessage>()
-                        results.add(validationMessage)
-                    }
-
-                    if (!results.isEmpty()) {
-                        if (errors.isNone()) {
-                            errors = LazyHashSet<ValidationMessage>()
-                        }
-                        errors?.add(all: results)
+                        executionContext
+                            .getValidationErrors()
+                            .add(
+                                message()
+                                    .setInstanceNode(node)
+                                    .setInstanceLocation(instanceLocation)
+                                    .setFailFast(executionContext.isFailFast())
+                                    .setArguments([i.toString()])
+                                    .build())
                     }
                     evaluated = true
                 }
@@ -127,11 +118,7 @@ public class ItemsValidator202012 <: BaseJsonValidator {
                                 .build())
                 }
             }
-
-            return errors.getOrDefault({=> HashSet<ValidationMessage>()})
         }
-
-        return LazyHashSet<ValidationMessage>()
     }
     // cjlint-ignore -end !G.FUN.01 The function is recommended to have no more than 50 lines of code.
 
@@ -141,9 +128,7 @@ public class ItemsValidator202012 <: BaseJsonValidator {
         rootNode: JsonValue,
         instanceLocation: JsonNodePath,
         shouldValidateSchema: Bool
-    ): Set<ValidationMessage> {
-        let validationMessages = LazyHashSet<ValidationMessage>()
-
+    ): Unit {
         if (node.isJsArray()) {
             let nodeArray = node.asArray()
             var defaultNode: ?JsonValue = None
@@ -165,8 +150,7 @@ public class ItemsValidator202012 <: BaseJsonValidator {
                     n ?? NULL_NODE,
                     rootNode,
                     instanceLocation.append(i.toString()),
-                    shouldValidateSchema,
-                    validationMessages
+                    shouldValidateSchema
                 )
                 if (!refEq(n ?? NULL_NODE, NULL_NODE)) {
                     evaluated = true
@@ -187,10 +171,8 @@ public class ItemsValidator202012 <: BaseJsonValidator {
             // If the node is not an Array, e.g. JsObject or None then the instance is null.
             // The instance location starts at the end of the prefix count.
             walkSchema(executionContext, schema, NULL_NODE, rootNode, instanceLocation.append(prefixCount.toString()),
-                shouldValidateSchema, validationMessages)
+                shouldValidateSchema)
         }
-
-        return validationMessages
     }
 
     private static func getDefaultNode(schema: JsonSchema): ?JsonValue {
@@ -209,8 +191,7 @@ public class ItemsValidator202012 <: BaseJsonValidator {
         node: JsonValue,
         rootNode: JsonValue,
         instanceLocation: JsonNodePath,
-        shouldValidateSchema: Bool,
-        validationMessages: Set<ValidationMessage>
+        shouldValidateSchema: Bool
     ): Unit {
         let executeWalk = validationContext.getConfig().getItemWalkListenerRunner().runPreWalkListeners(
             executionContext,
@@ -223,8 +204,7 @@ public class ItemsValidator202012 <: BaseJsonValidator {
         )
 
         if (executeWalk) {
-            validationMessages.add(
-                all: walkSchema.walk(executionContext, node, rootNode, instanceLocation, shouldValidateSchema))
+            walkSchema.walk(executionContext, node, rootNode, instanceLocation, shouldValidateSchema)
         }
 
         validationContext.getConfig().getItemWalkListenerRunner().runPostWalkListeners(
@@ -235,7 +215,7 @@ public class ItemsValidator202012 <: BaseJsonValidator {
             instanceLocation,
             walkSchema,
             this,
-            validationMessages
+            executionContext.getValidationErrors()
         )
     }
 

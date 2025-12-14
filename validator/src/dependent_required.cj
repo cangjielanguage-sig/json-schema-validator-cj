@@ -59,28 +59,26 @@ public class DependentRequired <: BaseJsonValidator & JsonValidator {
         node: JsonValue,
         rootNode: JsonValue,
         instanceLocation: JsonNodePath
-    ): Set<ValidationMessage> {
+    ): Unit {
         logDebug(executionContext, node, rootNode, instanceLocation)
-
-        let errors = LazyHashSet<ValidationMessage>()
 
         node.tryObjectFields {
             pname: String, _ => if (let Some(dependencies) <- propertyDependencies.get(pname)) {
                 for (field in dependencies) {
                     if (node.tryNestedField(field).isNone()) {
-                        errors.add(
-                            message()
-                                .setInstanceNode(node)
-                                .setProperty(pname)
-                                .setInstanceLocation(instanceLocation)
-                                .setFailFast(executionContext.isFailFast())
-                                .setArguments([field, pname])
-                                .build())
+                        executionContext
+                            .getValidationErrors()
+                            .add(
+                                message()
+                                    .setInstanceNode(node)
+                                    .setProperty(pname)
+                                    .setInstanceLocation(instanceLocation)
+                                    .setFailFast(executionContext.isFailFast())
+                                    .setArguments([field, pname])
+                                    .build())
                     }
                 }
             }
         }
-
-        return errors
     }
 }

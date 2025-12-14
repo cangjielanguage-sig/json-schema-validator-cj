@@ -177,7 +177,9 @@ public class PropertiesValidatorTest {
         }
         "##)
 
-        let result = validator.walk(ExecutionContext(), input, rootNode, TEST_INSTANCE_LOCATION, true)
+        let executionContext = ExecutionContext()
+        validator.walk(executionContext, input, rootNode, TEST_INSTANCE_LOCATION, true)
+        let result = executionContext.getValidationErrors()
         @Assert(result.size >= 0, true) // Should not throw
     }
 
@@ -208,7 +210,9 @@ public class PropertiesValidatorTest {
         }
         "##)
 
-        let result = validator.walk(ExecutionContext(), input, rootNode, TEST_INSTANCE_LOCATION, false)
+        let executionContext = ExecutionContext()
+        validator.walk(executionContext, input, rootNode, TEST_INSTANCE_LOCATION, false)
+        let result = executionContext.getValidationErrors()
         @Assert(result.size, 0) // Should return empty set when validation is disabled
     }
 
@@ -319,7 +323,9 @@ public class PropertiesValidatorTest {
         let rootNode = JsonObject()
 
         // Test walk with defaults applied
-        let result = validator.walk(ExecutionContext(), input, rootNode, TEST_INSTANCE_LOCATION, false)
+        let executionContext = ExecutionContext()
+        validator.walk(executionContext, input, rootNode, TEST_INSTANCE_LOCATION, false)
+        let result = executionContext.getValidationErrors()
         @Assert(result.size, 0)
     }
 
@@ -348,7 +354,9 @@ public class PropertiesValidatorTest {
         "##)
         let rootNode = JsonObject()
 
-        let result = validator.walk(ExecutionContext(), input, rootNode, TEST_INSTANCE_LOCATION, false)
+        let executionContext = ExecutionContext()
+        validator.walk(executionContext, input, rootNode, TEST_INSTANCE_LOCATION, false)
+        let result = executionContext.getValidationErrors()
         @Assert(result.size, 0)
     }
 
@@ -376,7 +384,8 @@ public class PropertiesValidatorTest {
         }
         "##)
         let executionContext = ExecutionContext()
-        let result = validator.validate(executionContext, input, input, TEST_INSTANCE_LOCATION)
+        validator.validate(executionContext, input, input, TEST_INSTANCE_LOCATION)
+        let result = executionContext.getValidationErrors()
 
         // Note: Annotations collection depends on unevaluatedProperties presence
         // This test verifies the validation works without throwing exceptions
@@ -457,7 +466,9 @@ public class PropertiesValidatorTest {
         let rootNode = JsonValue.fromStr("{}")
 
         // Test walk with validation disabled to trigger walk listener
-        let result = validator.walk(ExecutionContext(), input, rootNode, TEST_INSTANCE_LOCATION, false)
+        let executionContext = ExecutionContext()
+        validator.walk(executionContext, input, rootNode, TEST_INSTANCE_LOCATION, false)
+        let result = executionContext.getValidationErrors()
         @Assert(result.size, 0) // Should not throw and should return empty set
     }
 
@@ -542,7 +553,8 @@ public class PropertiesValidatorTest {
     // Helper methods
     private func validate(validator: JsonValidator, node: JsonValue): Set<ValidationMessage> {
         let executionContext = ExecutionContext()
-        return validator.validate(executionContext, node, node, TEST_INSTANCE_LOCATION)
+        validator.validate(executionContext, node, node, TEST_INSTANCE_LOCATION)
+        return executionContext.getValidationErrors()
     }
 
     private func createValidator(schemaNode: JsonValue,

@@ -173,10 +173,11 @@ public class CollectorContextTest {
     public func testCollectorGetAll(): Unit {
         let executionContext = jsonSchemaForCombine.getOrThrow().createExecutionContext()
         executionContext.getExecutionConfig().setFormatAssertionsEnabled(true)
-        let messages = jsonSchemaForCombine
+        jsonSchemaForCombine
             .getOrThrow()
             .validate(executionContext,
                 JsonValue.fromStr("{\"property1\":\"sample1\",\"property2\":\"sample2\",\"property3\":\"sample3\"}"))
+        let messages = executionContext.getValidationErrors()
         let validationResult = ValidationResult(messages, executionContext)
         let collectorContext = validationResult.getCollectorContext()
         collectorContext.loadCollectors()
@@ -197,7 +198,8 @@ public class CollectorContextTest {
     private func validate(jsonString: String): ValidationResult {
         let js = jsonSchema.getOrThrow()
         let executionContext = js.createExecutionContext()
-        let messages = js.validate(executionContext, JsonValue.fromStr(jsonString))
+        js.validate(executionContext, JsonValue.fromStr(jsonString))
+        let messages = executionContext.getValidationErrors()
         executionContext.getCollectorContext().loadCollectors()
         return ValidationResult(messages, executionContext)
     }
@@ -328,7 +330,7 @@ class CustomValidator <: AbstractJsonValidator {
         super(schemaLocation, evaluationPath, schemaNode, CustomKeyword())
     }
 
-    public override func validate(executionContext: ExecutionContext, node: JsonValue, _: JsonValue, _: JsonNodePath): Set<ValidationMessage> {
+    public func validate(executionContext: ExecutionContext, node: JsonValue, _: JsonValue, _: JsonNodePath): Unit {
         let collectorContext = executionContext.getCollectorContext()
         let collectorMap = collectorContext.getCollectorMap()
         if (let Some(existingCollector) <- collectorMap.get(CollectorContextTest.SAMPLE_COLLECTOR)) {
@@ -342,11 +344,10 @@ class CustomValidator <: AbstractJsonValidator {
             collectorMap[CollectorContextTest.SAMPLE_COLLECTOR] = CollectorMapValue.CollectorValue(customCollector)
             customCollector.combine(CollectorMapValue.StringValue(node.tryAsString().getOrThrow()))
         }
-        return HashSet<ValidationMessage>()
     }
 
-    public override func walk(_: ExecutionContext, _: JsonValue, _: JsonValue, _: JsonNodePath, _: Bool): Set<ValidationMessage> {
-        return HashSet<ValidationMessage>()
+    public func walk(_: ExecutionContext, _: JsonValue, _: JsonValue, _: JsonNodePath, _: Bool): Unit {
+        // Custom validator doesn't produce validation errors
     }
 }
 
@@ -394,7 +395,7 @@ class CustomValidator1 <: AbstractJsonValidator {
         super(schemaLocation, evaluationPath, schemaNode, CustomKeyword1())
     }
 
-    public override func validate(executionContext: ExecutionContext, node: JsonValue, _: JsonValue, _: JsonNodePath): Set<ValidationMessage> {
+    public override func validate(executionContext: ExecutionContext, node: JsonValue, _: JsonValue, _: JsonNodePath): Unit {
         let collectorContext = executionContext.getCollectorContext()
         let collectorMap = collectorContext.getCollectorMap()
 
@@ -408,12 +409,10 @@ class CustomValidator1 <: AbstractJsonValidator {
             newList.add(node.tryAsString().getOrThrow())
             collectorMap[CollectorContextTest.SAMPLE_COLLECTOR_OTHER] = CollectorMapValue.ArrayListValue(newList)
         }
-
-        return HashSet<ValidationMessage>()
     }
 
-    public override func walk(_: ExecutionContext, _: JsonValue, _: JsonValue, _: JsonNodePath, _: Bool): Set<ValidationMessage> {
-        return HashSet<ValidationMessage>()
+    public override func walk(_: ExecutionContext, _: JsonValue, _: JsonValue, _: JsonNodePath, _: Bool): Unit {
+        // Custom validator doesn't produce validation errors
     }
 }
 
@@ -439,7 +438,7 @@ class CollectValidator <: AbstractJsonValidator {
     }
 
     // cjlint-ignore -start !G.VAR.02
-    public override func validate(executionContext: ExecutionContext, _: JsonValue, _: JsonValue, _: JsonNodePath): Set<ValidationMessage> {
+    public override func validate(executionContext: ExecutionContext, _: JsonValue, _: JsonValue, _: JsonNodePath): Unit {
         let collectorContext = executionContext.getCollectorContext()
         let collectorMap = collectorContext.getCollectorMap()
 
@@ -455,12 +454,10 @@ class CollectValidator <: AbstractJsonValidator {
                 collectorMap["collect"] = CollectorMapValue.AtomicInt32Value(count)
             }
         }
-
-        return HashSet<ValidationMessage>()
     }
 
     public override func walk(executionContext: ExecutionContext, node: JsonValue, rootNode: JsonValue,
-        instanceLocation: JsonNodePath, shouldValidateSchema: Bool): Set<ValidationMessage> {
+        instanceLocation: JsonNodePath, shouldValidateSchema: Bool): Unit {
         if (!shouldValidateSchema) {
             let collectorContext = executionContext.getCollectorContext()
             let collectorMap = collectorContext.getCollectorMap()

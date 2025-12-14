@@ -66,7 +66,8 @@ public class PatternPropertiesValidatorTest {
 
     private func validate(validator: JsonValidator, value: JsonValue): Set<ValidationMessage> {
         let executionContext = ExecutionContext(ExecutionConfig(), CollectorContext())
-        return validator.validate(executionContext, value, value, TEST_INSTANCE_LOCATION)
+        validator.validate(executionContext, value, value, TEST_INSTANCE_LOCATION)
+        return executionContext.getValidationErrors()
     }
 
     @TestCase

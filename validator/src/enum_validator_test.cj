@@ -35,7 +35,9 @@ public class EnumValidatorTest {
         let schemaNode = JsonValue.fromStr(schemaData)
         let node = JsonValue.fromStr(inputData)
         let schemaValidator = createValidator(schemaNode)
-        let messages = schemaValidator.validate(ExecutionContext(), node, node, TEST_INSTANCE_LOCATION)
+        let executionContext = ExecutionContext()
+        schemaValidator.validate(executionContext, node, node, TEST_INSTANCE_LOCATION)
+        let messages = executionContext.getValidationErrors()
 
         let messagesIter = messages.iterator()
         let obtainedMessageTexts = HashSet<String>()

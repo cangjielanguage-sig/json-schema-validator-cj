@@ -39,14 +39,16 @@ public class FalseValidator <: BaseJsonValidator {
         node: JsonValue,
         rootNode: JsonValue,
         instanceLocation: JsonNodePath
-    ): Set<ValidationMessage> {
+    ): Unit {
         logDebug(executionContext, node, rootNode, instanceLocation)
-        HashSet<ValidationMessage>(
-            message()
-                .setInstanceNode(node)
-                .setInstanceLocation(instanceLocation)
-                .setFailFast(executionContext.isFailFast())
-                .setArguments(reason)
-                .build())
+        executionContext
+            .getValidationErrors()
+            .add(
+                message()
+                    .setInstanceNode(node)
+                    .setInstanceLocation(instanceLocation)
+                    .setFailFast(executionContext.isFailFast())
+                    .setArguments(reason)
+                    .build())
     }
 }

@@ -274,12 +274,12 @@ class WalkCustomValidator <: AbstractJsonValidator {
         super(schemaLocation, evaluationPath, schemaNode, WalkCustomKeyword())
     }
 
-    public func validate(_: ExecutionContext, _: JsonValue, _: JsonValue, _: JsonNodePath): Set<ValidationMessage> {
-        return HashSet<ValidationMessage>()
+    public override func validate(_: ExecutionContext, _: JsonValue, _: JsonValue, _: JsonNodePath): Unit {
+        // Walk custom validator doesn't produce validation errors
     }
 
-    public func walk(_: ExecutionContext, _: JsonValue, _: JsonValue, _: JsonNodePath, _: Bool): Set<ValidationMessage> {
-        return HashSet<ValidationMessage>()
+    public override func walk(_: ExecutionContext, _: JsonValue, _: JsonValue, _: JsonNodePath, _: Bool): Unit {
+        // Walk custom validator doesn't produce validation errors
     }
 }
 

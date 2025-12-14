@@ -51,34 +51,30 @@ public class NotAllowedValidator <: BaseJsonValidator {
         node: JsonValue,
         rootNode: JsonValue,
         instanceLocation: JsonNodePath
-    ): Set<ValidationMessage> {
+    ): Unit {
         logDebug(executionContext, node, rootNode, instanceLocation)
 
         if (fieldNames.isEmpty()) {
-            return LazyHashSet<ValidationMessage>()
+            return
         }
 
-        var errors: ?Set<ValidationMessage> = None
         for (i in 0..fieldNames.size) {
             let fieldName = fieldNames[i] //cjlint-ignore !G.VAR.02 // Prefer variable to follow the principle of minimizing scope.
             if (node.isJsObject()) {
                 let nodeObject = node.asObject()
                 if (let Some(_) <- nodeObject.get(fieldName)) {
-                    if (errors.isNone()) {
-                        errors = LazyHashSet<ValidationMessage>()
-                    }
-                    errors?.add(
-                        message()
-                            .setProperty(fieldName)
-                            .setInstanceNode(node)
-                            .setInstanceLocation(instanceLocation.append(fieldName))
-                            .setFailFast(executionContext.isFailFast())
-                            .setArguments(fieldName)
-                            .build())
+                    executionContext
+                        .getValidationErrors()
+                        .add(
+                            message()
+                                .setProperty(fieldName)
+                                .setInstanceNode(node)
+                                .setInstanceLocation(instanceLocation.append(fieldName))
+                                .setFailFast(executionContext.isFailFast())
+                                .setArguments(fieldName)
+                                .build())
                 }
             }
         }
-
-        errors.getOrDefault({=> LazyHashSet<ValidationMessage>()})
     }
 }

@@ -115,10 +115,10 @@ public class RecursiveRefValidator <: BaseJsonValidator & ReferenceValidator {
      * @throws InvalidSchemaRefException when $recursiveRef cannot be resolved
      */
     public override func validate(executionContext: ExecutionContext, node: JsonValue, rootNode: JsonValue,
-        instanceLocation: JsonNodePath): Set<ValidationMessage> {
+        instanceLocation: JsonNodePath): Unit {
         logDebug(executionContext, node, rootNode, instanceLocation)
         let refSchema = this.schema.getSchema()
-        return if (let Some(schemaObj) <- refSchema) {
+        if (let Some(schemaObj) <- refSchema) {
             schemaObj.validate(executionContext, node, rootNode, instanceLocation)
         } else {
             let validationMessage = message()
@@ -140,7 +140,7 @@ public class RecursiveRefValidator <: BaseJsonValidator & ReferenceValidator {
      * @throws InvalidSchemaRefException when $recursiveRef cannot be resolved
      */
     public override func walk(executionContext: ExecutionContext, node: JsonValue, rootNode: JsonValue,
-        instanceLocation: JsonNodePath, shouldValidateSchema: Bool): Set<ValidationMessage> {
+        instanceLocation: JsonNodePath, shouldValidateSchema: Bool): Unit {
         logDebug(executionContext, node, rootNode, instanceLocation)
         // This is important because if we use same JsonSchemaFactory for creating multiple JSONSchema instances,
         // these schemas will be cached along with config. We have to replace the config for cached $ref references
@@ -150,10 +150,10 @@ public class RecursiveRefValidator <: BaseJsonValidator & ReferenceValidator {
                 // Check for circular dependency
                 let circularDependency = checkRefValidatorCircularDependency(refSchema)
                 if (circularDependency) {
-                    return HashSet<ValidationMessage>()
+                    return
                 }
             }
-            return refSchema.walk(executionContext, node, rootNode, instanceLocation, shouldValidateSchema)
+            refSchema.walk(executionContext, node, rootNode, instanceLocation, shouldValidateSchema)
         } else {
             let validationMessage = message()
                 .setType(

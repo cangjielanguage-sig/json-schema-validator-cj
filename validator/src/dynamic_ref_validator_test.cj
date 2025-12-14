@@ -200,7 +200,9 @@ public class DynamicRefValidatorTest {
         }
         "##)
 
-        let result = validator.walk(ExecutionContext(), input, rootNode, TEST_INSTANCE_LOCATION, true)
+        let executionContext = ExecutionContext()
+        validator.walk(executionContext, input, rootNode, TEST_INSTANCE_LOCATION, true)
+        let result = executionContext.getValidationErrors()
         @Assert(result.size >= 0, true) // Should not throw
     }
 
@@ -228,7 +230,9 @@ public class DynamicRefValidatorTest {
         }
         "##)
 
-        let result = validator.walk(ExecutionContext(), input, rootNode, TEST_INSTANCE_LOCATION, false)
+        let executionContext = ExecutionContext()
+        validator.walk(executionContext, input, rootNode, TEST_INSTANCE_LOCATION, false)
+        let result = executionContext.getValidationErrors()
         @Assert(result.size, 0) // Should return empty set when validation is disabled
     }
 
@@ -463,7 +467,8 @@ public class DynamicRefValidatorTest {
         let rootNode = inputNode
         let executionContext = ExecutionContext()
         let instanceLocation = JsonNodePath.fromString("", PathType.JsonPointer)
-        let messages = jsonSchema.walk(executionContext, inputNode, rootNode, instanceLocation, true)
+        jsonSchema.walk(executionContext, inputNode, rootNode, instanceLocation, true)
+        let messages = executionContext.getValidationErrors()
         @Assert(messages.size >= 0, true) // Should not throw or cause infinite recursion
     }
 
@@ -507,7 +512,8 @@ public class DynamicRefValidatorTest {
         let executionContext = ExecutionContext()
         let instanceLocation = JsonNodePath.fromString("", PathType.JsonPointer)
 
-        let messages = jsonSchema.walk(executionContext, inputNode, rootNode, instanceLocation, true)
+        jsonSchema.walk(executionContext, inputNode, rootNode, instanceLocation, true)
+        let messages = executionContext.getValidationErrors()
         @Assert(messages.size >= 0, true) // Should not throw or cause infinite recursion
     }
 
@@ -533,7 +539,8 @@ public class DynamicRefValidatorTest {
         let executionContext = ExecutionContext()
         let instanceLocation = JsonNodePath.fromString("", PathType.JsonPointer)
 
-        let messages = jsonSchema.walk(executionContext, inputNode, rootNode, instanceLocation, true)
+        jsonSchema.walk(executionContext, inputNode, rootNode, instanceLocation, true)
+        let messages = executionContext.getValidationErrors()
         @Assert(messages.size >= 0, true) // Should not throw or cause infinite recursion
     }
 
@@ -559,7 +566,8 @@ public class DynamicRefValidatorTest {
         let executionContext = ExecutionContext()
         let instanceLocation = JsonNodePath.fromString("", PathType.JsonPointer)
 
-        let messages = jsonSchema.walk(executionContext, inputNode, rootNode, instanceLocation, true)
+        jsonSchema.walk(executionContext, inputNode, rootNode, instanceLocation, true)
+        let messages = executionContext.getValidationErrors()
         @Assert(messages.size >= 0, true) // Should not throw or cause infinite recursion
 
         // Test with deeper nesting
@@ -570,8 +578,8 @@ public class DynamicRefValidatorTest {
         let nestedExecutionContext = ExecutionContext()
         let nestedInstanceLocation = JsonNodePath.fromString("", PathType.JsonPointer)
 
-        let nestedMessages = jsonSchema.walk(nestedExecutionContext, nestedInputNode, nestedRootNode,
-            nestedInstanceLocation, true)
+        jsonSchema.walk(nestedExecutionContext, nestedInputNode, nestedRootNode, nestedInstanceLocation, true)
+        let nestedMessages = nestedExecutionContext.getValidationErrors()
         @Assert(nestedMessages.size >= 0, true) // Should not throw or cause infinite recursion
     }
 
@@ -623,7 +631,8 @@ public class DynamicRefValidatorTest {
         if (rootNode is JsonObject) {
             (rootNode as JsonObject).getOrThrow().put("test", node)
         }
-        return validator.validate(executionContext, node, rootNode, TEST_INSTANCE_LOCATION)
+        validator.validate(executionContext, node, rootNode, TEST_INSTANCE_LOCATION)
+        return executionContext.getValidationErrors()
     }
 
     private func createValidator(refValue: JsonValue, parentNode: JsonValue,

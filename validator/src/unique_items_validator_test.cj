@@ -208,7 +208,9 @@ public class UniqueItemsValidatorTest {
         let input = createArray(["item1", "item2"])
         let rootNode = createArray(["item1", "item2"])
 
-        let result = validator.walk(ExecutionContext(), input, rootNode, TEST_INSTANCE_LOCATION, true)
+        let executionContext = ExecutionContext()
+        validator.walk(executionContext, input, rootNode, TEST_INSTANCE_LOCATION, true)
+        let result = executionContext.getValidationErrors()
         @Assert(result.size >= 0, true) // Should not throw
     }
 
@@ -218,7 +220,9 @@ public class UniqueItemsValidatorTest {
         let input = createArray(["item1", "item2"])
         let rootNode = createArray(["item1", "item2"])
 
-        let result = validator.walk(ExecutionContext(), input, rootNode, TEST_INSTANCE_LOCATION, false)
+        let executionContext = ExecutionContext()
+        validator.walk(executionContext, input, rootNode, TEST_INSTANCE_LOCATION, false)
+        let result = executionContext.getValidationErrors()
         @Assert(result.size, 0) // Should return empty set when validation is disabled
     }
 
@@ -257,7 +261,8 @@ public class UniqueItemsValidatorTest {
 
         let executionContext = ExecutionContext()
         let rootNode = createArray(["item1", "item1"])
-        let result = validator.validate(executionContext, duplicateArray, rootNode, customLocation)
+        validator.validate(executionContext, duplicateArray, rootNode, customLocation)
+        let result = executionContext.getValidationErrors()
 
         @Assert(result.size, 1)
 
@@ -274,7 +279,8 @@ public class UniqueItemsValidatorTest {
         let executionContext = ExecutionContext()
         executionContext.setFailFast(true)
         let rootNode = createArray(["item1", "item1"])
-        let result = validator.validate(executionContext, duplicateArray, rootNode, TEST_INSTANCE_LOCATION)
+        validator.validate(executionContext, duplicateArray, rootNode, TEST_INSTANCE_LOCATION)
+        let result = executionContext.getValidationErrors()
 
         @Assert(result.size, 1)
     }
@@ -283,7 +289,8 @@ public class UniqueItemsValidatorTest {
     private func validate(validator: JsonValidator, node: JsonValue): Set<ValidationMessage> {
         let executionContext = ExecutionContext()
         let rootNode = JsonArray()
-        return validator.validate(executionContext, node, rootNode, TEST_INSTANCE_LOCATION)
+        validator.validate(executionContext, node, rootNode, TEST_INSTANCE_LOCATION)
+        return executionContext.getValidationErrors()
     }
 
     private func createValidator(schemaNode: JsonValue): UniqueItemsValidator {

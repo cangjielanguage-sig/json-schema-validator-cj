@@ -93,7 +93,7 @@ public class UnionTypeValidator <: BaseJsonValidator {
         node: JsonValue,
         rootNode: JsonValue,
         instanceLocation: JsonNodePath
-    ): Set<ValidationMessage> {
+    ): Unit {
         logDebug(executionContext, node, rootNode, instanceLocation)
 
         let nodeType = TypeFactory.getValueNodeType(node)
@@ -107,8 +107,10 @@ public class UnionTypeValidator <: BaseJsonValidator {
             executionContext.setFailFast(false)
             if (!schemas.isEmpty()) {
                 for (schema in schemas) {
-                    let errors = schema.validate(executionContext, node, rootNode, instanceLocation)
-                    if (errors.isEmpty()) {
+                    let newContext = executionContext.copy()
+                    schema.validate(newContext, node, rootNode, instanceLocation)
+                    executionContext.restoreState(newContext)
+                    if (newContext.getValidationErrors().isEmpty()) {
                         valid = true
                         break
                     }
@@ -120,18 +122,17 @@ public class UnionTypeValidator <: BaseJsonValidator {
         }
 
         if (!valid) {
-            let validationMessage = message()
-                .setInstanceNode(node)
-                .setInstanceLocation(instanceLocation)
-                .setType("type")
-                .setFailFast(executionContext.isFailFast())
-                .setArguments([nodeType.toString(), error])
-                .build()
-
-            return HashSet<ValidationMessage>(validationMessage)
+            executionContext
+                .getValidationErrors()
+                .add(
+                    message()
+                        .setInstanceNode(node)
+                        .setInstanceLocation(instanceLocation)
+                        .setType("type")
+                        .setFailFast(executionContext.isFailFast())
+                        .setArguments([nodeType.toString(), error])
+                        .build())
         }
-
-        return LazyHashSet<ValidationMessage>()
     }
 
     public override func preloadJsonSchema(): Unit {

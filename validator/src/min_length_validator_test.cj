@@ -200,7 +200,9 @@ public class MinLengthValidatorTest {
         let input = JsonString("test")
         let rootNode = JsonString("test")
 
-        let result = validator.walk(ExecutionContext(), input, rootNode, TEST_INSTANCE_LOCATION, true)
+        let executionContext = ExecutionContext()
+        validator.walk(executionContext, input, rootNode, TEST_INSTANCE_LOCATION, true)
+        let result = executionContext.getValidationErrors()
         @Assert(result.size >= 0, true) // Should not throw
     }
 
@@ -210,7 +212,9 @@ public class MinLengthValidatorTest {
         let input = JsonString("test")
         let rootNode = JsonString("test")
 
-        let result = validator.walk(ExecutionContext(), input, rootNode, TEST_INSTANCE_LOCATION, false)
+        let executionContext = ExecutionContext()
+        validator.walk(executionContext, input, rootNode, TEST_INSTANCE_LOCATION, false)
+        let result = executionContext.getValidationErrors()
         @Assert(result.size, 0) // Should return empty set when validation is disabled
     }
 
@@ -258,7 +262,8 @@ public class MinLengthValidatorTest {
 
         let executionContext = ExecutionContext()
         let rootNode = JsonString("test")
-        let result = validator.validate(executionContext, shortString, rootNode, customLocation)
+        validator.validate(executionContext, shortString, rootNode, customLocation)
+        let result = executionContext.getValidationErrors()
 
         @Assert(result.size, 1)
 
@@ -271,7 +276,8 @@ public class MinLengthValidatorTest {
     private func validate(validator: JsonValidator, node: JsonValue): Set<ValidationMessage> {
         let executionContext = ExecutionContext()
         let rootNode = JsonString("test")
-        return validator.validate(executionContext, node, rootNode, TEST_INSTANCE_LOCATION)
+        validator.validate(executionContext, node, rootNode, TEST_INSTANCE_LOCATION)
+        return executionContext.getValidationErrors()
     }
 
     private func createValidator(schemaNode: JsonValue): MinLengthValidator {

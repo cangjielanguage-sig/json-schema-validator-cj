@@ -60,7 +60,8 @@ public class PropertyNamesValidatorTest {
         let execCfg = ExecutionConfig()
         execCfg.setFormatAssertionsEnabled(true)
         let executionContext = ExecutionContext(execCfg, CollectorContext())
-        return validator.validate(executionContext, value, value, TEST_INSTANCE_LOCATION)
+        validator.validate(executionContext, value, value, TEST_INSTANCE_LOCATION)
+        return executionContext.getValidationErrors()
     }
 
     // cjlint-ignore -start !G.OTH.03
