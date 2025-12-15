@@ -11,6 +11,9 @@ import stdx.encoding.json.JsonKind
 public class AnyOfValidator <: BaseJsonValidator {
     private static const DISCRIMINATOR_REMARK = "and the discriminator-selected candidate schema didn't pass validation"
 
+    public static var validateCounter: Int64 = 0
+
+
     public static let NEW_INSTANCE: ValidatorFactory = {
         schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => AnyOfValidator(
             ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.ANY_OF),
@@ -71,6 +74,7 @@ public class AnyOfValidator <: BaseJsonValidator {
 
     public func validate(executionContext: ExecutionContext, node: JsonValue, rootNode: JsonValue,
         instanceLocation: JsonNodePath): Unit {
+        validateCounter = validateCounter + 1
         validate(executionContext, node, rootNode, instanceLocation, false)
     }
 

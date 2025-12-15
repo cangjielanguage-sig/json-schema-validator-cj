@@ -7,6 +7,7 @@ import std.collection.HashSet
 import std.collection.ArrayList
 
 public class RequiredValidator <: BaseJsonValidator {
+    public static var validateCounter: Int64 = 0
     public static let NEW_INSTANCE: ValidatorFactory = {
         schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => RequiredValidator(
             ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.REQUIRED),
@@ -52,6 +53,7 @@ public class RequiredValidator <: BaseJsonValidator {
         rootNode: JsonValue,
         instanceLocation: JsonNodePath
     ): Unit {
+        validateCounter = validateCounter + 1
         logDebug(executionContext, node, rootNode, instanceLocation)
 
         if (!node.isJsObject()) {

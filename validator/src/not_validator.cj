@@ -19,6 +19,7 @@ public class NotValidator <: BaseJsonValidator {
         ValidatorTypeCodeValues.NOT,
         NEW_INSTANCE
     )
+    public static var validateCounter: Int64 = 0
     private let schema: JsonSchema
 
     public init(
@@ -40,6 +41,7 @@ public class NotValidator <: BaseJsonValidator {
         rootNode: JsonValue,
         instanceLocation: JsonNodePath
     ): Unit {
+        validateCounter = validateCounter + 1
         validate(executionContext, node, rootNode, instanceLocation, false)
     }
 

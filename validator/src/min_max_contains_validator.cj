@@ -28,6 +28,7 @@ public open class MinMaxContainsValidator <: BaseJsonValidator {
         ValidatorTypeCodeValues.MAX_CONTAINS,
         NEW_INSTANCE
     )
+    public static var validateCounter: Int64 = 0
 
     public init(
         errorMessageType: ErrorMessageType,
@@ -89,6 +90,7 @@ public open class MinMaxContainsValidator <: BaseJsonValidator {
         rootNode: JsonValue,
         instanceLocation: JsonNodePath
     ): Unit {
+        validateCounter = validateCounter + 1
         logDebug(executionContext, node, rootNode, instanceLocation)
         if (analysis.isEmpty()) {
             return

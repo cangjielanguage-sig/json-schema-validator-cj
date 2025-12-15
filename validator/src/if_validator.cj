@@ -7,6 +7,7 @@ import stdx.log.Logger
 import stdx.log.getGlobalLogger
 
 public class IfValidator <: BaseJsonValidator {
+    public static var validateCounter: Int64 = 0
     private static let LOGGER: Logger = getGlobalLogger()
     private static let KEYWORDS: Array<String> = ["if", "then", "else"]
 
@@ -103,6 +104,7 @@ public class IfValidator <: BaseJsonValidator {
         rootNode: JsonValue,
         instanceLocation: JsonNodePath
     ): Unit {
+        validateCounter = validateCounter + 1
         logDebug(executionContext, node, rootNode, instanceLocation)
 
         var ifConditionPassed = false

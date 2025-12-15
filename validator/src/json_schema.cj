@@ -90,6 +90,7 @@ class CachedJsonSchemaRef <: JsonSchemaRef {
  * @see ExecutionContext
  */
 public class JsonSchema <: BaseJsonValidator & ToString {
+    public static var validateCounter: Int64 = 0
     private var id: ?String = None
     private var validators: ArrayList<JsonValidator> = ArrayList<JsonValidator>()
     private var validatorsLoaded: Bool = false
@@ -291,6 +292,7 @@ public class JsonSchema <: BaseJsonValidator & ToString {
      */
     public func validate(executionContext: ExecutionContext, jsonNode: JsonValue, rootNode: JsonValue,
         instanceLocation: JsonNodePath): Unit {
+        validateCounter = validateCounter + 1
         if (this.validationContext.getConfig().isDiscriminatorKeywordEnabled()) {
             if (let Some(discriminator) <- this.schemaNode.tryObjectField("discriminator") && let Some(discriminatorContext) <- executionContext
                 .getCurrentDiscriminatorContext()) {
@@ -443,7 +445,197 @@ public class JsonSchema <: BaseJsonValidator & ToString {
     public func validate(jsonValue: JsonValue): Set<ValidationMessage> {
         let executionContext = createExecutionContext()
         validate(executionContext, jsonValue, jsonValue, JsonNodePath.root(PathType.JsonPointer))
-        return executionContext.getValidationErrors()
+        let errors = executionContext.getValidationErrors()
+        
+        // Print and reset all validator counters (only non-zero)
+        println("Validator counters:")
+        if (JsonSchema.validateCounter != 0) {
+            println("  JsonSchema: ${JsonSchema.validateCounter}")
+        }
+        if (AdditionalPropertiesValidator.validateCounter != 0) {
+            println("  AdditionalPropertiesValidator: ${AdditionalPropertiesValidator.validateCounter}")
+        }
+        if (AllOfValidator.validateCounter != 0) {
+            println("  AllOfValidator: ${AllOfValidator.validateCounter}")
+        }
+        if (AnyOfValidator.validateCounter != 0) {
+            println("  AnyOfValidator: ${AnyOfValidator.validateCounter}")
+        }
+        if (ConstValidator.validateCounter != 0) {
+            println("  ConstValidator: ${ConstValidator.validateCounter}")
+        }
+        if (ContainsValidator.validateCounter != 0) {
+            println("  ContainsValidator: ${ContainsValidator.validateCounter}")
+        }
+        if (ContentEncodingValidator.validateCounter != 0) {
+            println("  ContentEncodingValidator: ${ContentEncodingValidator.validateCounter}")
+        }
+        if (ContentMediaTypeValidator.validateCounter != 0) {
+            println("  ContentMediaTypeValidator: ${ContentMediaTypeValidator.validateCounter}")
+        }
+        if (DependenciesValidator.validateCounter != 0) {
+            println("  DependenciesValidator: ${DependenciesValidator.validateCounter}")
+        }
+        if (DynamicRefValidator.validateCounter != 0) {
+            println("  DynamicRefValidator: ${DynamicRefValidator.validateCounter}")
+        }
+        if (EnumValidator.validateCounter != 0) {
+            println("  EnumValidator: ${EnumValidator.validateCounter}")
+        }
+        if (FalseValidator.validateCounter != 0) {
+            println("  FalseValidator: ${FalseValidator.validateCounter}")
+        }
+        if (FormatValidator.validateCounter != 0) {
+            println("  FormatValidator: ${FormatValidator.validateCounter}")
+        }
+        if (IfValidator.validateCounter != 0) {
+            println("  IfValidator: ${IfValidator.validateCounter}")
+        }
+        if (ItemsValidator.validateCounter != 0) {
+            println("  ItemsValidator: ${ItemsValidator.validateCounter}")
+        }
+        if (MaxItemsValidator.validateCounter != 0) {
+            println("  MaxItemsValidator: ${MaxItemsValidator.validateCounter}")
+        }
+        if (MaxLengthValidator.validateCounter != 0) {
+            println("  MaxLengthValidator: ${MaxLengthValidator.validateCounter}")
+        }
+        if (MinLengthValidator.validateCounter != 0) {
+            println("  MinLengthValidator: ${MinLengthValidator.validateCounter}")
+        }
+        if (MinMaxContainsValidator.validateCounter != 0) {
+            println("  MinMaxContainsValidator: ${MinMaxContainsValidator.validateCounter}")
+        }
+        if (NotAllowedValidator.validateCounter != 0) {
+            println("  NotAllowedValidator: ${NotAllowedValidator.validateCounter}")
+        }
+        if (NotValidator.validateCounter != 0) {
+            println("  NotValidator: ${NotValidator.validateCounter}")
+        }
+        if (OneOfValidator.validateCounter != 0) {
+            println("  OneOfValidator: ${OneOfValidator.validateCounter}")
+        }
+        if (PatternPropertiesValidator.validateCounter != 0) {
+            println("  PatternPropertiesValidator: ${PatternPropertiesValidator.validateCounter}")
+        }
+        if (PrefixItemsValidator.validateCounter != 0) {
+            println("  PrefixItemsValidator: ${PrefixItemsValidator.validateCounter}")
+        }
+        if (PropertiesValidator.validateCounter != 0) {
+            println("  PropertiesValidator: ${PropertiesValidator.validateCounter}")
+        }
+        if (PropertyNamesValidator.validateCounter != 0) {
+            println("  PropertyNamesValidator: ${PropertyNamesValidator.validateCounter}")
+        }
+        if (ReadOnlyValidator.validateCounter != 0) {
+            println("  ReadOnlyValidator: ${ReadOnlyValidator.validateCounter}")
+        }
+        if (RecursiveRefValidator.validateCounter != 0) {
+            println("  RecursiveRefValidator: ${RecursiveRefValidator.validateCounter}")
+        }
+        if (RefValidator.validateCounter != 0) {
+            println("  RefValidator: ${RefValidator.validateCounter}")
+        }
+        if (RequiredValidator.validateCounter != 0) {
+            println("  RequiredValidator: ${RequiredValidator.validateCounter}")
+        }
+        if (TypeValidator.validateCounter != 0) {
+            println("  TypeValidator: ${TypeValidator.validateCounter}")
+        }
+        if (UnevaluatedItemsValidator.validateCounter != 0) {
+            println("  UnevaluatedItemsValidator: ${UnevaluatedItemsValidator.validateCounter}")
+        }
+        if (UnevaluatedPropertiesValidator.validateCounter != 0) {
+            println("  UnevaluatedPropertiesValidator: ${UnevaluatedPropertiesValidator.validateCounter}")
+        }
+        if (UnionTypeValidator.validateCounter != 0) {
+            println("  UnionTypeValidator: ${UnionTypeValidator.validateCounter}")
+        }
+        if (UniqueItemsValidator.validateCounter != 0) {
+            println("  UniqueItemsValidator: ${UniqueItemsValidator.validateCounter}")
+        }
+        if (WriteOnlyValidator.validateCounter != 0) {
+            println("  WriteOnlyValidator: ${WriteOnlyValidator.validateCounter}")
+        }
+        
+        // Calculate and print sum of all counters
+        let totalSum = JsonSchema.validateCounter +
+            AdditionalPropertiesValidator.validateCounter +
+            AllOfValidator.validateCounter +
+            AnyOfValidator.validateCounter +
+            ConstValidator.validateCounter +
+            ContainsValidator.validateCounter +
+            ContentEncodingValidator.validateCounter +
+            ContentMediaTypeValidator.validateCounter +
+            DependenciesValidator.validateCounter +
+            DynamicRefValidator.validateCounter +
+            EnumValidator.validateCounter +
+            FalseValidator.validateCounter +
+            FormatValidator.validateCounter +
+            IfValidator.validateCounter +
+            ItemsValidator.validateCounter +
+            MaxItemsValidator.validateCounter +
+            MaxLengthValidator.validateCounter +
+            MinLengthValidator.validateCounter +
+            MinMaxContainsValidator.validateCounter +
+            NotAllowedValidator.validateCounter +
+            NotValidator.validateCounter +
+            OneOfValidator.validateCounter +
+            PatternPropertiesValidator.validateCounter +
+            PrefixItemsValidator.validateCounter +
+            PropertiesValidator.validateCounter +
+            PropertyNamesValidator.validateCounter +
+            ReadOnlyValidator.validateCounter +
+            RecursiveRefValidator.validateCounter +
+            RefValidator.validateCounter +
+            RequiredValidator.validateCounter +
+            TypeValidator.validateCounter +
+            UnevaluatedItemsValidator.validateCounter +
+            UnevaluatedPropertiesValidator.validateCounter +
+            UnionTypeValidator.validateCounter +
+            UniqueItemsValidator.validateCounter +
+            WriteOnlyValidator.validateCounter
+        println("  Total sum: ${totalSum}")
+        
+        // Reset all counters
+        JsonSchema.validateCounter = 0
+        AdditionalPropertiesValidator.validateCounter = 0
+        AllOfValidator.validateCounter = 0
+        AnyOfValidator.validateCounter = 0
+        ConstValidator.validateCounter = 0
+        ContainsValidator.validateCounter = 0
+        ContentEncodingValidator.validateCounter = 0
+        ContentMediaTypeValidator.validateCounter = 0
+        DependenciesValidator.validateCounter = 0
+        DynamicRefValidator.validateCounter = 0
+        EnumValidator.validateCounter = 0
+        FalseValidator.validateCounter = 0
+        FormatValidator.validateCounter = 0
+        IfValidator.validateCounter = 0
+        ItemsValidator.validateCounter = 0
+        MaxItemsValidator.validateCounter = 0
+        MaxLengthValidator.validateCounter = 0
+        MinLengthValidator.validateCounter = 0
+        MinMaxContainsValidator.validateCounter = 0
+        NotAllowedValidator.validateCounter = 0
+        NotValidator.validateCounter = 0
+        OneOfValidator.validateCounter = 0
+        PatternPropertiesValidator.validateCounter = 0
+        PrefixItemsValidator.validateCounter = 0
+        PropertiesValidator.validateCounter = 0
+        PropertyNamesValidator.validateCounter = 0
+        ReadOnlyValidator.validateCounter = 0
+        RecursiveRefValidator.validateCounter = 0
+        RefValidator.validateCounter = 0
+        RequiredValidator.validateCounter = 0
+        TypeValidator.validateCounter = 0
+        UnevaluatedItemsValidator.validateCounter = 0
+        UnevaluatedPropertiesValidator.validateCounter = 0
+        UnionTypeValidator.validateCounter = 0
+        UniqueItemsValidator.validateCounter = 0
+        WriteOnlyValidator.validateCounter = 0
+        
+        return errors
     }
 
     /**

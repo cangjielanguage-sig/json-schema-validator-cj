@@ -9,6 +9,7 @@ import stdx.log.Logger
 import stdx.log.getGlobalLogger
 
 public class UnionTypeValidator <: BaseJsonValidator {
+    public static var validateCounter: Int64 = 0
     private static let LOGGER: Logger = getGlobalLogger()
 
     public static let NEW_INSTANCE: ValidatorFactory = {
@@ -94,6 +95,7 @@ public class UnionTypeValidator <: BaseJsonValidator {
         rootNode: JsonValue,
         instanceLocation: JsonNodePath
     ): Unit {
+        validateCounter = validateCounter + 1
         logDebug(executionContext, node, rootNode, instanceLocation)
 
         let nodeType = TypeFactory.getValueNodeType(node)

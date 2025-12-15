@@ -10,6 +10,9 @@ import std.collection.ArrayList
 public class ItemsValidator <: BaseJsonValidator {
     private static const PROPERTY_ADDITIONAL_ITEMS = "additionalItems"
 
+    public static var validateCounter: Int64 = 0
+
+
     private let schema: ?JsonSchema
     private let tupleSchema: List<JsonSchema>
     private let additionalItems: ?Bool
@@ -118,6 +121,7 @@ public class ItemsValidator <: BaseJsonValidator {
         rootNode: JsonValue,
         instanceLocation: JsonNodePath
     ): Unit {
+        validateCounter = validateCounter + 1
         logDebug(executionContext, node, rootNode, instanceLocation)
 
         if (!node.isJsArray() && !validationContext.getConfig().isTypeLoose()) {

@@ -7,6 +7,7 @@ import stdx.log.Logger
 import stdx.log.getGlobalLogger
 
 public class WriteOnlyValidator <: BaseJsonValidator {
+    public static var validateCounter: Int64 = 0
     private static let LOGGER: Logger = getGlobalLogger()
 
     public static let NEW_INSTANCE: ValidatorFactory = {
@@ -48,6 +49,7 @@ public class WriteOnlyValidator <: BaseJsonValidator {
         rootNode: JsonValue,
         instanceLocation: JsonNodePath
     ): Unit {
+        validateCounter = validateCounter + 1
         logDebug(executionContext, node, rootNode, instanceLocation)
 
         if (writeOnly) {

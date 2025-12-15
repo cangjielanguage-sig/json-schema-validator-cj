@@ -10,6 +10,9 @@ import std.core.StringBuilder
 public class RefValidator <: BaseJsonValidator & ReferenceValidator {
     private static const REF_CURRENT = "#"
 
+    public static var validateCounter: Int64 = 0
+
+
     private let schema: JsonSchemaRef
 
     public static let NEW_INSTANCE: ValidatorFactory = {
@@ -272,6 +275,7 @@ public class RefValidator <: BaseJsonValidator & ReferenceValidator {
      */
     public override func validate(executionContext: ExecutionContext, node: JsonValue, rootNode: JsonValue,
         instanceLocation: JsonNodePath): Unit {
+        validateCounter = validateCounter + 1
         logDebug(executionContext, node, rootNode, instanceLocation)
         let refSchema = this.schema.getSchema()
         if (let Some(schemaObj) <- refSchema) {

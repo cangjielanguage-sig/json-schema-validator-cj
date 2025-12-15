@@ -5,6 +5,7 @@ import std.collection.Set
 import std.collection.HashSet
 
 public class MaxLengthValidator <: BaseJsonValidator & JsonValidator {
+    public static var validateCounter: Int64 = 0
     public static let NEW_INSTANCE: ValidatorFactory = {
         schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => MaxLengthValidator(
             ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.MAX_LENGTH),
@@ -45,6 +46,7 @@ public class MaxLengthValidator <: BaseJsonValidator & JsonValidator {
         rootNode: JsonValue,
         instanceLocation: JsonNodePath
     ): Unit {
+        validateCounter = validateCounter + 1
         logDebug(executionContext, node, rootNode, instanceLocation)
 
         let nodeType = TypeFactory.getValueNodeType(node)

@@ -11,6 +11,7 @@ import std.collection.ArrayList
  * JsonValidator for prefixItems.
  */
 public class PrefixItemsValidator <: BaseJsonValidator {
+    public static var validateCounter: Int64 = 0
     public static let NEW_INSTANCE: ValidatorFactory = {
         schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => PrefixItemsValidator(
             ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.PREFIX_ITEMS),
@@ -78,6 +79,7 @@ public class PrefixItemsValidator <: BaseJsonValidator {
         rootNode: JsonValue,
         instanceLocation: JsonNodePath
     ): Unit {
+        validateCounter = validateCounter + 1
         logDebug(executionContext, node, rootNode, instanceLocation)
 
         // ignores non-arrays

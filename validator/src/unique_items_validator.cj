@@ -8,6 +8,7 @@ import std.collection.ArrayList
 import std.collection.any
 
 public class UniqueItemsValidator <: BaseJsonValidator & JsonValidator {
+    public static var validateCounter: Int64 = 0
     private let unique: Bool
 
     public static let NEW_INSTANCE: ValidatorFactory = {
@@ -45,6 +46,7 @@ public class UniqueItemsValidator <: BaseJsonValidator & JsonValidator {
         rootNode: JsonValue,
         instanceLocation: JsonNodePath
     ): Unit {
+        validateCounter = validateCounter + 1
         logDebug(executionContext, node, rootNode, instanceLocation)
 
         if (unique && node.isJsArray()) {

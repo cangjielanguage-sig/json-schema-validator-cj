@@ -9,6 +9,7 @@ import stdx.encoding.json.JsonObject
 import stdx.encoding.json.JsonKind
 
 public class AllOfValidator <: BaseJsonValidator {
+    public static var validateCounter: Int64 = 0
     public static let NEW_INSTANCE: ValidatorFactory = {
         schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => AllOfValidator(
             ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.ALL_OF),
@@ -66,6 +67,7 @@ public class AllOfValidator <: BaseJsonValidator {
 
     public func validate(executionContext: ExecutionContext, node: JsonValue, rootNode: JsonValue,
         instanceLocation: JsonNodePath): Unit {
+        validateCounter = validateCounter + 1
         validate(executionContext, node, rootNode, instanceLocation, false)
     }
 

@@ -6,6 +6,7 @@ import std.collection.Set
 import std.collection.HashSet
 
 public class MaxItemsValidator <: BaseJsonValidator & JsonValidator {
+    public static var validateCounter: Int64 = 0
     private let max: Int
 
     public static let NEW_INSTANCE: ValidatorFactory = {
@@ -43,6 +44,7 @@ public class MaxItemsValidator <: BaseJsonValidator & JsonValidator {
         rootNode: JsonValue,
         instanceLocation: JsonNodePath
     ): Unit {
+        validateCounter = validateCounter + 1
         logDebug(executionContext, node, rootNode, instanceLocation)
 
         if (node.isJsArray()) {

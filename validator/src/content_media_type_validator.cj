@@ -9,6 +9,7 @@ import std.regex.Regex
 import std.unicode.UnicodeStringExtension
 
 public class ContentMediaTypeValidator <: BaseJsonValidator {
+    public static var validateCounter: Int64 = 0
     private static let TOKEN_AT_START = Regex("^[0-9A-Za-z!#$%&'*+.^_`|~-]+")
 
     public static let NEW_INSTANCE: ValidatorFactory = {
@@ -303,6 +304,7 @@ public class ContentMediaTypeValidator <: BaseJsonValidator {
         rootNode: JsonValue,
         instanceLocation: JsonNodePath
     ): Unit {
+        validateCounter = validateCounter + 1
         logDebug(executionContext, node, rootNode, instanceLocation)
 
         // Ignore non-strings

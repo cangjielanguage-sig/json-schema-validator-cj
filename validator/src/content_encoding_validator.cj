@@ -6,6 +6,7 @@ import std.collection.HashSet
 import stdx.encoding.base64.fromBase64String
 
 public class ContentEncodingValidator <: BaseJsonValidator {
+    public static var validateCounter: Int64 = 0
     public static let NEW_INSTANCE: ValidatorFactory = {
         schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => ContentEncodingValidator(
             ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.CONTENT_ENCODING),
@@ -60,6 +61,7 @@ public class ContentEncodingValidator <: BaseJsonValidator {
         rootNode: JsonValue,
         instanceLocation: JsonNodePath
     ): Unit {
+        validateCounter = validateCounter + 1
         logDebug(executionContext, node, rootNode, instanceLocation)
 
         // Ignore non-strings

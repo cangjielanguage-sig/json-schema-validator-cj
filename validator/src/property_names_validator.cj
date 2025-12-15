@@ -8,6 +8,7 @@ import stdx.encoding.json.JsonValue
 import stdx.encoding.json.JsonString
 
 public class PropertyNamesValidator <: BaseJsonValidator {
+    public static var validateCounter: Int64 = 0
     private let innerSchema: JsonSchema
 
     public static let NEW_INSTANCE: ValidatorFactory = {
@@ -47,6 +48,7 @@ public class PropertyNamesValidator <: BaseJsonValidator {
         rootNode: JsonValue,
         instanceLocation: JsonNodePath
     ): Unit {
+        validateCounter = validateCounter + 1
         logDebug(executionContext, node, rootNode, instanceLocation)
 
         node.tryObjectFields {

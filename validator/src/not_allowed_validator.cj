@@ -7,6 +7,7 @@ import std.collection.HashSet
 import std.collection.ArrayList
 
 public class NotAllowedValidator <: BaseJsonValidator {
+    public static var validateCounter: Int64 = 0
     public static let NEW_INSTANCE: ValidatorFactory = {
         schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => NotAllowedValidator(
             ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.NOT_ALLOWED),
@@ -52,6 +53,7 @@ public class NotAllowedValidator <: BaseJsonValidator {
         rootNode: JsonValue,
         instanceLocation: JsonNodePath
     ): Unit {
+        validateCounter = validateCounter + 1
         logDebug(executionContext, node, rootNode, instanceLocation)
 
         if (fieldNames.isEmpty()) {

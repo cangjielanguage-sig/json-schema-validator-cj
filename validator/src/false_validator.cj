@@ -5,6 +5,7 @@ import std.collection.Set
 import std.collection.HashSet
 
 public class FalseValidator <: BaseJsonValidator {
+    public static var validateCounter: Int64 = 0
     public static let NEW_INSTANCE: ValidatorFactory = {
         schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => FalseValidator(
             ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.FALSE),
@@ -40,6 +41,7 @@ public class FalseValidator <: BaseJsonValidator {
         rootNode: JsonValue,
         instanceLocation: JsonNodePath
     ): Unit {
+        validateCounter = validateCounter + 1
         logDebug(executionContext, node, rootNode, instanceLocation)
         executionContext
             .getValidationErrors()

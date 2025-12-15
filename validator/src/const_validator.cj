@@ -7,6 +7,7 @@ import std.collection.HashSet
 import std.math.numeric.Decimal
 
 public class ConstValidator <: BaseJsonValidator {
+    public static var validateCounter: Int64 = 0
     public static let NEW_INSTANCE: ValidatorFactory = {
         schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => ConstValidator(
             ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.CONST),
@@ -40,6 +41,7 @@ public class ConstValidator <: BaseJsonValidator {
         rootNode: JsonValue,
         instanceLocation: JsonNodePath
     ): Unit {
+        validateCounter = validateCounter + 1
         logDebug(executionContext, node, rootNode, instanceLocation)
 
         if (schemaNode.isJsNumber() && node.isJsNumber()) {

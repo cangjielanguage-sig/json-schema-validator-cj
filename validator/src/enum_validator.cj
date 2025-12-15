@@ -5,6 +5,7 @@ import std.collection.{ArrayList, HashMap, HashSet, Set}
 import std.math.numeric.Decimal
 
 public class EnumValidator <: BaseJsonValidator {
+    public static var validateCounter: Int64 = 0
     public static let NEW_INSTANCE: ValidatorFactory = {
         schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => EnumValidator(
             ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.ENUM),
@@ -76,6 +77,7 @@ public class EnumValidator <: BaseJsonValidator {
         rootNode: JsonValue,
         instanceLocation: JsonNodePath
     ): Unit {
+        validateCounter = validateCounter + 1
         logDebug(executionContext, node, rootNode, instanceLocation)
         let baseJsonNode = BaseJsonNode.create(node)
 

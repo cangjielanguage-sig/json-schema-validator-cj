@@ -9,6 +9,7 @@ import std.collection.List
 import std.collection.filter
 
 public class UnevaluatedPropertiesValidator <: BaseJsonValidator {
+    public static var validateCounter: Int64 = 0
     public static let NEW_INSTANCE: ValidatorFactory = {
         schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => UnevaluatedPropertiesValidator(
             ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.UNEVALUATED_PROPERTIES),
@@ -54,6 +55,7 @@ public class UnevaluatedPropertiesValidator <: BaseJsonValidator {
         rootNode: JsonValue,
         instanceLocation: JsonNodePath
     ): Unit {
+        validateCounter = validateCounter + 1
         if (!node.isJsObject()) {
             return
         }

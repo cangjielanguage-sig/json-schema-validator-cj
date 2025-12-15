@@ -13,6 +13,7 @@ import std.collection.collectArray
  * JsonValidator for unevaluatedItems.
  */
 public class UnevaluatedItemsValidator <: BaseJsonValidator {
+    public static var validateCounter: Int64 = 0
     public static let NEW_INSTANCE: ValidatorFactory = {
         schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => UnevaluatedItemsValidator(
             ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.UNEVALUATED_ITEMS),
@@ -71,6 +72,7 @@ public class UnevaluatedItemsValidator <: BaseJsonValidator {
         rootNode: JsonValue,
         instanceLocation: JsonNodePath
     ): Unit {
+        validateCounter = validateCounter + 1
         if (!node.isJsArray()) {
             return
         }

@@ -12,6 +12,7 @@ import stdx.log.Logger
 import stdx.log.getGlobalLogger
 
 public class DependenciesValidator <: BaseJsonValidator {
+    public static var validateCounter: Int64 = 0
     private static let LOGGER: Logger = getGlobalLogger()
 
     public static let NEW_INSTANCE: ValidatorFactory = {
@@ -93,6 +94,7 @@ public class DependenciesValidator <: BaseJsonValidator {
         rootNode: JsonValue,
         instanceLocation: JsonNodePath
     ): Unit {
+        validateCounter = validateCounter + 1
         logDebug(executionContext, node, rootNode, instanceLocation)
 
         if (node.isJsObject()) { // // cjlint-ignore !G.FUN.01 The maximum depth of nested code blocks in a function is recommended to be no more than 4 levels.

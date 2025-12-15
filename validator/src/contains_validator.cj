@@ -10,6 +10,7 @@ import stdx.log.Logger
 import stdx.log.getGlobalLogger
 
 public class ContainsValidator <: BaseJsonValidator {
+    public static var validateCounter: Int64 = 0
     private static let LOGGER: Logger = getGlobalLogger()
     private static const CONTAINS_MAX = "contains.max"
     private static const CONTAINS_MIN = "contains.min"
@@ -94,6 +95,7 @@ public class ContainsValidator <: BaseJsonValidator {
         rootNode: JsonValue,
         instanceLocation: JsonNodePath
     ): Unit {
+        validateCounter = validateCounter + 1
         logDebug(executionContext, node, rootNode, instanceLocation)
 
         // ignores non-arrays

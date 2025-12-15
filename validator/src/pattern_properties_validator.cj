@@ -18,6 +18,8 @@ import stdx.log.getGlobalLogger
 
 public class PatternPropertiesValidator <: BaseJsonValidator {
     public static const PROPERTY: String = "patternProperties"
+    public static var validateCounter: Int64 = 0
+
     private let schemas: ArrayList<(Regex, JsonSchema)>
     private var hasUnevaluatedPropertiesValidatorFlag: ?Bool = None
 
@@ -79,6 +81,7 @@ public class PatternPropertiesValidator <: BaseJsonValidator {
         rootNode: JsonValue,
         instanceLocation: JsonNodePath
     ): Unit {
+        validateCounter = validateCounter + 1
         logDebug(executionContext, node, rootNode, instanceLocation)
 
         if (!node.isJsObject()) {

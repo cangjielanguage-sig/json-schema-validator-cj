@@ -5,6 +5,7 @@ import std.collection.Set
 import std.collection.HashSet
 
 public class TypeValidator <: BaseJsonValidator {
+    public static var validateCounter: Int64 = 0
     public static let NEW_INSTANCE: ValidatorFactory = {
         schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => TypeValidator(
             ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.TYPE),
@@ -57,6 +58,7 @@ public class TypeValidator <: BaseJsonValidator {
         rootNode: JsonValue,
         instanceLocation: JsonNodePath
     ): Unit {
+        validateCounter = validateCounter + 1
         logDebug(executionContext, node, rootNode, instanceLocation)
 
         if (schemaType == JsonType.UNION) {

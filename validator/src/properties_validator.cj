@@ -13,6 +13,9 @@ import stdx.encoding.json.JsonObject
 public class PropertiesValidator <: BaseJsonValidator {
     public static const PROPERTY: String = "properties"
 
+    public static var validateCounter: Int64 = 0
+
+
     private let schemas: HashMap<String, JsonSchema>
     private var hasUnevaluatedPropertiesValidator: ?Bool = None
 
@@ -65,6 +68,7 @@ public class PropertiesValidator <: BaseJsonValidator {
         rootNode: JsonValue,
         instanceLocation: JsonNodePath
     ): Unit {
+        validateCounter = validateCounter + 1
         validate(executionContext, node, rootNode, instanceLocation, false)
     }
 
