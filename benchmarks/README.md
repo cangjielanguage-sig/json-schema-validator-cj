@@ -428,21 +428,21 @@ As of November 2025, the Cangjie SDK contains several issues affecting overall s
 
 | Benchmark                    |   Median  |       Err |  Err% |      Mean |
 |:-----------------------------|----------:|----------:|------:|----------:|
-| Schema Validation (Draft-04) | 221.39 us |  ±1.73 us | ±0.8% | 222.71 us |
-| Schema Validation (Draft-06) | 269.88 us |  ±2.62 us | ±1.0% | 271.10 us |
-| Schema Validation (Draft-07) | 288.23 us |  ±3.84 us | ±1.3% | 294.50 us |
-| Schema Validation (2019-09)  | 745.62 us |  ±9.97 us | ±1.3% | 753.66 us |
-| Schema Validation (2020-12)  | 824.00 us | ±18.12 us | ±2.2% | 840.64 us |
+| Schema Validation (Draft-04) | 214.10 us |  ±1.61 us | ±0.8% | 215.98 us |
+| Schema Validation (Draft-06) | 260.54 us |  ±2.70 us | ±1.0% | 263.29 us |
+| Schema Validation (Draft-07) | 286.53 us |  ±3.50 us | ±1.2% | 289.28 us |
+| Schema Validation (2019-09)  | 729.13 us | ±11.02 us | ±1.5% | 735.24 us |
+| Schema Validation (2020-12)  | 805.22 us | ±19.84 us | ±2.5% | 824.38 us |
 
 #### Cangjie vs Java x86-64 Linux Benchmark Results
 
 | Benchmark                       | Metric | Cangjie    | Java      | Ratio (Cangjie/Java) |
 |:--------------------------------|:-------|-----------:|----------:|---------------------:|
-| Schema Validation (Draft4)      | Mean   |  222.71 us |  61.12 us | 3.64×                |
-| Schema Validation (Draft6)      | Mean   |  271.10 us |  65.76 us | 4.12×                |
-| Schema Validation (Draft7)      | Mean   |  294.50 us |  72.44 us | 4.07×                |
-| Schema Validation (Draft201909) | Mean   |  753.66 us | 203.09 us | 3.71×                |
-| Schema Validation (Draft202012) | Mean   |  840.64 us | 230.17 us | 3.65×                |
+| Schema Validation (Draft4)      | Mean   |  215.98 us |  58.59 us | 3.69×                |
+| Schema Validation (Draft6)      | Mean   |  263.29 us |  65.25 us | 4.04×                |
+| Schema Validation (Draft7)      | Mean   |  289.28 us |  71.89 us | 4.02×                |
+| Schema Validation (Draft201909) | Mean   |  735.24 us | 201.14 us | 3.66×                |
+| Schema Validation (Draft202012) | Mean   |  824.38 us | 221.71 us | 3.72×                |
 
 ## Test Environment MacBook Pro 14
 
