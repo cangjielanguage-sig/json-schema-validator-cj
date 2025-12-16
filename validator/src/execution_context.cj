@@ -125,7 +125,7 @@ public class ExecutionContext {
     }
 
     public func restoreState(executionContext: ExecutionContext): Unit {
-        this.annotations = executionContext.getAnnotations()
+        this.annotations = executionContext.annotations
         this.collectorContext = executionContext.collectorContext
         this.discriminatorContexts = executionContext.discriminatorContexts
         this.results = executionContext.results
