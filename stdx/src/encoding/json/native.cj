@@ -10,7 +10,8 @@ package stdx.encoding.json
 
 import std.collection.*
 import std.convert.*
-
+import stdx.FCMPString
+import stdx.StringCacheManager
 @FastNative
 foreign func CJ_JSON_ReplaceEscapeChar(input: CPointer<UInt8>, inputlen: Int64, buffer: CPointer<UInt8>): Int64
 
@@ -201,11 +202,11 @@ func parseJsonObject(parser: JsonParser): JsonObject {
         parser.cacheSize += 2
     }
     parser.offset++
-    let map = HashMap<String, JsonValue>(count)
+    let map = HashMap<FCMPString, JsonValue>(count)
     for (i in count..0 : -1) {
         let key = parser.cache[parser.cacheSize - (i * 2)].asString().getValue()
         let value = parser.cache[parser.cacheSize - (i * 2) + 1]
-        map.add(key, value)
+        map.add(StringCacheManager.intern(key), value)
     }
     parser.cacheSize -= (2 * count)
     return JsonObject(map)
