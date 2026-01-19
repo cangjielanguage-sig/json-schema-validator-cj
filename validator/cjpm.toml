@@ -3,7 +3,7 @@
   description = "JSON Schema Validator"
   output-type = "static"
   version = "1.0.0"
-  cjc-version = "1.0.3"
+  cjc-version = "1.0.4"
   compile-option = "-O2 -Woff all --diagnostic-format=noColor"
   override-compile-option = ""
   src-dir = "src"
@@ -12,6 +12,7 @@
   [package.package-configuration]
 
 [dependencies]
+  stdxfast = { path = "./../stdx" }
 
 [target]
   [target.aarch64-unknown-linux-gnu]
