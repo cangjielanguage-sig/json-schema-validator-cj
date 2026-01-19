@@ -11,10 +11,9 @@
  *
  * This is a library for class JsonNull, JsonBool, JsonInt, JsonFloat, JsonString, JsonArray, JsonObject.
  */
-package stdxfast.encoding.json
+package stdx.encoding.json
 
 import std.collection.*
-import stdx.encoding.json.JsonException
 
 /**
  * JsonNull class used for encapsulate JSON data: null.

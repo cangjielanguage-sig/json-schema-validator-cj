@@ -1,4 +1,4 @@
-package stdxfast
+package stdx
 
 /**
  * Manager class providing static access to a shared string cache.

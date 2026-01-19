@@ -1,4 +1,4 @@
-package stdxfast
+package stdx
 
 import std.unittest.Configuration
 import std.unittest.TestClass

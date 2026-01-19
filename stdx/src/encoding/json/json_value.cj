@@ -11,9 +11,7 @@
  *
  * This is a library for JsonValue class and JsonKind enum.
  */
-package stdxfast.encoding.json
-
-import stdx.encoding.json.JsonException
+package stdx.encoding.json
 
 
 /**

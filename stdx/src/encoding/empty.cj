@@ -1,1 +1,1 @@
-package stdxfast.encoding
+package stdx.encoding

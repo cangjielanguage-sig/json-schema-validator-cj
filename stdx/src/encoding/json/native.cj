@@ -6,11 +6,10 @@
  * See https://cangjie-lang.cn/pages/LICENSE for license information.
  */
 
-package stdxfast.encoding.json
+package stdx.encoding.json
 
 import std.collection.*
 import std.convert.*
-import stdx.encoding.json.JsonException
 
 @FastNative
 foreign func CJ_JSON_ReplaceEscapeChar(input: CPointer<UInt8>, inputlen: Int64, buffer: CPointer<UInt8>): Int64
