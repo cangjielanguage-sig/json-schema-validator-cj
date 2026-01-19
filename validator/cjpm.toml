@@ -12,6 +12,7 @@
   [package.package-configuration]
 
 [dependencies]
+  stdxfast = { path = "./../stdx" }
 
 [target]
   [target.aarch64-unknown-linux-gnu]
