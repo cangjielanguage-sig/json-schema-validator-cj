@@ -14,7 +14,7 @@
 package stdx.encoding.json
 
 import std.collection.*
-
+import stdx.FCMPString
 /**
  * JsonNull class used for encapsulate JSON data: null.
  */
@@ -500,7 +500,7 @@ public class JsonArray <: JsonValue {
  */
 public class JsonObject <: JsonValue {
     /* Json data of the JsonObject(HashMap<String,JsonValue>). */
-    private var fields: HashMap<String, JsonValue>
+    private var fields: HashMap<FCMPString, JsonValue>
 
     /**
      * Create a new JsonObject object.
@@ -509,11 +509,11 @@ public class JsonObject <: JsonValue {
      * @since 0.17.4
      */
     public init() {
-        fields = HashMap<String, JsonValue>()
+        fields = HashMap<FCMPString, JsonValue>()
     }
 
     init(capacity: Int64) {
-        fields = HashMap<String, JsonValue>(capacity)
+        fields = HashMap<FCMPString, JsonValue>(capacity)
     }
 
     /**
@@ -524,7 +524,7 @@ public class JsonObject <: JsonValue {
      *
      * @since 0.17.4
      */
-    public init(map: HashMap<String, JsonValue>) {
+    public init(map: HashMap<FCMPString, JsonValue>) {
         fields = map
     }
 
@@ -608,7 +608,7 @@ public class JsonObject <: JsonValue {
      *
      * @since 0.17.4
      */
-    public func containsKey(key: String): Bool {
+    public func containsKey(key: FCMPString): Bool {
         return fields.contains(key)
     }
 
@@ -620,7 +620,7 @@ public class JsonObject <: JsonValue {
      *
      * @since 0.17.4
      */
-    public func put(key: String, v: JsonValue): Unit {
+    public func put(key: FCMPString, v: JsonValue): Unit {
         fields.add(key, v)
     }
 
@@ -632,7 +632,7 @@ public class JsonObject <: JsonValue {
      *
      * @since 0.17.4
      */
-    public func get(key: String): Option<JsonValue> {
+    public func get(key: FCMPString): Option<JsonValue> {
         return fields.get(key)
     }
 
@@ -646,7 +646,7 @@ public class JsonObject <: JsonValue {
      *
      * @throws JsonException if key of JsonObject does not exist.
      */
-    public operator func [](key: String): JsonValue {
+    public operator func [](key: FCMPString): JsonValue {
         return match (fields.get(key)) {
             case Some(v) => v
             case None => throw JsonException("The Value of JsonObject does not exist")
@@ -660,7 +660,7 @@ public class JsonObject <: JsonValue {
      *
      * @since 0.17.4
      */
-    public func getFields(): HashMap<String, JsonValue> {
+    public func getFields(): HashMap<FCMPString, JsonValue> {
         return fields
     }
 }

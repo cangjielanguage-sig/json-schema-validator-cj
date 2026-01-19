@@ -198,7 +198,7 @@ func jsonWriteWithoutFormat(json: JsonValue, buff: WriteBuffer): Unit {
             }
             buff.append(b'{')
             for ((strKey, jv) in jo.getFields()) {
-                buff.append(b'\"').appendEscape(strKey).append("\":".toArray())
+                buff.append(b'\"').appendEscape(strKey.value).append("\":".toArray())
                 jsonWriteWithoutFormat(jv, buff)
                 buff.append(b',')
             }
@@ -243,7 +243,7 @@ func jsonWriteObject(json: JsonObject, buff: WriteBuffer, depth: Int64, bracketI
         for (_ in 0..new_depth) {
             buff.append(indent)
         }
-        buff.append(b'\"').appendEscape(key).append(b'\"').append(b':').appendBlank(1)
+        buff.append(b'\"').appendEscape(key.value).append(b'\"').append(b':').appendBlank(1)
         match (jv) {
             case jo: JsonObject => jsonWriteObject(jo, buff, new_depth, false, indent)
             case ja: JsonArray => jsonWriteArray(ja, buff, new_depth, false, indent)
@@ -298,7 +298,7 @@ func asumecapacity(json: JsonValue): Int64 {
         case jo: JsonObject =>
             var sum = 2
             for ((k, v) in jo.getFields()) {
-                sum = sum + k.size + 4 // + "key": value,
+                sum = sum + k.value.size + 4 // + "key": value,
                 sum += asumecapacity(v)
             }
             return sum
