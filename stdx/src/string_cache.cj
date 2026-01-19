@@ -1,4 +1,4 @@
-package stdxfast
+package stdx
 
 import std.collection.ArrayList
 import std.collection.HashMap

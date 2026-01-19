@@ -1,5 +1,5 @@
 [package]
-  name = "stdxfast"
+  name = "stdx"
   description = "custom stds"
   output-type = "static"
   version = "1.0.0"
