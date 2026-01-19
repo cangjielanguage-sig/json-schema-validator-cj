@@ -6,14 +6,40 @@ import std.collection.concurrent.ConcurrentHashMap
 
 /**
  * Wrapper class for strings that stores the hashcode for efficient caching.
+ * This class implements Equatable (via equals method) and Hashable (via hashCode method).
  */
-public class FCMPString {
+public class FCMPString <: Hashable & Equatable<FCMPString> {
     public var value: String
-    public var hashCode: Int64
+    private var _hashCode: Int64
 
     public init(value: String) {
         this.value = value
-        this.hashCode = value.hashCode()
+        this._hashCode = value.hashCode()
+    }
+
+    /**
+     * Compares this FCMPString with another for equality.
+     * Required by Equatable interface.
+     *
+     * @param other the other FCMPString to compare
+     * @return true if both FCMPStrings have the same value, false otherwise
+     */
+    public operator func ==(other: FCMPString): Bool {
+        return refEq(this, other)
+    }
+
+    public operator func !=(other: FCMPString): Bool {
+        return !refEq(this, other)
+    }
+
+    /**
+     * Returns the hashcode of this FCMPString.
+     * Required by Hashable interface.
+     *
+     * @return the hashcode value
+     */
+    public func hashCode(): Int64 {
+        return this._hashCode
     }
 }
 
@@ -79,7 +105,7 @@ public class StringCache {
      * @return the cached FCMPString instance
      */
     public func intern(fcmpStr: FCMPString): FCMPString {
-        let hashCode = fcmpStr.hashCode
+        let hashCode = fcmpStr.hashCode()
         
         if (let Some(entry) <- stringPool.get(hashCode)) {
             // Hashcode exists - check for match or collision
@@ -215,7 +241,7 @@ public class ConcurrentStringCache {
      * @return the cached FCMPString instance
      */
     public func intern(fcmpStr: FCMPString): FCMPString {
-        let hashCode = fcmpStr.hashCode
+        let hashCode = fcmpStr.hashCode()
         
         if (let Some(entry) <- stringPool.get(hashCode)) {
             // Hashcode exists - check for match or collision

@@ -344,9 +344,9 @@ public class StringCacheTest {
         let fcmp3 = FCMPString("world")
 
         // Same strings should have same hashcode
-        @Assert(true, fcmp1.hashCode == fcmp2.hashCode)
+        @Assert(true, fcmp1.hashCode() == fcmp2.hashCode())
         // Different strings should have different hashcodes (likely)
-        @Assert(true, fcmp1.hashCode != fcmp3.hashCode)
+        @Assert(true, fcmp1.hashCode() != fcmp3.hashCode())
         @Assert(true, fcmp1.value == "hello")
     }
 
