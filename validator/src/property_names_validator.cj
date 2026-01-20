@@ -6,6 +6,7 @@ import std.regex.Regex
 import std.regex.RegexFlag
 import stdx.encoding.json.JsonValue
 import stdx.encoding.json.JsonString
+import stdx.FCMPString
 
 public class PropertyNamesValidator <: BaseJsonValidator {
     private let innerSchema: JsonSchema
@@ -50,10 +51,10 @@ public class PropertyNamesValidator <: BaseJsonValidator {
         logDebug(executionContext, node, rootNode, instanceLocation)
 
         node.tryObjectFields {
-            pname: String, _ =>
-                let pnameText = JsonString(pname)
+            pname: FCMPString, _ =>
+                let pnameText = JsonString(pname.value)
                 let newContext = executionContext.copy()
-                innerSchema.validate(newContext, pnameText, node, instanceLocation.append(pname))
+                innerSchema.validate(newContext, pnameText, node, instanceLocation.append(pname.value))
                 executionContext.restoreState(newContext)
                 let schemaErrors = newContext.getValidationErrors()
                 if (!schemaErrors.isEmpty()) {
@@ -74,11 +75,11 @@ public class PropertyNamesValidator <: BaseJsonValidator {
                             .getValidationErrors()
                             .add(
                                 message()
-                                    .setProperty(pname)
+                                    .setProperty(pname.value)
                                     .setInstanceNode(node)
                                     .setInstanceLocation(instanceLocation)
                                     .setFailFast(executionContext.isFailFast())
-                                    .setArguments([pname, msg])
+                                    .setArguments([pname.value, msg])
                                     .build())
                     }
                 }

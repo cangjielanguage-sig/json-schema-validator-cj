@@ -79,8 +79,9 @@ public class DefaultJsonMetaSchemaFactory <: JsonMetaSchemaFactory {
                 // Process vocabularies
                 if (let Some(vocabulary) <- schema.getSchemaNode().tryObjectField("$vocabulary")) {
                     let vocab = HashMap<String, Bool>()
+                    // TODO: Use FCMPString
                     vocabulary.tryObjectFields {
-                        key, value => vocab.add(key, value.tryAsBool() ?? false)
+                        key, value => vocab.add(key.value, value.tryAsBool() ?? false)
                     }
                     builder.vocabularies {vocab: Map<String, Bool> => vocab.clear()}
                     builder.vocabularies(vocab)

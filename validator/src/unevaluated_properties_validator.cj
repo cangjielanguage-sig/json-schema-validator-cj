@@ -192,8 +192,8 @@ public class UnevaluatedPropertiesValidator <: BaseJsonValidator {
             let fields = node.asObject().getFields()
             if (!fields.isEmpty()) {
                 for ((fieldName, _) in fields) {
-                    if (!existingEvaluatedProperties.contains(fieldName)) {
-                        evaluatedProperties.add(fieldName)
+                    if (!existingEvaluatedProperties.contains(fieldName.value)) {
+                        evaluatedProperties.add(fieldName.value)
                         if (schemaNode.isJsBool() && schemaNode.tryAsBool() == false) {
                             // All fails as "unevaluatedProperties: false"
                             executionContext
@@ -202,14 +202,14 @@ public class UnevaluatedPropertiesValidator <: BaseJsonValidator {
                                     message()
                                         .setInstanceNode(node)
                                         .setInstanceLocation(instanceLocation)
-                                        .setProperty(fieldName)
-                                        .setArguments([fieldName])
+                                        .setProperty(fieldName.value)
+                                        .setArguments([fieldName.value])
                                         .setFailFast(executionContext.isFailFast())
                                         .build())
                         } else {
                             // Schema errors will be reported as is
                             if (let Some(fieldValue) <- node.tryNestedField(fieldName)) {
-                                schema.validate(executionContext, fieldValue, node, instanceLocation.append(fieldName))
+                                schema.validate(executionContext, fieldValue, node, instanceLocation.append(fieldName.value))
                             }
                         }
                     }
