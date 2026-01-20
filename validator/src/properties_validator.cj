@@ -15,7 +15,7 @@ import stdx.StringCacheManager
 public class PropertiesValidator <: BaseJsonValidator {
     public static const PROPERTY: String = "properties"
 
-    private let schemas: HashMap<String, JsonSchema>
+    private let schemas: HashMap<FCMPString, JsonSchema>
     private var hasUnevaluatedPropertiesValidator: ?Bool = None
 
     public static let NEW_INSTANCE: ValidatorFactory = {
@@ -46,14 +46,14 @@ public class PropertiesValidator <: BaseJsonValidator {
         super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, VALIDATOR_KEYWORD,
             validationContext)
 
-        schemas = HashMap<String, JsonSchema>()
+        schemas = HashMap<FCMPString, JsonSchema>()
 
         // Parse schema node to extract property schemas
         schemaNode.tryObjectFields {
-            pname, pvalue =>
+            pname: FCMPString, pvalue: JsonValue =>
                 let propertySchema = validationContext.newSchema(
-                    schemaLocation.append(pname),
-                    evaluationPath.append(pname),
+                    schemaLocation.append(pname.value),
+                    evaluationPath.append(pname.value),
                     pvalue,
                     parentSchema
                 )
@@ -90,20 +90,20 @@ public class PropertiesValidator <: BaseJsonValidator {
                 JsonObject()
             }
             for ((propertyName, propertySchema) in schemas) {
-                if (let Some(propertyNode) <- n.get(StringCacheManager.intern(propertyName))) {
-                    let path = instanceLocation.append(propertyName)
+                if (let Some(propertyNode) <- n.get(propertyName)) {
+                    let path = instanceLocation.append(propertyName.value)
                     if (collectAnnotations) {
                         if (matchedInstancePropertyNames.isNone()) {
                             matchedInstancePropertyNames = HashSet<String>()
                         }
-                        matchedInstancePropertyNames?.add(propertyName)
+                        matchedInstancePropertyNames?.add(propertyName.value)
                     }
                     if (!walk) {
                         // Validate the child element(s)
                         propertySchema.validate(executionContext, propertyNode, rootNode, path)
                     } else {
                         // Check if walker is enabled. If it is enabled it is up to the walker implementation to decide about the validation.
-                        walkSchema(executionContext, propertyName, propertySchema, node, rootNode, instanceLocation,
+                        walkSchema(executionContext, propertyName.value, propertySchema, node, rootNode, instanceLocation,
                             true, validationContext.getConfig().getPropertyWalkListenerRunner())
                     }
                 } else {
@@ -113,7 +113,7 @@ public class PropertiesValidator <: BaseJsonValidator {
                         // null.
                         // The actual walk needs to be skipped as the validators assume that node is not
                         // null.
-                        walkSchema(executionContext, propertyName, propertySchema, node, rootNode, instanceLocation,
+                        walkSchema(executionContext, propertyName.value, propertySchema, node, rootNode, instanceLocation,
                             true, validationContext.getConfig().getPropertyWalkListenerRunner())
                     }
                 }
@@ -155,7 +155,7 @@ public class PropertiesValidator <: BaseJsonValidator {
                 return
             }
             for ((propertyName, propertySchema) in schemas) {
-                walkSchema(executionContext, propertyName, propertySchema, node, rootNode, instanceLocation,
+                walkSchema(executionContext, propertyName.value, propertySchema, node, rootNode, instanceLocation,
                     shouldValidateSchema, propertyWalkListenerRunner)
             }
         }
@@ -184,7 +184,7 @@ public class PropertiesValidator <: BaseJsonValidator {
             if (let Some(defaultValue) <- defaultNode) {
                 if (propertyNode.isNone() || (node.tryNullField(propertyName).isSome() &&
                     validationContext.getConfig().getApplyDefaultsStrategy().shouldApplyPropertyDefaultsIfNull())) {
-                    (node as JsonObject)?.put(StringCacheManager.intern(propertyName), defaultValue)
+                    (node as JsonObject)?.put(propertyName, defaultValue)
                 }
             }
         }
@@ -239,7 +239,7 @@ public class PropertiesValidator <: BaseJsonValidator {
         )
     }
 
-    public func getSchemas(): Map<String, JsonSchema> {
+    public func getSchemas(): Map<FCMPString, JsonSchema> {
         schemas
     }
 

@@ -73,7 +73,7 @@ public class TestSourceJsonFactory {
         let jsonObject = jsonValue.asObject()
 
         var description = jsonObject
-            .get("description")
+            .get(StringCacheManager.intern("description"))
             .getOrDefault({=> throw Exception("Description is required")})
             .asString()
             .getValue()
