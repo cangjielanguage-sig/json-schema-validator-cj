@@ -5,6 +5,8 @@ import std.fs.{File, OpenMode}
 import std.collection.{HashMap}
 import stdx.encoding.json.{JsonObject, JsonValue}
 import jsonschemavalidator.{JsonSchema}
+import stdx.FCMPString
+import stdx.StringCacheManager
 
 extend String {
     protected func toJsonObject(): JsonObject {
@@ -12,6 +14,6 @@ extend String {
     }
 }
 
-func getNodes(jsonAsText: String, containerName: String): HashMap<String, JsonValue> {
-    return jsonAsText.toJsonObject().get(containerName).getOrThrow().asObject().getFields()
+func getNodes(jsonAsText: String, containerName: String): HashMap<FCMPString, JsonValue> {
+    return jsonAsText.toJsonObject().get(StringCacheManager.intern(containerName)).getOrThrow().asObject().getFields()
 }
