@@ -7,6 +7,8 @@ import stdx.encoding.json.JsonBool
 import stdx.encoding.json.JsonObject
 import stdx.encoding.json.JsonArray
 import stdx.encoding.json.JsonNull
+import stdx.FCMPString
+import stdx.StringCacheManager
 import std.unittest.assertCaughtUnexpectedE
 import std.unittest.assertEqual
 import std.unittest.fail
@@ -30,10 +32,10 @@ class JsonExtensionsTest {
     @TestCase
     public func testTryAsString(): Unit {
         let json = fromStr(##"{"name":"John"}"##)
-        @Assert("John", json.asObject().get("name").tryAsString())
+        @Assert("John", json.asObject().get(StringCacheManager.intern("name")).tryAsString())
 
         let json2 = fromStr(##"{"name":123}"##)
-        @Assert(Option<String>.None, json2.asObject().get("name").tryAsString())
+        @Assert(Option<String>.None, json2.asObject().get(StringCacheManager.intern("name")).tryAsString())
     }
 
     @TestCase
@@ -45,7 +47,7 @@ class JsonExtensionsTest {
     @TestCase
     public func tryAsInt(): Unit {
         let json = fromStr(##"{"age": 30}"##)
-        @Assert(30, json.asObject().get("age").tryAsInt())
+        @Assert(30, json.asObject().get(StringCacheManager.intern("age")).tryAsInt())
     }
 
     @TestCase
@@ -57,7 +59,7 @@ class JsonExtensionsTest {
     @TestCase
     public func tryAsBool(): Unit {
         let json = fromStr(##"{"isStudent": false}"##)
-        @Assert(false, json.asObject().get("isStudent").tryAsBool())
+        @Assert(false, json.asObject().get(StringCacheManager.intern("isStudent")).tryAsBool())
     }
 
     @TestCase
@@ -70,7 +72,7 @@ class JsonExtensionsTest {
     public func testTryObjectFields(): Unit {
         let json = fromStr(##"{"name":"John", "age": 30, "isStudent": false}"##)
         json.tryObjectFields {
-            fieldName: String, value: JsonValue => match (fieldName) {
+            fieldName: FCMPString, value: JsonValue => match (fieldName.value) {
                 case "name" => @Assert("John", value.tryAsString())
                 case "age" => @Assert(30, value.tryAsInt())
                 case "isStudent" => @Assert(false, value.tryAsBool())
@@ -151,18 +153,18 @@ class JsonExtensionsTest {
         // Empty object
         let emptyJson = fromStr("{}")
         let fieldsFound = Box(0)
-        emptyJson.tryObjectFields {_: String, _ => fieldsFound.value += 1}
+        emptyJson.tryObjectFields {_: FCMPString, _ => fieldsFound.value += 1}
         @Assert(0, fieldsFound.value)
 
         // Non-object
         let arrayJson = fromStr("[1,2,3]")
         let fieldsFound2 = Box(0)
-        arrayJson.tryObjectFields {_: String, _ => fieldsFound2.value += 1}
+        arrayJson.tryObjectFields {_: FCMPString, _ => fieldsFound2.value += 1}
         @Assert(0, fieldsFound2.value) // Should not be called
 
         let stringJson = fromStr(##""test""##)
         let fieldsFound3 = Box(0)
-        stringJson.tryObjectFields {_: String, _ => fieldsFound3.value += 1}
+        stringJson.tryObjectFields {_: FCMPString, _ => fieldsFound3.value += 1}
         @Assert(0, fieldsFound3.value) // Should not be called
     }
 
@@ -184,18 +186,18 @@ class JsonExtensionsTest {
         let json = fromStr(##"{"pi": 3.14, "integer": 42}"##)
 
         // Test float field - get the pi field specifically
-        if (let Some(pi) <- json.asObject().get("pi")?.tryAsFloat()) {
+        if (let Some(pi) <- json.asObject().get(StringCacheManager.intern("pi"))?.tryAsFloat()) {
             @Assert(pi, 3.14)
         } else {
             @Fail("Expected float value")
         }
 
         // Test integer field (should not be convertible to float via tryAsFloat)
-        @Assert(Option<Float64>.None, json.asObject().get("integer")?.tryAsFloat())
+        @Assert(Option<Float64>.None, json.asObject().get(StringCacheManager.intern("integer"))?.tryAsFloat())
 
         // Test non-numeric field
         let jsonString = fromStr(##"{"text": "hello"}"##)
-        @Assert(Option<Float64>.None, jsonString.asObject().get("text")?.tryAsFloat())
+        @Assert(Option<Float64>.None, jsonString.asObject().get(StringCacheManager.intern("text"))?.tryAsFloat())
     }
 
     @TestCase

@@ -11,12 +11,14 @@ import std.unittest.testmacro.Assert
 import std.unittest.testmacro.Fail
 import std.unittest.testmacro.TestTemplate
 import stdx.encoding.json.JsonValue
+import stdx.FCMPString
+import stdx.StringCacheManager
 import std.fs.File
 import jsonschemavalidator.utils.FileUtil
 
 @TestTemplate
 public abstract class AbstractJsonSchemaTest {
-    private static const SCHEMA = "$schema"
+    private static let SCHEMA: FCMPString = StringCacheManager.intern("$schema")
 
     private static const DEFAULT_VERSION_FLAG = VersionFlag.V202012
 

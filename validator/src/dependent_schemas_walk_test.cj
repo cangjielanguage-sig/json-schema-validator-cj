@@ -16,6 +16,8 @@ import std.collection.ArrayList
 import stdx.encoding.json.JsonValue
 import stdx.encoding.json.JsonString
 import stdx.encoding.json.JsonObject
+import stdx.FCMPString
+import stdx.StringCacheManager
 import jsonschemavalidator.walk.WalkFlow
 
 @Test
@@ -85,7 +87,7 @@ class StringCollector <: JsonSchemaWalkListener {
         let instanceNode = walkEvent.getInstanceNode()
         // cjlint-ignore -end !G.VAR.02
         if (schemaNode.isJsObject()) {
-            let typeValue = schemaNode.asObject().get("type").tryAsString()
+            let typeValue = schemaNode.asObject().get(StringCacheManager.intern("type")).tryAsString()
             if (let Some(typeStr) <- typeValue) {
                 if (typeStr == "string") {
                     if (!refEq(instanceNode, NULL_NODE)) {
