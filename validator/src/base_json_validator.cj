@@ -9,6 +9,8 @@ import stdx.encoding.json.JsonKind
 import stdx.encoding.json.JsonString
 import stdx.encoding.json.JsonObject
 import stdx.encoding.json.JsonNull
+import stdx.FCMPString
+import stdx.StringCacheManager
 import stdx.log.Logger
 import stdx.log.LogLevel
 import stdx.log.getGlobalLogger
@@ -222,8 +224,8 @@ abstract class BaseJsonValidator <: ValidationMessageHandler & JsonValidator {
         match (schemaNode.kind()) {
             case JsonKind.JsObject =>
                 let schemaObject = schemaNode.asObject()
-                if (let Some(subSchema) <- schemaObject.get("id")) {
-                    if (let Some(schema) <- schemaObject.get("$schema")) {
+                if (let Some(subSchema) <- schemaObject.get(StringCacheManager.intern("id"))) {
+                    if (let Some(schema) <- schemaObject.get(StringCacheManager.intern("$schema"))) {
                         if (subSchema == schema) {
                             return Option.None
                         }
@@ -283,7 +285,7 @@ abstract class BaseJsonValidator <: ValidationMessageHandler & JsonValidator {
         match (node.kind()) {
             case JsonKind.JsObject =>
                 let object = node.asObject()
-                if (let Some(fieldValue) <- object.get("type")) {
+                if (let Some(fieldValue) <- object.get(StringCacheManager.intern("type"))) {
                     return (fieldValue as JsonString)?.getValue()
                 } else {
                     return None
@@ -325,7 +327,7 @@ abstract class BaseJsonValidator <: ValidationMessageHandler & JsonValidator {
             if (mappingOnContextDiscriminatorOpt.isNone() && let Some(mappingOnCurrentSchemaDiscriminator) <- mappingOnCurrentSchemaDiscriminatorOpt) {
                 // here we have a mapping on a nested discriminator and none on the root discriminator,
                 // so we can simply make it the root's
-                discriminator.put("mapping", mappingOnCurrentSchemaDiscriminator)
+                discriminator.put(StringCacheManager.intern("mapping"), mappingOnCurrentSchemaDiscriminator)
             } else if (let Some(mappingOnContextDiscriminator) <- mappingOnContextDiscriminatorOpt && let Some(mappingOnCurrentSchemaDiscriminator) <- mappingOnCurrentSchemaDiscriminatorOpt) {
                 // here we have to merge. The spec doesn't specify anything on this,
                 // but here we don't accept redefinition of mappings that already exist
@@ -364,7 +366,7 @@ abstract class BaseJsonValidator <: ValidationMessageHandler & JsonValidator {
             return
         }
 
-        let discriminatorMappingOpt = discriminator.get("mapping")
+        let discriminatorMappingOpt = discriminator.get(StringCacheManager.intern("mapping"))
         if (discriminatorMappingOpt.isNone()) {
             checkForImplicitDiscriminatorMappingMatch(currentDiscriminatorContext, discriminatorPropertyValueOpt,
                 jsonSchema)

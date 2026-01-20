@@ -8,6 +8,8 @@ import std.collection.List
 import std.collection.Map
 import stdx.encoding.json.JsonValue
 import stdx.encoding.json.JsonObject
+import stdx.FCMPString
+import stdx.StringCacheManager
 
 // cjlint-ignore -start !G.VAR.02
 public class PropertiesValidator <: BaseJsonValidator {
@@ -88,7 +90,7 @@ public class PropertiesValidator <: BaseJsonValidator {
                 JsonObject()
             }
             for ((propertyName, propertySchema) in schemas) {
-                if (let Some(propertyNode) <- n.get(propertyName)) {
+                if (let Some(propertyNode) <- n.get(StringCacheManager.intern(propertyName))) {
                     let path = instanceLocation.append(propertyName)
                     if (collectAnnotations) {
                         if (matchedInstancePropertyNames.isNone()) {
@@ -182,7 +184,7 @@ public class PropertiesValidator <: BaseJsonValidator {
             if (let Some(defaultValue) <- defaultNode) {
                 if (propertyNode.isNone() || (node.tryNullField(propertyName).isSome() &&
                     validationContext.getConfig().getApplyDefaultsStrategy().shouldApplyPropertyDefaultsIfNull())) {
-                    (node as JsonObject)?.put(propertyName, defaultValue)
+                    (node as JsonObject)?.put(StringCacheManager.intern(propertyName), defaultValue)
                 }
             }
         }

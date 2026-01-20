@@ -15,6 +15,8 @@ import stdx.encoding.json.JsonValue
 import std.collection.Set
 import std.collection.HashMap
 import jsonschemavalidator.walk.WalkFlow
+import stdx.FCMPString
+import stdx.StringCacheManager
 
 @Test
 public class JsonSchemaWalkListenerGenerateDataWithWalkerTest {
@@ -107,7 +109,7 @@ class DataGeneratingWalkListener <: JsonSchemaWalkListener {
                         if (let Some(parentNode) <- JsonNodeUtil.get(walkEvent.getRootNode(), parentPath)) {
                             if (let Some(parentObj) <- parentNode.tryAsObject()) {
                                 let propertyName = walkEvent.getInstanceLocation().last()
-                                parentObj.put(propertyName, fakeDataNode)
+                                parentObj.put(StringCacheManager.intern(propertyName), fakeDataNode)
                             }
                         }
                     }

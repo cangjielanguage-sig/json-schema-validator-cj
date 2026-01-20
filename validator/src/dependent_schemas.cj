@@ -1,6 +1,8 @@
 package jsonschemavalidator
 
 import stdx.encoding.json.JsonValue
+import stdx.FCMPString
+import stdx.StringCacheManager
 import std.collection.Set
 import std.collection.HashSet
 import std.collection.HashMap
@@ -21,7 +23,7 @@ public class DependentSchemas <: BaseJsonValidator & JsonValidator {
         ValidatorTypeCodeValues.DEPENDENT_SCHEMAS,
         NEW_INSTANCE
     )
-    private let schemaDependencies: HashMap<String, JsonSchema>
+    private let schemaDependencies: HashMap<FCMPString, JsonSchema>
 
     public init(
         errorMessageType: ErrorMessageType,
@@ -34,14 +36,14 @@ public class DependentSchemas <: BaseJsonValidator & JsonValidator {
         super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, VALIDATOR_KEYWORD,
             validationContext)
 
-        schemaDependencies = HashMap<String, JsonSchema>()
+        schemaDependencies = HashMap<FCMPString, JsonSchema>()
 
         // Parse schema node to extract schema dependencies
         schemaNode.tryObjectFields {
-            pname: String, pvalue: JsonValue => if (pvalue.isJsObject() || pvalue.isJsBool()) {
+            pname: FCMPString, pvalue: JsonValue => if (pvalue.isJsObject() || pvalue.isJsBool()) {
                 let dependentSchema = validationContext.newSchema(
-                    schemaLocation.append(pname),
-                    evaluationPath.append(pname),
+                    schemaLocation.append(pname.value),
+                    evaluationPath.append(pname.value),
                     pvalue,
                     parentSchema
                 )

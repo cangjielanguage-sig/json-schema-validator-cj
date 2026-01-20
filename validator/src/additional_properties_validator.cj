@@ -3,6 +3,8 @@ package jsonschemavalidator
 import stdx.encoding.json.JsonValue
 import stdx.encoding.json.JsonObject
 import stdx.encoding.json.JsonKind
+import stdx.FCMPString
+import stdx.StringCacheManager
 import std.collection.Set
 import std.collection.HashSet
 import std.collection.ArrayList
@@ -29,7 +31,7 @@ public class AdditionalPropertiesValidator <: BaseJsonValidator {
 
     private let allowAdditionalProperties: Bool
     private let additionalPropertiesSchema: ?JsonSchema
-    private let allowedProperties: HashSet<String>
+    private let allowedProperties: HashSet<FCMPString>
     private let patternProperties: ArrayList<Regex>
     private var hasUnevaluatedPropertiesValidator: ?Bool = None
 
@@ -67,7 +69,7 @@ public class AdditionalPropertiesValidator <: BaseJsonValidator {
         }
 
         if (let Some(properties) <- propertiesNode) {
-            allowedProperties = HashSet<String>()
+            allowedProperties = HashSet<FCMPString>()
             let fields = properties.asObject().getFields()
             if (!fields.isEmpty()) {
                 for ((key, _) in fields) {
@@ -75,7 +77,7 @@ public class AdditionalPropertiesValidator <: BaseJsonValidator {
                 }
             }
         } else {
-            allowedProperties = HashSet<String>()
+            allowedProperties = HashSet<FCMPString>()
         }
 
         let patternPropertiesNode = if (let Some(parent) <- parentSchema) {
@@ -87,8 +89,8 @@ public class AdditionalPropertiesValidator <: BaseJsonValidator {
         if (let Some(patternProps) <- patternPropertiesNode) {
             patternProperties = ArrayList<Regex>()
             patternProps.tryObjectFields {
-                key: String, _: JsonValue =>
-                    patternProperties.add(Regex(key))
+                key: FCMPString, _: JsonValue =>
+                    patternProperties.add(Regex(key.value))
                     ()
             }
         } else {
@@ -128,7 +130,11 @@ public class AdditionalPropertiesValidator <: BaseJsonValidator {
                 if (keys.isEmpty()) {
                     Option<Set<String>>.None
                 } else {
-                    HashSet<String>(keys)
+                    let stringKeys = HashSet<String>()
+                    for (key in keys) {
+                        stringKeys.add(key.value)
+                    }
+                    Option<Set<String>>.Some(stringKeys)
                 }
             } else {
                 Option<Set<String>>.None
@@ -174,12 +180,12 @@ public class AdditionalPropertiesValidator <: BaseJsonValidator {
         }
         for ((pname, _) in fields) { // cjlint-ignore !G.FUN.01 The maximum depth of nested code blocks in a function is recommended to be no more than 4 levels.
             // skip the context items
-            if (pname.startsWith("#")) {
+            if (pname.value.startsWith("#")) {
                 continue
             }
             // Disable linter issue G.EXP.03: "Right operand '...' include side effect"
             // Splitting && operation to two "if" opeartions reduces code readability.
-            if (!allowedProperties.contains(pname) && !handledByPatternProperties(pname)) { // cjlint-ignore !G.EXP.03
+            if (!allowedProperties.contains(pname) && !handledByPatternProperties(pname.value)) { // cjlint-ignore !G.EXP.03
                 if (allowAdditionalProperties) {
                     // cjlint-ignore -start !G.VAR.02
                     if (let Some(additionalSchema) <- additionalPropertiesSchema) {
@@ -189,7 +195,7 @@ public class AdditionalPropertiesValidator <: BaseJsonValidator {
                                 executionContext,
                                 entry,
                                 rootNode,
-                                instanceLocation.append(pname),
+                                instanceLocation.append(pname.value),
                                 shouldValidateSchema
                             )
                         }
@@ -214,29 +220,29 @@ public class AdditionalPropertiesValidator <: BaseJsonValidator {
         for ((pname, entry) in fields) { // cjlint-ignore !G.VAR.02 Prefer variable to follow the principle of minimizing scope.
             // cjlint-ignore -end !G.FUN.01 The maximum depth of nested code blocks in a function is recommended to be no more than 4 levels.
             // skip the context items
-            if (pname.startsWith("#")) {
+            if (pname.value.startsWith("#")) {
                 continue
             }
             // Disable linter issue G.EXP.03: "Right operand '...' include side effect"
             // Splitting && operation to two "if" opeartions reduces code readability.
-            if (!allowedProperties.contains(pname) && !handledByPatternProperties(pname)) { // cjlint-ignore !G.EXP.03
+            if (!allowedProperties.contains(pname) && !handledByPatternProperties(pname.value)) { // cjlint-ignore !G.EXP.03
                 if (!allowAdditionalProperties) {
                     executionContext
                         .getValidationErrors()
                         .add(
                             message()
                                 .setInstanceNode(node)
-                                .setProperty(pname)
+                                .setProperty(pname.value)
                                 .setInstanceLocation(instanceLocation)
                                 .setFailFast(executionContext.isFailFast())
-                                .setArguments([pname])
+                                .setArguments([pname.value])
                                 .build())
                 } else {
                     if (let Some(additionalSchema) <- additionalPropertiesSchema) {
                         if (!walk) {
-                            additionalSchema.validate(executionContext, entry, rootNode, instanceLocation.append(pname))
+                            additionalSchema.validate(executionContext, entry, rootNode, instanceLocation.append(pname.value))
                         } else {
-                            additionalSchema.walk(executionContext, entry, rootNode, instanceLocation.append(pname),
+                            additionalSchema.walk(executionContext, entry, rootNode, instanceLocation.append(pname.value),
                                 true)
                         }
                     }

@@ -21,6 +21,8 @@ import stdx.encoding.json.JsonBool
 import stdx.encoding.json.JsonObject
 import stdx.encoding.json.JsonValue
 import stdx.encoding.json.JsonArray
+import stdx.FCMPString
+import stdx.StringCacheManager
 import std.collection.Set
 import std.collection.HashSet
 import std.regex.RegexException
@@ -51,7 +53,7 @@ public class PatternPropertiesValidatorTest {
     private func createSchemaNode(patternProperties: Array<(String, JsonValue)>): JsonObject {
         let schemaObject = JsonObject()
         for ((pattern, schema) in patternProperties) {
-            schemaObject.put(pattern, schema)
+            schemaObject.put(StringCacheManager.intern(pattern), schema)
         }
         return schemaObject
     }
@@ -59,7 +61,7 @@ public class PatternPropertiesValidatorTest {
     private func createObject(properties: Array<(String, JsonValue)>): JsonObject {
         let object = JsonObject()
         for ((name, value) in properties) {
-            object.put(name, value)
+            object.put(StringCacheManager.intern(name), value)
         }
         return object
     }

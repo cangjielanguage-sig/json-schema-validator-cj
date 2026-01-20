@@ -15,6 +15,8 @@ import stdx.encoding.json.JsonValue
 import std.collection.Set
 import std.collection.ArrayList
 import jsonschemavalidator.walk.WalkFlow
+import stdx.FCMPString
+import stdx.StringCacheManager
 
 @Test
 public class JsonSchemaWalkListenerKeywordListenerTest {
@@ -82,12 +84,12 @@ public class JsonSchemaWalkListenerKeywordListenerTest {
             @Assert("", propertyKeywords[0].getInstanceLocation().toString())
             @Assert("/properties", propertyKeywords[0].getSchema().getEvaluationPath().append(propertyKeywords[0].getKeyword()).toString())
             @Assert("/tags/0", propertyKeywords[1].getInstanceLocation().toString())
-            @Assert("image", propertyKeywords[1].getInstanceNode().asObject().get("name").getOrThrow().asString().getValue())
+            @Assert("image", propertyKeywords[1].getInstanceNode().asObject().get(StringCacheManager.intern("name")).getOrThrow().asString().getValue())
             @Assert("/properties/tags/items/$ref/properties", propertyKeywords[1].getValidator().getEvaluationPath().toString())
             @Assert("/properties/tags/items/$ref/properties", propertyKeywords[1].getSchema().getEvaluationPath().append(propertyKeywords[1].getKeyword()).toString())
             @Assert("/tags/1", propertyKeywords[2].getInstanceLocation().toString())
             @Assert("/properties/tags/items/$ref/properties", propertyKeywords[2].getSchema().getEvaluationPath().append(propertyKeywords[2].getKeyword()).toString())
-            @Assert("link", propertyKeywords[2].getInstanceNode().asObject().get("name").getOrThrow().asString().getValue())
+            @Assert("link", propertyKeywords[2].getInstanceNode().asObject().get(StringCacheManager.intern("name")).getOrThrow().asString().getValue())
         } else {
             @Fail("propertyKeywords not found")
         }

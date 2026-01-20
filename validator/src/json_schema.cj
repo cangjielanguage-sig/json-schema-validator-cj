@@ -797,10 +797,10 @@ public class JsonSchema <: BaseJsonValidator & ToString {
                 let fields = object.getFields()
                 if (!fields.isEmpty()) {
                     for ((pname, nodeToUse) in fields) {
-                        let path = getEvaluationPath().append(pname)
-                        let schemaPath = getSchemaLocation().append(pname)
+                        let path = getEvaluationPath().append(pname.value)
+                        let schemaPath = getSchemaLocation().append(pname.value)
 
-                        if (pname == "$recursiveAnchor") {
+                        if (pname.value == "$recursiveAnchor") {
                             if (!nodeToUse.isJsBool()) {
                                 let validationMessage = message()
                                     .setType("$recursiveAnchor")
@@ -819,12 +819,12 @@ public class JsonSchema <: BaseJsonValidator & ToString {
 
                         if (let Some(validator) <- this
                             .validationContext
-                            .newValidator(schemaPath, path, pname, nodeToUse, this)) {
+                            .newValidator(schemaPath, path, pname.value, nodeToUse, this)) {
                             validatorsList.add(validator)
 
-                            if (pname == "$ref") {
+                            if (pname.value == "$ref") {
                                 refValidator = validator
-                            } else if (pname == "type") {
+                            } else if (pname.value == "type") {
                                 if (validator is TypeValidator) {
                                     this.typeValidator = validator as TypeValidator
                                 }
