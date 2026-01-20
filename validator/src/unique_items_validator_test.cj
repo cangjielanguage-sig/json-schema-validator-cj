@@ -11,6 +11,8 @@ import stdx.encoding.json.JsonObject
 import stdx.encoding.json.JsonArray
 import stdx.encoding.json.JsonBool
 import stdx.encoding.json.JsonNull
+import stdx.FCMPString
+import stdx.StringCacheManager
 import std.collection.HashSet
 import std.collection.Set
 
@@ -111,11 +113,11 @@ public class UniqueItemsValidatorTest {
 
         // Test arrays with nested objects
         let obj1 = JsonObject()
-        obj1.put("key1", JsonString("value1"))
+        obj1.put(StringCacheManager.intern("key1"), JsonString("value1"))
         let obj2 = JsonObject()
-        obj2.put("key2", JsonString("value2"))
+        obj2.put(StringCacheManager.intern("key2"), JsonString("value2"))
         let obj3 = JsonObject()
-        obj3.put("key1", JsonString("value1")) // Same as obj1
+        obj3.put(StringCacheManager.intern("key1"), JsonString("value1")) // Same as obj1
 
         let uniqueObjectsArray = createArray([obj1, obj2])
         let duplicateObjectsArray = createArray([obj1, obj3])

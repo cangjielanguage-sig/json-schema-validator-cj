@@ -23,6 +23,8 @@ import stdx.encoding.json.JsonObject
 import stdx.encoding.json.JsonArray
 import stdx.encoding.json.JsonInt
 import stdx.encoding.json.JsonBool
+import stdx.FCMPString
+import stdx.StringCacheManager
 
 @Test
 public class PropertyNamesValidatorTest {
@@ -51,7 +53,7 @@ public class PropertyNamesValidatorTest {
     private func createObject(properties: Array<(String, JsonValue)>): JsonObject {
         let object = JsonObject()
         for ((name, value) in properties) {
-            object.put(name, value)
+            object.put(StringCacheManager.intern(name), value)
         }
         return object
     }
@@ -316,7 +318,7 @@ public class PropertyNamesValidatorTest {
         let validator = createValidator(schemaNode)
 
         let nestedObject = JsonObject()
-        nestedObject.put("nested_prop", JsonString("value"))
+        nestedObject.put(StringCacheManager.intern("nested_prop"), JsonString("value"))
 
         let testObject = createObject(
             [

@@ -14,6 +14,8 @@ import stdx.encoding.json.ToJson
 import stdx.encoding.json.JsonValue
 import stdx.encoding.json.JsonString
 import stdx.encoding.json.JsonObject
+import stdx.FCMPString
+import stdx.StringCacheManager
 import stdx.serialization.serialization.DataModel
 
 @Test
@@ -80,7 +82,7 @@ public class ValidationMessageTest {
     @TestCase
     public func testEqualityOpeatorFalseCases(): Unit {
         let schemaNode = JsonObject()
-        schemaNode.put("key1", JsonString("value1"))
+        schemaNode.put(StringCacheManager.intern("key1"), JsonString("value1"))
 
         let vm = ValidationMessage("mType1", "code1", JsonNodePath.fromString("jnp1"),
             SchemaLocation.of("https://www.example1.com"), JsonNodePath.fromString("instanceLocation1"), "property1",
@@ -132,7 +134,7 @@ public class ValidationMessageTest {
     @TestCase
     public func testEqualityOpeatorTrueCases(): Unit {
         let schemaNode = JsonObject()
-        schemaNode.put("key1", JsonString("value1"))
+        schemaNode.put(StringCacheManager.intern("key1"), JsonString("value1"))
 
         let vm = ValidationMessage("mType1", "code1", JsonNodePath.fromString("jnp1"),
             SchemaLocation.of("https://www.example1.com"), JsonNodePath.fromString("instanceLocation1"), "property1",

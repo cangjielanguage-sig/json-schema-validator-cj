@@ -2,6 +2,8 @@ package jsonschemavalidator
 
 import stdx.encoding.json.JsonValue
 import stdx.encoding.json.JsonKind
+import stdx.FCMPString
+import stdx.StringCacheManager
 import std.collection.Set
 import std.collection.HashSet
 import std.collection.ArrayList
@@ -21,7 +23,7 @@ public class NotAllowedValidator <: BaseJsonValidator {
         ValidatorTypeCodeValues.NOT_ALLOWED,
         NEW_INSTANCE
     )
-    private let fieldNames: ArrayList<String>
+    private let fieldNames: ArrayList<FCMPString>
 
     public init(
         errorMessageType: ErrorMessageType,
@@ -34,13 +36,13 @@ public class NotAllowedValidator <: BaseJsonValidator {
         super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, VALIDATOR_KEYWORD,
             validationContext)
 
-        fieldNames = ArrayList<String>()
+        fieldNames = ArrayList<FCMPString>()
 
         if (schemaNode.isJsArray()) {
             let schemaArray = schemaNode.asArray()
             for (i in 0..schemaArray.size()) {
                 if (let Some(fieldName) <- schemaArray[i].tryAsString()) {
-                    fieldNames.add(fieldName)
+                    fieldNames.add(StringCacheManager.intern(fieldName))
                 }
             }
         }
@@ -67,11 +69,11 @@ public class NotAllowedValidator <: BaseJsonValidator {
                         .getValidationErrors()
                         .add(
                             message()
-                                .setProperty(fieldName)
+                                .setProperty(fieldName.value)
                                 .setInstanceNode(node)
-                                .setInstanceLocation(instanceLocation.append(fieldName))
+                                .setInstanceLocation(instanceLocation.append(fieldName.value))
                                 .setFailFast(executionContext.isFailFast())
-                                .setArguments(fieldName)
+                                .setArguments(fieldName.value)
                                 .build())
                 }
             }

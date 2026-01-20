@@ -2,6 +2,8 @@ package jsonschemavalidator
 
 import stdx.encoding.json.JsonValue
 import stdx.encoding.json.JsonKind
+import stdx.FCMPString
+import stdx.StringCacheManager
 import std.collection.Set
 import std.collection.HashSet
 import std.collection.Map
@@ -28,8 +30,8 @@ public class DependenciesValidator <: BaseJsonValidator {
         ValidatorTypeCodeValues.DEPENDENCIES,
         NEW_INSTANCE
     )
-    private let propertyDeps: HashMap<String, ArrayList<String>> = HashMap<String, ArrayList<String>>()
-    private let schemaDeps: HashMap<String, JsonSchema> = HashMap<String, JsonSchema>()
+    private let propertyDeps: HashMap<FCMPString, ArrayList<FCMPString>> = HashMap<FCMPString, ArrayList<FCMPString>>()
+    private let schemaDeps: HashMap<FCMPString, JsonSchema> = HashMap<FCMPString, JsonSchema>()
 
     public init(
         errorMessageType: ErrorMessageType,
@@ -53,27 +55,28 @@ public class DependenciesValidator <: BaseJsonValidator {
                 if (pvalue.isJsArray()) {
                     // Property dependencies - array of required property names
                     let pvalueArray = pvalue.asArray()
-                    var depsProps = propertyDeps.get(pname)
-                    if (let Some(depsProps) <- depsProps) {
-                        depsProps.add(pname)
+                    let depsPropsOpt = propertyDeps.get(pname)
+                    let depsProps: ArrayList<FCMPString> = if (let Some(existingDeps) <- depsPropsOpt) {
+                        existingDeps.add(pname)
+                        existingDeps
                     } else {
-                        let props = ArrayList<String>()
+                        let props = ArrayList<FCMPString>()
                         props.add(pname)
-                        depsProps = props
                         propertyDeps.add(pname, props)
+                        props
                     }
 
                     for (i in 0..pvalueArray.size()) {
                         let dependentProperty = pvalueArray[i]
                         if (let Some(propName) <- dependentProperty.tryAsString()) {
-                            depsProps?.add(propName)
+                            depsProps.add(StringCacheManager.intern(propName))
                         }
                     }
                 } else if (pvalue.isJsObject() || pvalue.isJsBool()) {
                     // Schema dependencies - subschema to validate against
                     let subSchema = validationContext.newSchema(
-                        schemaLocation.append(pname),
-                        evaluationPath.append(pname),
+                        schemaLocation.append(pname.value),
+                        evaluationPath.append(pname.value),
                         pvalue,
                         parentSchema
                     )
@@ -114,10 +117,10 @@ public class DependenciesValidator <: BaseJsonValidator {
                                 .add(
                                     message()
                                         .setInstanceNode(node)
-                                        .setProperty(pname)
+                                        .setProperty(pname.value)
                                         .setInstanceLocation(instanceLocation)
                                         .setFailFast(executionContext.isFailFast())
-                                        .setArguments([propertyDeps.toString()])
+                                        .setArguments([pname.value])
                                         .build())
                             // cjlint-ignore -end !G.VAR.02
                         }

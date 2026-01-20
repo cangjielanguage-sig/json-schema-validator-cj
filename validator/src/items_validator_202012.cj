@@ -4,6 +4,8 @@ import stdx.encoding.json.JsonValue
 import stdx.encoding.json.JsonKind
 import std.collection.Set
 import std.collection.HashSet
+import stdx.FCMPString
+import stdx.StringCacheManager
 
 /**
  * JsonValidator for items from V2020-12.
@@ -43,7 +45,7 @@ public class ItemsValidator202012 <: BaseJsonValidator {
         super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, VALIDATOR_KEYWORD,
             validationContext)
 
-        let prefixItemsNode = parentSchema?.getSchemaNode().asObject().get("prefixItems")
+        let prefixItemsNode = parentSchema?.getSchemaNode().asObject().get(StringCacheManager.intern("prefixItems"))
         if (let Some(prefixItemsPresent) <- prefixItemsNode && let Some(prefixItems) <- prefixItemsPresent) {
             if (prefixItems.isJsArray()) {
                 prefixCount = prefixItems.asArray().size()

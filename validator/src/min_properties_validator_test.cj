@@ -10,6 +10,8 @@ import stdx.encoding.json.JsonString
 import stdx.encoding.json.JsonObject
 import stdx.encoding.json.JsonArray
 import stdx.encoding.json.JsonBool
+import stdx.FCMPString
+import stdx.StringCacheManager
 import std.collection.HashSet
 import std.collection.Set
 
@@ -206,16 +208,16 @@ public class MinPropertiesValidatorTest {
 
         // Test objects with mixed property value types
         let mixedObject = JsonObject()
-        mixedObject.put("string", JsonString("hello"))
-        mixedObject.put("number", JsonInt(42))
-        mixedObject.put("boolean", JsonBool(true))
-        mixedObject.put("object", JsonObject())
+        mixedObject.put(StringCacheManager.intern("string"), JsonString("hello"))
+        mixedObject.put(StringCacheManager.intern("number"), JsonInt(42))
+        mixedObject.put(StringCacheManager.intern("boolean"), JsonBool(true))
+        mixedObject.put(StringCacheManager.intern("object"), JsonObject())
 
         @Assert(validate(validator, mixedObject).size, 0) // 4 properties, valid
 
         let smallMixedObject = JsonObject()
-        smallMixedObject.put("string", JsonString("hello"))
-        smallMixedObject.put("number", JsonInt(42))
+        smallMixedObject.put(StringCacheManager.intern("string"), JsonString("hello"))
+        smallMixedObject.put(StringCacheManager.intern("number"), JsonInt(42))
 
         @Assert(validate(validator, smallMixedObject).size, 1) // 2 properties, invalid
     }
@@ -226,19 +228,19 @@ public class MinPropertiesValidatorTest {
 
         // Test nested object structures
         let nestedObject = JsonObject()
-        nestedObject.put("prop1", JsonString("value1"))
-        nestedObject.put("nested", JsonObject()) // Empty nested object
+        nestedObject.put(StringCacheManager.intern("prop1"), JsonString("value1"))
+        nestedObject.put(StringCacheManager.intern("nested"), JsonObject()) // Empty nested object
 
         @Assert(validate(validator, nestedObject).size, 0) // 2 properties, valid
 
         let smallNestedObject = JsonObject()
-        smallNestedObject.put("prop1", JsonString("value1"))
-        smallNestedObject.put("nested", JsonObject()) // Nested object
+        smallNestedObject.put(StringCacheManager.intern("prop1"), JsonString("value1"))
+        smallNestedObject.put(StringCacheManager.intern("nested"), JsonObject()) // Nested object
 
         @Assert(validate(validator, smallNestedObject).size, 0) // 2 properties, valid
 
         let tinyNestedObject = JsonObject()
-        tinyNestedObject.put("prop1", JsonString("value1"))
+        tinyNestedObject.put(StringCacheManager.intern("prop1"), JsonString("value1"))
 
         @Assert(validate(validator, tinyNestedObject).size, 1) // 1 property, invalid
     }
@@ -330,9 +332,9 @@ public class MinPropertiesValidatorTest {
 
         // Create object with duplicate property names (should count as separate properties)
         let duplicateObject = JsonObject()
-        duplicateObject.put("prop1", JsonString("value1"))
-        duplicateObject.put("prop1", JsonString("value2")) // Overwrites previous value
-        duplicateObject.put("prop2", JsonString("value3"))
+        duplicateObject.put(StringCacheManager.intern("prop1"), JsonString("value1"))
+        duplicateObject.put(StringCacheManager.intern("prop1"), JsonString("value2")) // Overwrites previous value
+        duplicateObject.put(StringCacheManager.intern("prop2"), JsonString("value3"))
 
         @Assert(validate(validator, duplicateObject).size, 0) // 2 properties, valid
     }
@@ -342,8 +344,8 @@ public class MinPropertiesValidatorTest {
         let validator = createValidator(JsonInt(2))
 
         let nullValueObject = JsonObject()
-        nullValueObject.put("prop1", JsonValue.fromStr("null"))
-        nullValueObject.put("prop2", JsonString("value"))
+        nullValueObject.put(StringCacheManager.intern("prop1"), JsonValue.fromStr("null"))
+        nullValueObject.put(StringCacheManager.intern("prop2"), JsonString("value"))
 
         @Assert(validate(validator, nullValueObject).size, 0) // 2 properties, valid
     }
@@ -380,7 +382,7 @@ public class MinPropertiesValidatorTest {
     private func createObject(properties: Array<(String, String)>): JsonObject {
         let obj = JsonObject()
         for ((key, value) in properties) {
-            obj.put(key, JsonString(value))
+            obj.put(StringCacheManager.intern(key), JsonString(value))
         }
         return obj
     }

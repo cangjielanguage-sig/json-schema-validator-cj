@@ -9,6 +9,8 @@ import stdx.encoding.json.JsonString
 import stdx.encoding.json.JsonObject
 import stdx.encoding.json.JsonArray
 import stdx.encoding.json.JsonBool
+import stdx.FCMPString
+import stdx.StringCacheManager
 import std.collection.HashSet
 import std.collection.Set
 import std.collection.map
@@ -26,8 +28,8 @@ public class MinMaxContainsValidatorTest {
     public func testValidMinContainsConfiguration(): Unit {
         // Test with valid minContains configuration
         let parentSchemaNode = JsonObject()
-        parentSchemaNode.put("minContains", JsonInt(2))
-        parentSchemaNode.put("maxContains", JsonInt(5))
+        parentSchemaNode.put(StringCacheManager.intern("minContains"), JsonInt(2))
+        parentSchemaNode.put(StringCacheManager.intern("maxContains"), JsonInt(5))
 
         let validator = createValidatorWithParent(parentSchemaNode)
         let result = validate(validator, JsonArray())
@@ -39,8 +41,8 @@ public class MinMaxContainsValidatorTest {
     public func testValidMaxContainsConfiguration(): Unit {
         // Test with valid maxContains configuration
         let parentSchemaNode = JsonObject()
-        parentSchemaNode.put("minContains", JsonInt(1))
-        parentSchemaNode.put("maxContains", JsonInt(10))
+        parentSchemaNode.put(StringCacheManager.intern("minContains"), JsonInt(1))
+        parentSchemaNode.put(StringCacheManager.intern("maxContains"), JsonInt(10))
 
         let validator = createValidatorWithParent(parentSchemaNode)
         let result = validate(validator, JsonArray())
@@ -52,8 +54,8 @@ public class MinMaxContainsValidatorTest {
     public func testValidMinMaxContainsConfiguration(): Unit {
         // Test with valid minContains and maxContains configuration
         let parentSchemaNode = JsonObject()
-        parentSchemaNode.put("minContains", JsonInt(3))
-        parentSchemaNode.put("maxContains", JsonInt(7))
+        parentSchemaNode.put(StringCacheManager.intern("minContains"), JsonInt(3))
+        parentSchemaNode.put(StringCacheManager.intern("maxContains"), JsonInt(7))
 
         let validator = createValidatorWithParent(parentSchemaNode)
         let result = validate(validator, JsonArray())
@@ -65,8 +67,8 @@ public class MinMaxContainsValidatorTest {
     public func testNegativeMinContains(): Unit {
         // Test with negative minContains (should be invalid)
         let parentSchemaNode = JsonObject()
-        parentSchemaNode.put("minContains", JsonInt(-1))
-        parentSchemaNode.put("maxContains", JsonInt(5))
+        parentSchemaNode.put(StringCacheManager.intern("minContains"), JsonInt(-1))
+        parentSchemaNode.put(StringCacheManager.intern("maxContains"), JsonInt(5))
 
         let validator = createValidatorWithParent(parentSchemaNode)
         let result = validate(validator, JsonArray())
@@ -83,8 +85,8 @@ public class MinMaxContainsValidatorTest {
     public func testNegativeMaxContains(): Unit {
         // Test with negative maxContains (should be invalid)
         let parentSchemaNode = JsonObject()
-        parentSchemaNode.put("minContains", JsonInt(1))
-        parentSchemaNode.put("maxContains", JsonInt(-5))
+        parentSchemaNode.put(StringCacheManager.intern("minContains"), JsonInt(1))
+        parentSchemaNode.put(StringCacheManager.intern("maxContains"), JsonInt(-5))
 
         let validator = createValidatorWithParent(parentSchemaNode)
         let result = validate(validator, JsonArray())
@@ -101,8 +103,8 @@ public class MinMaxContainsValidatorTest {
     public func testMinContainsGreaterThanMaxContains(): Unit {
         // Test when minContains > maxContains (should be invalid)
         let parentSchemaNode = JsonObject()
-        parentSchemaNode.put("minContains", JsonInt(10))
-        parentSchemaNode.put("maxContains", JsonInt(5))
+        parentSchemaNode.put(StringCacheManager.intern("minContains"), JsonInt(10))
+        parentSchemaNode.put(StringCacheManager.intern("maxContains"), JsonInt(5))
 
         let validator = createValidatorWithParent(parentSchemaNode)
         let result = validate(validator, JsonArray())
@@ -119,8 +121,8 @@ public class MinMaxContainsValidatorTest {
     public func testMinContainsEqualToMaxContains(): Unit {
         // Test when minContains == maxContains (should be valid)
         let parentSchemaNode = JsonObject()
-        parentSchemaNode.put("minContains", JsonInt(5))
-        parentSchemaNode.put("maxContains", JsonInt(5))
+        parentSchemaNode.put(StringCacheManager.intern("minContains"), JsonInt(5))
+        parentSchemaNode.put(StringCacheManager.intern("maxContains"), JsonInt(5))
 
         let validator = createValidatorWithParent(parentSchemaNode)
         let result = validate(validator, JsonArray())
@@ -132,8 +134,8 @@ public class MinMaxContainsValidatorTest {
     public func testZeroMinContains(): Unit {
         // Test with zero minContains (should be valid)
         let parentSchemaNode = JsonObject()
-        parentSchemaNode.put("minContains", JsonInt(0))
-        parentSchemaNode.put("maxContains", JsonInt(5))
+        parentSchemaNode.put(StringCacheManager.intern("minContains"), JsonInt(0))
+        parentSchemaNode.put(StringCacheManager.intern("maxContains"), JsonInt(5))
 
         let validator = createValidatorWithParent(parentSchemaNode)
         let result = validate(validator, JsonArray())
@@ -145,8 +147,8 @@ public class MinMaxContainsValidatorTest {
     public func testZeroMaxContains(): Unit {
         // Test with zero maxContains (should be valid)
         let parentSchemaNode = JsonObject()
-        parentSchemaNode.put("minContains", JsonInt(0))
-        parentSchemaNode.put("maxContains", JsonInt(0))
+        parentSchemaNode.put(StringCacheManager.intern("minContains"), JsonInt(0))
+        parentSchemaNode.put(StringCacheManager.intern("maxContains"), JsonInt(0))
 
         let validator = createValidatorWithParent(parentSchemaNode)
         let result = validate(validator, JsonArray())
@@ -158,7 +160,7 @@ public class MinMaxContainsValidatorTest {
     public func testMissingMinContains(): Unit {
         // Test with missing minContains field (should be invalid)
         let parentSchemaNode = JsonObject()
-        parentSchemaNode.put("maxContains", JsonInt(5))
+        parentSchemaNode.put(StringCacheManager.intern("maxContains"), JsonInt(5))
 
         let validator = createValidatorWithParent(parentSchemaNode)
         let result = validate(validator, JsonArray())
@@ -170,7 +172,7 @@ public class MinMaxContainsValidatorTest {
     public func testMissingMaxContains(): Unit {
         // Test with missing maxContains field (should be invalid)
         let parentSchemaNode = JsonObject()
-        parentSchemaNode.put("minContains", JsonInt(1))
+        parentSchemaNode.put(StringCacheManager.intern("minContains"), JsonInt(1))
 
         let validator = createValidatorWithParent(parentSchemaNode)
         let result = validate(validator, JsonArray())
@@ -193,8 +195,8 @@ public class MinMaxContainsValidatorTest {
     public func testNonIntegerMinContains(): Unit {
         // Test with non-integer minContains (should be invalid)
         let parentSchemaNode = JsonObject()
-        parentSchemaNode.put("minContains", JsonString("not a number"))
-        parentSchemaNode.put("maxContains", JsonInt(5))
+        parentSchemaNode.put(StringCacheManager.intern("minContains"), JsonString("not a number"))
+        parentSchemaNode.put(StringCacheManager.intern("maxContains"), JsonInt(5))
 
         let validator = createValidatorWithParent(parentSchemaNode)
         let result = validate(validator, JsonArray())
@@ -211,8 +213,8 @@ public class MinMaxContainsValidatorTest {
     public func testNonIntegerMaxContains(): Unit {
         // Test with non-integer maxContains (should be invalid)
         let parentSchemaNode = JsonObject()
-        parentSchemaNode.put("minContains", JsonInt(1))
-        parentSchemaNode.put("maxContains", JsonString("not a number"))
+        parentSchemaNode.put(StringCacheManager.intern("minContains"), JsonInt(1))
+        parentSchemaNode.put(StringCacheManager.intern("maxContains"), JsonString("not a number"))
 
         let validator = createValidatorWithParent(parentSchemaNode)
         let result = validate(validator, JsonArray())
@@ -229,8 +231,8 @@ public class MinMaxContainsValidatorTest {
     public func testLargeValues(): Unit {
         // Test with large values
         let parentSchemaNode = JsonObject()
-        parentSchemaNode.put("minContains", JsonInt(1000))
-        parentSchemaNode.put("maxContains", JsonInt(2000))
+        parentSchemaNode.put(StringCacheManager.intern("minContains"), JsonInt(1000))
+        parentSchemaNode.put(StringCacheManager.intern("maxContains"), JsonInt(2000))
 
         let validator = createValidatorWithParent(parentSchemaNode)
         let result = validate(validator, JsonArray())
@@ -262,8 +264,8 @@ public class MinMaxContainsValidatorTest {
     public func testMultipleValidationErrors(): Unit {
         // Test with multiple validation errors
         let parentSchemaNode = JsonObject()
-        parentSchemaNode.put("minContains", JsonInt(-1)) // Invalid: negative
-        parentSchemaNode.put("maxContains", JsonInt(-5)) // Invalid: negative
+        parentSchemaNode.put(StringCacheManager.intern("minContains"), JsonInt(-1)) // Invalid: negative
+        parentSchemaNode.put(StringCacheManager.intern("maxContains"), JsonInt(-5)) // Invalid: negative
 
         let validator = createValidatorWithParent(parentSchemaNode)
         let result = validate(validator, JsonArray())
@@ -283,7 +285,7 @@ public class MinMaxContainsValidatorTest {
     public func testValidationMessageContent(): Unit {
         // Test validation message content
         let parentSchemaNode = JsonObject()
-        parentSchemaNode.put("minContains", JsonInt(-1))
+        parentSchemaNode.put(StringCacheManager.intern("minContains"), JsonInt(-1))
 
         let validator = createValidatorWithParent(parentSchemaNode)
         let testNode = JsonArray()
@@ -348,8 +350,8 @@ public class MinMaxContainsValidatorTest {
 
         for ((minContains, maxContains, expectedErrors) in testCases) {
             let parentSchemaNode = JsonObject()
-            parentSchemaNode.put("minContains", minContains)
-            parentSchemaNode.put("maxContains", maxContains)
+            parentSchemaNode.put(StringCacheManager.intern("minContains"), minContains)
+            parentSchemaNode.put(StringCacheManager.intern("maxContains"), maxContains)
 
             let validator = createValidatorWithParent(parentSchemaNode)
             let result = validate(validator, JsonArray())
