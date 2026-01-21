@@ -63,7 +63,7 @@ public class AdditionalPropertiesValidator <: BaseJsonValidator {
         }
 
         let propertiesNode = if (let Some(parent) <- parentSchema) {
-            parent.getSchemaNode().tryObjectField(StringCacheManager.intern("properties"))
+            parent.getSchemaNode().tryObjectField(PROPERTIES_WRAPPER)
         } else {
             Option<JsonObject>.None
         }

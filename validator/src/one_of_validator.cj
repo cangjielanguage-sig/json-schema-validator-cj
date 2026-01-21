@@ -154,7 +154,7 @@ public class OneOfValidator <: BaseJsonValidator {
                                 // cjlint-ignore -start !G.VAR.02
                                 let discriminatorPropertyValue: String = discriminator.getMapping().get(dpv) ?? dpv
                                 // cjlint-ignore -end !G.VAR.02
-                                if (let Some(refNodeValue) <- schema.getSchemaNode().tryStringField(StringCacheManager.intern("$ref"))) {
+                                if (let Some(refNodeValue) <- schema.getSchemaNode().tryStringField(SCHEMA_REF_WRAPPER)) {
                                     if ((refNodeValue == discriminatorPropertyValue || refNodeValue.endsWith(
                                         "/" + discriminatorPropertyValue)) && let Some(currentDiscriminatorContext) <- executionContext
                                         .getCurrentDiscriminatorContext()) {

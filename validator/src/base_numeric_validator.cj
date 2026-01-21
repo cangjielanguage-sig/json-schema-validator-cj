@@ -43,7 +43,7 @@ public abstract class BaseNumericValidator <: BaseJsonValidator {
     protected func getNodeFieldTypeOfSchemaNode(): ?String {
         let schemaNodeSome = this.getParentSchema()?.getSchemaNode()
         return if (let Some(schemaNode) <- schemaNodeSome) {
-            schemaNode.tryStringField(StringCacheManager.intern("type"))
+            schemaNode.tryStringField(TYPE_WRAPPER)
         } else {
             None
         }
