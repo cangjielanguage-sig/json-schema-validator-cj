@@ -7,6 +7,7 @@ import stdx.encoding.json.JsonValue
 import stdx.encoding.json.JsonArray
 import stdx.encoding.json.JsonObject
 import stdx.encoding.json.JsonKind
+import stdx.StringCacheManager
 
 public class OneOfValidator <: BaseJsonValidator {
     public static let NEW_INSTANCE: ValidatorFactory = {
@@ -149,11 +150,11 @@ public class OneOfValidator <: BaseJsonValidator {
                         if (let Some(discriminator) <- discriminatorValidatorOpt &&
                             // cjlint-ignore -end !G.VAR.02
                             !discriminator.getPropertyName().isEmpty()) {
-                            if (let Some(dpv) <- node.tryStringField(discriminator.getPropertyName())) {
+                            if (let Some(dpv) <- node.tryStringField(StringCacheManager.intern(discriminator.getPropertyName()))) {
                                 // cjlint-ignore -start !G.VAR.02
                                 let discriminatorPropertyValue: String = discriminator.getMapping().get(dpv) ?? dpv
                                 // cjlint-ignore -end !G.VAR.02
-                                if (let Some(refNodeValue) <- schema.getSchemaNode().tryStringField("$ref")) {
+                                if (let Some(refNodeValue) <- schema.getSchemaNode().tryStringField(StringCacheManager.intern("$ref"))) {
                                     if ((refNodeValue == discriminatorPropertyValue || refNodeValue.endsWith(
                                         "/" + discriminatorPropertyValue)) && let Some(currentDiscriminatorContext) <- executionContext
                                         .getCurrentDiscriminatorContext()) {

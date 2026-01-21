@@ -15,9 +15,11 @@ import std.regex.Regex
 import std.regex.RegexFlag
 import stdx.log.Logger
 import stdx.log.getGlobalLogger
+import stdx.StringCacheManager
 
 public class PatternPropertiesValidator <: BaseJsonValidator {
     public static const PROPERTY: String = "patternProperties"
+    public static let PROPERTY_WRAPPER = StringCacheManager.intern(PROPERTY)
     private let schemas: ArrayList<(Regex, JsonSchema)>
     private var hasUnevaluatedPropertiesValidatorFlag: ?Bool = None
 

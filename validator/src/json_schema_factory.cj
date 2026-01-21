@@ -6,6 +6,7 @@ import stdx.encoding.json.JsonString
 import stdx.encoding.json.JsonValue
 import stdx.encoding.json.JsonKind
 import std.io.InputStream
+import stdx.StringCacheManager
 
 /**
  * @brief Main entry point for creating JSON schemas.
@@ -228,7 +229,7 @@ public class JsonSchemaFactory {
      * @return the meta-schema if found, None otherwise
      */
     private func getMetaSchema(schemaNode: JsonValue, config: SchemaValidatorsConfig): ?JsonMetaSchema {
-        let iriNode = schemaNode.tryStringField("$schema")
+        let iriNode = schemaNode.tryStringField(StringCacheManager.intern("$schema"))
         if (let Some(iri) <- iriNode) {
             return Some(getMetaSchema(iri, config))
         }
@@ -244,7 +245,7 @@ public class JsonSchemaFactory {
      * @throws JsonSchemaException if the $schema field has an invalid format
      */
     private func getMetaSchemaOrDefault(schemaNode: JsonValue, config: SchemaValidatorsConfig): JsonMetaSchema {
-        let iriNode = schemaNode.tryObjectField("$schema")
+        let iriNode = schemaNode.tryObjectField(StringCacheManager.intern("$schema"))
         if (let Some(iri) <- iriNode && !iri.isJsNull() && !iri.isJsString()) {
             throw JsonSchemaException("Unknown MetaSchema: " + iri.toString())
         }

@@ -333,15 +333,15 @@ abstract class BaseJsonValidator <: ValidationMessageHandler & JsonValidator {
      */
     public static func registerAndMergeDiscriminator(currentDiscriminatorContext: DiscriminatorContext,
         discriminator: JsonObject, schema: JsonSchema, instanceLocation: JsonNodePath): Unit {
-        if (let Some(discriminatorOnSchema) <- schema.schemaNode.tryObjectField("discriminator") &&
+        if (let Some(discriminatorOnSchema) <- schema.schemaNode.tryObjectField(StringCacheManager.intern("discriminator")) &&
             currentDiscriminatorContext.getDiscriminatorForSchemaLocation(schema.schemaLocation).isSome()) {
             if (discriminatorOnSchema.get(StringCacheManager.intern("propertyName")).isSome()) {
                 throw JsonSchemaException(
                     "\"${instanceLocation.toString()}\" schema \"${schema.toString()}\" attempts redefining the discriminator property")
             }
 
-            let mappingOnContextDiscriminatorOpt = discriminator.tryObjectField("mapping")
-            let mappingOnCurrentSchemaDiscriminatorOpt = discriminatorOnSchema.tryObjectField("mapping")
+            let mappingOnContextDiscriminatorOpt = discriminator.tryObjectField(StringCacheManager.intern("mapping"))
+            let mappingOnCurrentSchemaDiscriminatorOpt = discriminatorOnSchema.tryObjectField(StringCacheManager.intern("mapping"))
 
             if (mappingOnContextDiscriminatorOpt.isNone() && let Some(mappingOnCurrentSchemaDiscriminator) <- mappingOnCurrentSchemaDiscriminatorOpt) {
                 // here we have a mapping on a nested discriminator and none on the root discriminator,

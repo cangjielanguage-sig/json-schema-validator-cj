@@ -8,6 +8,7 @@ import stdx.encoding.json.JsonObject
 import stdx.encoding.json.JsonKind
 import stdx.log.Logger
 import stdx.log.getGlobalLogger
+import stdx.StringCacheManager
 
 // cjlint-ignore -start !G.ERR.01
 public class JsonMetaSchema <: ToString {
@@ -136,7 +137,7 @@ public class JsonMetaSchema <: ToString {
     }
 
     private static func readText(value: JsonValue, field: String): Option<String> {
-        value.tryStringField(field)
+        value.tryStringField(StringCacheManager.intern(field))
     }
 
     public func getIri(): String {

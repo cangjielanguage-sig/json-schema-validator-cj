@@ -44,49 +44,49 @@ import jsonschemavalidatorbenchmarks.jobs.StringEqualsManyDuplicatesJob
 //     - mean latency
 //
 main(): Unit {
-    runJob(
-        "Access Map By Int Key",
-        AccessMapByIntKeyJob(),
-        numberOfWarmupIterations: 60000,
-        numberOfIterations: 120000
-    )
-    runJob(
-        "Access Map By String Key",
-        AccessMapByStringKeyJob(),
-        numberOfWarmupIterations: 60000,
-        numberOfIterations: 120000
-    )
-    runJob("String operations", StringOperationsJob(), numberOfWarmupIterations: 60000, numberOfIterations: 120000)
-    runJob("String concatenation", StringConcatenationJob(), numberOfWarmupIterations: 60000, numberOfIterations: 120000)
-    runJob(
-        "String concatenation plus",
-        StringConcatenationPlusJob(),
-        numberOfWarmupIterations: 60000,
-        numberOfIterations: 120000
-    )
-    runJob("String replace", StringReplaceJob(), numberOfWarmupIterations: 60000, numberOfIterations: 120000)
-    runJob("String equals", StringEqualsJob(), numberOfWarmupIterations: 60000, numberOfIterations: 120000)
-    runJob("String equals many duplicates", StringEqualsManyDuplicatesJob(), numberOfWarmupIterations: 60000,
-        numberOfIterations: 120000)
-    runJob("Iterate map entries", IterateMapEntriesJob(), numberOfWarmupIterations: 60000, numberOfIterations: 120000)
-    runJob("Array random access", ArrayRandomAccessJob(), numberOfWarmupIterations: 60000, numberOfIterations: 120000)
-    runJob("ArrayList random access", ArrayListRandomAccessJob())
-    runJob("Allocate Array<String>", ArrayStringAllocationJob())
-    runJob("Allocate Array<Int64>", ArrayIntAllocationJob())
-    runJob("Allocate Array<Float64>", ArrayFloatAllocationJob())
-    runJob("Allocate ArrayList<String>", ArrayListStringAllocationJob())
-    runJob("Allocate ArrayList<Int64>", ArrayListIntAllocationJob())
-    runJob("Allocate ArrayList<Float64>", ArrayListFloatAllocationJob())
-    runJob("Parse JSON from file", ParseJsonFromFileJob())
-    runJob("Parse JSON from string", ParseJsonFromStringJob())
-    runJob("Inet Address Validator", InetAddressValidatorJob())
-    runJob("Regex pattern matching", RegexPatternMatchingJob())
-    runJob("Enum validation", EnumValidatorJob())
-    runJob("Domain validation", DomainValidatorJob())
-    runJob("Schema validation Draft 4", SchemaValidationDraft4Job())
-    runJob("Schema validation Draft 6", SchemaValidationDraft6Job())
-    runJob("Schema validation Draft 7", SchemaValidationDraft7Job())
-    runJob("Schema validation Draft 2019-09", SchemaValidationDraft201909Job())
+    // runJob(
+    //     "Access Map By Int Key",
+    //     AccessMapByIntKeyJob(),
+    //     numberOfWarmupIterations: 60000,
+    //     numberOfIterations: 120000
+    // )
+    // runJob(
+    //     "Access Map By String Key",
+    //     AccessMapByStringKeyJob(),
+    //     numberOfWarmupIterations: 60000,
+    //     numberOfIterations: 120000
+    // )
+    // runJob("String operations", StringOperationsJob(), numberOfWarmupIterations: 60000, numberOfIterations: 120000)
+    // runJob("String concatenation", StringConcatenationJob(), numberOfWarmupIterations: 60000, numberOfIterations: 120000)
+    // runJob(
+    //     "String concatenation plus",
+    //     StringConcatenationPlusJob(),
+    //     numberOfWarmupIterations: 60000,
+    //     numberOfIterations: 120000
+    // )
+    // runJob("String replace", StringReplaceJob(), numberOfWarmupIterations: 60000, numberOfIterations: 120000)
+    // runJob("String equals", StringEqualsJob(), numberOfWarmupIterations: 60000, numberOfIterations: 120000)
+    // runJob("String equals many duplicates", StringEqualsManyDuplicatesJob(), numberOfWarmupIterations: 60000,
+    //     numberOfIterations: 120000)
+    // runJob("Iterate map entries", IterateMapEntriesJob(), numberOfWarmupIterations: 60000, numberOfIterations: 120000)
+    // runJob("Array random access", ArrayRandomAccessJob(), numberOfWarmupIterations: 60000, numberOfIterations: 120000)
+    // runJob("ArrayList random access", ArrayListRandomAccessJob())
+    // runJob("Allocate Array<String>", ArrayStringAllocationJob())
+    // runJob("Allocate Array<Int64>", ArrayIntAllocationJob())
+    // runJob("Allocate Array<Float64>", ArrayFloatAllocationJob())
+    // runJob("Allocate ArrayList<String>", ArrayListStringAllocationJob())
+    // runJob("Allocate ArrayList<Int64>", ArrayListIntAllocationJob())
+    // runJob("Allocate ArrayList<Float64>", ArrayListFloatAllocationJob())
+    // runJob("Parse JSON from file", ParseJsonFromFileJob())
+    // runJob("Parse JSON from string", ParseJsonFromStringJob())
+    // runJob("Inet Address Validator", InetAddressValidatorJob())
+    // runJob("Regex pattern matching", RegexPatternMatchingJob())
+    // runJob("Enum validation", EnumValidatorJob())
+    // runJob("Domain validation", DomainValidatorJob())
+    // runJob("Schema validation Draft 4", SchemaValidationDraft4Job())
+    // runJob("Schema validation Draft 6", SchemaValidationDraft6Job())
+    // runJob("Schema validation Draft 7", SchemaValidationDraft7Job())
+    // runJob("Schema validation Draft 2019-09", SchemaValidationDraft201909Job())
     runJob("Schema validation Draft 2020-12", SchemaValidationDraft202012Job())
     println("====================")
 }

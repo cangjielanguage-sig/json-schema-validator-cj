@@ -23,7 +23,7 @@ public class DependentRequired <: BaseJsonValidator {
         ValidatorTypeCodeValues.DEPENDENT_REQUIRED,
         NEW_INSTANCE
     )
-    private let propertyDependencies: HashMap<FCMPString, ArrayList<String>>
+    private let propertyDependencies: HashMap<FCMPString, ArrayList<FCMPString>>
 
     public init(
         errorMessageType: ErrorMessageType,
@@ -36,18 +36,18 @@ public class DependentRequired <: BaseJsonValidator {
         super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, VALIDATOR_KEYWORD,
             validationContext)
 
-        propertyDependencies = HashMap<FCMPString, ArrayList<String>>()
+        propertyDependencies = HashMap<FCMPString, ArrayList<FCMPString>>()
 
         // Parse schema node to extract property dependencies
         schemaNode.tryObjectFields {
             pname: FCMPString, pvalue: JsonValue => if (pvalue.isJsArray()) {
                 let arrayValue = pvalue.asArray()
-                let dependencies = ArrayList<String>()
+                let dependencies = ArrayList<FCMPString>()
 
                 for (i in 0..arrayValue.size()) {
                     if (let Some(item) <- arrayValue.get(i)) {
                         if (let Some(stringValue) <- item.tryAsString()) {
-                            dependencies.add(stringValue)
+                            dependencies.add(StringCacheManager.intern(stringValue))
                         }
                     }
                 }
@@ -76,7 +76,7 @@ public class DependentRequired <: BaseJsonValidator {
                                     .setProperty(pname.value)
                                     .setInstanceLocation(instanceLocation)
                                     .setFailFast(executionContext.isFailFast())
-                                    .setArguments([field, pname.value])
+                                    .setArguments([field.value, pname.value])
                                     .build())
                     }
                 }

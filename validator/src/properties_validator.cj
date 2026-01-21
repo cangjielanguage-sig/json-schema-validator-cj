@@ -214,7 +214,7 @@ public class PropertiesValidator <: BaseJsonValidator {
     }
 
     private static func getDefaultNode(schema: JsonSchema): ?JsonValue {
-        var result = schema.getSchemaNode().tryNestedField("default")
+        var result = schema.getSchemaNode().tryNestedField(StringCacheManager.intern("default"))
         if (refEq(result ?? NULL_NODE, NULL_NODE) && let Some(schemaRef) <- JsonSchemaRefs.from(schema)) {
             if (let Some(schema) <- schemaRef.getSchema()) {
                 result = getDefaultNode(schema)
@@ -233,7 +233,7 @@ public class PropertiesValidator <: BaseJsonValidator {
         shouldValidateSchema: Bool,
         propertyWalkListenerRunner: WalkListenerRunner
     ): Unit {
-        let propertyNode = node.tryNestedField(propertyName)
+        let propertyNode = node.tryNestedField(StringCacheManager.intern(propertyName))
         let path = instanceLocation.append(propertyName)
 
         let executeWalk = propertyWalkListenerRunner.runPreWalkListeners(

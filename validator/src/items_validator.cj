@@ -6,9 +6,11 @@ import std.collection.Set
 import std.collection.HashSet
 import std.collection.List
 import std.collection.ArrayList
+import stdx.StringCacheManager
 
 public class ItemsValidator <: BaseJsonValidator {
     private static const PROPERTY_ADDITIONAL_ITEMS = "additionalItems"
+    private static let PROPERTY_ADDITIONAL_ITEMS_WRAPPER = StringCacheManager.intern(PROPERTY_ADDITIONAL_ITEMS)
 
     private let schema: ?JsonSchema
     private let tupleSchema: List<JsonSchema>
@@ -81,10 +83,10 @@ public class ItemsValidator <: BaseJsonValidator {
                 let parentSchemaNode = parent.getSchemaNode()
                 if (parentSchemaNode.isJsObject()) {
                     let parentObject = parentSchemaNode.asObject()
-                    foundAdditionalItemsSchemaNode = parentObject.tryNestedField(PROPERTY_ADDITIONAL_ITEMS)
-                    if (let Some(boolField) <- parentObject.tryBoolField(PROPERTY_ADDITIONAL_ITEMS)) {
+                    foundAdditionalItemsSchemaNode = parentObject.tryNestedField(PROPERTY_ADDITIONAL_ITEMS_WRAPPER)
+                    if (let Some(boolField) <- parentObject.tryBoolField(PROPERTY_ADDITIONAL_ITEMS_WRAPPER)) {
                         foundAdditionalItems = boolField
-                    } else if (let Some(someParentObject) <- parentObject.tryObjectField(PROPERTY_ADDITIONAL_ITEMS)) {
+                    } else if (let Some(someParentObject) <- parentObject.tryObjectField(PROPERTY_ADDITIONAL_ITEMS_WRAPPER)) {
                         foundAdditionalSchema = validationContext.newSchema(
                             parent.getSchemaLocation().append(PROPERTY_ADDITIONAL_ITEMS),
                             parent.getEvaluationPath().append(PROPERTY_ADDITIONAL_ITEMS),
@@ -466,7 +468,7 @@ public class ItemsValidator <: BaseJsonValidator {
     }
 
     private static func getDefaultNode(schema: JsonSchema): ?JsonValue {
-        var result = schema.getSchemaNode().tryNestedField("default")
+        var result = schema.getSchemaNode().tryNestedField(StringCacheManager.intern("default"))
         if (refEq(result ?? NULL_NODE, NULL_NODE) && let Some(schemaRef) <- JsonSchemaRefs.from(schema)) {
             if (let Some(schema) <- schemaRef.getSchema()) {
                 result = getDefaultNode(schema)
