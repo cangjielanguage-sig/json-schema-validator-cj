@@ -11,6 +11,7 @@ import stdx.FCMPString
 import stdx.StringCacheManager
 
 public class AllOfValidator <: BaseJsonValidator {
+
     public static let NEW_INSTANCE: ValidatorFactory = {
         schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => AllOfValidator(
             ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.ALL_OF),
@@ -99,14 +100,14 @@ public class AllOfValidator <: BaseJsonValidator {
                     if (let Some(jsonValue) <- jsonValueOpt && jsonValue.isJsObject()) {
                         if (let Some(jsonObject) <- (jsonValue as JsonObject)) {
                             if (let Some(currentDiscriminatorContext) <- executionContext
-                                .getCurrentDiscriminatorContext() && let Some(refNode) <- jsonObject.get(StringCacheManager.intern("$ref"))) {
+                                .getCurrentDiscriminatorContext() && let Some(refNode) <- jsonObject.get(SCHEMA_REF_WRAPPER)) {
                                 let refPath = refNode.asString().getValue()
                                 if (let Some(discriminatorObjectNode) <- currentDiscriminatorContext
                                     .getDiscriminatorForPath(refPath) && let Some(parentSchemaNonNull) <- parentSchema) {
                                     BaseJsonValidator.registerAndMergeDiscriminator(currentDiscriminatorContext,
                                         discriminatorObjectNode, parentSchemaNonNull, instanceLocation)
                                     // now we have to check whether we have hit the right target
-                                    if (let Some(discriminatorProperty) <- discriminatorObjectNode.get(StringCacheManager.intern("propertyName")) &&
+                                    if (let Some(discriminatorProperty) <- discriminatorObjectNode.get(DISCRIMINATOR_PROPERTY_WRAPPER) &&
                                         let Some(jsonSchema) <- this.parentSchema) {
                                         let discriminatorPropertyName = discriminatorProperty.asString().getValue()
                                         let discriminatorPropertyValueOpt = node.tryStringField(

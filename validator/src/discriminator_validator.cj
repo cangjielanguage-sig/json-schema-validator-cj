@@ -46,12 +46,12 @@ public class DiscriminatorValidator <: BaseJsonValidator {
             let discriminator = schemaNode.asObject()
 
             // Extract propertyName
-            if (let Some(pn) <- discriminator.get(StringCacheManager.intern("propertyName")) && let Some(p) <- pn.tryAsString()) {
+            if (let Some(pn) <- discriminator.get(DISCRIMINATOR_PROPERTY_WRAPPER) && let Some(p) <- pn.tryAsString()) {
                 foundPropertyName = p
             }
 
             // Extract mapping
-            discriminator.get(StringCacheManager.intern("mapping"))?.tryObjectFields {
+            discriminator.get(MAPPING_WRAPPER)?.tryObjectFields {
                 fieldName: FCMPString, value: JsonValue => if (let Some(valueStr) <- value.tryAsString()) {
                     foundMapping.add(fieldName.value, valueStr)
                 }

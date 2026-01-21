@@ -56,7 +56,7 @@ public class ContentMediaTypeValidator <: BaseJsonValidator {
         if (contentMediaType == "application/json") {
             // Validate content
             let encodingOpt = if (let Some(parentSchemaNode) <- parentSchema?.getSchemaNode()) {
-                parentSchemaNode.tryStringField(StringCacheManager.intern("contentEncoding"))
+                parentSchemaNode.tryStringField(CONTENT_ENCODING_WRAPPER)
             } else {
                 Option<String>.None
             }
