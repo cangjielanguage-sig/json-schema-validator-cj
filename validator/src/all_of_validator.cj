@@ -110,7 +110,7 @@ public class AllOfValidator <: BaseJsonValidator {
                                         let Some(jsonSchema) <- this.parentSchema) {
                                         let discriminatorPropertyName = discriminatorProperty.asString().getValue()
                                         let discriminatorPropertyValueOpt = node.tryStringField(
-                                            discriminatorPropertyName)
+                                            StringCacheManager.intern(discriminatorPropertyName))
                                         BaseJsonValidator.checkDiscriminatorMatch(currentDiscriminatorContext,
                                             discriminatorObjectNode, discriminatorPropertyValueOpt, jsonSchema)
                                     }

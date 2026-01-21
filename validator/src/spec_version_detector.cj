@@ -4,10 +4,11 @@ import std.collection.ArrayList
 import std.collection.HashMap
 import std.fs.Path
 import stdx.encoding.json.JsonValue
+import stdx.StringCacheManager
 
 public class SpecVersionDetector {
     private static let SUPPORTED_VERSIONS = HashMap<String, VersionFlag>()
-    private static const SCHEMA_TAG: String = "$schema";
+    private static let SCHEMA_TAG_WRAPPER = StringCacheManager.intern("$schema");
 
     static init() {
         SUPPORTED_VERSIONS.add("draft4", VersionFlag.V4)
@@ -26,7 +27,7 @@ public class SpecVersionDetector {
      */
     public static func detect(jsonNode: JsonValue): VersionFlag {
         detectOptionalVersion(jsonNode, true).getOrThrow {
-            JsonSchemaException("'" + SCHEMA_TAG + "' tag is not present")
+            JsonSchemaException("'" + SCHEMA_TAG_WRAPPER.value + "' tag is not present")
         }
     }
 
@@ -40,7 +41,7 @@ public class SpecVersionDetector {
      * @throws JsonSchemaException
      */
     public static func detectOptionalVersion(jsonNode: JsonValue, throwIfUnsupported: Bool): Option<VersionFlag> {
-        let schemaTagNode = jsonNode.tryStringField(SCHEMA_TAG)
+        let schemaTagNode = jsonNode.tryStringField(SCHEMA_TAG_WRAPPER)
         if (let Some(schemaTagValue) <- schemaTagNode) {
             let schemaUri: String = JsonSchemaFactory.normalizeMetaSchemaUri(schemaTagValue)
             let schemaVersion = VersionFlag.fromId(schemaUri)

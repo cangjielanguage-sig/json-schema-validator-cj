@@ -6,6 +6,7 @@ import std.collection.Set
 import std.collection.HashSet
 import std.collection.List
 import std.collection.ArrayList
+import stdx.StringCacheManager
 
 /**
  * JsonValidator for prefixItems.
@@ -146,7 +147,7 @@ public class PrefixItemsValidator <: BaseJsonValidator {
     // cjlint-ignore -end !G.FUN.01 The maximum depth of nested code blocks in a function is recommended to be no more than 4 levels.
 
     private static func getDefaultNode(schema: JsonSchema): ?JsonValue {
-        var result = schema.getSchemaNode().tryNestedField("default")
+        var result = schema.getSchemaNode().tryNestedField(StringCacheManager.intern("default"))
         if (refEq(result ?? NULL_NODE, NULL_NODE) && let Some(schemaRef) <- JsonSchemaRefs.from(schema)) {
             if (let Some(schema) <- schemaRef.getSchema()) {
                 result = getDefaultNode(schema)

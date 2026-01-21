@@ -7,6 +7,7 @@ import std.collection.HashSet
 import stdx.encoding.base64.fromBase64String
 import std.regex.Regex
 import std.unicode.UnicodeStringExtension
+import stdx.StringCacheManager
 
 public class ContentMediaTypeValidator <: BaseJsonValidator {
     private static let TOKEN_AT_START = Regex("^[0-9A-Za-z!#$%&'*+.^_`|~-]+")
@@ -55,7 +56,7 @@ public class ContentMediaTypeValidator <: BaseJsonValidator {
         if (contentMediaType == "application/json") {
             // Validate content
             let encodingOpt = if (let Some(parentSchemaNode) <- parentSchema?.getSchemaNode()) {
-                parentSchemaNode.tryStringField("contentEncoding")
+                parentSchemaNode.tryStringField(StringCacheManager.intern("contentEncoding"))
             } else {
                 Option<String>.None
             }

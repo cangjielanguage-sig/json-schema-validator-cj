@@ -5,6 +5,7 @@ import stdx.encoding.json.JsonKind
 import std.collection.Set
 import std.collection.HashSet
 import std.core.Ordering
+import stdx.StringCacheManager
 
 public class MaximumValidator <: BaseNumericCompareValidator {
     private let excludeEqual: Bool
@@ -49,7 +50,7 @@ public class MaximumValidator <: BaseNumericCompareValidator {
             throw JsonSchemaException("maximum value is not a number")
         }
         this.excludeEqual = if (let Some(parentSchema) <- parentSchema) {
-            parentSchema.getSchemaNode().tryBoolField("exclusiveMaximum") ?? false
+            parentSchema.getSchemaNode().tryBoolField(StringCacheManager.intern("exclusiveMaximum")) ?? false
         } else {
             false
         }

@@ -5,6 +5,7 @@ import stdx.encoding.json.JsonKind
 import std.collection.Set
 import std.collection.HashSet
 import std.core.Ordering
+import stdx.StringCacheManager
 
 public class MinimumValidator <: BaseNumericCompareValidator {
     private let excludeEqual: Bool
@@ -49,7 +50,7 @@ public class MinimumValidator <: BaseNumericCompareValidator {
             throw JsonSchemaException("minimum value is not a number")
         }
         this.excludeEqual = if (let Some(parentSchema) <- parentSchema) {
-            parentSchema.getSchemaNode().tryBoolField("exclusiveMinimum") ?? false
+            parentSchema.getSchemaNode().tryBoolField(StringCacheManager.intern("exclusiveMinimum")) ?? false
         } else {
             false
         }

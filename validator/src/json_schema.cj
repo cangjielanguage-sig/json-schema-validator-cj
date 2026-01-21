@@ -10,6 +10,7 @@ import std.convert.Parsable
 import std.core.StringBuilder
 import stdx.encoding.json.JsonObject
 import std.sort.sort
+import stdx.StringCacheManager
 
 type JsonSchemaRefSupplier = () -> ?JsonSchema
 
@@ -292,7 +293,7 @@ public class JsonSchema <: BaseJsonValidator & ToString {
     public func validate(executionContext: ExecutionContext, jsonNode: JsonValue, rootNode: JsonValue,
         instanceLocation: JsonNodePath): Unit {
         if (this.validationContext.getConfig().isDiscriminatorKeywordEnabled()) {
-            if (let Some(discriminator) <- this.schemaNode.tryObjectField("discriminator") && let Some(discriminatorContext) <- executionContext
+            if (let Some(discriminator) <- this.schemaNode.tryObjectField(StringCacheManager.intern("discriminator")) && let Some(discriminatorContext) <- executionContext
                 .getCurrentDiscriminatorContext()) {
                 discriminatorContext.registerDiscriminator(schemaLocation, discriminator)
             }
@@ -307,7 +308,7 @@ public class JsonSchema <: BaseJsonValidator & ToString {
         }
 
         if (this.validationContext.getConfig().isDiscriminatorKeywordEnabled()) {
-            if (let Some(discriminator) <- this.schemaNode.tryObjectField("discriminator") && let Some(discriminatorContext) <- executionContext
+            if (let Some(discriminator) <- this.schemaNode.tryObjectField(StringCacheManager.intern("discriminator")) && let Some(discriminatorContext) <- executionContext
                 .getCurrentDiscriminatorContext()) {
                 let discriminatorToUse = if (let Some(discriminatorFromContext) <- discriminatorContext
                     .getDiscriminatorForSchemaLocation(this.schemaLocation)) {
@@ -320,8 +321,8 @@ public class JsonSchema <: BaseJsonValidator & ToString {
                     discriminator
                 }
 
-                let discriminatorPropertyName = discriminatorToUse.tryStringField("propertyName") ?? ""
-                let discriminatorPropertyValue = jsonNode.tryStringField(discriminatorPropertyName)
+                let discriminatorPropertyName = discriminatorToUse.tryStringField(StringCacheManager.intern("propertyName")) ?? ""
+                let discriminatorPropertyValue = jsonNode.tryStringField(StringCacheManager.intern(discriminatorPropertyName))
                 checkDiscriminatorMatch(discriminatorContext, discriminatorToUse, discriminatorPropertyValue, this)
             }
         }
@@ -876,7 +877,7 @@ public class JsonSchema <: BaseJsonValidator & ToString {
     }
 
     protected func getNode(node: JsonValue, propertyOrIndex: String): JsonValue {
-        node.tryNestedValueByPropertyOrIndex(propertyOrIndex).getOrThrow()
+        node.tryNestedValueByPropertyOrIndex(StringCacheManager.intern(propertyOrIndex)).getOrThrow()
     }
 
     /**
