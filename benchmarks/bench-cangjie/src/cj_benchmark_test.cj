@@ -29,6 +29,7 @@ class CjBenchmarkTest {
     let arrayStringJob = ArrayStringAllocationJob()
     let arrayListStringJob = ArrayListStringAllocationJob()
     let mapByStringJob = AccessMapByStringKeyJob()
+    let mapByFCMPStringJob = AccessMapByFCMPStringKeyJob()
     let stringOpsJob = StringOperationsJob()
     let stringConcatenationJob = StringConcatenationJob()
     let stringReplaceJob = StringReplaceJob()
@@ -52,6 +53,11 @@ class CjBenchmarkTest {
     @Bench
     func accessMapByStringKey() {
         mapByStringJob.runIteration()
+    }
+
+    @Bench
+    func accessMapByFCMPStringKey() {
+        mapByFCMPStringJob.runIteration()
     }
 
     @Bench
