@@ -59,7 +59,7 @@ public class EnumValidator <: BaseJsonValidator {
 
             if (validationContext.getConfig().isNullableKeywordEnabled() && let Some(parentSchemaValue) <- parentSchema) {
                 if (let Some(rootObjectNode) <- parentSchemaValue.getSchemaNode().tryAsObject() && let Some(nullableNode) <- rootObjectNode
-                    .get(StringCacheManager.intern("nullable")) && nullableNode.asBoolean()) {
+                    .get(NULLABLE_WRAPPER) && nullableNode.asBoolean()) {
                     nodes.add(NULLABLE_NODE_INSTANCE)
                     sb.append(", null")
                 }
