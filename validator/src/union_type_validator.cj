@@ -73,7 +73,7 @@ public class UnionTypeValidator <: BaseJsonValidator {
                 validationContext.newValidator(
                     schemaLocation.append(i.toString()),
                     evaluationPath.append(i.toString()),
-                    ValidatorTypeCodeValues.TYPE,
+                    ValidatorTypeCodeValues.TYPE_WRAPPER,
                     node,
                     parentSchema
                 ).getOrThrow() // This will never throw

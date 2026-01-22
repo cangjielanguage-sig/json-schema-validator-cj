@@ -14,13 +14,14 @@ import stdx.FCMPString
 // cjlint-ignore -start !G.ERR.01
 public class JsonMetaSchema <: ToString {
     private static let LOGGER: Logger = getGlobalLogger()
-    public static let ANCHOR_WRAPPER: FCMPString = StringCacheManager.intern("$anchor")
-    public static let DYNAMIC_ANCHOR_WRAPPER: FCMPString = StringCacheManager.intern("$dynamicAnchor")
+    public static let ANCHOR_WRAPPER = StringCacheManager.intern("$anchor")
+    public static let NULLABLE_WRAPPER = StringCacheManager.intern("nullable")
+    public static let DYNAMIC_ANCHOR_WRAPPER = StringCacheManager.intern("$dynamicAnchor")
     private let iri: String
     private let idKeyword: String
     private let idKeywordWrapper: FCMPString
-    private let keywords: HashMap<String, Keyword>
-    private let vocabularies: HashMap<String, Bool>
+    private let keywords: HashMap<FCMPString, Keyword>
+    private let vocabularies: HashMap<FCMPString, Bool>
     private let specification: ?VersionFlag
 
     private let _builder: JsonMetaSchemaBuilder
@@ -28,8 +29,8 @@ public class JsonMetaSchema <: ToString {
     /**
      * @throws IllegalArgumentException
      */
-    JsonMetaSchema(iri: String, idKeyword: String, keywords: HashMap<String, Keyword>,
-        vocabularies: HashMap<String, Bool>, specification: ?VersionFlag, builder: JsonMetaSchemaBuilder) {
+    JsonMetaSchema(iri: String, idKeyword: String, keywords: HashMap<FCMPString, Keyword>,
+        vocabularies: HashMap<FCMPString, Bool>, specification: ?VersionFlag, builder: JsonMetaSchemaBuilder) {
         if (iri.isBlank()) {
             throw IllegalArgumentException("iri must not be null or blank")
         }
@@ -104,7 +105,7 @@ public class JsonMetaSchema <: ToString {
      * @return a builder instance preconfigured to be the same as blueprint
      */
     public static func builder(blueprint: JsonMetaSchema): JsonMetaSchemaBuilder {
-        let vocabularies = HashMap<String, Bool>(blueprint.getVocabularies())
+        let vocabularies = HashMap<FCMPString, Bool>(blueprint.getVocabularies())
         return builder(blueprint.getIri())
             .idKeyword(blueprint.idKeyword)
             .keywords(blueprint._builder._keywords.values())
@@ -125,7 +126,7 @@ public class JsonMetaSchema <: ToString {
     }
 
     public func readAnchor(schemaNode: JsonValue): Option<String> {
-        let supportsAnchor: Bool = keywords.contains("$anchor")
+        let supportsAnchor: Bool = keywords.contains(ANCHOR_WRAPPER)
         if (supportsAnchor) {
             return readText(schemaNode, ANCHOR_WRAPPER)
         }
@@ -133,7 +134,7 @@ public class JsonMetaSchema <: ToString {
     }
 
     public func readDynamicAnchor(schemaNode: JsonValue): Option<String> {
-        let supportsDynamicAnchor: Bool = keywords.contains("$dynamicAnchor")
+        let supportsDynamicAnchor: Bool = keywords.contains(DYNAMIC_ANCHOR_WRAPPER)
         if (supportsDynamicAnchor) {
             return readText(schemaNode, DYNAMIC_ANCHOR_WRAPPER)
         }
@@ -148,11 +149,11 @@ public class JsonMetaSchema <: ToString {
         iri
     }
 
-    public func getKeywords(): HashMap<String, Keyword> {
+    public func getKeywords(): HashMap<FCMPString, Keyword> {
         keywords
     }
 
-    public func getVocabularies(): HashMap<String, Bool> {
+    public func getVocabularies(): HashMap<FCMPString, Bool> {
         vocabularies
     }
 
@@ -173,20 +174,20 @@ public class JsonMetaSchema <: ToString {
      */
     public func newValidator( // cjlint-ignore !G.FUN.01 The function is recommended to have no more than 5 parameters.
         validationContext: ValidationContext, schemaLocation: SchemaLocation,
-        evaluationPath: JsonNodePath, keywordStr: String, schemaNode: JsonValue, parentSchema: ?JsonSchema): ?JsonValidator {
+        evaluationPath: JsonNodePath, keywordStr: FCMPString, schemaNode: JsonValue, parentSchema: ?JsonSchema): ?JsonValidator {
         try {
             var keyword = keywords.get(keywordStr)
 
             if (keyword.isNone()) {
                 if (let Some(errorMessageKeyword) <- validationContext.getConfig().getErrorMessageKeyword()) {
-                    if (keywordStr == errorMessageKeyword) {
+                    if (keywordStr.value == errorMessageKeyword) {
                         return Option<JsonValidator>.None
                     }
                 }
-                if (validationContext.getConfig().isNullableKeywordEnabled() && keywordStr == "nullable") {
+                if (validationContext.getConfig().isNullableKeywordEnabled() && keywordStr == NULLABLE_WRAPPER) {
                     return Option<JsonValidator>.None
                 }
-                if (ValidatorTypeCodeValues.DISCRIMINATOR == keywordStr &&
+                if (ValidatorTypeCodeValues.DISCRIMINATOR == keywordStr.value &&
                     validationContext.getConfig().isDiscriminatorKeywordEnabled()) {
                     return DiscriminatorValidator.NEW_INSTANCE(
                         schemaLocation,
@@ -216,7 +217,7 @@ public class JsonMetaSchema <: ToString {
             if (e is JsonSchemaException) {
                 throw e
             } else {
-                LOGGER.warn("Could not load validator ${keywordStr}")
+                LOGGER.warn("Could not load validator ${keywordStr.value}")
                 throw JsonSchemaException(e.message)
             }
         }
@@ -240,9 +241,9 @@ public class JsonMetaSchemaBuilder {
     private var _idKeyword: String = "$id"
 
     var _specification: ?VersionFlag = Option<VersionFlag>.None
-    var _keywords: HashMap<String, Keyword> = HashMap<String, Keyword>()
-    var _formats: HashMap<String, Format> = HashMap<String, Format>()
-    var _vocabularies: HashMap<String, Bool> = HashMap<String, Bool>()
+    var _keywords: HashMap<FCMPString, Keyword> = HashMap<FCMPString, Keyword>()
+    var _formats: HashMap<FCMPString, Format> = HashMap<FCMPString, Format>()
+    var _vocabularies: HashMap<FCMPString, Bool> = HashMap<FCMPString, Bool>()
     var _formatKeywordFactory: ?FormatKeywordFactory = Option<FormatKeywordFactory>.None
     var _vocabularyFactory: ?VocabularyFactory = Option<VocabularyFactory>.None
     var _unknownKeywordFactory: ?KeywordFactory = Option<KeywordFactory>.None
@@ -251,19 +252,19 @@ public class JsonMetaSchemaBuilder {
         this.iri = iri
     }
 
-    private func createKeywordsMap(keywords: HashMap<String, Keyword>, formats: HashMap<String, Format>): HashMap<String,
+    private func createKeywordsMap(keywords: HashMap<FCMPString, Keyword>, formats: HashMap<FCMPString, Format>): HashMap<FCMPString,
         Keyword> {
         var formatKeywordPresent = false
-        let map = HashMap<String, Keyword>()
+        let map = HashMap<FCMPString, Keyword>()
 
         // cjlint-ignore -start !G.VAR.02
         for ((keywordName, keyword) in keywords) {
             // cjlint-ignore -end !G.VAR.02
-            if (keywordName == ValidatorTypeCodeValues.FORMAT) {
+            if (keywordName.value == ValidatorTypeCodeValues.FORMAT) {
                 // Indicate that the format keyword needs to be created
                 formatKeywordPresent = true
             } else {
-                map.add(keyword.getValue(), keyword)
+                map.add(StringCacheManager.intern(keyword.getValue()), keyword)
             }
         }
 
@@ -273,7 +274,7 @@ public class JsonMetaSchemaBuilder {
             } else {
                 FormatKeyword(formats)
             }
-            map.add(formatKeyword.getValue(), formatKeyword)
+            map.add(StringCacheManager.intern(formatKeyword.getValue()), formatKeyword)
         }
 
         return map
@@ -318,7 +319,7 @@ public class JsonMetaSchemaBuilder {
      * @param customizer the customizer
      * @return the builder
      */
-    public func formats(customizer: (Map<String, Format>) -> Unit): JsonMetaSchemaBuilder {
+    public func formats(customizer: (Map<FCMPString, Format>) -> Unit): JsonMetaSchemaBuilder {
         customizer(_formats)
         this
     }
@@ -329,7 +330,7 @@ public class JsonMetaSchemaBuilder {
      * @param customizer the customizer
      * @return the builder
      */
-    public func keywords(customizer: (Map<String, Keyword>) -> Unit): JsonMetaSchemaBuilder {
+    public func keywords(customizer: (Map<FCMPString, Keyword>) -> Unit): JsonMetaSchemaBuilder {
         customizer(_keywords)
         this
     }
@@ -341,7 +342,7 @@ public class JsonMetaSchemaBuilder {
      * @return the builder
      */
     public func keyword(akeyword: Keyword): JsonMetaSchemaBuilder {
-        _keywords.add(akeyword.getValue(), akeyword)
+        _keywords.add(StringCacheManager.intern(akeyword.getValue()), akeyword)
         this
     }
 
@@ -353,7 +354,7 @@ public class JsonMetaSchemaBuilder {
      */
     public func keywords<K>(akeywords: Collection<K>): JsonMetaSchemaBuilder where K <: Keyword {
         for (k in akeywords) {
-            _keywords.add(k.getValue(), k)
+            _keywords.add(StringCacheManager.intern(k.getValue()), k)
         }
         this
     }
@@ -365,7 +366,7 @@ public class JsonMetaSchemaBuilder {
      * @return the builder
      */
     public func format(aformat: Format): JsonMetaSchemaBuilder {
-        _formats.add(aformat.getName(), aformat)
+        _formats.add(StringCacheManager.intern(aformat.getName()), aformat)
         this
     }
 
@@ -390,7 +391,7 @@ public class JsonMetaSchemaBuilder {
      * @param vocabulary the vocabulary IRI
      * @return the builder
      */
-    public func vocabulary(avocabulary: String): JsonMetaSchemaBuilder {
+    public func vocabulary(avocabulary: FCMPString): JsonMetaSchemaBuilder {
         return vocabulary(avocabulary, true)
     }
 
@@ -402,7 +403,7 @@ public class JsonMetaSchemaBuilder {
      *                   processing should stop
      * @return the builder
      */
-    public func vocabulary(vocabulary: String, required: Bool): JsonMetaSchemaBuilder {
+    public func vocabulary(vocabulary: FCMPString, required: Bool): JsonMetaSchemaBuilder {
         _vocabularies.add(vocabulary, required)
         this
     }
@@ -413,7 +414,7 @@ public class JsonMetaSchemaBuilder {
      * @param vocabularies the vocabularies to add
      * @return the builder
      */
-    public func vocabularies(vocabularies: Map<String, Bool>): JsonMetaSchemaBuilder {
+    public func vocabularies(vocabularies: Map<FCMPString, Bool>): JsonMetaSchemaBuilder {
         _vocabularies.add(all: vocabularies)
         this
     }
@@ -424,7 +425,7 @@ public class JsonMetaSchemaBuilder {
      * @param customizer the customizer
      * @return the builder
      */
-    public func vocabularies(acustomizer: (Map<String, Bool>) -> Unit): JsonMetaSchemaBuilder {
+    public func vocabularies(acustomizer: (Map<FCMPString, Bool>) -> Unit): JsonMetaSchemaBuilder {
         acustomizer(_vocabularies)
         this
     }
@@ -453,11 +454,11 @@ public class JsonMetaSchemaBuilder {
 
     public func build(): JsonMetaSchema {
         // create builtin keywords with (custom) formats.
-        var keywords: HashMap<String, Keyword> = _keywords
+        var keywords: HashMap<FCMPString, Keyword> = _keywords
 
         if (let Some(specification) <- _specification) { // cjlint-ignore !G.FUN.01 The maximum depth of nested code blocks in a function is recommended to be no more than 4 levels.
             if (specification.getVersionFlagValue() >= SpecVersion.V201909.getVersionFlagValue()) {
-                keywords = HashMap<String, Keyword>(_keywords)
+                keywords = HashMap<FCMPString, Keyword>(_keywords)
                 for ((id, required) in _vocabularies) {
                     var vocabulary: ?Vocabulary = Option.None
                     if (let Some(vocabularyFactory) <- _vocabularyFactory) {
@@ -468,12 +469,12 @@ public class JsonMetaSchemaBuilder {
                     }
                     if (let Some(vocab) <- vocabulary) {
                         for (keyword in vocab.getKeywords()) {
-                            keywords.add(keyword.getValue(), keyword)
+                            keywords.add(StringCacheManager.intern(keyword.getValue()), keyword)
                         }
                     } else if (required) {
                         let validationMessage = ValidationMessageBuilder()
                             .setMessage("Meta-schema '{1}' has unknown required vocabulary '{2}'")
-                            .setArguments([iri, id])
+                            .setArguments([iri, id.value])
                             .build()
                         throw InvalidSchemaException(validationMessage)
                     }
@@ -481,7 +482,7 @@ public class JsonMetaSchemaBuilder {
             }
         }
 
-        let result: HashMap<String, Keyword> = createKeywordsMap(keywords, _formats)
+        let result: HashMap<FCMPString, Keyword> = createKeywordsMap(keywords, _formats)
         return JsonMetaSchema(iri, _idKeyword, result, _vocabularies, _specification, this)
     }
 

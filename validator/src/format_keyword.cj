@@ -4,23 +4,25 @@ import std.collection.Map
 import std.core.UnsupportedException
 import stdx.encoding.json.JsonValue
 import stdx.encoding.json.JsonKind
+import stdx.FCMPString
+import stdx.StringCacheManager
 
 public class FormatKeyword <: Keyword {
     private let value: String
 
     private let errorMessageType: ErrorMessageType
 
-    private let formats: Map<String, Format>
+    private let formats: Map<FCMPString, Format>
 
-    public init(formats: Map<String, Format>) {
+    public init(formats: Map<FCMPString, Format>) {
         this(ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.FORMAT), formats)
     }
 
-    public init(errorMessageType: ErrorMessageType, formats: Map<String, Format>) {
+    public init(errorMessageType: ErrorMessageType, formats: Map<FCMPString, Format>) {
         this(errorMessageType.getErrorCodeValue(), errorMessageType, formats)
     }
 
-    public init(value: String, errorMessageType: ErrorMessageType, formats: Map<String, Format>) {
+    public init(value: String, errorMessageType: ErrorMessageType, formats: Map<FCMPString, Format>) {
         this.value = value
         this.errorMessageType = errorMessageType
         this.formats = formats
@@ -40,7 +42,7 @@ public class FormatKeyword <: Keyword {
     public func newValidator(schemaLocation: SchemaLocation, evaluationPath: JsonNodePath, schemaNode: JsonValue,
         parentSchema: ?JsonSchema, validationContext: ValidationContext): ?JsonValidator {
         let format = match (schemaNode.kind()) {
-            case JsonKind.JsString => formats.get(schemaNode.asString().getValue())
+            case JsonKind.JsString => formats.get(StringCacheManager.intern(schemaNode.asString().getValue()))
             case _ => Option<Format>.None
         }
         return FormatValidator(

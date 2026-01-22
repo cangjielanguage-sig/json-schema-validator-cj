@@ -213,7 +213,7 @@ public class JsonSchemaFactory {
     protected func createValidationContext(schemaNode: JsonValue, config: SchemaValidatorsConfig): ValidationContext {
         let jsonMetaSchema = getMetaSchemaOrDefault(schemaNode, config)
         var configResult = config
-        if (jsonMetaSchema.getKeywords().contains("discriminator") && !config.isDiscriminatorKeywordEnabled()) {
+        if (jsonMetaSchema.getKeywords().contains(JsonSchema.DISCRIMINATOR_WRAPPER) && !config.isDiscriminatorKeywordEnabled()) {
             configResult = SchemaValidatorsConfig
                 .builder(config)
                 .nullableKeywordEnabled(true)
@@ -677,7 +677,7 @@ public class JsonSchemaFactory {
         if (let Some(metaSchema) <- maybeMetaSchems) {
             if (metaSchema.getIri() != validationContext.getMetaSchema().getIri()) {
                 var config = validationContext.getConfig()
-                if (metaSchema.getKeywords().contains("discriminator") && !config.isDiscriminatorKeywordEnabled()) {
+                if (metaSchema.getKeywords().contains(JsonSchema.DISCRIMINATOR_WRAPPER) && !config.isDiscriminatorKeywordEnabled()) {
                     config = SchemaValidatorsConfig
                         .builder(config)
                         .nullableKeywordEnabled(true)

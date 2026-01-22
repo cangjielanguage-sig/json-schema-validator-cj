@@ -11,38 +11,39 @@ import std.unittest.testmacro.Assert
 import std.unittest.testmacro.Fail
 import std.unittest.testmacro.Test
 import std.unittest.testmacro.TestCase
-
+import stdx.FCMPString
+import stdx.StringCacheManager
 @Test
 public class VocabularyTest {
     @TestCase
     public func testEquality(): Unit {
-        let voc = Vocabulary("voc1", [AnnotationKeyword("example1")])
+        let voc = Vocabulary(StringCacheManager.intern("voc1"), [AnnotationKeyword("example1")])
 
-        var vocAnother = Vocabulary("voc2", [AnnotationKeyword("example1")])
+        var vocAnother = Vocabulary(StringCacheManager.intern("voc2"), [AnnotationKeyword("example1")])
         @Assert(false, voc == vocAnother)
 
-        vocAnother = Vocabulary("voc1", [AnnotationKeyword("example2")])
+        vocAnother = Vocabulary(StringCacheManager.intern("voc1"), [AnnotationKeyword("example2")])
         @Assert(false, voc == vocAnother)
 
-        vocAnother = Vocabulary("voc1", [AnnotationKeyword("example1"), AnnotationKeyword("example2")])
+        vocAnother = Vocabulary(StringCacheManager.intern("voc1"), [AnnotationKeyword("example1"), AnnotationKeyword("example2")])
         @Assert(false, voc == vocAnother)
 
-        vocAnother = Vocabulary("voc1", [])
+        vocAnother = Vocabulary(StringCacheManager.intern("voc1"), [])
         @Assert(false, voc == vocAnother)
 
-        vocAnother = Vocabulary("voc1", [AnnotationKeyword("example1")])
+        vocAnother = Vocabulary(StringCacheManager.intern("voc1"), [AnnotationKeyword("example1")])
         @Assert(true, voc == vocAnother)
     }
 
     @TestCase
     public func testToString(): Unit {
-        var voc = Vocabulary("voc1", [])
+        var voc = Vocabulary(StringCacheManager.intern("voc1"), [])
         @Assert("Vocabulary [iri=voc1, keywords=[]]", voc.toString())
 
-        voc = Vocabulary("voc1", [AnnotationKeyword("example1")])
+        voc = Vocabulary(StringCacheManager.intern("voc1"), [AnnotationKeyword("example1")])
         @Assert("Vocabulary [iri=voc1, keywords=[Keyword(value: example1)]]", voc.toString())
 
-        voc = Vocabulary("voc1", [AnnotationKeyword("example1"), AnnotationKeyword("example2")])
+        voc = Vocabulary(StringCacheManager.intern("voc1"), [AnnotationKeyword("example1"), AnnotationKeyword("example2")])
         @Assert("Vocabulary [iri=voc1, keywords=[Keyword(value: example1), Keyword(value: example2)]]", voc.toString())
     }
 }

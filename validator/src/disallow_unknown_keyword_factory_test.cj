@@ -15,6 +15,8 @@ import std.unittest.testmacro.AssertThrows
 import std.unittest.testmacro.Fail
 import std.unittest.testmacro.Test
 import std.unittest.testmacro.TestCase
+import stdx.FCMPString
+import stdx.StringCacheManager
 
 @Test
 public class DisallowUnknownKeywordFactoryTest {
@@ -22,7 +24,7 @@ public class DisallowUnknownKeywordFactoryTest {
     public func throwsInvalidSchemaExceptionWithMessage(): Unit {
         let factory = DisallowUnknownKeywordFactory()
         @AssertThrows[InvalidSchemaException]({
-            factory.getKeyword("unknownKeyword", ValidationContext(JsonMetaSchema.getV201909(), JsonSchemaFactory.getInstance(VersionFlag.V201909), SchemaValidatorsConfig.builder().build()))
+            factory.getKeyword(StringCacheManager.intern("unknownKeyword"), ValidationContext(JsonMetaSchema.getV201909(), JsonSchemaFactory.getInstance(VersionFlag.V201909), SchemaValidatorsConfig.builder().build()))
         })
     }
 

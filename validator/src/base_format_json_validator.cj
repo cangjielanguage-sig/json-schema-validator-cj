@@ -2,9 +2,14 @@ package jsonschemavalidator
 
 import std.collection.HashMap
 import stdx.encoding.json.JsonValue
+import stdx.FCMPString
+import stdx.StringCacheManager
 
 public abstract class BaseFormatJsonValidator <: BaseJsonValidator {
     protected let assertionsEnabled: Bool
+
+    private static let FORMAT_ASSERTION_VOCABULARY = StringCacheManager.intern("https://json-schema.org/draft/2020-12/vocab/format-assertion")
+    private static let FORMAT_VOCABULARY = StringCacheManager.intern("https://json-schema.org/draft/2019-09/vocab/format")
 
     public init(
         schemaLocation: SchemaLocation,
@@ -50,14 +55,14 @@ public abstract class BaseFormatJsonValidator <: BaseJsonValidator {
 
     private static func isAssertionVocabularyEnabled(
         specification: ?VersionFlag,
-        vocabularies: HashMap<String, Bool>
+        vocabularies: HashMap<FCMPString, Bool>
     ): Bool {
         // cjlint-ignore -start !G.OTH.03
         if (let Some(specification) <- specification) {
             if (specification == VersionFlag.V202012) {
-                return vocabularies.contains("https://json-schema.org/draft/2020-12/vocab/format-assertion")
+                return vocabularies.contains(FORMAT_ASSERTION_VOCABULARY)
             } else if (specification == VersionFlag.V201909) {
-                return vocabularies.get("https://json-schema.org/draft/2019-09/vocab/format") ?? false
+                return vocabularies.get(FORMAT_VOCABULARY) ?? false
             }
         }
         // cjlint-ignore -end !G.OTH.03

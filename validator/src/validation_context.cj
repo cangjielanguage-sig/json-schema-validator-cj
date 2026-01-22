@@ -2,6 +2,7 @@ package jsonschemavalidator
 
 import std.collection.concurrent.ConcurrentHashMap
 import stdx.encoding.json.JsonValue
+import stdx.FCMPString
 
 public class ValidationContext {
     private let metaSchema: JsonMetaSchema
@@ -54,7 +55,7 @@ public class ValidationContext {
     public func newValidator(
         schemaLocation: SchemaLocation,
         evaluationPath: JsonNodePath,
-        keyword: String,
+        keyword: FCMPString,
         schemaNode: JsonValue,
         parentSchema: ?JsonSchema
     ): ?JsonValidator {

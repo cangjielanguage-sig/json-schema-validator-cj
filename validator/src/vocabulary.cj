@@ -4,11 +4,13 @@ import std.collection.Set
 import std.collection.HashSet
 import std.collection.collectString
 import std.collection.map
+import stdx.FCMPString
+import stdx.StringCacheManager
 
 // cjlint-ignore -start !G.OTH.03
 public class Vocabulary <: Hashable & Equatable<Vocabulary> {
     public static let V201909_CORE: Vocabulary = Vocabulary(
-        "https://json-schema.org/draft/2019-09/vocab/core",
+        StringCacheManager.intern("https://json-schema.org/draft/2019-09/vocab/core"),
         [
             NonValidationKeyword("$id"),
             NonValidationKeyword("$schema"),
@@ -23,7 +25,7 @@ public class Vocabulary <: Hashable & Equatable<Vocabulary> {
     )
 
     public static let V201909_APPLICATOR: Vocabulary = Vocabulary(
-        "https://json-schema.org/draft/2019-09/vocab/applicator",
+        StringCacheManager.intern("https://json-schema.org/draft/2019-09/vocab/applicator"),
         [
             NonValidationKeyword("additionalItems"),
             UnevaluatedItemsValidator.VALIDATOR_KEYWORD,
@@ -46,7 +48,7 @@ public class Vocabulary <: Hashable & Equatable<Vocabulary> {
     )
 
     public static let V201909_VALIDATION: Vocabulary = Vocabulary(
-        "https://json-schema.org/draft/2019-09/vocab/validation",
+        StringCacheManager.intern("https://json-schema.org/draft/2019-09/vocab/validation"),
         [
             MultipleOfValidator.VALIDATOR_KEYWORD,
             MaximumValidator.VALIDATOR_KEYWORD,
@@ -72,7 +74,7 @@ public class Vocabulary <: Hashable & Equatable<Vocabulary> {
     )
 
     public static let V201909_META_DATA: Vocabulary = Vocabulary(
-        "https://json-schema.org/draft/2019-09/vocab/meta-data",
+        StringCacheManager.intern("https://json-schema.org/draft/2019-09/vocab/meta-data"),
         [
             AnnotationKeyword("title"),
             AnnotationKeyword("description"),
@@ -84,11 +86,11 @@ public class Vocabulary <: Hashable & Equatable<Vocabulary> {
         ]
     )
 
-    public static let V201909_FORMAT: Vocabulary = Vocabulary("https://json-schema.org/draft/2019-09/vocab/format",
+    public static let V201909_FORMAT: Vocabulary = Vocabulary(StringCacheManager.intern("https://json-schema.org/draft/2019-09/vocab/format"),
         [NonValidationFormatKeyword.INSTANCE])
 
     public static let V201909_CONTENT: Vocabulary = Vocabulary(
-        "https://json-schema.org/draft/2019-09/vocab/content",
+        StringCacheManager.intern("https://json-schema.org/draft/2019-09/vocab/content"),
         [
             AnnotationKeyword("contentMediaType"),
             AnnotationKeyword("contentEncoding"),
@@ -97,7 +99,7 @@ public class Vocabulary <: Hashable & Equatable<Vocabulary> {
     )
 
     public static let V202012_CORE: Vocabulary = Vocabulary(
-        "https://json-schema.org/draft/2020-12/vocab/core",
+        StringCacheManager.intern("https://json-schema.org/draft/2020-12/vocab/core"),
         [
             NonValidationKeyword("$id"),
             NonValidationKeyword("$schema"),
@@ -112,7 +114,7 @@ public class Vocabulary <: Hashable & Equatable<Vocabulary> {
     )
 
     public static let V202012_APPLICATOR: Vocabulary = Vocabulary(
-        "https://json-schema.org/draft/2020-12/vocab/applicator",
+        StringCacheManager.intern("https://json-schema.org/draft/2020-12/vocab/applicator"),
         [
             PrefixItemsValidator.VALIDATOR_KEYWORD,
             ItemsValidator202012.VALIDATOR_KEYWORD,
@@ -133,7 +135,7 @@ public class Vocabulary <: Hashable & Equatable<Vocabulary> {
     )
 
     public static let V202012_UNEVALUATED: Vocabulary = Vocabulary(
-        "https://json-schema.org/draft/2020-12/vocab/unevaluated",
+        StringCacheManager.intern("https://json-schema.org/draft/2020-12/vocab/unevaluated"),
         [
             UnevaluatedItemsValidator.VALIDATOR_KEYWORD,
             UnevaluatedPropertiesValidator.VALIDATOR_KEYWORD
@@ -141,7 +143,7 @@ public class Vocabulary <: Hashable & Equatable<Vocabulary> {
     )
 
     public static let V202012_VALIDATION: Vocabulary = Vocabulary(
-        "https://json-schema.org/draft/2020-12/vocab/validation",
+        StringCacheManager.intern("https://json-schema.org/draft/2020-12/vocab/validation"),
         [
             TypeValidator.VALIDATOR_KEYWORD,
             ConstValidator.VALIDATOR_KEYWORD,
@@ -167,7 +169,7 @@ public class Vocabulary <: Hashable & Equatable<Vocabulary> {
     )
 
     public static let V202012_META_DATA: Vocabulary = Vocabulary(
-        "https://json-schema.org/draft/2020-12/vocab/meta-data",
+        StringCacheManager.intern("https://json-schema.org/draft/2020-12/vocab/meta-data"),
         [
             AnnotationKeyword("title"),
             AnnotationKeyword("description"),
@@ -180,13 +182,13 @@ public class Vocabulary <: Hashable & Equatable<Vocabulary> {
     )
 
     public static let V202012_FORMAT_ANNOTATION: Vocabulary = Vocabulary(
-        "https://json-schema.org/draft/2020-12/vocab/format-annotation", [NonValidationFormatKeyword.INSTANCE])
+        StringCacheManager.intern("https://json-schema.org/draft/2020-12/vocab/format-annotation"), [NonValidationFormatKeyword.INSTANCE])
 
     public static let V202012_FORMAT_ASSERTION: Vocabulary = Vocabulary(
-        "https://json-schema.org/draft/2020-12/vocab/format-assertion", [NonValidationFormatKeyword.INSTANCE])
+        StringCacheManager.intern("https://json-schema.org/draft/2020-12/vocab/format-assertion"), [NonValidationFormatKeyword.INSTANCE])
 
     public static let V202012_CONTENT: Vocabulary = Vocabulary(
-        "https://json-schema.org/draft/2020-12/vocab/content",
+        StringCacheManager.intern("https://json-schema.org/draft/2020-12/vocab/content"),
         [
             AnnotationKeyword("contentEncoding"),
             AnnotationKeyword("contentMediaType"),
@@ -195,7 +197,7 @@ public class Vocabulary <: Hashable & Equatable<Vocabulary> {
     )
 
     public static let OPENAPI_3_1_BASE: Vocabulary = Vocabulary(
-        "https://spec.openapis.org/oas/3.1/vocab/base",
+        StringCacheManager.intern("https://spec.openapis.org/oas/3.1/vocab/base"),
         [
             AnnotationKeyword("example"),
             DiscriminatorValidator.VALIDATOR_KEYWORD,
@@ -204,10 +206,10 @@ public class Vocabulary <: Hashable & Equatable<Vocabulary> {
         ]
     )
 
-    private let iri: String
+    private let iri: FCMPString
     private let keywords: Set<Keyword>
 
-    public init(iri: String, keywords: Array<Keyword>) {
+    public init(iri: FCMPString, keywords: Array<Keyword>) {
         this.iri = iri
         this.keywords = HashSet<Keyword>()
         if (keywords.isEmpty()) {
@@ -218,7 +220,7 @@ public class Vocabulary <: Hashable & Equatable<Vocabulary> {
         }
     }
 
-    public func getIri(): String {
+    public func getIri(): FCMPString {
         return iri
     }
 
@@ -262,7 +264,7 @@ public class Vocabulary <: Hashable & Equatable<Vocabulary> {
     public func toString(): String {
         let sb = StringBuilder()
         sb.append("Vocabulary [iri=")
-        sb.append(iri)
+        sb.append(iri.value)
         sb.append(", keywords=[")
         if (keywords.size > 0) {
             var first = true

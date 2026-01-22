@@ -1,6 +1,7 @@
 package jsonschemavalidator
 
 import std.collection.Map
+import stdx.FCMPString
 
 /**
  * Factory for creating a format keyword.
@@ -12,5 +13,5 @@ public interface FormatKeywordFactory {
      * @param formats the formats
      * @return the format keyword
      */
-    func newInstance(formats: Map<String, Format>): FormatKeyword
+    func newInstance(formats: Map<FCMPString, Format>): FormatKeyword
 }

@@ -787,7 +787,7 @@ public class JsonSchema <: BaseJsonValidator & ToString {
             let validator = validationContext.newValidator(
                 getSchemaLocation().append(boolValue.toString()),
                 path,
-                boolValue.toString(),
+                StringCacheManager.intern(boolValue.toString()),
                 schemaNode,
                 this
             )
@@ -824,7 +824,7 @@ public class JsonSchema <: BaseJsonValidator & ToString {
 
                         if (let Some(validator) <- this
                             .validationContext
-                            .newValidator(schemaPath, path, pname.value, nodeToUse, this)) {
+                            .newValidator(schemaPath, path, pname, nodeToUse, this)) {
                             validatorsList.add(validator)
 
                             if (pname.value == "$ref") {
@@ -967,7 +967,7 @@ public class JsonSchema <: BaseJsonValidator & ToString {
      */
     public func withConfig(config: SchemaValidatorsConfig): JsonSchema {
         var updatedConfig = config
-        if (this.getValidationContext().getMetaSchema().getKeywords().contains("discriminator") &&
+        if (this.getValidationContext().getMetaSchema().getKeywords().contains(DISCRIMINATOR_WRAPPER) &&
             !config.isDiscriminatorKeywordEnabled()) {
             updatedConfig = SchemaValidatorsConfig
                 .builder(config)

@@ -6,12 +6,15 @@ import stdx.encoding.json.JsonValue
 import stdx.encoding.json.JsonKind
 import stdx.encoding.json.JsonObject
 import stdx.StringCacheManager
+import stdx.FCMPString
 
 /**
  * Default implementation of JsonMetaSchemaFactory that supports both well-known dialects
  * and custom meta-schemas.
  */
 public class DefaultJsonMetaSchemaFactory <: JsonMetaSchemaFactory {
+
+    public static let VOCABULARY_WRAPPER = StringCacheManager.intern("$vocabulary")
     public init() {
         // Default constructor
     }
@@ -78,15 +81,13 @@ public class DefaultJsonMetaSchemaFactory <: JsonMetaSchemaFactory {
         if (let Some(specification) <- schema.getValidationContext().getMetaSchema().getSpecification()) {
             if (specification.getVersionFlagValue() >= VersionFlag.V201909.getVersionFlagValue()) {
                 // Process vocabularies
-                if (let Some(vocabulary) <- schema
-                    .getSchemaNode()
-                    .tryObjectField(StringCacheManager.intern("$vocabulary"))) {
-                    let vocab = HashMap<String, Bool>()
+                if (let Some(vocabulary) <- schema.getSchemaNode().tryObjectField(VOCABULARY_WRAPPER)) {
+                    let vocab = HashMap<FCMPString, Bool>()
                     // TODO: Use FCMPString
                     vocabulary.tryObjectFields {
-                        key, value => vocab.add(key.value, value.tryAsBool() ?? false)
+                        key, value => vocab.add(key, value.tryAsBool() ?? false)
                     }
-                    builder.vocabularies {vocab: Map<String, Bool> => vocab.clear()}
+                    builder.vocabularies {vocab: Map<FCMPString, Bool> => vocab.clear()}
                     builder.vocabularies(vocab)
                 }
             }

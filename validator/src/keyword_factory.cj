@@ -1,5 +1,7 @@
 package jsonschemavalidator
 
+import stdx.FCMPString
+
 public interface KeywordFactory {
     /**
      * Gets the keyword given the keyword value.
@@ -8,5 +10,5 @@ public interface KeywordFactory {
      * @param validationContext the validationContext
      * @return the keyword
      */
-    func getKeyword(value: String, validationContext: ValidationContext): Keyword
+    func getKeyword(value: FCMPString, validationContext: ValidationContext): Keyword
 }

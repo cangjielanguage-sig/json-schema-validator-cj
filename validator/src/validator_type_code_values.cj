@@ -53,6 +53,7 @@ public class ValidatorTypeCodeValues {
     public static const REQUIRED: String = "required"
     public static const TRUE: String = "true"
     public static const TYPE: String = "type"
+    public static let TYPE_WRAPPER = StringCacheManager.intern(TYPE)
     public static const UNEVALUATED_ITEMS: String = "unevaluatedItems"
     public static const UNEVALUATED_PROPERTIES: String = "unevaluatedProperties"
     public static const UNION_TYPE: String = "unionType"
