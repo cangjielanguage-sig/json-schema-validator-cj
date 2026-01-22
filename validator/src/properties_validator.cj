@@ -178,7 +178,7 @@ public class PropertiesValidator <: BaseJsonValidator {
                 return
             }
             for ((propertyName, propertySchema) in schemas) {
-                walkSchema(executionContext, propertyName.value, propertySchema, node, rootNode, instanceLocation,
+                walkSchema(executionContext, propertyName, propertySchema, node, rootNode, instanceLocation,
                     shouldValidateSchema, propertyWalkListenerRunner)
             }
         }
@@ -225,7 +225,7 @@ public class PropertiesValidator <: BaseJsonValidator {
 
     private func walkSchema( // cjlint-ignore !G.FUN.01 The function is recommended to have no more than 5 parameters.
         executionContext: ExecutionContext,
-        propertyName: String,
+        propertyName: FCMPString,
         propertySchema: JsonSchema,
         node: JsonValue,
         rootNode: JsonValue,
@@ -233,8 +233,8 @@ public class PropertiesValidator <: BaseJsonValidator {
         shouldValidateSchema: Bool,
         propertyWalkListenerRunner: WalkListenerRunner
     ): Unit {
-        let propertyNode = node.tryNestedField(StringCacheManager.intern(propertyName))
-        let path = instanceLocation.append(propertyName)
+        let propertyNode = node.tryNestedField(propertyName)
+        let path = instanceLocation.append(propertyName.value)
 
         let executeWalk = propertyWalkListenerRunner.runPreWalkListeners(
             executionContext,

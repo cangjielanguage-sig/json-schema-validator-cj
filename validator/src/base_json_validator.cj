@@ -31,6 +31,10 @@ abstract class BaseJsonValidator <: ValidationMessageHandler & JsonValidator {
     public static let MAPPING_WRAPPER = StringCacheManager.intern("mapping")
     public static let CONTENT_ENCODING_WRAPPER = StringCacheManager.intern("contentEncoding")
     public static let DEFAULT_WRAPPER = StringCacheManager.intern("default")
+    public static let NULLABLE_WRAPPER = StringCacheManager.intern("nullable")
+    public static let PREFIX_ITEMS_WRAPPER = StringCacheManager.intern("prefixItems")
+    public static let EXCLUSIVE_MAXIMUM_WRAPPER = StringCacheManager.intern("exclusiveMaximum")
+    public static let EXCLUSIVE_MINIMUM_WRAPPER = StringCacheManager.intern("exclusiveMinimum")
     public static let COMPARATOR: (JsonValidator, JsonValidator) -> Ordering = {
         current, other =>
             let lhsName = current.getEvaluationPath().last()

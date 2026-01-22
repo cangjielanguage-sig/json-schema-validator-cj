@@ -50,7 +50,7 @@ public class MinimumValidator <: BaseNumericCompareValidator {
             throw JsonSchemaException("minimum value is not a number")
         }
         this.excludeEqual = if (let Some(parentSchema) <- parentSchema) {
-            parentSchema.getSchemaNode().tryBoolField(StringCacheManager.intern("exclusiveMinimum")) ?? false
+            parentSchema.getSchemaNode().tryBoolField(EXCLUSIVE_MINIMUM_WRAPPER) ?? false
         } else {
             false
         }

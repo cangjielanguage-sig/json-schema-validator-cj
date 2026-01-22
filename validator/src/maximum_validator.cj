@@ -50,7 +50,7 @@ public class MaximumValidator <: BaseNumericCompareValidator {
             throw JsonSchemaException("maximum value is not a number")
         }
         this.excludeEqual = if (let Some(parentSchema) <- parentSchema) {
-            parentSchema.getSchemaNode().tryBoolField(StringCacheManager.intern("exclusiveMaximum")) ?? false
+            parentSchema.getSchemaNode().tryBoolField(EXCLUSIVE_MAXIMUM_WRAPPER) ?? false
         } else {
             false
         }
