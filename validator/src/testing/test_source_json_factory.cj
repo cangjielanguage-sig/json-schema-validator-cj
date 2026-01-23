@@ -48,7 +48,8 @@ public class TestSourceJsonFactory {
 
     private static func createTestCase(fileName: String, jsonValue: JsonValue): TestCaseJson {
         let jsonObject = jsonValue.asObject()
-        var description = jsonObject.get(StringCacheManager.intern("description"))?.asString().getValue() ?? String.empty
+        var description = jsonObject.get(StringCacheManager.intern("description"))?.asString().getValue() ?? String
+            .empty
         let schema = jsonObject.get(StringCacheManager.intern("schema")) ?? JsonObject()
         let disabled = jsonObject.get(StringCacheManager.intern("disabled"))?.asBool().getValue() ?? false
         let testSpecValues = if (let Some(tests) <- jsonObject.get(StringCacheManager.intern("tests"))) {
@@ -77,10 +78,16 @@ public class TestSourceJsonFactory {
             .getOrDefault({=> throw Exception("Description is required")})
             .asString()
             .getValue()
-        let data = jsonObject.get(StringCacheManager.intern("data")).getOrDefault({=> throw Exception("Data is required")})
+        let data = jsonObject
+            .get(StringCacheManager.intern("data"))
+            .getOrDefault({=> throw Exception("Data is required")})
         let config = jsonObject.get(StringCacheManager.intern("config"))
         let disabled = jsonObject.get(StringCacheManager.intern("disabled"))?.asBool().getValue() ?? false
-        let valid = jsonObject.get(StringCacheManager.intern("valid")).getOrDefault({=> throw Exception("Valid is required")}).asBool().getValue()
+        let valid = jsonObject
+            .get(StringCacheManager.intern("valid"))
+            .getOrDefault({=> throw Exception("Valid is required")})
+            .asBool()
+            .getValue()
 
         TestSpecJson(description, data, config, disabled, valid)
     }

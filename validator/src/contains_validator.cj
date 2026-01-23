@@ -65,13 +65,15 @@ public class ContainsValidator <: BaseJsonValidator {
                 let parentSchemaNode = parentSchema.getSchemaNode()
                 if (parentSchemaNode.isJsObject()) {
                     // Check for maxContains
-                    let maxNode = parentSchemaNode.tryCastNumericAsIntField(ValidatorTypeCodeValues.MAX_CONTAINS_WRAPPER)
+                    let maxNode = parentSchemaNode.tryCastNumericAsIntField(
+                        ValidatorTypeCodeValues.MAX_CONTAINS_WRAPPER)
                     if (let Some(maxValue) <- maxNode) {
                         currentMax = maxValue
                     }
 
                     // Check for minContains  
-                    let minNode = parentSchemaNode.tryCastNumericAsIntField(ValidatorTypeCodeValues.MIN_CONTAINS_WRAPPER)
+                    let minNode = parentSchemaNode.tryCastNumericAsIntField(
+                        ValidatorTypeCodeValues.MIN_CONTAINS_WRAPPER)
                     if (let Some(minValue) <- minNode) {
                         currentMin = minValue
                     }

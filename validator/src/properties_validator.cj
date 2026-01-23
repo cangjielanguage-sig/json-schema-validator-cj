@@ -80,8 +80,16 @@ public class PropertiesValidator <: BaseJsonValidator {
     ): Unit {
         logDebug(executionContext, node, rootNode, instanceLocation)
 
-        var matchedInstancePropertyNames: ?Set<String> = Option<Set<String>>.None
-        let collectAnnotations = collectAnnotations() || collectAnnotations(executionContext)
+        // [Optimization] Check execution сontext first as it is usually false
+        let collectAnnotations = collectAnnotations(executionContext) || collectAnnotations()
+
+        // [Optimization] Pre-allocate HashSet with known capacity before the loop
+        var matchedInstancePropertyNames: ?Set<String> = if (collectAnnotations) {
+            HashSet<String>(schemas.size)
+        } else {
+            Option<Set<String>>.None
+        }
+
         let isJsObject = node.isJsObject()
         if (!schemas.isEmpty() && (isJsObject || walk)) {
             let n = if (isJsObject) {
@@ -89,32 +97,34 @@ public class PropertiesValidator <: BaseJsonValidator {
             } else {
                 JsonObject()
             }
-            for ((propertyName, propertySchema) in schemas) {
-                if (let Some(propertyNode) <- n.get(propertyName)) {
-                    let path = instanceLocation.append(propertyName.value)
-                    if (collectAnnotations) {
-                        if (matchedInstancePropertyNames.isNone()) {
-                            matchedInstancePropertyNames = HashSet<String>()
+
+            if (walk) {
+                // Walk mode: iterate over all schema properties (even if they are not in the current node)
+                let walkListenerRunner = validationContext.getConfig().getPropertyWalkListenerRunner()
+                for ((propertyName, propertySchema) in schemas) {
+                    if (let Some(propertyNode) <- n.get(propertyName)) {
+                        if (collectAnnotations) {
+                            matchedInstancePropertyNames?.add(propertyName.value)
                         }
-                        matchedInstancePropertyNames?.add(propertyName.value)
-                    }
-                    if (!walk) {
-                        // Validate the child element(s)
-                        propertySchema.validate(executionContext, propertyNode, rootNode, path)
+                        walkSchema(executionContext, propertyName, propertySchema, node, rootNode, instanceLocation,
+                            true, walkListenerRunner)
                     } else {
-                        // Check if walker is enabled. If it is enabled it is up to the walker implementation to decide about the validation.
+                        // Walk even when property is missing in instance
                         walkSchema(executionContext, propertyName, propertySchema, node, rootNode, instanceLocation,
-                            true, validationContext.getConfig().getPropertyWalkListenerRunner())
+                            true, walkListenerRunner)
                     }
-                } else {
-                    if (walk) {
-                        // This tries to make the walk listener consistent between when validation is
-                        // enabled or disabled as when validation is disabled it will walk where node is
-                        // null.
-                        // The actual walk needs to be skipped as the validators assume that node is not
-                        // null.
-                        walkSchema(executionContext, propertyName, propertySchema, node, rootNode, instanceLocation,
-                            true, validationContext.getConfig().getPropertyWalkListenerRunner())
+                }
+            } else {
+                // [Optimization] Iterate over instance properties and lookup in schema
+                // This is much faster when instance has fewer properties than schema defines
+                let instanceFields = n.getFields()
+                for ((instancePropertyName, instancePropertyValue) in instanceFields) {
+                    if (let Some(propertySchema) <- schemas.get(instancePropertyName)) {
+                        if (collectAnnotations) {
+                            matchedInstancePropertyNames?.add(instancePropertyName.value)
+                        }
+                        let path = instanceLocation.append(instancePropertyName.value)
+                        propertySchema.validate(executionContext, instancePropertyValue, rootNode, path)
                     }
                 }
             }

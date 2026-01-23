@@ -7,6 +7,7 @@ import stdx.encoding.json.JsonValue
 import stdx.encoding.json.JsonKind
 import std.io.InputStream
 import stdx.StringCacheManager
+import stdx.FCMPString
 
 /**
  * @brief Main entry point for creating JSON schemas.
@@ -20,7 +21,7 @@ import stdx.StringCacheManager
  * @see VersionFlag
  */
 public class JsonSchemaFactory {
-    public static let SCHEMA_WRAPPER = StringCacheManager.intern("$schema")
+    public static let SCHEMA_WRAPPER: FCMPString = StringCacheManager.intern("$schema")
     private let jsonNodeReader: JsonNodeReader
     private let defaultMetaSchemaIri: String
     private let schemaLoader: SchemaLoader
