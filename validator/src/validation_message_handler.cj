@@ -159,7 +159,9 @@ public abstract class ValidationMessageHandler {
                 }
                 if (schemaObject.get(StringCacheManager.intern(errorMessageKeyword)).isNone()) {
                     if (let Some(ps) <- parentSchema) {
-                        if (let Some(psn) <- (ps.schemaNode as JsonObject)?.get(StringCacheManager.intern(errorMessageKeyword))) {
+                        if (let Some(psn) <- (ps
+                            .schemaNode as JsonObject)?
+                            .get(StringCacheManager.intern(errorMessageKeyword))) {
                             return psn
                         }
                         return getMessageNode(errorMessageKeyword, ps.schemaNode, ps.getParentSchema(), pname)

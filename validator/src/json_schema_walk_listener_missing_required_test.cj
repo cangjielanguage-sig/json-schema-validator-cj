@@ -100,7 +100,9 @@ class MissingRequiredWalkListener <: JsonSchemaWalkListener {
             let propertyNode = walkEvent.getInstanceNode().tryNestedField(requiredProperty)
             if (propertyNode.isNone()) {
                 if (let Some(propertiesValidator) <- (walkEvent.getValidator() as PropertiesValidator)) {
-                    if (let Some(propertySchema) <- propertiesValidator.getSchemas().get(StringCacheManager.intern(requiredProperty))) {
+                    if (let Some(propertySchema) <- propertiesValidator
+                        .getSchemas()
+                        .get(StringCacheManager.intern(requiredProperty))) {
                         var schema = propertySchema
                         if (let Some(schemaRef) <- JsonSchemaRefs.from(schema)) {
                             if (let Some(resolvedSchema) <- schemaRef.getSchema()) {

@@ -151,7 +151,8 @@ public class OneOfValidator <: BaseJsonValidator {
                         if (let Some(discriminator) <- discriminatorValidatorOpt &&
                             // cjlint-ignore -end !G.VAR.02
                             !discriminator.getPropertyName().isEmpty()) {
-                            if (let Some(dpv) <- node.tryStringField(StringCacheManager.intern(discriminator.getPropertyName()))) {
+                            if (let Some(dpv) <- node.tryStringField(
+                                StringCacheManager.intern(discriminator.getPropertyName()))) {
                                 // cjlint-ignore -start !G.VAR.02
                                 let discriminatorPropertyValue: String = discriminator.getMapping().get(dpv) ?? dpv
                                 // cjlint-ignore -end !G.VAR.02
@@ -226,7 +227,6 @@ public class OneOfValidator <: BaseJsonValidator {
         // ensure there is always an "OneOf" error reported if number of valid schemas
         // is not equal to 1.
         // errors will only not be null in the discriminator case where no match is found
-        println("!! numberOfValidSchema = ${numberOfValidSchema} ${errors.isNone()}")
         if (numberOfValidSchema != 1 && errors.isNone()) {
             let validationMessage = message()
                 .setInstanceNode(node)
@@ -249,7 +249,6 @@ public class OneOfValidator <: BaseJsonValidator {
                 executionContext.getValidationErrors().add(all: childErrors)
             }
         } else if (let Some(errors) <- errors && !errors.isEmpty()) { // cjlint-ignore !G.EXP.03
-            println("!! errors = ${errors.size}")
             executionContext.getValidationErrors().add(all: errors)
         }
     }

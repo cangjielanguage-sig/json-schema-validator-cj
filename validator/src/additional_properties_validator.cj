@@ -240,10 +240,11 @@ public class AdditionalPropertiesValidator <: BaseJsonValidator {
                 } else {
                     if (let Some(additionalSchema) <- additionalPropertiesSchema) {
                         if (!walk) {
-                            additionalSchema.validate(executionContext, entry, rootNode, instanceLocation.append(pname.value))
+                            additionalSchema.validate(executionContext, entry, rootNode,
+                                instanceLocation.append(pname.value))
                         } else {
-                            additionalSchema.walk(executionContext, entry, rootNode, instanceLocation.append(pname.value),
-                                true)
+                            additionalSchema.walk(executionContext, entry, rootNode,
+                                instanceLocation.append(pname.value), true)
                         }
                     }
                 }

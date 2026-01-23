@@ -86,7 +86,8 @@ public class ItemsValidator <: BaseJsonValidator {
                     foundAdditionalItemsSchemaNode = parentObject.tryNestedField(PROPERTY_ADDITIONAL_ITEMS_WRAPPER)
                     if (let Some(boolField) <- parentObject.tryBoolField(PROPERTY_ADDITIONAL_ITEMS_WRAPPER)) {
                         foundAdditionalItems = boolField
-                    } else if (let Some(someParentObject) <- parentObject.tryObjectField(PROPERTY_ADDITIONAL_ITEMS_WRAPPER)) {
+                    } else if (let Some(someParentObject) <- parentObject.tryObjectField(
+                        PROPERTY_ADDITIONAL_ITEMS_WRAPPER)) {
                         foundAdditionalSchema = validationContext.newSchema(
                             parent.getSchemaLocation().append(PROPERTY_ADDITIONAL_ITEMS),
                             parent.getEvaluationPath().append(PROPERTY_ADDITIONAL_ITEMS),
@@ -127,10 +128,11 @@ public class ItemsValidator <: BaseJsonValidator {
             return
         }
 
-        let shouldCollectAnnotations = collectAnnotations()
+        // [Optimization] Check execution сontext first as it is usually false
+        let shouldCollectAnnotations = collectAnnotations(executionContext) || collectAnnotations()
 
         // Add items annotation
-        if (shouldCollectAnnotations || collectAnnotations(executionContext)) {
+        if (shouldCollectAnnotations) {
             if (let Some(_) <- schema) {
                 // Applies to all
                 executionContext
@@ -274,10 +276,11 @@ public class ItemsValidator <: BaseJsonValidator {
         instanceLocation: JsonNodePath,
         shouldValidateSchema: Bool
     ): Unit {
-        let shouldCollectAnnotations = collectAnnotations()
+        // [Optimization] Check execution сontext first as it is usually false
+        let shouldCollectAnnotations = collectAnnotations(executionContext) || collectAnnotations()
 
         // Add items annotation
-        if (shouldCollectAnnotations || collectAnnotations(executionContext)) {
+        if (shouldCollectAnnotations) {
             if (let Some(_) <- schema) {
                 // Applies to all
                 executionContext

@@ -55,26 +55,42 @@ public open class MinMaxContainsValidator <: BaseJsonValidator {
 
         if (let Some(parentSchema) <- parentSchema) {
             if (parentSchema.getSchemaNode().isJsObject()) {
-                let minContains = parentSchema.getSchemaNode().tryCastNumericAsIntField(ValidatorTypeCodeValues.MIN_CONTAINS_WRAPPER)
+                let minContains = parentSchema
+                    .getSchemaNode()
+                    .tryCastNumericAsIntField(ValidatorTypeCodeValues.MIN_CONTAINS_WRAPPER)
                 if (let Some(minContains) <- minContains) {
                     if (minContains < 0 ||
-                        !parentSchema.getSchemaNode().tryNestedField(ValidatorTypeCodeValues.MIN_CONTAINS_WRAPPER).isNumericIntValue()) {
+                        !parentSchema
+                        .getSchemaNode()
+                        .tryNestedField(ValidatorTypeCodeValues.MIN_CONTAINS_WRAPPER)
+                        .isNumericIntValue()) {
                         this.analysis.add(("minContains", parentSchema.getSchemaNode()))
                     } else {
                         this.minContains = minContains
                     }
-                } else if (parentSchema.getSchemaNode().tryNestedField(ValidatorTypeCodeValues.MIN_CONTAINS_WRAPPER).isSome()) {
+                } else if (parentSchema
+                    .getSchemaNode()
+                    .tryNestedField(ValidatorTypeCodeValues.MIN_CONTAINS_WRAPPER)
+                    .isSome()) {
                     this.analysis.add(("minContains", parentSchema.getSchemaNode()))
                 }
-                let maxContains = parentSchema.getSchemaNode().tryCastNumericAsIntField(ValidatorTypeCodeValues.MAX_CONTAINS_WRAPPER)
+                let maxContains = parentSchema
+                    .getSchemaNode()
+                    .tryCastNumericAsIntField(ValidatorTypeCodeValues.MAX_CONTAINS_WRAPPER)
                 if (let Some(maxContains) <- maxContains) {
                     if (maxContains < 0 ||
-                        !parentSchema.getSchemaNode().tryNestedField(ValidatorTypeCodeValues.MAX_CONTAINS_WRAPPER).isNumericIntValue()) {
+                        !parentSchema
+                        .getSchemaNode()
+                        .tryNestedField(ValidatorTypeCodeValues.MAX_CONTAINS_WRAPPER)
+                        .isNumericIntValue()) {
                         this.analysis.add(("maxContains", parentSchema.getSchemaNode()))
                     } else {
                         this.maxContains = maxContains
                     }
-                } else if (parentSchema.getSchemaNode().tryNestedField(ValidatorTypeCodeValues.MAX_CONTAINS_WRAPPER).isSome()) {
+                } else if (parentSchema
+                    .getSchemaNode()
+                    .tryNestedField(ValidatorTypeCodeValues.MAX_CONTAINS_WRAPPER)
+                    .isSome()) {
                     this.analysis.add(("maxContains", parentSchema.getSchemaNode()))
                 }
                 if (this.minContains > this.maxContains) {

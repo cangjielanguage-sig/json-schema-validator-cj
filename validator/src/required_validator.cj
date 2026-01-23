@@ -63,8 +63,11 @@ public class RequiredValidator <: BaseJsonValidator {
         if (fieldNames.isEmpty()) {
             return
         }
-        for (fieldName in fieldNames) {
-            if (node.isJsObject() && node.asObject().get(fieldName).isNone()) {
+
+        let nodeAsObj = node.asObject()
+        for (i in 0..fieldNames.size) {
+            var fieldName = fieldNames[i]
+            if (nodeAsObj.get(fieldName).isNone()) {
                 /*
                  * Note that for the required validation the instanceLocation does not contain the missing property
                  *

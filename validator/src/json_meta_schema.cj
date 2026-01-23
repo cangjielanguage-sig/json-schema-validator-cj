@@ -14,8 +14,8 @@ import stdx.FCMPString
 // cjlint-ignore -start !G.ERR.01
 public class JsonMetaSchema <: ToString {
     private static let LOGGER: Logger = getGlobalLogger()
-    public static let ANCHOR_WRAPPER = StringCacheManager.intern("$anchor")
-    public static let DYNAMIC_ANCHOR_WRAPPER = StringCacheManager.intern("$dynamicAnchor")
+    public static let ANCHOR_WRAPPER: FCMPString = StringCacheManager.intern("$anchor")
+    public static let DYNAMIC_ANCHOR_WRAPPER: FCMPString = StringCacheManager.intern("$dynamicAnchor")
     private let iri: String
     private let idKeyword: String
     private let idKeywordWrapper: FCMPString

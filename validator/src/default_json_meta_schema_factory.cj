@@ -78,7 +78,9 @@ public class DefaultJsonMetaSchemaFactory <: JsonMetaSchemaFactory {
         if (let Some(specification) <- schema.getValidationContext().getMetaSchema().getSpecification()) {
             if (specification.getVersionFlagValue() >= VersionFlag.V201909.getVersionFlagValue()) {
                 // Process vocabularies
-                if (let Some(vocabulary) <- schema.getSchemaNode().tryObjectField(StringCacheManager.intern("$vocabulary"))) {
+                if (let Some(vocabulary) <- schema
+                    .getSchemaNode()
+                    .tryObjectField(StringCacheManager.intern("$vocabulary"))) {
                     let vocab = HashMap<String, Bool>()
                     // TODO: Use FCMPString
                     vocabulary.tryObjectFields {
