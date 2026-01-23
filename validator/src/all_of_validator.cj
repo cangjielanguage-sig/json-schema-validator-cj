@@ -11,7 +11,6 @@ import stdx.FCMPString
 import stdx.StringCacheManager
 
 public class AllOfValidator <: BaseJsonValidator {
-
     public static let NEW_INSTANCE: ValidatorFactory = {
         schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => AllOfValidator(
             ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.ALL_OF),
@@ -82,11 +81,14 @@ public class AllOfValidator <: BaseJsonValidator {
         instanceLocation: JsonNodePath,
         walk: Bool
     ): Unit {
-        if (schemas.isEmpty()) {
+        let schemasSize = schemas.size
+        if (schemasSize == 0) {
             return
         }
-        let discriminatorKeywordEnabled = this.validationContext.getConfig().isDiscriminatorKeywordEnabled()
-        for (idx in 0..schemas.size) {
+
+        let isDiscriminatorEnabled = validationContext.getConfig().isDiscriminatorKeywordEnabled()
+
+        for (idx in 0..schemasSize) {
             let schema = schemas[idx]
             if (walk) {
                 schema.walk(executionContext, node, rootNode, instanceLocation, true)
@@ -95,28 +97,42 @@ public class AllOfValidator <: BaseJsonValidator {
             }
             // Errors are automatically added to executionContext.getValidationErrors()
 
-            if (discriminatorKeywordEnabled) {
-                for (i in 0..jsonArray.size()) {
-                    let jsonValueOpt = jsonArray.get(i)
-                    if (let Some(jsonValue) <- jsonValueOpt && jsonValue.isJsObject()) {
-                        if (let Some(jsonObject) <- (jsonValue as JsonObject)) {
-                            if (let Some(currentDiscriminatorContext) <- executionContext
-                                .getCurrentDiscriminatorContext() && let Some(refNode) <- jsonObject.get(SCHEMA_REF_WRAPPER)) {
-                                let refPath = refNode.asString().getValue()
-                                if (let Some(discriminatorObjectNode) <- currentDiscriminatorContext
-                                    .getDiscriminatorForPath(refPath) && let Some(parentSchemaNonNull) <- parentSchema) {
-                                    BaseJsonValidator.registerAndMergeDiscriminator(currentDiscriminatorContext,
-                                        discriminatorObjectNode, parentSchemaNonNull, instanceLocation)
-                                    // now we have to check whether we have hit the right target
-                                    if (let Some(discriminatorProperty) <- discriminatorObjectNode.get(DISCRIMINATOR_PROPERTY_WRAPPER) &&
-                                        let Some(jsonSchema) <- this.parentSchema) {
-                                        let discriminatorPropertyName = discriminatorProperty.asString().getValue()
-                                        let discriminatorPropertyValueOpt = node.tryStringField(
-                                            StringCacheManager.intern(discriminatorPropertyName))
-                                        BaseJsonValidator.checkDiscriminatorMatch(currentDiscriminatorContext,
-                                            discriminatorObjectNode, discriminatorPropertyValueOpt, jsonSchema)
-                                    }
-                                }
+            if (isDiscriminatorEnabled) {
+                processDiscriminator(executionContext, node, instanceLocation)
+            }
+        }
+    }
+
+    private func processDiscriminator(
+        executionContext: ExecutionContext,
+        node: JsonValue,
+        instanceLocation: JsonNodePath
+    ): Unit {
+        let currentDiscriminatorContextOpt = executionContext.getCurrentDiscriminatorContext()
+        if (currentDiscriminatorContextOpt.isNone()) {
+            return
+        }
+        let currentDiscriminatorContext = currentDiscriminatorContextOpt.getOrThrow()
+
+        let arraySize = jsonArray.size()
+        for (i in 0..arraySize) {
+            let jsonValueOpt = jsonArray.get(i)
+            if (let Some(jsonValue) <- jsonValueOpt && jsonValue.isJsObject()) {
+                if (let Some(jsonObject) <- (jsonValue as JsonObject)) {
+                    if (let Some(refNode) <- jsonObject.get(SCHEMA_REF_WRAPPER)) {
+                        let refPath = refNode.asString().getValue()
+                        if (let Some(discriminatorObjectNode) <- currentDiscriminatorContext.getDiscriminatorForPath(
+                            refPath) && let Some(parentSchemaNonNull) <- parentSchema) {
+                            BaseJsonValidator.registerAndMergeDiscriminator(currentDiscriminatorContext,
+                                discriminatorObjectNode, parentSchemaNonNull, instanceLocation)
+                            // now we have to check whether we have hit the right target
+                            if (let Some(discriminatorProperty) <- discriminatorObjectNode.get(
+                                DISCRIMINATOR_PROPERTY_WRAPPER) && let Some(jsonSchema) <- this.parentSchema) {
+                                let discriminatorPropertyName = discriminatorProperty.asString().getValue()
+                                let discriminatorPropertyValueOpt = node.tryStringField(
+                                    StringCacheManager.intern(discriminatorPropertyName))
+                                BaseJsonValidator.checkDiscriminatorMatch(currentDiscriminatorContext,
+                                    discriminatorObjectNode, discriminatorPropertyValueOpt, jsonSchema)
                             }
                         }
                     }
@@ -130,13 +146,13 @@ public class AllOfValidator <: BaseJsonValidator {
         if (shouldValidateSchema && !refEq(node, NULL_NODE)) {
             validate(executionContext, node, rootNode, instanceLocation, true)
         } else {
-            if (this.schemas.isEmpty()) {
+            let schemasSize = schemas.size
+            if (schemasSize == 0) {
                 return
             }
-            for (idx in 0..this.schemas.size) {
-                let schema = this.schemas[idx]
+            for (idx in 0..schemasSize) {
                 // Walk through the schema
-                schema.walk(executionContext, node, rootNode, instanceLocation, false);
+                schemas[idx].walk(executionContext, node, rootNode, instanceLocation, false)
             }
         }
     }

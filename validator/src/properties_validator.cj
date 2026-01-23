@@ -80,8 +80,16 @@ public class PropertiesValidator <: BaseJsonValidator {
     ): Unit {
         logDebug(executionContext, node, rootNode, instanceLocation)
 
-        var matchedInstancePropertyNames: ?Set<String> = Option<Set<String>>.None
-        let collectAnnotations = collectAnnotations() || collectAnnotations(executionContext)
+        // [Optimization] Check execution сontext first as it is usually false
+        let collectAnnotations = collectAnnotations(executionContext) || collectAnnotations()
+
+        // [Optimization] Pre-allocate HashSet with known capacity before the loop
+        var matchedInstancePropertyNames: ?Set<String> = if (collectAnnotations) {
+            HashSet<String>(schemas.size)
+        } else {
+            Option<Set<String>>.None
+        }
+
         let isJsObject = node.isJsObject()
         if (!schemas.isEmpty() && (isJsObject || walk)) {
             let n = if (isJsObject) {

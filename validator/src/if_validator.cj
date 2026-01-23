@@ -10,7 +10,8 @@ import stdx.log.getGlobalLogger
 
 public class IfValidator <: BaseJsonValidator {
     private static let LOGGER: Logger = getGlobalLogger()
-    private static let KEYWORDS: Array<FCMPString> = [StringCacheManager.intern("if"), StringCacheManager.intern("then"), StringCacheManager.intern("else")]
+    private static let KEYWORDS: Array<FCMPString> = [StringCacheManager.intern("if"), StringCacheManager.intern("then"),
+        StringCacheManager.intern("else")]
 
     public static let NEW_INSTANCE: ValidatorFactory = {
         schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => IfValidator(
