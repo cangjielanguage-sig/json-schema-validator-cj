@@ -3,6 +3,7 @@ package jsonschemavalidator
 import stdx.encoding.json.JsonValue
 import std.collection.Set
 import std.collection.HashSet
+import stdx.FCMPString
 
 public class FalseValidator <: BaseJsonValidator {
     public static let NEW_INSTANCE: ValidatorFactory = {
@@ -19,7 +20,7 @@ public class FalseValidator <: BaseJsonValidator {
         ValidatorTypeCodeValues.FALSE,
         NEW_INSTANCE
     )
-    private let reason: String
+    private let reason: FCMPString
 
     public init(
         errorMessageType: ErrorMessageType,
@@ -48,7 +49,7 @@ public class FalseValidator <: BaseJsonValidator {
                     .setInstanceNode(node)
                     .setInstanceLocation(instanceLocation)
                     .setFailFast(executionContext.isFailFast())
-                    .setArguments(reason)
+                    .setArguments(reason.value)
                     .build())
     }
 }

@@ -42,8 +42,8 @@ public class DependentSchemas <: BaseJsonValidator {
         schemaNode.tryObjectFields {
             pname: FCMPString, pvalue: JsonValue => if (pvalue.isJsObject() || pvalue.isJsBool()) {
                 let dependentSchema = validationContext.newSchema(
-                    schemaLocation.append(pname.value),
-                    evaluationPath.append(pname.value),
+                    schemaLocation.append(pname),
+                    evaluationPath.append(pname),
                     pvalue,
                     parentSchema
                 )

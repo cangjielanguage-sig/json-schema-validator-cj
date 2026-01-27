@@ -120,6 +120,10 @@ public class JsonMetaSchema <: ToString {
         idKeyword
     }
 
+    public func getIdKeywordWrapper(): FCMPString {
+        idKeywordWrapper
+    }
+
     public func readId(schemaNode: JsonValue): Option<String> {
         return readText(schemaNode, idKeywordWrapper)
     }

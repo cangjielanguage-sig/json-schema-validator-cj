@@ -59,8 +59,8 @@ public class IfValidator <: BaseJsonValidator {
                     for (i in 0..KEYWORDS.size) {
                         let keyword = KEYWORDS[i] //cjlint-ignore !G.VAR.02 // Prefer variable to follow the principle of minimizing scope.
                         if (let Some(node) <- parentObject.get(keyword)) {
-                            let schemaLocationOfSchema = parent.getSchemaLocation().append(keyword.value)
-                            let evaluationPathOfSchema = parent.getEvaluationPath().append(keyword.value)
+                            let schemaLocationOfSchema = parent.getSchemaLocation().append(StringCacheManager.intern(keyword.value))
+                            let evaluationPathOfSchema = parent.getEvaluationPath().append(StringCacheManager.intern(keyword.value))
 
                             if (keyword.value == "if") {
                                 foundIfSchema = validationContext.newSchema(

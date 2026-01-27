@@ -54,7 +54,7 @@ public class PropertyNamesValidator <: BaseJsonValidator {
             pname: FCMPString, _ =>
                 let pnameText = JsonString(pname.value)
                 let newContext = executionContext.copy()
-                innerSchema.validate(newContext, pnameText, node, instanceLocation.append(pname.value))
+                innerSchema.validate(newContext, pnameText, node, instanceLocation.append(pname))
                 executionContext.restoreState(newContext)
                 let schemaErrors = newContext.getValidationErrors()
                 if (!schemaErrors.isEmpty()) {

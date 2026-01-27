@@ -8,6 +8,7 @@ import std.collection.ArrayList
 import std.collection.List
 import stdx.log.Logger
 import stdx.log.getGlobalLogger
+import stdx.StringCacheManager
 
 public class ContainsValidator <: BaseJsonValidator {
     private static let LOGGER: Logger = getGlobalLogger()
@@ -120,7 +121,7 @@ public class ContainsValidator <: BaseJsonValidator {
                 for (i in 0..nodeArray.size()) {
                     // cjlint-ignore -end !G.VAR.02
                     if (let Some(iNode) <- nodeArray.get(i)) {
-                        let path = instanceLocation.append(i.toString())
+                        let path = instanceLocation.append(StringCacheManager.intern(i.toString()))
                         schema.validate(newContext, iNode, rootNode, path)
                         if (newContext.getValidationErrors().isEmpty()) {
                             actual++
@@ -205,8 +206,8 @@ public class ContainsValidator <: BaseJsonValidator {
                     putAnnotation(executionContext) {
                         annotationBuilder => annotationBuilder
                             .setInstanceLocation(instanceLocation)
-                            .setEvaluationPath(evaluationPath.append(minContainsKeyword))
-                            .setSchemaLocation(schemaLocation.append(minContainsKeyword))
+                            .setEvaluationPath(evaluationPath.append(MIN_CONTAINS_WRAPPER))
+                            .setSchemaLocation(schemaLocation.append(MIN_CONTAINS_WRAPPER))
                             .setKeyword(minContainsKeyword)
                             .setValue(JsonNodeAnnotationValue.ValueOfInt(minValue))
                     }
@@ -221,8 +222,8 @@ public class ContainsValidator <: BaseJsonValidator {
                     putAnnotation(executionContext) {
                         annotationBuilder => annotationBuilder
                             .setInstanceLocation(instanceLocation)
-                            .setEvaluationPath(evaluationPath.append(maxContainsKeyword))
-                            .setSchemaLocation(schemaLocation.append(maxContainsKeyword))
+                            .setEvaluationPath(evaluationPath.append(MAX_CONTAINS_WRAPPER))
+                            .setSchemaLocation(schemaLocation.append(MAX_CONTAINS_WRAPPER))
                             .setKeyword(maxContainsKeyword)
                             .setValue(JsonNodeAnnotationValue.ValueOfInt(maxValue))
                     }

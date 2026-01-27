@@ -34,10 +34,10 @@ public class NonValidationKeywordValidator <: AbstractJsonValidator {
         if ("$defs" == keyword.getValue() || "definitions" == keyword.getValue()) {
             schemaNode.tryObjectFields {
                 fieldName: FCMPString, value: JsonValue =>
-                    let location = schemaLocation.append(fieldName.value)
+                    let location = schemaLocation.append(fieldName)
                     let schema = validationContext.newSchema(
                         location,
-                        evaluationPath.append(fieldName.value),
+                        evaluationPath.append(fieldName),
                         value,
                         parentSchema
                     )

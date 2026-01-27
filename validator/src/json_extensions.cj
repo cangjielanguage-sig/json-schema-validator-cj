@@ -297,9 +297,9 @@ extend JsonValue {
         // Disable linter issue G.EXP.03: "Right operand '...' include side effect"
         // Splitting && operation to two "if" opeartions reduces code readability.
         if (this.isJsArray() && path.isElementArrayIndex(index)) { // cjlint-ignore !G.EXP.03
-            return this.asArray().get(Int64.parse(path.getElement(index)))
+            return this.asArray().get(Int64.parse(path.getElement(index).value))
         } else {
-            return this.asObject().get(StringCacheManager.intern(path.getElement(index)))
+            return this.asObject().get(path.getElement(index))
         }
     }
 

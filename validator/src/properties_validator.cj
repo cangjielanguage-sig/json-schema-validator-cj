@@ -52,8 +52,8 @@ public class PropertiesValidator <: BaseJsonValidator {
         schemaNode.tryObjectFields {
             pname: FCMPString, pvalue: JsonValue =>
                 let propertySchema = validationContext.newSchema(
-                    schemaLocation.append(pname.value),
-                    evaluationPath.append(pname.value),
+                    schemaLocation.append(pname),
+                    evaluationPath.append(pname),
                     pvalue,
                     parentSchema
                 )
@@ -242,7 +242,7 @@ public class PropertiesValidator <: BaseJsonValidator {
         propertyWalkListenerRunner: WalkListenerRunner
     ): Unit {
         let propertyNode = node.tryNestedField(propertyName)
-        let path = instanceLocation.append(propertyName.value)
+        let path = instanceLocation.append(propertyName)
 
         let executeWalk = propertyWalkListenerRunner.runPreWalkListeners(
             executionContext,
