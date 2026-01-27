@@ -75,8 +75,8 @@ public class DependenciesValidator <: BaseJsonValidator {
                 } else if (pvalue.isJsObject() || pvalue.isJsBool()) {
                     // Schema dependencies - subschema to validate against
                     let subSchema = validationContext.newSchema(
-                        schemaLocation.append(pname.value),
-                        evaluationPath.append(pname.value),
+                        schemaLocation.append(pname),
+                        evaluationPath.append(pname),
                         pvalue,
                         parentSchema
                     )

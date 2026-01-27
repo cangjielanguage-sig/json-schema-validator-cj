@@ -418,7 +418,7 @@ public class PatternPropertiesValidatorTest {
         @Assert(result.size, 1)
 
         if (let Some(message) <- result.iterator().next()) {
-            @Assert(message.getInstanceLocation(), TEST_INSTANCE_LOCATION.append("test_short"))
+            @Assert(message.getInstanceLocation(), TEST_INSTANCE_LOCATION.append(StringCacheManager.intern("test_short")))
         }
     }
 

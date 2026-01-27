@@ -552,7 +552,7 @@ public class JsonSchema <: BaseJsonValidator & ToString {
             let validator = validationContext.getConfig().getSchemaIdValidator()
             if (let Some(schemaIdValidator) <- validator) {
                 if (!schemaIdValidator.validate(idValue, rootSchema, schemaLocation, result, validationContext)) {
-                    let idSchemaLocation = schemaLocation.append(validationContext.getMetaSchema().getIdKeyword())
+                    let idSchemaLocation = schemaLocation.append(validationContext.getMetaSchema().getIdKeywordWrapper())
                     let validationMessage = message()
                         .setCode(ValidatorTypeCodeValues.ID)
                         .setType(ValidatorTypeCodeValues.ID)
@@ -783,9 +783,9 @@ public class JsonSchema <: BaseJsonValidator & ToString {
         if (schemaNode.isJsBool()) { // cjlint-ignore !G.FUN.01 The maximum depth of nested code blocks in a function is recommended to be no more than 4 levels.
             validatorsList = ArrayList<JsonValidator>(1)
             let boolValue = schemaNode.tryAsBool() ?? false
-            let path = getEvaluationPath().append(boolValue.toString())
+            let path = getEvaluationPath().append(StringCacheManager.intern(boolValue.toString()))
             let validator = validationContext.newValidator(
-                getSchemaLocation().append(boolValue.toString()),
+                getSchemaLocation().append(StringCacheManager.intern(boolValue.toString())),
                 path,
                 boolValue.toString(),
                 schemaNode,
@@ -802,8 +802,8 @@ public class JsonSchema <: BaseJsonValidator & ToString {
                 let fields = object.getFields()
                 if (!fields.isEmpty()) {
                     for ((pname, nodeToUse) in fields) {
-                        let path = getEvaluationPath().append(pname.value)
-                        let schemaPath = getSchemaLocation().append(pname.value)
+                        let path = getEvaluationPath().append(pname)
+                        let schemaPath = getSchemaLocation().append(pname)
 
                         if (pname.value == "$recursiveAnchor") {
                             if (!nodeToUse.isJsBool()) {
@@ -1284,13 +1284,13 @@ public class JsonSchema <: BaseJsonValidator & ToString {
             try {
                 // Call all the pre-walk listeners. If at least one of the pre walk listeners
                 // returns SKIP, then skip the walk.
-                if (keywordWalkListenerRunner.runPreWalkListeners(executionContext, evaluationPathKeyword, node,
+                if (keywordWalkListenerRunner.runPreWalkListeners(executionContext, evaluationPathKeyword.value, node,
                     rootNode, instanceLocation, this, validator)) {
                     validator.walk(executionContext, node, rootNode, instanceLocation, shouldValidateSchema)
                 }
             } finally {
                 // Call all the post-walk listeners.
-                keywordWalkListenerRunner.runPostWalkListeners(executionContext, evaluationPathKeyword, node, rootNode,
+                keywordWalkListenerRunner.runPostWalkListeners(executionContext, evaluationPathKeyword.value, node, rootNode,
                     instanceLocation, this, validator, executionContext.getValidationErrors())
             }
         }

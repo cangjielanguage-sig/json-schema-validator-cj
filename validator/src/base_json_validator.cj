@@ -35,6 +35,9 @@ abstract class BaseJsonValidator <: ValidationMessageHandler & JsonValidator {
     public static let PREFIX_ITEMS_WRAPPER: FCMPString = StringCacheManager.intern("prefixItems")
     public static let EXCLUSIVE_MAXIMUM_WRAPPER: FCMPString = StringCacheManager.intern("exclusiveMaximum")
     public static let EXCLUSIVE_MINIMUM_WRAPPER: FCMPString = StringCacheManager.intern("exclusiveMinimum")
+    public static let MAX_CONTAINS_WRAPPER: FCMPString = StringCacheManager.intern("maxContains")
+    public static let MIN_CONTAINS_WRAPPER: FCMPString = StringCacheManager.intern("minContains")
+    public static let ITEMS_WRAPPER: FCMPString = StringCacheManager.intern("items")
     public static let COMPARATOR: (JsonValidator, JsonValidator) -> Ordering = {
         current, other =>
             let lhsName = current.getEvaluationPath().last()
@@ -44,28 +47,28 @@ abstract class BaseJsonValidator <: ValidationMessageHandler & JsonValidator {
                 return Ordering.EQ
             }
 
-            if (lhsName == "properties") {
+            if (lhsName == PROPERTIES_WRAPPER) {
                 return Ordering.LT
             }
-            if (rhsName == "properties") {
+            if (rhsName == PROPERTIES_WRAPPER) {
                 return Ordering.GT
             }
-            if (lhsName == "patternProperties") {
+            if (lhsName == PATTERN_PROPERTIES_WRAPPER) {
                 return Ordering.LT
             }
-            if (rhsName == "patternProperties") {
+            if (rhsName == PATTERN_PROPERTIES_WRAPPER) {
                 return Ordering.GT
             }
-            if (lhsName == "unevaluatedItems") {
+            if (lhsName == UNEVALUATED_ITEMS_WRAPPER) {
                 return Ordering.GT
             }
-            if (rhsName == "unevaluatedItems") {
+            if (rhsName == UNEVALUATED_ITEMS_WRAPPER) {
                 return Ordering.LT
             }
-            if (lhsName == "unevaluatedProperties") {
+            if (lhsName == UNEVALUATED_PROPERTIES_WRAPPER) {
                 return Ordering.GT
             }
-            if (rhsName == "unevaluatedProperties") {
+            if (rhsName == UNEVALUATED_PROPERTIES_WRAPPER) {
                 return Ordering.LT
             }
             return Ordering.EQ // retain original schema definition order 
@@ -409,7 +412,7 @@ abstract class BaseJsonValidator <: ValidationMessageHandler & JsonValidator {
         // cjlint-ignore -start !G.VAR.02
         if (let Some(discriminatorPropertyValue) <- discriminatorPropertyValueOpt && discriminatorPropertyValue ==
             // cjlint-ignore -end !G.VAR.02
-            schema.schemaLocation.getJsonPointer().last()) {
+            schema.schemaLocation.getJsonPointer().last().value) {
             currentDiscriminatorContext.markMatch()
         }
     }
@@ -483,7 +486,7 @@ abstract class BaseJsonValidator <: ValidationMessageHandler & JsonValidator {
             }
             let evalPath = schema.getEvaluationPath()
             let element = evalPath.last()
-            if (element == "properties" || element == "items") {
+            if (element == PROPERTIES_WRAPPER || element == ITEMS_WRAPPER) {
                 // If there is a change in instance location then return false
                 return false
             }

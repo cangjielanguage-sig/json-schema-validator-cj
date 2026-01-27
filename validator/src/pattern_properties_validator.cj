@@ -66,8 +66,8 @@ public class PatternPropertiesValidator <: BaseJsonValidator {
         for ((name, node) in fields) {
             let pattern = Regex(name.value, [RegexFlag.Unicode])
             let schema = validationContext.newSchema(
-                schemaLocation.append(name.value),
-                evaluationPath.append(name.value),
+                schemaLocation.append(name),
+                evaluationPath.append(name),
                 node,
                 parentSchema
             )
@@ -100,7 +100,7 @@ public class PatternPropertiesValidator <: BaseJsonValidator {
                 for ((pattern, schema) in this.schemas) {
                     // cjlint-ignore -end !G.VAR.02
                     if (pattern.matches(name.value)) {
-                        let path = instanceLocation.append(name.value)
+                        let path = instanceLocation.append(name)
                         let errorCountBefore = executionContext.getValidationErrors().size
                         schema.validate(executionContext, n, rootNode, path)
                         let errorCountAfter = executionContext.getValidationErrors().size
