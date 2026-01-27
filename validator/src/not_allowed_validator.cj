@@ -71,7 +71,7 @@ public class NotAllowedValidator <: BaseJsonValidator {
                             message()
                                 .setProperty(fieldName.value)
                                 .setInstanceNode(node)
-                                .setInstanceLocation(instanceLocation.append(fieldName.value))
+                                .setInstanceLocation(instanceLocation.append(fieldName))
                                 .setFailFast(executionContext.isFailFast())
                                 .setArguments(fieldName.value)
                                 .build())

@@ -83,7 +83,7 @@ public class ItemsValidator202012 <: BaseJsonValidator {
 
             for (i in prefixCount..nodeArray.size()) {
                 // cjlint-ignore -start !G.VAR.02
-                let path = instanceLocation.append(i.toString())
+                let path = instanceLocation.append(StringCacheManager.intern(i.toString()))
                 // cjlint-ignore -end !G.VAR.02
                 if (let Some(arrayItem) <- nodeArray.get(i)) {
                     if (additionalItems) {
@@ -151,7 +151,7 @@ public class ItemsValidator202012 <: BaseJsonValidator {
                     schema,
                     n ?? NULL_NODE,
                     rootNode,
-                    instanceLocation.append(i.toString()),
+                    instanceLocation.append(StringCacheManager.intern(i.toString())),
                     shouldValidateSchema
                 )
                 if (!refEq(n ?? NULL_NODE, NULL_NODE)) {
@@ -172,7 +172,7 @@ public class ItemsValidator202012 <: BaseJsonValidator {
         } else {
             // If the node is not an Array, e.g. JsObject or None then the instance is null.
             // The instance location starts at the end of the prefix count.
-            walkSchema(executionContext, schema, NULL_NODE, rootNode, instanceLocation.append(prefixCount.toString()),
+            walkSchema(executionContext, schema, NULL_NODE, rootNode, instanceLocation.append(StringCacheManager.intern(prefixCount.toString())),
                 shouldValidateSchema)
         }
     }

@@ -89,8 +89,8 @@ public class ItemsValidator <: BaseJsonValidator {
                     } else if (let Some(someParentObject) <- parentObject.tryObjectField(
                         PROPERTY_ADDITIONAL_ITEMS_WRAPPER)) {
                         foundAdditionalSchema = validationContext.newSchema(
-                            parent.getSchemaLocation().append(PROPERTY_ADDITIONAL_ITEMS),
-                            parent.getEvaluationPath().append(PROPERTY_ADDITIONAL_ITEMS),
+                            parent.getSchemaLocation().append(PROPERTY_ADDITIONAL_ITEMS_WRAPPER),
+                            parent.getEvaluationPath().append(PROPERTY_ADDITIONAL_ITEMS_WRAPPER),
                             someParentObject,
                             parentSchema
                         )
@@ -106,11 +106,11 @@ public class ItemsValidator <: BaseJsonValidator {
         additionalSchema = foundAdditionalSchema
 
         if (let Some(parent) <- parentSchema) {
-            additionalItemsEvaluationPath = parent.getEvaluationPath().append(PROPERTY_ADDITIONAL_ITEMS)
-            additionalItemsSchemaLocation = parent.getSchemaLocation().append(PROPERTY_ADDITIONAL_ITEMS)
+            additionalItemsEvaluationPath = parent.getEvaluationPath().append(PROPERTY_ADDITIONAL_ITEMS_WRAPPER)
+            additionalItemsSchemaLocation = parent.getSchemaLocation().append(PROPERTY_ADDITIONAL_ITEMS_WRAPPER)
         } else {
-            additionalItemsEvaluationPath = evaluationPath.append(PROPERTY_ADDITIONAL_ITEMS)
-            additionalItemsSchemaLocation = schemaLocation.append(PROPERTY_ADDITIONAL_ITEMS)
+            additionalItemsEvaluationPath = evaluationPath.append(PROPERTY_ADDITIONAL_ITEMS_WRAPPER)
+            additionalItemsSchemaLocation = schemaLocation.append(PROPERTY_ADDITIONAL_ITEMS_WRAPPER)
         }
         additionalItemsSchemaNode = foundAdditionalItemsSchemaNode
     }
@@ -365,7 +365,7 @@ public class ItemsValidator <: BaseJsonValidator {
                     itemSchema,
                     NULL_NODE,
                     rootNode,
-                    instanceLocation.append("0"),
+                    instanceLocation.append(StringCacheManager.intern("0")),
                     shouldValidateSchema,
                     ValidatorTypeCodeValues.ITEMS
                 )

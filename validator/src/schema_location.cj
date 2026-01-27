@@ -1,5 +1,7 @@
 package jsonschemavalidator
 
+import stdx.FCMPString
+
 /**
  * @brief Represents the location/URI of a schema.
  *
@@ -86,7 +88,7 @@ public class SchemaLocation <: Hashable & Equatable<SchemaLocation> & ToString {
      * @param segment the string segment to append to the JSON pointer
      * @return a new SchemaLocation with the appended segment
      */
-    public func append(segment: String): SchemaLocation {
+    public func append(segment: FCMPString): SchemaLocation {
         return SchemaLocation(this.absoluteIri, this.jsonPointer.append(segment))
     }
 

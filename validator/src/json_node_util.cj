@@ -166,7 +166,7 @@ public class JsonNodeUtil {
                 enumNode = schemaObject.get(ENUM)
             }
 
-            refNode = REF.value == jsonSchema.getEvaluationPath().last()
+            refNode = REF == jsonSchema.getEvaluationPath().last()
         }
 
         if (let Some(typeNodeValue) <- typeNode && let Some(enumNodeValue) <- enumNode && refNode) {
