@@ -31,7 +31,7 @@ public class AnnotationKeywordValidator <: AbstractJsonValidator {
         super(schemaLocation, evaluationPath, schemaNode, keyword)
     }
 
-    public func validate(
+    public func validateNode(
         executionContext: ExecutionContext,
         _: JsonValue,
         _: JsonValue,

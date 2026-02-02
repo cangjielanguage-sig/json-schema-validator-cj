@@ -6,7 +6,7 @@ import stdx.encoding.json.JsonNull
 import stdx.encoding.json.JsonValue
 
 public interface JsonValidator <: JsonSchemaWalker {
-    func validate(executionContext: ExecutionContext, node: JsonValue, rootNode: JsonValue,
+    func validateNode(executionContext: ExecutionContext, node: JsonValue, rootNode: JsonValue,
         instanceLocation: JsonNodePath): Unit
 
     func preloadJsonSchema() {
@@ -24,7 +24,7 @@ public interface JsonValidator <: JsonSchemaWalker {
             return
         }
         if (shouldValidateSchema) {
-            validate(executionContext, node, rootNode, instanceLocation)
+            validateNode(executionContext, node, rootNode, instanceLocation)
         }
     }
 

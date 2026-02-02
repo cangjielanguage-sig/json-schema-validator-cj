@@ -48,7 +48,7 @@ public class UnevaluatedPropertiesValidator <: BaseJsonValidator {
         }
     }
 
-    public func validate(
+    public func validateNode(
         executionContext: ExecutionContext,
         node: JsonValue,
         rootNode: JsonValue,
@@ -209,7 +209,7 @@ public class UnevaluatedPropertiesValidator <: BaseJsonValidator {
                         } else {
                             // Schema errors will be reported as is
                             if (let Some(fieldValue) <- node.tryNestedField(fieldName)) {
-                                schema.validate(executionContext, fieldValue, node,
+                                schema.validateNode(executionContext, fieldValue, node,
                                     instanceLocation.append(fieldName))
                             }
                         }

@@ -290,7 +290,7 @@ public class JsonSchema <: BaseJsonValidator & ToString {
      * @param instanceLocation the location of the instance being validated
      * @return a set of validation messages (empty if validation passes)
      */
-    public func validate(executionContext: ExecutionContext, jsonNode: JsonValue, rootNode: JsonValue,
+    public func validateNode(executionContext: ExecutionContext, jsonNode: JsonValue, rootNode: JsonValue,
         instanceLocation: JsonNodePath): Unit {
         let config = validationContext.getConfig()
         let isDiscriminatorEnabled = config.isDiscriminatorKeywordEnabled()
@@ -306,7 +306,7 @@ public class JsonSchema <: BaseJsonValidator & ToString {
         let validatorsSize = validators.size
         if (validatorsSize > 0) {
             for (i in 0..validatorsSize) {
-                validators[i].validate(executionContext, jsonNode, rootNode, instanceLocation)
+                validators[i].validateNode(executionContext, jsonNode, rootNode, instanceLocation)
             }
         }
 
@@ -348,7 +348,7 @@ public class JsonSchema <: BaseJsonValidator & ToString {
     public func validate(jsonString: String): Set<ValidationMessage> {
         let node = JsonValue.fromStr(jsonString)
         let executionContext = createExecutionContext()
-        this.validate(executionContext, node, node, JsonNodePath.root(PathType.JsonPointer))
+        this.validateNode(executionContext, node, node, JsonNodePath.root(PathType.JsonPointer))
         return executionContext.getValidationErrors()
     }
 
@@ -377,7 +377,7 @@ public class JsonSchema <: BaseJsonValidator & ToString {
      * @param executionCustomizer function to customize execution context
      * @return validation result in the specified output format
      */
-    public func validate<T>(
+    public func validateNode<T>(
         input: String,
         inputFormat: InputFormat,
         outputFormat: OutputFormat<T>,
@@ -420,7 +420,7 @@ public class JsonSchema <: BaseJsonValidator & ToString {
         let executionContext = createExecutionContext()
         executionCustomizer(executionContext)
         let node = deserialize(input, inputFormat)
-        validate(executionContext, node, node, JsonNodePath.root(PathType.JsonPointer))
+        validateNode(executionContext, node, node, JsonNodePath.root(PathType.JsonPointer))
         return executionContext.getValidationErrors()
     }
 
@@ -447,7 +447,7 @@ public class JsonSchema <: BaseJsonValidator & ToString {
      */
     public func validate(jsonValue: JsonValue): Set<ValidationMessage> {
         let executionContext = createExecutionContext()
-        validate(executionContext, jsonValue, jsonValue, JsonNodePath.root(PathType.JsonPointer))
+        validateNode(executionContext, jsonValue, jsonValue, JsonNodePath.root(PathType.JsonPointer))
         return executionContext.getValidationErrors()
     }
 
@@ -551,7 +551,7 @@ public class JsonSchema <: BaseJsonValidator & ToString {
 
             let validator = validationContext.getConfig().getSchemaIdValidator()
             if (let Some(schemaIdValidator) <- validator) {
-                if (!schemaIdValidator.validate(idValue, rootSchema, schemaLocation, result, validationContext)) {
+                if (!schemaIdValidator.validateNode(idValue, rootSchema, schemaLocation, result, validationContext)) {
                     let idSchemaLocation = schemaLocation.append(validationContext.getMetaSchema().getIdKeywordWrapper())
                     let validationMessage = message()
                         .setCode(ValidatorTypeCodeValues.ID)

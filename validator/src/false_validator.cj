@@ -35,7 +35,7 @@ public class FalseValidator <: BaseJsonValidator {
         reason = evaluationPath.parent().last()
     }
 
-    public func validate(
+    public func validateNode(
         executionContext: ExecutionContext,
         node: JsonValue,
         rootNode: JsonValue,

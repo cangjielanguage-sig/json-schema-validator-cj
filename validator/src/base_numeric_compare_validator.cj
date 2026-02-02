@@ -18,7 +18,7 @@ abstract class BaseNumericCompareValidator <: BaseNumericValidator {
         super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, keyword, validationContext)
     }
 
-    public func validate(
+    public func validateNode(
         executionContext: ExecutionContext,
         node: JsonValue,
         _: JsonValue,

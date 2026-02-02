@@ -19,7 +19,7 @@ public interface JsonSchemaIdValidator {
      * @param validationContext the validation context for instance to get the meta schema
      * @return true if valid
      */
-    func validate(id: String, rootSchema: Bool, schemaLocation: SchemaLocation, resolvedSchemaLocation: SchemaLocation,
+    func validateNode(id: String, rootSchema: Bool, schemaLocation: SchemaLocation, resolvedSchemaLocation: SchemaLocation,
         validationContext: ValidationContext): Bool
 }
 
@@ -43,7 +43,7 @@ public class DefaultJsonSchemaIdValidator <: JsonSchemaIdValidator {
     public init() {
     }
 
-    public func validate(
+    public func validateNode(
         id: String,
         _: Bool,
         schemaLocation: SchemaLocation,

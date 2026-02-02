@@ -37,7 +37,7 @@ public class FormatValidator <: BaseFormatJsonValidator & JsonValidator {
         return JsonNodeAnnotationValue.Null
     }
 
-    public func validate(
+    public func validateNode(
         executionContext: ExecutionContext,
         node: JsonValue,
         rootNode: JsonValue,

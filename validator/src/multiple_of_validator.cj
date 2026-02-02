@@ -43,7 +43,7 @@ public class MultipleOfValidator <: BaseJsonValidator {
         this.divisor = getDecimalFromJsonValue(schemaNode, validationContext, false, false)
     }
 
-    public override func validate(executionContext: ExecutionContext, node: JsonValue, _: JsonValue,
+    public func validateNode(executionContext: ExecutionContext, node: JsonValue, _: JsonValue,
         instanceLocation: JsonNodePath): Unit {
         if (let Some(_divisor) <- divisor && let Some(dividend) <- getDecimalFromJsonValue(node, this.validationContext,
             true, true)) {

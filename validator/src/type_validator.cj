@@ -51,7 +51,7 @@ public class TypeValidator <: BaseJsonValidator {
         JsonNodeUtil.equalsToSchemaType(node, schemaType, parentSchema, validationContext)
     }
 
-    public func validate(
+    public func validateNode(
         executionContext: ExecutionContext,
         node: JsonValue,
         rootNode: JsonValue,
@@ -61,7 +61,7 @@ public class TypeValidator <: BaseJsonValidator {
 
         if (schemaType == JsonType.UNION) {
             if (let Some(unionValidator) <- unionTypeValidator) {
-                unionValidator.validate(executionContext, node, rootNode, instanceLocation)
+                unionValidator.validateNode(executionContext, node, rootNode, instanceLocation)
                 return
             }
         }

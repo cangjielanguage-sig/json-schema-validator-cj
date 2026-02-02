@@ -90,7 +90,7 @@ public class DependenciesValidator <: BaseJsonValidator {
             [])
     }
 
-    public func validate(
+    public func validateNode(
         executionContext: ExecutionContext,
         node: JsonValue,
         rootNode: JsonValue,
@@ -130,7 +130,7 @@ public class DependenciesValidator <: BaseJsonValidator {
                 // Check schema dependencies
                 let schema = schemaDeps.get(pname)
                 if (let Some(schemaToValidate) <- schema) {
-                    schemaToValidate.validate(executionContext, node, rootNode, instanceLocation)
+                    schemaToValidate.validateNode(executionContext, node, rootNode, instanceLocation)
                 }
             }
         }

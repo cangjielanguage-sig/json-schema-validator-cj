@@ -69,7 +69,7 @@ public class AnyOfValidator <: BaseJsonValidator {
         }
     }
 
-    public func validate(executionContext: ExecutionContext, node: JsonValue, rootNode: JsonValue,
+    public func validateNode(executionContext: ExecutionContext, node: JsonValue, rootNode: JsonValue,
         instanceLocation: JsonNodePath): Unit {
         validate(executionContext, node, rootNode, instanceLocation, false)
     }
@@ -111,7 +111,7 @@ public class AnyOfValidator <: BaseJsonValidator {
                             if (typeValidator.getSchemaType() != JsonType.UNION &&
                                 !typeValidator.equalsToSchemaType(node)) {
                                 let newContext = executionContext.copy()
-                                typeValidator.validate(newContext, node, rootNode, instanceLocation)
+                                typeValidator.validateNode(newContext, node, rootNode, instanceLocation)
                                 executionContext.restoreState(newContext)
                                 let result = newContext.getValidationErrors()
                                 if (!result.isEmpty()) {
@@ -128,7 +128,7 @@ public class AnyOfValidator <: BaseJsonValidator {
                         if (walk) {
                             schema.walk(newContext, node, rootNode, instanceLocation, true)
                         } else {
-                            schema.validate(newContext, node, rootNode, instanceLocation)
+                            schema.validateNode(newContext, node, rootNode, instanceLocation)
                         }
                         executionContext.restoreState(newContext)
                         let walkErrors = newContext.getValidationErrors()

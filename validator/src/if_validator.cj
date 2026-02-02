@@ -100,7 +100,7 @@ public class IfValidator <: BaseJsonValidator {
     }
     // cjlint-ignore -end !G.FUN.01 The function is recommended to have no more than 50 lines of code
 
-    public func validate(
+    public func validateNode(
         executionContext: ExecutionContext,
         node: JsonValue,
         rootNode: JsonValue,
@@ -117,7 +117,7 @@ public class IfValidator <: BaseJsonValidator {
         try {
             executionContext.setFailFast(false)
             let newContext = executionContext.copy()
-            ifSchema.validate(newContext, node, rootNode, instanceLocation)
+            ifSchema.validateNode(newContext, node, rootNode, instanceLocation)
             executionContext.restoreState(newContext)
             ifConditionPassed = newContext.getValidationErrors().isEmpty()
         } finally {
@@ -126,9 +126,9 @@ public class IfValidator <: BaseJsonValidator {
         }
 
         if (ifConditionPassed && let Some(thenSchema) <- thenSchema) {
-            thenSchema.validate(executionContext, node, rootNode, instanceLocation)
+            thenSchema.validateNode(executionContext, node, rootNode, instanceLocation)
         } else if (!ifConditionPassed && let Some(elseSchema) <- elseSchema) {
-            elseSchema.validate(executionContext, node, rootNode, instanceLocation)
+            elseSchema.validateNode(executionContext, node, rootNode, instanceLocation)
         }
     }
 

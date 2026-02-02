@@ -91,7 +91,7 @@ public class ContainsValidator <: BaseJsonValidator {
             [])
     }
 
-    public func validate( // cjlint-ignore !G.FUN.01 The function is recommended to have no more than 50 lines of code.
+    public func validateNode( // cjlint-ignore !G.FUN.01 The function is recommended to have no more than 50 lines of code.
         executionContext: ExecutionContext,
         node: JsonValue,
         rootNode: JsonValue,
@@ -122,7 +122,7 @@ public class ContainsValidator <: BaseJsonValidator {
                     if (let Some(iNode) <- nodeArray.get(i)) {
                         let path = instanceLocation.append(StringCacheManager.intern(i.toString()))
                         let newContext = executionContext.copy()
-                        schema.validate(newContext, iNode, rootNode, path)
+                        schema.validateNode(newContext, iNode, rootNode, path)
                         executionContext.restoreState(newContext)
                         if (newContext.getValidationErrors().isEmpty()) {
                             actual++

@@ -298,7 +298,7 @@ public class ContentMediaTypeValidator <: BaseJsonValidator {
         parseParamsAt(paramString, 0, 0)
     }
 
-    public func validate(
+    public func validateNode(
         executionContext: ExecutionContext,
         node: JsonValue,
         rootNode: JsonValue,

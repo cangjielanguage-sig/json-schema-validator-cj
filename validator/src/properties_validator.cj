@@ -61,7 +61,7 @@ public class PropertiesValidator <: BaseJsonValidator {
         }
     }
 
-    public func validate(
+    public func validateNode(
         executionContext: ExecutionContext,
         node: JsonValue,
         rootNode: JsonValue,
@@ -124,7 +124,7 @@ public class PropertiesValidator <: BaseJsonValidator {
                             matchedInstancePropertyNames?.add(instancePropertyName.value)
                         }
                         let path = instanceLocation.append(instancePropertyName)
-                        propertySchema.validate(executionContext, instancePropertyValue, rootNode, path)
+                        propertySchema.validateNode(executionContext, instancePropertyValue, rootNode, path)
                     }
                 }
             }

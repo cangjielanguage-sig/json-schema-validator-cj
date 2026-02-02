@@ -115,7 +115,7 @@ public class ItemsValidator <: BaseJsonValidator {
         additionalItemsSchemaNode = foundAdditionalItemsSchemaNode
     }
 
-    public override func validate(
+    public func validateNode(
         executionContext: ExecutionContext,
         node: JsonValue,
         rootNode: JsonValue,
@@ -229,11 +229,11 @@ public class ItemsValidator <: BaseJsonValidator {
 
         if (let Some(itemSchema) <- schema) {
             // validate with item schema (the whole array has the same item schema)
-            itemSchema.validate(executionContext, node, rootNode, path)
+            itemSchema.validateNode(executionContext, node, rootNode, path)
         } else if (!tupleSchema.isEmpty()) {
             if (i < tupleSchema.size) {
                 // validate against tuple schema
-                tupleSchema[i].validate(executionContext, node, rootNode, path)
+                tupleSchema[i].validateNode(executionContext, node, rootNode, path)
             } else {
                 // cjlint-ignore -start !G.VAR.02
                 if (let Some(addItems) <- additionalItems && addItems) {
@@ -244,7 +244,7 @@ public class ItemsValidator <: BaseJsonValidator {
                 if (let Some(addSchema) <- additionalSchema) {
                     isAdditionalItem = true
                     // validate against additional item schema
-                    addSchema.validate(executionContext, node, rootNode, path)
+                    addSchema.validateNode(executionContext, node, rootNode, path)
                 } else if (let Some(addItems) <- additionalItems) {
                     if (!addItems) {
                         // no additional item allowed, add error

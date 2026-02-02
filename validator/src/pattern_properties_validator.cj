@@ -76,7 +76,7 @@ public class PatternPropertiesValidator <: BaseJsonValidator {
     }
 
     // cjlint-ignore -start !G.FUN.01 The maximum depth of nested code blocks in a function is recommended to be no more than 4 levels.
-    public func validate(
+    public func validateNode(
         executionContext: ExecutionContext,
         node: JsonValue,
         rootNode: JsonValue,
@@ -102,7 +102,7 @@ public class PatternPropertiesValidator <: BaseJsonValidator {
                     if (pattern.matches(name.value)) {
                         let path = instanceLocation.append(name)
                         let errorCountBefore = executionContext.getValidationErrors().size
-                        schema.validate(executionContext, n, rootNode, path)
+                        schema.validateNode(executionContext, n, rootNode, path)
                         let errorCountAfter = executionContext.getValidationErrors().size
 
                         if (errorCountAfter == errorCountBefore) {

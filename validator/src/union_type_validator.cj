@@ -90,7 +90,7 @@ public class UnionTypeValidator <: BaseJsonValidator {
         LOGGER.debug("Loaded UnionTypeValidator with ${localSchemas.size} schemas", [])
     }
 
-    public func validate(
+    public func validateNode(
         executionContext: ExecutionContext,
         node: JsonValue,
         rootNode: JsonValue,
@@ -111,7 +111,7 @@ public class UnionTypeValidator <: BaseJsonValidator {
                 for (i in 0..schemasSize) {
                     let schema = schemas[i]
                     let newContext = executionContext.copy()
-                    schema.validate(newContext, node, rootNode, instanceLocation)
+                    schema.validateNode(newContext, node, rootNode, instanceLocation)
                     executionContext.restoreState(newContext)
                     if (newContext.getValidationErrors().isEmpty()) {
                         valid = true

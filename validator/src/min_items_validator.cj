@@ -36,7 +36,7 @@ public class MinItemsValidator <: BaseJsonValidator {
         minItems = schemaNode.castNumericAsInt() ?? 0
     }
 
-    public func validate(
+    public func validateNode(
         executionContext: ExecutionContext,
         node: JsonValue,
         _: JsonValue,

@@ -46,7 +46,7 @@ public class NonValidationKeywordValidator <: AbstractJsonValidator {
         }
     }
 
-    public func validate(_: ExecutionContext, _: JsonValue, _: JsonValue, _: JsonNodePath): Unit {
+    public func validateNode(_: ExecutionContext, _: JsonValue, _: JsonValue, _: JsonNodePath): Unit {
         // Non-validation keyword does not validate
     }
 }

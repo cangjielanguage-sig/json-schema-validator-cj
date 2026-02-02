@@ -65,7 +65,7 @@ public class UnevaluatedItemsValidator <: BaseJsonValidator {
         }
     }
 
-    public override func validate( // cjlint-ignore !G.FUN.01 The function is recommended to have no more than 50 lines of code.
+    public func validateNode( // cjlint-ignore !G.FUN.01 The function is recommended to have no more than 50 lines of code.
         executionContext: ExecutionContext,
         node: JsonValue,
         rootNode: JsonValue,
@@ -328,7 +328,7 @@ public class UnevaluatedItemsValidator <: BaseJsonValidator {
                     } else {
                         // Schema errors will be reported as is
                         if (let Some(arrayItem) <- nodeArray.get(x)) {
-                            schema.validate(
+                            schema.validateNode(
                                 executionContext,
                                 arrayItem,
                                 node,

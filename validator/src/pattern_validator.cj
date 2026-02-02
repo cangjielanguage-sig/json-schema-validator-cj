@@ -87,7 +87,7 @@ public class PatternValidator <: BaseJsonValidator {
      * @return a set of validation messages (empty if validation passes)
      * @throws JsonSchemaException when applying pattern fails unexpectedly
      */
-    public func validate(
+    public func validateNode(
         executionContext: ExecutionContext,
         node: JsonValue,
         _: JsonValue,

@@ -36,7 +36,7 @@ public class MaxPropertiesValidator <: BaseJsonValidator {
         maxProperties = schemaNode.castNumericAsInt() ?? Int.Max
     }
 
-    public func validate(
+    public func validateNode(
         executionContext: ExecutionContext,
         node: JsonValue,
         _: JsonValue,

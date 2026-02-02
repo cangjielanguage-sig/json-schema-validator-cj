@@ -39,7 +39,7 @@ public class UniqueItemsValidator <: BaseJsonValidator & JsonValidator {
         unique = schemaNode.tryAsBool() ?? false
     }
 
-    public override func validate(
+    public func validateNode(
         executionContext: ExecutionContext,
         node: JsonValue,
         rootNode: JsonValue,

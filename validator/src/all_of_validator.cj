@@ -66,7 +66,7 @@ public class AllOfValidator <: BaseJsonValidator {
         }
     }
 
-    public func validate(executionContext: ExecutionContext, node: JsonValue, rootNode: JsonValue,
+    public func validateNode(executionContext: ExecutionContext, node: JsonValue, rootNode: JsonValue,
         instanceLocation: JsonNodePath): Unit {
         validate(executionContext, node, rootNode, instanceLocation, false)
     }
@@ -93,7 +93,7 @@ public class AllOfValidator <: BaseJsonValidator {
             if (walk) {
                 schema.walk(executionContext, node, rootNode, instanceLocation, true)
             } else {
-                schema.validate(executionContext, node, rootNode, instanceLocation)
+                schema.validateNode(executionContext, node, rootNode, instanceLocation)
             }
             // Errors are automatically added to executionContext.getValidationErrors()
 

@@ -34,7 +34,7 @@ public class ConstValidator <: BaseJsonValidator {
             validationContext)
     }
 
-    public func validate(
+    public func validateNode(
         executionContext: ExecutionContext,
         node: JsonValue,
         rootNode: JsonValue,

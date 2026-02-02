@@ -54,7 +54,7 @@ public class ContentEncodingValidator <: BaseJsonValidator {
         }
     }
 
-    public func validate(
+    public func validateNode(
         executionContext: ExecutionContext,
         node: JsonValue,
         rootNode: JsonValue,

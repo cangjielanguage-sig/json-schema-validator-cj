@@ -34,7 +34,7 @@ public class NotValidator <: BaseJsonValidator {
         this.schema = validationContext.newSchema(schemaLocation, evaluationPath, schemaNode, parentSchema)
     }
 
-    public func validate(
+    public func validateNode(
         executionContext: ExecutionContext,
         node: JsonValue,
         rootNode: JsonValue,
@@ -60,7 +60,7 @@ public class NotValidator <: BaseJsonValidator {
             executionContext.setFailFast(false)
             let newContext = executionContext.copy()
             if (!walk) {
-                schema.validate(newContext, node, rootNode, instanceLocation)
+                schema.validateNode(newContext, node, rootNode, instanceLocation)
             } else {
                 schema.walk(newContext, node, rootNode, instanceLocation, true)
             }

@@ -52,7 +52,7 @@ public class DependentSchemas <: BaseJsonValidator & JsonValidator {
         }
     }
 
-    public func validate(
+    public func validateNode(
         executionContext: ExecutionContext,
         node: JsonValue,
         rootNode: JsonValue,
@@ -74,7 +74,7 @@ public class DependentSchemas <: BaseJsonValidator & JsonValidator {
             for (pname in object.getFields().keys()) {
                 if (let Some(schema) <- schemaDependencies.get(pname)) {
                     if (!walk) {
-                        schema.validate(executionContext, node, rootNode, instanceLocation)
+                        schema.validateNode(executionContext, node, rootNode, instanceLocation)
                     } else {
                         schema.walk(executionContext, node, rootNode, instanceLocation, true)
                     }

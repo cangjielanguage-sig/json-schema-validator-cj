@@ -68,7 +68,7 @@ public class ItemsValidator202012 <: BaseJsonValidator {
     }
 
     // cjlint-ignore -start !G.FUN.01 The function is recommended to have no more than 50 lines of code.
-    public func validate(
+    public func validateNode(
         executionContext: ExecutionContext,
         node: JsonValue,
         rootNode: JsonValue,
@@ -87,7 +87,7 @@ public class ItemsValidator202012 <: BaseJsonValidator {
                 // cjlint-ignore -end !G.VAR.02
                 if (let Some(arrayItem) <- nodeArray.get(i)) {
                     if (additionalItems) {
-                        schema.validate(executionContext, arrayItem, rootNode, path)
+                        schema.validateNode(executionContext, arrayItem, rootNode, path)
                     } else {
                         // This handles the case where "items": false as the boolean false schema doesn't
                         // generate a helpful message

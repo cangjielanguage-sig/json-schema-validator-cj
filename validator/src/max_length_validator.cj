@@ -39,7 +39,7 @@ public class MaxLengthValidator <: BaseJsonValidator & JsonValidator {
         }
     }
 
-    public func validate(
+    public func validateNode(
         executionContext: ExecutionContext,
         node: JsonValue,
         rootNode: JsonValue,

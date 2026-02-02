@@ -62,7 +62,7 @@ public class DiscriminatorValidator <: BaseJsonValidator {
         this.mapping = foundMapping
     }
 
-    public func validate(_: ExecutionContext, _: JsonValue, _: JsonValue, _: JsonNodePath): Unit {
+    public func validateNode(_: ExecutionContext, _: JsonValue, _: JsonValue, _: JsonNodePath): Unit {
         // Discriminator validation is typically handled by the containing schema
         // This validator mainly provides access to the discriminator configuration
     }

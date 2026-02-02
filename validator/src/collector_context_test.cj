@@ -330,7 +330,7 @@ class CustomValidator <: AbstractJsonValidator {
         super(schemaLocation, evaluationPath, schemaNode, CustomKeyword())
     }
 
-    public func validate(executionContext: ExecutionContext, node: JsonValue, _: JsonValue, _: JsonNodePath): Unit {
+    public func validateNode(executionContext: ExecutionContext, node: JsonValue, _: JsonValue, _: JsonNodePath): Unit {
         let collectorContext = executionContext.getCollectorContext()
         let collectorMap = collectorContext.getCollectorMap()
         if (let Some(existingCollector) <- collectorMap.get(CollectorContextTest.SAMPLE_COLLECTOR)) {

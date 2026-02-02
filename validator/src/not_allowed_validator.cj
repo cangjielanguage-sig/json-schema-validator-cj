@@ -48,7 +48,7 @@ public class NotAllowedValidator <: BaseJsonValidator {
         }
     }
 
-    public func validate(
+    public func validateNode(
         executionContext: ExecutionContext,
         node: JsonValue,
         rootNode: JsonValue,

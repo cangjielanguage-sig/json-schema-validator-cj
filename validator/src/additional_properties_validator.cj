@@ -98,7 +98,7 @@ public class AdditionalPropertiesValidator <: BaseJsonValidator {
         }
     }
 
-    public func validate(
+    public func validateNode(
         executionContext: ExecutionContext,
         node: JsonValue,
         rootNode: JsonValue,
@@ -263,7 +263,7 @@ public class AdditionalPropertiesValidator <: BaseJsonValidator {
                 if (let Some(additionalSchema) <- additionalPropertiesSchema) {
                     let path = instanceLocation.append(pname)
                     if (!walk) {
-                        additionalSchema.validate(executionContext, entry, rootNode, path)
+                        additionalSchema.validateNode(executionContext, entry, rootNode, path)
                     } else {
                         additionalSchema.walk(executionContext, entry, rootNode, path, true)
                     }

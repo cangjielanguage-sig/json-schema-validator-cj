@@ -114,12 +114,12 @@ public class RecursiveRefValidator <: BaseJsonValidator & ReferenceValidator {
     /**
      * @throws InvalidSchemaRefException when $recursiveRef cannot be resolved
      */
-    public override func validate(executionContext: ExecutionContext, node: JsonValue, rootNode: JsonValue,
+    public func validateNode(executionContext: ExecutionContext, node: JsonValue, rootNode: JsonValue,
         instanceLocation: JsonNodePath): Unit {
         logDebug(executionContext, node, rootNode, instanceLocation)
         let refSchema = this.schema.getSchema()
         if (let Some(schemaObj) <- refSchema) {
-            schemaObj.validate(executionContext, node, rootNode, instanceLocation)
+            schemaObj.validateNode(executionContext, node, rootNode, instanceLocation)
         } else {
             let validationMessage = message()
                 .setType(

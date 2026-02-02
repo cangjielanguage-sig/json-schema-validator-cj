@@ -42,7 +42,7 @@ public class PropertyNamesValidator <: BaseJsonValidator {
         innerSchema = validationContext.newSchema(schemaLocation, evaluationPath, schemaNode, parentSchema)
     }
 
-    public func validate(
+    public func validateNode(
         executionContext: ExecutionContext,
         node: JsonValue,
         rootNode: JsonValue,
@@ -54,7 +54,7 @@ public class PropertyNamesValidator <: BaseJsonValidator {
             pname: FCMPString, _ =>
                 let pnameText = JsonString(pname.value)
                 let newContext = executionContext.copy()
-                innerSchema.validate(newContext, pnameText, node, instanceLocation.append(pname))
+                innerSchema.validateNode(newContext, pnameText, node, instanceLocation.append(pname))
                 executionContext.restoreState(newContext)
                 let schemaErrors = newContext.getValidationErrors()
                 if (!schemaErrors.isEmpty()) {
