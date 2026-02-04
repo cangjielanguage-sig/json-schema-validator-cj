@@ -106,9 +106,10 @@ public class UnionTypeValidator <: BaseJsonValidator {
         // cjlint-ignore -end !G.VAR.02
         try {
             executionContext.setFailFast(false)
-            if (!schemas.isEmpty()) {
+            let schemasSize = schemas.size
+            if (schemasSize > 0) {
                 let newContext = executionContext.copy()
-                for (i in 0 .. schemas.size) {
+                for (i in 0..schemasSize) {
                     let schema = schemas[i]
                     schema.validate(newContext, node, rootNode, instanceLocation)
                     if (newContext.getValidationErrors().isEmpty()) {

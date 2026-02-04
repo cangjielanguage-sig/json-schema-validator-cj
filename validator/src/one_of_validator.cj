@@ -118,7 +118,8 @@ public class OneOfValidator <: BaseJsonValidator {
             executionContext.setFailFast(false)
             if (!schemas.isEmpty()) {
                 let newContext = executionContext.copy()
-                for (schema in schemas) {
+                for (i in 0..schemas.size) {
+                    let schema = schemas[i]
                     if (walk) {
                         schema.walk(newContext, node, rootNode, instanceLocation, true)
                     } else {
