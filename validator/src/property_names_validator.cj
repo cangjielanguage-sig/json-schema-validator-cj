@@ -49,13 +49,11 @@ public class PropertyNamesValidator <: BaseJsonValidator {
         instanceLocation: JsonNodePath
     ): Unit {
         logDebug(executionContext, node, rootNode, instanceLocation)
-
+        let newContext = executionContext.copy()
         node.tryObjectFields {
             pname: FCMPString, _ =>
                 let pnameText = JsonString(pname.value)
-                let newContext = executionContext.copy()
                 innerSchema.validate(newContext, pnameText, node, instanceLocation.append(pname))
-                executionContext.restoreState(newContext)
                 let schemaErrors = newContext.getValidationErrors()
                 if (!schemaErrors.isEmpty()) {
                     for (schemaError in schemaErrors) {
@@ -82,8 +80,10 @@ public class PropertyNamesValidator <: BaseJsonValidator {
                                     .setArguments([pname.value, msg])
                                     .build())
                     }
+                    newContext.getValidationErrors().clear()
                 }
         }
+        executionContext.restoreState(newContext)
     }
 
     public override func preloadJsonSchema(): Unit {
