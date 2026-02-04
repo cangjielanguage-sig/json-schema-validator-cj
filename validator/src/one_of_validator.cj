@@ -117,14 +117,14 @@ public class OneOfValidator <: BaseJsonValidator {
             }
             executionContext.setFailFast(false)
             if (!schemas.isEmpty()) {
-                for (schema in schemas) {
-                    let newContext = executionContext.copy()
+                let newContext = executionContext.copy()
+                for (i in 0..schemas.size) {
+                    let schema = schemas[i]
                     if (walk) {
                         schema.walk(newContext, node, rootNode, instanceLocation, true)
                     } else {
                         schema.validate(newContext, node, rootNode, instanceLocation)
                     }
-                    executionContext.restoreState(newContext)
                     let schemaErrors = newContext.getValidationErrors()
                     // check if any validation errors have occurred
                     if (schemaErrors.isEmpty()) {
@@ -199,7 +199,9 @@ public class OneOfValidator <: BaseJsonValidator {
                         }
                     }
                     index++
+                    newContext.getValidationErrors().clear()
                 }
+                executionContext.restoreState(newContext)
             }
             // cjlint-ignore -start !G.VAR.02
             if (validationContext.getConfig().isDiscriminatorKeywordEnabled() && let Some(currentDiscriminatorContext) <- executionContext
