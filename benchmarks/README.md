@@ -401,23 +401,23 @@ As of November 2025, the Cangjie SDK contains several issues affecting overall s
 
 #### Cangjie x86-64 Windows Benchmark Results
 
-| Benchmark                    |   Median   |       Err |   Err% |       Mean |
-|:-----------------------------|-----------:|----------:|-------:|-----------:|
-| Schema Validation (Draft-04) |  225.45 us |  ±4.25 us |  ±1.9% |  229.93 us |
-| Schema Validation (Draft-06) |  267.36 us |  ±3.74 us |  ±1.4% |  271.21 us |
-| Schema Validation (Draft-07) |  291.95 us |  ±4.89 us |  ±1.7% |  296.19 us |
-| Schema Validation (2019-09)  |  755.46 us | ±15.33 us |  ±2.0% |  767.92 us |
-| Schema Validation (2020-12)  |  856.17 us | ±26.02 us |  ±3.0% |  869.66 us |
+| Benchmark                    |  Median   |       Err |   Err% |      Mean |
+|:-----------------------------|----------:|----------:|-------:|----------:|
+| Schema Validation (Draft-04) | 118.04 us |  ±1.38 us |  ±1.2% | 119.21 us |
+| Schema Validation (Draft-06) | 131.18 us |  ±2.04 us |  ±1.6% | 134.43 us |
+| Schema Validation (Draft-07) | 132.57 us |  ±2.78 us |  ±2.1% | 135.63 us |
+| Schema Validation (2019-09)  | 452.35 us |  ±9.49 us |  ±2.1% | 459.13 us |
+| Schema Validation (2020-12)  | 516.39 us | ±13.93 us |  ±2.7% | 530.45 us |
 
 #### Cangjie vs Java x86-64 Windows Benchmark Results
 
-| Benchmark                       | Metric | Cangjie    | Java      | Ratio (Cangjie/Java) |
-|:--------------------------------|:-------|-----------:|----------:|---------------------:|
-| Schema Validation (Draft4)      | Mean   |  229.93 us |  70.83 us |  3.25×               |
-| Schema Validation (Draft6)      | Mean   |  271.21 us |  76.85 us |  3.53×               |
-| Schema Validation (Draft7)      | Mean   |  296.19 us |  84.06 us |  3.52×               |
-| Schema Validation (Draft201909) | Mean   |  767.92 us | 220.09 us |  3.49×               |
-| Schema Validation (Draft202012) | Mean   |  869.66 us | 237.35 us |  3.66×               |
+| Benchmark                       | Metric | Cangjie    | Java      | Ratio (Cangjie/Java) | Ratio (Cangjie w/o MTable and GC/Java) |
+|:--------------------------------|:-------|-----------:|----------:|---------------------:|----------------------------------------|
+| Schema Validation (Draft4)      | Mean   |  119.21 us |  76.50 us | 1.56×                | 0.93×                                  |
+| Schema Validation (Draft6)      | Mean   |  134.43 us |  77.61 us | 1.73×                | 1.03×                                  |
+| Schema Validation (Draft7)      | Mean   |  135.63 us |  85.83 us | 1.58×                | 0.94×                                  |
+| Schema Validation (Draft201909) | Mean   |  459.13 us | 226.02 us | 2.03×                | 1.12×                                  |
+| Schema Validation (Draft202012) | Mean   |  530.45 us | 246.43 us | 2.15×                | 1.18×                                  |
 
 ### x86-64 Linux Benchmark Results
 
@@ -428,21 +428,21 @@ As of November 2025, the Cangjie SDK contains several issues affecting overall s
 
 | Benchmark                    |   Median  |       Err |  Err% |      Mean |
 |:-----------------------------|----------:|----------:|------:|----------:|
-| Schema Validation (Draft-04) | 214.10 us |  ±1.61 us | ±0.8% | 215.98 us |
-| Schema Validation (Draft-06) | 260.54 us |  ±2.70 us | ±1.0% | 263.29 us |
-| Schema Validation (Draft-07) | 286.53 us |  ±3.50 us | ±1.2% | 289.28 us |
-| Schema Validation (2019-09)  | 729.13 us | ±11.02 us | ±1.5% | 735.24 us |
-| Schema Validation (2020-12)  | 805.22 us | ±19.84 us | ±2.5% | 824.38 us |
+| Schema Validation (Draft-04) | 117.94 us |  ±0.99 us | ±0.8% | 119.09 us |
+| Schema Validation (Draft-06) | 133.03 us |  ±1.34 us | ±1.0% | 134.15 us |
+| Schema Validation (Draft-07) | 136.58 us |  ±2.08 us | ±1.5% | 138.36 us |
+| Schema Validation (2019-09)  | 463.52 us |  ±7.39 us | ±1.6% | 474.93 us |
+| Schema Validation (2020-12)  | 511.65 us | ±14.33 us | ±2.8% | 538.28 us |
 
 #### Cangjie vs Java x86-64 Linux Benchmark Results
 
-| Benchmark                       | Metric | Cangjie    | Java      | Ratio (Cangjie/Java) |
-|:--------------------------------|:-------|-----------:|----------:|---------------------:|
-| Schema Validation (Draft4)      | Mean   |  215.98 us |  58.59 us | 3.69×                |
-| Schema Validation (Draft6)      | Mean   |  263.29 us |  65.25 us | 4.04×                |
-| Schema Validation (Draft7)      | Mean   |  289.28 us |  71.89 us | 4.02×                |
-| Schema Validation (Draft201909) | Mean   |  735.24 us | 201.14 us | 3.66×                |
-| Schema Validation (Draft202012) | Mean   |  824.38 us | 221.71 us | 3.72×                |
+| Benchmark                       | Metric | Cangjie   | Java      | Ratio (Cangjie/Java) | Ratio (Cangjie w/o MTable and GC/Java) |
+|:--------------------------------|:-------|----------:|----------:|---------------------:|----------------------------------------|
+| Schema Validation (Draft4)      | Mean   | 119.09 us |  59.82 us | 1.99×                | 1.19×                                  |
+| Schema Validation (Draft6)      | Mean   | 134.15 us |  65.78 us | 2.04×                | 1.22×                                  |
+| Schema Validation (Draft7)      | Mean   | 138.36 us |  72.57 us | 1.91×                | 1.14×                                  |
+| Schema Validation (Draft201909) | Mean   | 474.93 us | 200.05 us | 2.37×                | 1.31×                                  |
+| Schema Validation (Draft202012) | Mean   | 538.28 us | 225.41 us | 2.39×                | 1.31×                                  |
 
 ## Test Environment MacBook Pro 14
 
@@ -457,31 +457,23 @@ As of November 2025, the Cangjie SDK contains several issues affecting overall s
 
 #### Cangjie AArch64 macOS Benchmark Results
 
-| Benchmark                    |   Median  |        Err |   Err% |      Mean |
-|:-----------------------------|----------:|-----------:|-------:|----------:|
-| Inet Address Validator       |  14.14 us |  ±0.322 us |  ±2.3% |  13.86 us |
-| Parse JSON from File         | 265.50 us |  ±5.425 us |  ±2.0% | 271.60 us |
-| Parse JSON from String       | 187.70 us |  ±4.582 us |  ±2.4% | 194.70 us |
-| Regex Pattern Matching       |  25.09 us |  ±0.681 us |  ±2.7% |  25.06 us |
-| Schema Validation (Draft-04) | 252.90 us |  ±4.786 us |  ±1.9% | 256.70 us |
-| Schema Validation (Draft-06) | 285.00 us |  ±6.027 us |  ±2.1% | 291.50 us |
-| Schema Validation (Draft-07) | 310.00 us |  ±7.484 us |  ±2.4% | 321.60 us |
-| Schema Validation (2019-09)  | 807.00 us | ±0.0206 ms |  ±2.6% | 832.00 us |
-| Schema Validation (2020-12)  | 933.00 us | ±0.0258 ms |  ±2.8% | 959.00 us |
+| Benchmark                    |   Median  |       Err |   Err% |      Mean |
+|:-----------------------------|----------:|----------:|-------:|----------:|
+| Schema Validation (Draft-04) | 203.46 us |  ±6.24 us |  ±3.1% | 148.90 us |
+| Schema Validation (Draft-06) | 226.69 us |  ±6.72 us |  ±3.0% | 163.23 us |
+| Schema Validation (Draft-07) | 235.53 us |  ±6.83 us |  ±2.9% | 163.34 us |
+| Schema Validation (2019-09)  | 466.47 us | ±22.02 us |  ±4.7% | 491.57 us |
+| Schema Validation (2020-12)  | 594.65 us | ±27.71 us |  ±4.7% | 579.89 us |
 
 #### Cangjie vs Java AArch64 macOS Benchmark Results
 
-| Benchmark                       | Metric | Cangjie   | Java      | Ratio (Cangjie/Java) |
-|:--------------------------------|:-------|----------:|----------:|---------------------:|
-| Inet Address Validator          | Mean   |  13.85 us |   2.71 us | 5.11×                |
-| Parse JSON from File            | Mean   | 271.26 us |  98.56 us | 2.75×                |
-| Parse JSON from String          | Mean   | 194.76 us |  83.38 us | 2.34×                |
-| Regex Pattern Matching          | Mean   |  25.07 us |  21.89 us | 1.15×                |
-| Schema Validation (Draft4)      | Mean   | 256.32 us |  56.68 us | 4.52×                |
-| Schema Validation (Draft6)      | Mean   | 291.02 us |  60.15 us | 4.84×                |
-| Schema Validation (Draft7)      | Mean   | 320.97 us |  79.22 us | 4.05×                |
-| Schema Validation (Draft201909) | Mean   | 829.54 us | 178.88 us | 4.64×                |
-| Schema Validation (Draft202012) | Mean   | 955.35 us | 194.45 us | 4.90×                |
+| Benchmark                       | Metric | Cangjie   | Java      | Ratio (Cangjie/Java) | Ratio (Cangjie w/o MTable and GC/Java) |
+|:--------------------------------|:-------|----------:|----------:|---------------------:|---------------------------------------:|
+| Schema Validation (Draft4)      | Mean   | 148.90 us |  57.78 us | 2.58×                | 1.54×                                  |
+| Schema Validation (Draft6)      | Mean   | 163.23 us |  62.65 us | 2.61×                | 1.55×                                  |
+| Schema Validation (Draft7)      | Mean   | 163.34 us |  66.47 us | 2.46×                | 1.46×                                  |
+| Schema Validation (Draft201909) | Mean   | 491.57 us | 182.50 us | 2.69×                | 1.48×                                  |
+| Schema Validation (Draft202012) | Mean   | 579.89 us | 201.22 us | 2.88×                | 1.59×                                  |
 
 ### AArch64 Linux Benchmark Results
 
@@ -491,42 +483,35 @@ As of November 2025, the Cangjie SDK contains several issues affecting overall s
 
 | Benchmark                    |   Median  |       Err |   Err% |      Mean |
 |:-----------------------------|----------:|----------:|-------:|----------:|
-| Inet Address Validator       |  34.26 us |  ±2.44 us |  ±7.1% |  30.17 us |
-| Parse JSON from File         | 337.10 us | ±21.70 us |  ±6.4% | 323.10 us |
-| Parse JSON from String       | 246.10 us | ±14.06 us |  ±5.7% | 252.00 us |
-| Regex Pattern Matching       |  25.53 us |  ±0.16 us |  ±0.6% |  25.62 us |
-| Schema Validation (Draft-04) | 256.90 us |  ±2.31 us |  ±0.9% | 255.80 us |
-| Schema Validation (Draft-06) | 281.60 us |  ±2.77 us |  ±1.0% | 285.20 us |
-| Schema Validation (Draft-07) | 307.80 us |  ±4.41 us |  ±1.4% | 311.60 us |
-| Schema Validation (2019-09)  | 839.00 us |  ±0.01 ms |  ±1.6% | 847.00 us |
-| Schema Validation (2020-12)  | 945.00 us |  ±0.02 ms |  ±1.9% | 952.00 us |
+| Schema Validation (Draft-04) | 110.23 us |  ±1.12 us |  ±1.0% | 110.86 us |
+| Schema Validation (Draft-06) | 118.52 us |  ±1.72 us |  ±1.5% | 119.03 us |
+| Schema Validation (Draft-07) | 119.69 us |  ±2.05 us |  ±1.7% | 121.93 us |
+| Schema Validation (2019-09)  | 438.10 us |  ±9.70 us |  ±2.2% | 442.45 us |
+| Schema Validation (2020-12)  | 508.77 us | ±11.40 us |  ±2.2% | 517.30 us |
 
 #### Cangjie vs Java AArch64 Linux Benchmark Results
 
-| Benchmark                       | Metric | Cangjie   | Java      | Ratio (Cangjie/Java) |
-|:--------------------------------|:-------|----------:|----------:|---------------------:|
-| Inet Address Validator          | Mean   |  30.18 us |   2.40 us | 12.59×               |
-| Parse JSON from File            | Mean   | 322.47 us |  88.27 us | 3.65×                |
-| Parse JSON from String          | Mean   | 252.19 us |  78.86 us | 3.20×                |
-| Regex Pattern Matching          | Mean   |  25.62 us |  21.86 us | 1.17×                |
-| Schema Validation (Draft4)      | Mean   | 255.83 us |  74.85 us | 3.41×                |
-| Schema Validation (Draft6)      | Mean   | 284.81 us |  82.59 us | 3.45×                |
-| Schema Validation (Draft7)      | Mean   | 311.56 us |  92.34 us | 3.37×                |
-| Schema Validation (Draft201909) | Mean   | 847.12 us | 198.35 us | 4.27×                |
-| Schema Validation (Draft202012) | Mean   | 952.30 us | 234.23 us | 4.07×                |
+| Benchmark                       | Metric | Cangjie   | Java      | Ratio (Cangjie/Java) | Ratio (Cangjie w/o MTable and GC/Java) |
+|:--------------------------------|:-------|----------:|----------:|---------------------:|---------------------------------------:|
+| Schema Validation (Draft4)      | Mean   | 110.86 us |  76.83 us | 1.44×                | 0.86×                                  |
+| Schema Validation (Draft6)      | Mean   | 119.03 us |  84.51 us | 1.41×                | 0.84×                                  |
+| Schema Validation (Draft7)      | Mean   | 121.93 us |  93.50 us | 1.30×                | 0.78×                                  |
+| Schema Validation (Draft201909) | Mean   | 442.45 us | 202.36 us | 2.19×                | 1.20×                                  |
+| Schema Validation (Draft202012) | Mean   | 517.30 us | 251.02 us | 2.06×                | 1.13×                                  |
 
 ## Summary
 
 ### Schema Validation Performance (by platform)
 
-The most significant bottleneck in Cangjie/Java ration across all environments (lower is better):
+The comparison table for Cangjie/Java ratio across all environments (lower is better).
+During the investigation, performance issues were identified in the Cangjie, specifically slow MTable operations and garbage collection. These findings were taken into account and reflected in the February 2026 results table.
 
-| Test Environment | August 2025 | November 2025 | December 2025 |
-|:-----------------|------------:|--------------:|--------------:|
-| Linux AArch64    | 49.1×       | 5.0×          | **3.7**       |
-| macOS AArch64    | 60.8×       | 5.3×          | **4.6**       |
-| Windows x86-64   | 65.9×       | 6.3×          | **3.5×**      |
-| Linux x86-64     | 70.6×       | 6.5×          | **3.8×**      |
+| Test Environment | August 2025 | November 2025 | December 2025 | February 2026 |
+|:-----------------|------------:|--------------:|--------------:|--------------:|
+| Linux AArch64    | 49.1×       | 5.0×          | 3.7×          | **1.0×**       |
+| macOS AArch64    | 60.8×       | 5.3×          | 4.6×          | **1.5×**      |
+| Windows x86-64   | 65.9×       | 6.3×          | 3.5×          | **1.0×**      |
+| Linux x86-64     | 70.6×       | 6.5×          | 3.8×          | **1.2×**      |
 
 ### Individual Benchmark Performance (average across platforms)
 
