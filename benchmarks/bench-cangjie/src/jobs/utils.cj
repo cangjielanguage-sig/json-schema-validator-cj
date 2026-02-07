@@ -2,7 +2,7 @@ package jsonschemavalidatorbenchmarks.jobs
 
 import std.io.{StringReader}
 import std.fs.{File, OpenMode}
-import std.collection.{HashMap}
+import std.collection.{Map}
 import stdx.encoding.json.{JsonObject, JsonValue}
 import jsonschemavalidator.{JsonSchema}
 import stdx.FCMPString
@@ -14,6 +14,6 @@ extend String {
     }
 }
 
-func getNodes(jsonAsText: String, containerName: String): HashMap<FCMPString, JsonValue> {
+func getNodes(jsonAsText: String, containerName: String): Map<FCMPString, JsonValue> {
     return jsonAsText.toJsonObject().get(StringCacheManager.intern(containerName)).getOrThrow().asObject().getFields()
 }

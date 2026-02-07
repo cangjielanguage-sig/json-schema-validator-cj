@@ -1,0 +1,14 @@
+[package]
+name = "hash_smith"
+description = "SwissTable-style map in Cangjie (implements std.collection.Map)"
+output-type = "static"
+version = "1.0.0"
+cjc-version = "1.0.4"
+compile-option = "-O2 -Woff all -Woff deprecated --diagnostic-format=noColor"
+override-compile-option = ""
+src-dir = "src"
+target-dir = "target"
+link-option = ""
+[package.package-configuration]
+
+[dependencies]

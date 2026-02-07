@@ -1,5 +1,6 @@
 package jsonschemavalidatorbenchmarks.jobs
 
+import std.collection.Map
 import std.collection.HashMap
 import stdx.encoding.json.JsonValue
 import jsonschemavalidator.JsonSchemaFactory
@@ -11,7 +12,7 @@ import stdx.FCMPString
 
 public abstract class MetaSchemaValidationJob <: BenchmarkJob {
     private let schema: JsonSchema
-    private let nodes: HashMap<FCMPString, JsonValue>
+    private let nodes: Map<FCMPString, JsonValue>
     private let version: VersionFlag
 
     public init(version: VersionFlag, schemaPath: String) {

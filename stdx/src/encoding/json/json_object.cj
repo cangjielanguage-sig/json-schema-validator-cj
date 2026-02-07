@@ -15,6 +15,7 @@ package stdx.encoding.json
 
 import std.collection.*
 import stdx.FCMPString
+import hash_smith.SwissMap
 /**
  * JsonNull class used for encapsulate JSON data: null.
  */
@@ -500,7 +501,7 @@ public class JsonArray <: JsonValue {
  */
 public class JsonObject <: JsonValue {
     /* Json data of the JsonObject(HashMap<String,JsonValue>). */
-    private var fields: HashMap<FCMPString, JsonValue>
+    private var fields: SwissMap<FCMPString, JsonValue>
 
     /**
      * Create a new JsonObject object.
@@ -509,11 +510,11 @@ public class JsonObject <: JsonValue {
      * @since 0.17.4
      */
     public init() {
-        fields = HashMap<FCMPString, JsonValue>()
+        fields = SwissMap<FCMPString, JsonValue>()
     }
 
     init(capacity: Int64) {
-        fields = HashMap<FCMPString, JsonValue>(capacity)
+        fields = SwissMap<FCMPString, JsonValue>(capacity)
     }
 
     /**
@@ -525,7 +526,10 @@ public class JsonObject <: JsonValue {
      * @since 0.17.4
      */
     public init(map: HashMap<FCMPString, JsonValue>) {
-        fields = map
+        fields = SwissMap<FCMPString, JsonValue>(map.size)
+        for ((key, value) in map) {
+            fields.add(key, value)
+        }
     }
 
     /**
@@ -660,7 +664,7 @@ public class JsonObject <: JsonValue {
      *
      * @since 0.17.4
      */
-    public func getFields(): HashMap<FCMPString, JsonValue> {
+    public func getFields(): Map<FCMPString, JsonValue> {
         return fields
     }
 }

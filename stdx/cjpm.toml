@@ -12,6 +12,7 @@
   [package.package-configuration]
 
 [dependencies]
+hash_smith = { path = "./../hash_smith" }
 
 [target]
   [target.aarch64-unknown-linux-gnu]
