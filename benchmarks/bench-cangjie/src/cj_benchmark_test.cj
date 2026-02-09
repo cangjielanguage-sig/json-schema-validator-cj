@@ -39,6 +39,10 @@ class CjBenchmarkTest {
     let schemaDraft7Job = SchemaValidationDraft7Job()
     let schemaDraft201909Job = SchemaValidationDraft201909Job()
     let schemaDraft202012Job = SchemaValidationDraft202012Job()
+    let rhMapByIntJob = AccessRHMapByIntKeyJob()
+    let rhMapByFCMPStringJob = AccessRHMapByFCMPStringKeyJob()
+    let cuckooMapByIntJob = AccessCuckooMapByIntKeyJob()
+    let cuckooMapByFCMPStringJob = AccessCuckooMapByFCMPStringKeyJob()
 
     @Bench
     func allocateArrayString() {
@@ -105,6 +109,26 @@ class CjBenchmarkTest {
         schemaDraft202012Job.runIteration()
     }
 
+    @Bench
+    func accessRHMapByIntKey() {
+        rhMapByIntJob.runIteration()
+    }
+
+    @Bench
+    func accessRHMapByFCMPStringKey() {
+        rhMapByFCMPStringJob.runIteration()
+    }
+
+    @Bench
+    func accessCuckooMapByIntKey() {
+        cuckooMapByIntJob.runIteration()
+    }
+
+    @Bench
+    func accessCuckooMapByFCMPStringKey() {
+        cuckooMapByFCMPStringJob.runIteration()
+    }
+
     // ====================================================================
     // Obsolete tests with the latest Cangjie vs Java resuts (Linux x86-64)
     // ====================================================================
@@ -135,7 +159,7 @@ class CjBenchmarkTest {
     // let arrayFloatJob = ArrayFloatAllocationJob()
     // let arrayListIntJob = ArrayListIntAllocationJob()
     // let arrayListFloatJob = ArrayListFloatAllocationJob()
-    // let mapByIntJob = AccessMapByIntKeyJob()
+    let mapByIntJob = AccessMapByIntKeyJob()
     // let inetJob = InetAddressValidatorJob()
     // let domainJob = DomainValidatorJob()
     // let parseFileJob = ParseJsonFromFileJob()
@@ -168,10 +192,10 @@ class CjBenchmarkTest {
     //     arrayListFloatJob.runIteration()
     // }
 
-    // @Bench
-    // func accessMapByIntKey() {
-    //     mapByIntJob.runIteration()
-    // }
+    @Bench
+    func accessMapByIntKey() {
+        mapByIntJob.runIteration()
+    }
 
     // @Bench
     // func arrayRandomAccess() {
