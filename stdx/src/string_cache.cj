@@ -7,14 +7,38 @@ import std.collection.concurrent.ConcurrentHashMap
 /**
  * Wrapper class for strings that stores the hashcode for efficient caching.
  * This class implements Equatable (via equals method) and Hashable (via hashCode method).
+ * 
+ * Each interned FCMPString has a unique ID that can be used as a fast integer key
+ * in HashMaps instead of using string comparison.
  */
 public class FCMPString <: Hashable & Equatable<FCMPString> {
     public var value: String
     private var _hashCode: Int64
+    private var _id: Int64 = -1  // Unique ID assigned during interning, -1 means not interned
 
     public init(value: String) {
         this.value = value
         this._hashCode = value.hashCode()
+    }
+
+    /**
+     * Gets the unique ID of this interned string.
+     * This ID can be used as a fast integer key in HashMaps.
+     *
+     * @return the unique ID, or -1 if not interned yet
+     */
+    public func id(): Int64 {
+        return this._id
+    }
+
+    /**
+     * Internal method to set the unique ID during interning.
+     * Should only be called by StringCache.
+     *
+     * @param id the unique ID to assign
+     */
+    internal func setId(id: Int64): Unit {
+        this._id = id
     }
 
     /**
@@ -71,12 +95,16 @@ private class StringCacheEntry {
  * - Value: object with a string field and ArrayList of strings
  * - When hash collision occurs, strings are moved to ArrayList for lookup
  * 
+ * Each interned string is assigned a unique incremental ID that can be used
+ * as a fast integer key in other HashMaps, avoiding slow string comparisons.
+ * 
  * This is useful when you have many duplicate string values and want to
  * reduce memory consumption and enable reference equality checks.
  */
 public class StringCache {
     private var stringPool: HashMap<Int64, StringCacheEntry>
     private var cacheSize: Int64 = 0
+    private var nextId: Int64 = 0  // Incremental ID counter for unique string IDs
 
     /**
      * Creates a new StringCache with default initial capacity.
@@ -100,9 +128,10 @@ public class StringCache {
      *
      * This method ensures that equal strings will return the same
      * cached instance, allowing reference equality checks (===).
+     * A unique ID is assigned to each newly interned string.
      *
      * @param fcmpStr the FCMPString to intern
-     * @return the cached FCMPString instance
+     * @return the cached FCMPString instance with assigned ID
      */
     public func intern(fcmpStr: FCMPString): FCMPString {
         let hashCode = fcmpStr.hashCode()
@@ -126,12 +155,16 @@ public class StringCache {
                 }
             }
             
-            // Not found in ArrayList - add new string
+            // Not found in ArrayList - add new string with unique ID
+            fcmpStr.setId(nextId)
+            nextId = nextId + 1
             entry.strings.add(fcmpStr)
             cacheSize = cacheSize + 1
             return fcmpStr
         } else {
-            // Hashcode missing - add new entry with string
+            // Hashcode missing - add new entry with string and assign unique ID
+            fcmpStr.setId(nextId)
+            nextId = nextId + 1
             let entry = StringCacheEntry()
             entry.string = fcmpStr
             stringPool[hashCode] = entry
@@ -146,9 +179,10 @@ public class StringCache {
      *
      * This method ensures that equal strings will return the same
      * cached instance, allowing reference equality checks (===).
+     * A unique ID is assigned to each newly interned string.
      *
      * @param str the string to intern
-     * @return the cached FCMPString instance
+     * @return the cached FCMPString instance with assigned ID
      */
     public func intern(str: String): FCMPString {
         return intern(FCMPString(str))
@@ -192,6 +226,7 @@ public class StringCache {
     public func clear(): Unit {
         stringPool.clear()
         cacheSize = 0
+        nextId = 0
     }
 
     /**
@@ -209,10 +244,14 @@ public class StringCache {
  * 
  * This class provides the same functionality as StringCache but is
  * safe for use in multi-threaded environments.
+ * 
+ * Each interned string is assigned a unique incremental ID that can be used
+ * as a fast integer key in other HashMaps, avoiding slow string comparisons.
  */
 public class ConcurrentStringCache {
     private var stringPool: ConcurrentHashMap<Int64, StringCacheEntry>
     private var cacheSize: Int64 = 0
+    private var nextId: Int64 = 0  // Incremental ID counter for unique string IDs
 
     /**
      * Creates a new ConcurrentStringCache with default initial capacity.
@@ -236,9 +275,10 @@ public class ConcurrentStringCache {
      *
      * This method is thread-safe and ensures that equal strings will
      * return the same cached instance, allowing reference equality checks (===).
+     * A unique ID is assigned to each newly interned string.
      *
      * @param fcmpStr the FCMPString to intern
-     * @return the cached FCMPString instance
+     * @return the cached FCMPString instance with assigned ID
      */
     public func intern(fcmpStr: FCMPString): FCMPString {
         let hashCode = fcmpStr.hashCode()
@@ -262,12 +302,16 @@ public class ConcurrentStringCache {
                 }
             }
             
-            // Not found in ArrayList - add new string
+            // Not found in ArrayList - add new string with unique ID
+            fcmpStr.setId(nextId)
+            nextId = nextId + 1
             entry.strings.add(fcmpStr)
             cacheSize = cacheSize + 1
             return fcmpStr
         } else {
-            // Hashcode missing - add new entry with string
+            // Hashcode missing - add new entry with string and assign unique ID
+            fcmpStr.setId(nextId)
+            nextId = nextId + 1
             let entry = StringCacheEntry()
             entry.string = fcmpStr
             if (let Some(existing) <- stringPool.addIfAbsent(hashCode, entry)) {
@@ -285,9 +329,10 @@ public class ConcurrentStringCache {
      *
      * This method is thread-safe and ensures that equal strings will
      * return the same cached instance, allowing reference equality checks (===).
+     * A unique ID is assigned to each newly interned string.
      *
      * @param str the string to intern
-     * @return the cached FCMPString instance
+     * @return the cached FCMPString instance with assigned ID
      */
     public func intern(str: String): FCMPString {
         return intern(FCMPString(str))
@@ -340,6 +385,7 @@ public class ConcurrentStringCache {
             stringPool.remove(key)
         }
         cacheSize = 0
+        nextId = 0
     }
 
     /**
