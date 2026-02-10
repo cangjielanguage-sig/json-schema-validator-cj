@@ -8,19 +8,19 @@ source ./../../../scripts/bash-functions.sh # Load common clean functions
 
 project_name="benchmarks-cangjie"
 
-./clean.sh
+# ./clean.sh
 cd ..
 
-echo "$project_name - formatting..."
-run_command "cjfmt" "-d src"
-echo -e "${G}[OK] $project_name - formatting succeeded${N}"
+# echo "$project_name - formatting..."
+# run_command "cjfmt" "-d src"
+# echo -e "${G}[OK] $project_name - formatting succeeded${N}"
 
-echo "$project_name - building..."
-run_command "cjpm" "build -i"
-echo -e "${G}[OK] $project_name - build succeeded${N}"
+# echo "$project_name - building..."
+# run_command "cjpm" "build -i"
+# echo -e "${G}[OK] $project_name - build succeeded${N}"
 
 # echo "$project_name - running benchmarks as 'cjpm run'..."
-# run_command "cjpm" "run"
+# run_command "cjpm" "test"
 # echo -e "${G}[OK] $project_name - benchmarks as 'cjpm run' succeeded${N}"
 
 echo "$project_name - running benchmarks as 'cjpm bench'..."

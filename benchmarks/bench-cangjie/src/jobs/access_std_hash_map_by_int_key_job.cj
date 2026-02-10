@@ -1,10 +1,11 @@
 package jsonschemavalidatorbenchmarks.jobs
 
+import std.collection.HashMap
 import std.collection.ArrayList
 import std.random.Random
 
-public class AccessCuckooMapByIntKeyJob <: BenchmarkJob {
-    let testMap: CuckooHashMap<Int64, String> = CuckooHashMap<Int64, String>()
+public class AccessStdHashMapByIntKeyJob <: BenchmarkJob {
+    let testMap: HashMap<Int64, String> = HashMap<Int64, String>()
     let keys: ArrayList<Int64> = ArrayList<Int64>()
 
     public init() {

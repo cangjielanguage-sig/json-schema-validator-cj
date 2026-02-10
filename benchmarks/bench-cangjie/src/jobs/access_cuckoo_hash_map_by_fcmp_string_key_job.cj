@@ -3,8 +3,8 @@ package jsonschemavalidatorbenchmarks.jobs
 import std.collection.ArrayList
 import stdx.FCMPString
 
-public class AccessRHMapByFCMPStringKeyJob <: BenchmarkJob {
-    let testMap: RobinHoodMap<FCMPString, String> = RobinHoodMap<FCMPString, String>()
+public class AccessCuckooHashMapByFCMPStringKeyJob <: BenchmarkJob {
+    let testMap: CuckooHashMap<FCMPString, String> = CuckooHashMap<FCMPString, String>()
     let keys: ArrayList<FCMPString> = ArrayList<FCMPString>()
 
     public init() {

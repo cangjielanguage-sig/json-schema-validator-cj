@@ -3,8 +3,8 @@ package jsonschemavalidatorbenchmarks.jobs
 import std.collection.ArrayList
 import std.random.Random
 
-public class AccessRHMapByIntKeyJob <: BenchmarkJob {
-    let testMap: RobinHoodMap<Int64, String> = RobinHoodMap<Int64, String>()
+public class AccessRobinHoodHashMapV2ByIntKeyJob <: BenchmarkJob {
+    let testMap: RobinHoodMapV2<Int64, String> = RobinHoodMapV2<Int64, String>()
     let keys: ArrayList<Int64> = ArrayList<Int64>()
 
     public init() {

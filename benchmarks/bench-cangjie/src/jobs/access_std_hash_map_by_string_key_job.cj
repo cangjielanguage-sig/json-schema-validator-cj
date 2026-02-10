@@ -2,11 +2,10 @@ package jsonschemavalidatorbenchmarks.jobs
 
 import std.collection.HashMap
 import std.collection.ArrayList
-import stdx.FCMPString
 
-public class AccessMapByFCMPStringKeyJob <: BenchmarkJob {
-    let testMap: HashMap<FCMPString, String> = HashMap<FCMPString, String>()
-    let keys: ArrayList<FCMPString> = ArrayList<FCMPString>()
+public class AccessStdHashMapByStringKeyJob <: BenchmarkJob {
+    let testMap: HashMap<String, String> = HashMap<String, String>()
+    let keys: ArrayList<String> = ArrayList<String>()
 
     public init() {
         // Fill the map with random test data using English names
@@ -81,8 +80,7 @@ public class AccessMapByFCMPStringKeyJob <: BenchmarkJob {
         var counter = 0
         for (name in names) {
             for (surname in surnames) {
-                let keyStr = "${name}_${surname}"
-                let key = FCMPString(keyStr)
+                let key = "${name}_${surname}"
                 let value = "value_${counter}_${name}_${surname}"
                 testMap.add(key, value)
                 keys.add(key)
@@ -98,7 +96,7 @@ public class AccessMapByFCMPStringKeyJob <: BenchmarkJob {
             let key = keys[i]
             let value = testMap.get(key)
             if (value.isNone()) {
-                throw IllegalStateException("Key \"${key.value}\" not found in map!")
+                throw IllegalStateException("Key \"${key}\" not found in map!")
             }
             i++
         }

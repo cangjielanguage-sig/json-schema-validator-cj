@@ -1,8 +1,6 @@
 package jsonschemavalidatorbenchmarks
 
-import jsonschemavalidatorbenchmarks.jobs.AccessMapByIntKeyJob
-import jsonschemavalidatorbenchmarks.jobs.AccessMapByStringKeyJob
-import jsonschemavalidatorbenchmarks.jobs.AccessMapByFCMPStringKeyJob
+import jsonschemavalidatorbenchmarks.jobs.*
 import jsonschemavalidatorbenchmarks.jobs.ArrayFloatAllocationJob
 import jsonschemavalidatorbenchmarks.jobs.ArrayIntAllocationJob
 import jsonschemavalidatorbenchmarks.jobs.ArrayListFloatAllocationJob
@@ -47,19 +45,43 @@ import jsonschemavalidatorbenchmarks.jobs.StringEqualsManyDuplicatesJob
 main(): Unit {
     runJob(
         "Access Map By Int Key",
-        AccessMapByIntKeyJob(),
+        AccessStdHashMapByIntKeyJob(),
         numberOfWarmupIterations: 60000,
         numberOfIterations: 120000
     )
     runJob(
         "Access Map By String Key",
-        AccessMapByStringKeyJob(),
+        AccessStdHashMapByStringKeyJob(),
         numberOfWarmupIterations: 60000,
         numberOfIterations: 120000
     )
     runJob(
         "Access Map By FCMP String Key",
-        AccessMapByFCMPStringKeyJob(),
+        AccessStdHashMapByFCMPStringKeyJob(),
+        numberOfWarmupIterations: 60000,
+        numberOfIterations: 120000
+    )
+    runJob(
+        "Access RH Map By Int Key",
+        AccessRobinHoodHashMapByIntKeyJob(),
+        numberOfWarmupIterations: 60000,
+        numberOfIterations: 120000
+    )
+    runJob(
+        "Access RH Map By FCMP String Key",
+        AccessRobinHoodHashMapByFCMPStringKeyJob(),
+        numberOfWarmupIterations: 60000,
+        numberOfIterations: 120000
+    )
+    runJob(
+        "Access RH Map V2 By Int Key",
+        AccessRobinHoodHashMapV2ByIntKeyJob(),
+        numberOfWarmupIterations: 60000,
+        numberOfIterations: 120000
+    )
+    runJob(
+        "Access RH Map V2 By FCMP String Key",
+        AccessRobinHoodHashMapV2ByFCMPStringKeyJob(),
         numberOfWarmupIterations: 60000,
         numberOfIterations: 120000
     )
