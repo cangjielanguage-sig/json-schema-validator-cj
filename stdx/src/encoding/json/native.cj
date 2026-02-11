@@ -12,6 +12,7 @@ import std.collection.*
 import std.convert.*
 import stdx.FCMPString
 import stdx.StringCacheManager
+import hash_smith.RobinHoodMapV2
 /**
  * @brief Get rows and columns of the error position
  *
@@ -187,7 +188,7 @@ func parseJsonObject(parser: JsonParser): JsonObject {
         parser.cacheSize += 2
     }
     parser.offset++
-    let map = HashMap<FCMPString, JsonValue>(count)
+    let map = RobinHoodMapV2<FCMPString, JsonValue>(count)
     for (i in count..0 : -1) {
         let key = parser.cache[parser.cacheSize - (i * 2)].asString().getValue()
         let value = parser.cache[parser.cacheSize - (i * 2) + 1]
