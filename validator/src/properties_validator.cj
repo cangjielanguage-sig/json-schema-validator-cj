@@ -118,13 +118,25 @@ public class PropertiesValidator <: BaseJsonValidator {
                 // [Optimization] Iterate over instance properties and lookup in schema
                 // This is much faster when instance has fewer properties than schema defines
                 let instanceFields = n.getFields()
-                for ((instancePropertyName, instancePropertyValue) in instanceFields) {
-                    if (let Some(propertySchema) <- schemas.get(instancePropertyName)) {
-                        if (collectAnnotations) {
-                            matchedInstancePropertyNames?.add(instancePropertyName.value)
+                if (instanceFields.size < schemas.size) {
+                    for ((instancePropertyName, instancePropertyValue) in instanceFields) {
+                       if (let Some(propertySchema) <- schemas.get(instancePropertyName)) {
+                            if (collectAnnotations) {
+                                matchedInstancePropertyNames?.add(instancePropertyName.value)
+                            }
+                            let path = instanceLocation.append(instancePropertyName)
+                            propertySchema.validate(executionContext, instancePropertyValue, rootNode, path)
                         }
-                        let path = instanceLocation.append(instancePropertyName)
-                        propertySchema.validate(executionContext, instancePropertyValue, rootNode, path)
+                    }
+                } else {
+                    for ((instancePropertyName, propertySchema) in schemas) {
+                       if (let Some(instancePropertyValue) <- instanceFields.get(instancePropertyName)) {
+                            if (collectAnnotations) {
+                                matchedInstancePropertyNames?.add(instancePropertyName.value)
+                            }
+                            let path = instanceLocation.append(instancePropertyName)
+                            propertySchema.validate(executionContext, instancePropertyValue, rootNode, path)
+                        }
                     }
                 }
             }
