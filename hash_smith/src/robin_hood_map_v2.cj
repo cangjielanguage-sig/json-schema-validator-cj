@@ -32,7 +32,7 @@ public class RobinHoodMapV2<K, V> <: Map<K, V> where K <: Hashable & Equatable<K
     private static let LOAD_FACTOR: Float64 = 0.6 // Lower for open addressing
     private static let GOLDEN_RATIO: UInt64 = 0x9E3779B97F4A7C15
 
-    private var entries: Array<RHEntry<K, V>>
+    var entries: Array<RHEntry<K, V>>
     private var _capacity: Int64
     private var _size: Int64 = 0
     private var maxLoad: Int64
@@ -502,29 +502,25 @@ class RobinHoodMapValuesV2<K, V> <: Collection<V> where K <: Hashable & Equatabl
 class RobinHoodMapIteratorV2<K, V> <: Iterator<(K, V)> where K <: Hashable & Equatable<K> {
     private let srcMap: RobinHoodMapV2<K, V>
     private var idx: Int64 = 0
-    private let cap: Int64
 
     @Frozen
     init(m: RobinHoodMapV2<K, V>) {
         srcMap = m
-        cap = m.getCapacity()
-        // Advance to first valid entry
-        while (idx < cap && srcMap.getEntry(idx).hash < 0) {
-            idx++
-        }
     }
 
     @Frozen
     public func next(): ?(K, V) {
-        if (idx >= cap) {
+        if (idx >= srcMap.entries.size) {
             return None
         }
-        let entry = srcMap.getEntry(idx)
-        idx++
-        // Advance to next valid entry
-        while (idx < cap && srcMap.getEntry(idx).hash < 0) {
+        while (idx < srcMap.entries.size && srcMap.entries[idx].hash < 0) {
             idx++
         }
+        if (idx >= srcMap.entries.size) {
+            return None
+        }
+        let entry = srcMap.entries[idx]
+        idx++
         Some((entry.key, entry.value))
     }
 }
