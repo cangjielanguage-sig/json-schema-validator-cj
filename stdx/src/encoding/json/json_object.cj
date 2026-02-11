@@ -15,7 +15,7 @@ package stdx.encoding.json
 
 import std.collection.*
 import stdx.FCMPString
-import hash_smith.RobinHoodMapV2
+import hash_smith.CuckooHashMapV2
 /**
  * JsonNull class used for encapsulate JSON data: null.
  */
@@ -501,7 +501,7 @@ public class JsonArray <: JsonValue {
  */
 public class JsonObject <: JsonValue {
     /* Json data of the JsonObject(HashMap<String,JsonValue>). */
-    private var fields: RobinHoodMapV2<FCMPString, JsonValue>
+    private var fields: CuckooHashMapV2<FCMPString, JsonValue>
 
     /**
      * Create a new JsonObject object.
@@ -510,11 +510,11 @@ public class JsonObject <: JsonValue {
      * @since 0.17.4
      */
     public init() {
-        fields = RobinHoodMapV2<FCMPString, JsonValue>()
+        fields = CuckooHashMapV2<FCMPString, JsonValue>()
     }
 
     init(capacity: Int64) {
-        fields = RobinHoodMapV2<FCMPString, JsonValue>(capacity)
+        fields = CuckooHashMapV2<FCMPString, JsonValue>(capacity)
     }
 
     /**
@@ -525,7 +525,7 @@ public class JsonObject <: JsonValue {
      *
      * @since 0.17.4
      */
-    public init(map: RobinHoodMapV2<FCMPString, JsonValue>) {
+    public init(map: CuckooHashMapV2<FCMPString, JsonValue>) {
         fields = map
     }
 
