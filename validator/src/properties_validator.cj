@@ -15,6 +15,7 @@ public class PropertiesValidator <: BaseJsonValidator {
 
     private let schemas: HashMap<String, JsonSchema>
     private var hasUnevaluatedPropertiesValidator: ?Bool = None
+    private let validatedNodes = ArrayList<JsonValue>()
 
     public static let NEW_INSTANCE: ValidatorFactory = {
         schemaLocation: SchemaLocation, evaluationPath: JsonNodePath, schemaNode: JsonValue, parentSchema: ?JsonSchema, 
@@ -77,6 +78,14 @@ public class PropertiesValidator <: BaseJsonValidator {
         walk: Bool
     ): Unit {
         logDebug(executionContext, node, rootNode, instanceLocation)
+        if (!walk) {
+            for (validatedNode in validatedNodes) {
+                if (refEq(validatedNode, node)) {
+                    return
+                }
+            }
+            validatedNodes.add(node)
+        }
 
         var matchedInstancePropertyNames: ?Set<String> = Option<Set<String>>.None
         let collectAnnotations = collectAnnotations() || collectAnnotations(executionContext)

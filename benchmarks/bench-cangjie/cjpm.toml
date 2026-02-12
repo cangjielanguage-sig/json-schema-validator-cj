@@ -3,7 +3,7 @@
   description = "JSON Schema Validator Benchmarks"
   output-type = "executable"
   version = "1.0.0"
-  cjc-version = "1.0.3"
+  cjc-version = "1.0.4"
   compile-option = "-O2 -Woff all -Woff deprecated --diagnostic-format=noColor"
   override-compile-option = ""
   src-dir = "src"
