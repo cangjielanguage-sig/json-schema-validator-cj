@@ -6,7 +6,7 @@ import std.collection.HashSet
 import std.collection.HashMap
 import std.collection.forEach
 
-public class DependentSchemas <: BaseJsonValidator & JsonValidator {
+public class DependentSchemas <: BaseJsonValidator {
     public static let NEW_INSTANCE: ValidatorFactory = {
         schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => DependentSchemas(
             ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.DEPENDENT_SCHEMAS),

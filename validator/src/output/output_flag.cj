@@ -18,7 +18,7 @@ public class OutputFlag <: ToString & Hashable & Equatable<OutputFlag> {
         valid.hashCode()
     }
 
-    public operator override func ==(obj: OutputFlag): Bool {
+    public override operator func ==(obj: OutputFlag): Bool {
         valid == obj.valid
     }
 

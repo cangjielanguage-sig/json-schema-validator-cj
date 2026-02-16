@@ -96,8 +96,10 @@ public enum JsonNodeAnnotationValue <: Hashable & Equatable<JsonNodeAnnotationVa
             case ValueOfString(value) => value.hashCode()
             case ValueOfInt(value) => value.hashCode()
             case ValueOfArrayListOfInt(value) => value.hashCode()
+            // cjlint-ignore -start !G.EXP.03 Right operand include side effect.
             case ValueOfSet(value) => (value as HashSet<String>)?.hashCode() ?? throw Exception(
                 "SetValue is not a HashSet<String>")
+            // cjlint-ignore -end !G.EXP.03 Right operand include side effect.
             case Null => 0
         }
     }

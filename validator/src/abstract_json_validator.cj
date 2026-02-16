@@ -44,6 +44,21 @@ public abstract class AbstractJsonValidator <: JsonValidator {
         return this.schemaNode
     }
 
+    public open override func walk(
+        executionContext: ExecutionContext,
+        node: JsonValue,
+        rootNode: JsonValue,
+        instanceLocation: JsonNodePath,
+        shouldValidateSchema: Bool
+    ): Unit {
+        if (refEq(node, NULL_NODE)) {
+            return
+        }
+        if (shouldValidateSchema) {
+            validate(executionContext, node, rootNode, instanceLocation)
+        }
+    }
+
     /**
      * Collects annotations if annotation collection is enabled in the execution context.
      * This method should be called by validators when they want to collect annotations.

@@ -345,10 +345,6 @@ class CustomValidator <: AbstractJsonValidator {
             customCollector.combine(CollectorMapValue.StringValue(node.tryAsString().getOrThrow()))
         }
     }
-
-    public func walk(_: ExecutionContext, _: JsonValue, _: JsonValue, _: JsonNodePath, _: Bool): Unit {
-        // Custom validator doesn't produce validation errors
-    }
 }
 
 class CustomCollector <: AbstractCollector {
@@ -409,10 +405,6 @@ class CustomValidator1 <: AbstractJsonValidator {
             newList.add(node.tryAsString().getOrThrow())
             collectorMap[CollectorContextTest.SAMPLE_COLLECTOR_OTHER] = CollectorMapValue.ArrayListValue(newList)
         }
-    }
-
-    public override func walk(_: ExecutionContext, _: JsonValue, _: JsonValue, _: JsonNodePath, _: Bool): Unit {
-        // Custom validator doesn't produce validation errors
     }
 }
 

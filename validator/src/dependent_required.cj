@@ -6,7 +6,7 @@ import std.collection.HashSet
 import std.collection.HashMap
 import std.collection.ArrayList
 
-public class DependentRequired <: BaseJsonValidator & JsonValidator {
+public class DependentRequired <: BaseJsonValidator {
     public static let NEW_INSTANCE: ValidatorFactory = {
         schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => DependentRequired(
             ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.DEPENDENT_REQUIRED),

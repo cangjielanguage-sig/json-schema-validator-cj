@@ -7,7 +7,7 @@ import std.collection.HashSet
 import std.collection.ArrayList
 import std.collection.any
 
-public class UniqueItemsValidator <: BaseJsonValidator & JsonValidator {
+public class UniqueItemsValidator <: BaseJsonValidator {
     private let unique: Bool
 
     public static let NEW_INSTANCE: ValidatorFactory = {

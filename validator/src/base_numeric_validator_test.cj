@@ -130,10 +130,6 @@ class TestNumericValidator <: BaseNumericValidator {
     public override func validate(_: ExecutionContext, _: JsonValue, _: JsonValue, _: JsonNodePath): Unit {
         // Test validator doesn't produce validation errors
     }
-
-    public override func walk(_: ExecutionContext, _: JsonValue, _: JsonValue, _: JsonNodePath, _: Bool): Unit {
-        // Test validator doesn't produce validation errors
-    }
     // cjlint-ignore -end !G.ITF.04
 
     public func getThreshold(): Decimal {

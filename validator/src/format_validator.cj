@@ -5,7 +5,7 @@ import stdx.encoding.json.JsonKind
 import std.collection.Set
 import std.collection.HashSet
 
-public class FormatValidator <: BaseFormatJsonValidator & JsonValidator {
+public class FormatValidator <: BaseFormatJsonValidator {
     private let format: ?Format
 
     public init(

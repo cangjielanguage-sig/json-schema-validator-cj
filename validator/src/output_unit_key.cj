@@ -45,7 +45,7 @@ public class OutputUnitKey <: ToString & Hashable & Equatable<OutputUnitKey> {
         hashCode
     }
 
-    public operator override func ==(obj: OutputUnitKey): Bool {
+    public override operator func ==(obj: OutputUnitKey): Bool {
         if (this.hashCode() != obj.hashCode()) {
             return false
         }
