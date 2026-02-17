@@ -1,12 +1,10 @@
 package jsonschemavalidatorbenchmarks.jobs
 
-import std.collection.HashMap
-import std.collection.ArrayList
+import std_hash_map.*
 import std.random.Random
 
-public class AccessMapByIntKeyJob <: BenchmarkJob {
+public class StdHashMapForeachByIntKeyJob <: BenchmarkJob {
     let testMap: HashMap<Int64, String> = HashMap<Int64, String>()
-    let keys: ArrayList<Int64> = ArrayList<Int64>()
 
     public init() {
         // Fill the map with test data using random Int64 keys with large spread
@@ -18,6 +16,10 @@ public class AccessMapByIntKeyJob <: BenchmarkJob {
             // Generate random key with large spread (using full Int64 range)
             let key = rng.nextInt64()
 
+            if (key == 0) {
+                continue
+            }
+
             // Skip if key already exists (handle collisions)
             if (testMap.contains(key)) {
                 continue
@@ -25,21 +27,18 @@ public class AccessMapByIntKeyJob <: BenchmarkJob {
 
             let value = "value_${counter}"
             testMap.add(key, value)
-            keys.add(key)
             counter++
         }
     }
 
     public override func runIteration(): Unit {
-        // Access all keys in the map to measure performance
-        var i = 0
-        while (i < keys.size) {
-            let key = keys[i]
-            let value = testMap.get(key)
-            if (value.isNone()) {
-                throw IllegalStateException("Key ${key} not found in map!")
+        // Iterate through all key-value pairs using forEach method (no allocations)
+        testMap.forEach({ key, value =>
+            // Access key and value to ensure compiler doesn't optimize away
+            if (key == 0 && value == "") {
+                // This will never happen, but prevents dead code elimination
+                throw IllegalStateException("Unexpected values")
             }
-            i++
-        }
+        })
     }
 }

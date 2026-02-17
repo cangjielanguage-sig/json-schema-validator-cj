@@ -13,6 +13,7 @@
 
 [dependencies]
   jsonschemavalidator = { path = "./../../validator" }
+  std_hash_map = { path = "./../../lib/std-hash-map" }
 
 [target]
   [target.aarch64-unknown-linux-gnu]

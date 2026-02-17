@@ -1,6 +1,6 @@
 package jsonschemavalidatorbenchmarks
 
-import jsonschemavalidatorbenchmarks.jobs.AccessMapByIntKeyJob
+import jsonschemavalidatorbenchmarks.jobs.BuiltinHashMapAccessByIntKeyJob
 import jsonschemavalidatorbenchmarks.jobs.AccessMapByStringKeyJob
 import jsonschemavalidatorbenchmarks.jobs.ArrayFloatAllocationJob
 import jsonschemavalidatorbenchmarks.jobs.ArrayIntAllocationJob
@@ -46,7 +46,7 @@ import jsonschemavalidatorbenchmarks.jobs.StringEqualsManyDuplicatesJob
 main(): Unit {
     runJob(
         "Access Map By Int Key",
-        AccessMapByIntKeyJob(),
+        BuiltinHashMapAccessByIntKeyJob(),
         numberOfWarmupIterations: 60000,
         numberOfIterations: 120000
     )

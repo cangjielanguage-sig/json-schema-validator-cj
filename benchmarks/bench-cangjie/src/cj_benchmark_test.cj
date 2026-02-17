@@ -99,6 +99,36 @@ class CjBenchmarkTest {
         schemaDraft202012Job.runIteration()
     }
 
+    let builtInHashMapAccessByIntKeyJob = BuiltinHashMapAccessByIntKeyJob()
+    @Bench
+    func builtInHashMap_AccessByIntKey() {
+        builtInHashMapAccessByIntKeyJob.runIteration()
+    }
+
+    let stdHashMapAccessByIntKeyJob = StdHashMapAccessByIntKeyJob()
+    @Bench
+    func stdHashMap_AccessByIntKey() {
+        stdHashMapAccessByIntKeyJob.runIteration()
+    }
+
+    let builtinHashMapIteratorByIntKeyJob = BuiltinHashMapIteratorByIntKeyJob()
+    @Bench
+    func builtinHashMap_IteratorByIntKey() {
+        builtinHashMapIteratorByIntKeyJob.runIteration()
+    }
+
+    let stdHashMapIteratorByIntKeyJob = StdHashMapIteratorByIntKeyJob()
+    @Bench
+    func stdHashMap_IteratorByIntKey() {
+        stdHashMapIteratorByIntKeyJob.runIteration()
+    }
+
+    let stdHashMapForeachByIntKeyJob = StdHashMapForeachByIntKeyJob()
+    @Bench
+    func stdHashMap_ForeachByIntKey() {
+        stdHashMapForeachByIntKeyJob.runIteration()
+    }
+
     // ====================================================================
     // Obsolete tests with the latest Cangjie vs Java resuts (Linux x86-64)
     // ====================================================================
@@ -129,7 +159,6 @@ class CjBenchmarkTest {
     // let arrayFloatJob = ArrayFloatAllocationJob()
     // let arrayListIntJob = ArrayListIntAllocationJob()
     // let arrayListFloatJob = ArrayListFloatAllocationJob()
-    // let mapByIntJob = AccessMapByIntKeyJob()
     // let inetJob = InetAddressValidatorJob()
     // let domainJob = DomainValidatorJob()
     // let parseFileJob = ParseJsonFromFileJob()
@@ -160,11 +189,6 @@ class CjBenchmarkTest {
     // @Bench
     // func allocateArrayListFloat() {
     //     arrayListFloatJob.runIteration()
-    // }
-
-    // @Bench
-    // func accessMapByIntKey() {
-    //     mapByIntJob.runIteration()
     // }
 
     // @Bench

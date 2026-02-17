@@ -1,0 +1,30 @@
+[package]
+  name = "std_hash_map"
+  description = "JSON Schema Validator Quick Start"
+  output-type = "static"
+  version = "1.0.0"
+  cjc-version = "1.0.5"
+  compile-option = "-O2 -Woff all --diagnostic-format=noColor"
+  override-compile-option = ""
+  src-dir = "src"
+  target-dir = "target"
+  link-option = ""
+  [package.package-configuration]
+
+[dependencies]
+  [dependencies.jsonschemavalidator]
+    path = "../../validator"
+
+[target]
+  [target.aarch64-unknown-linux-gnu]
+    [target.aarch64-unknown-linux-gnu.bin-dependencies]
+      path-option = ["${CANGJIE_STDX_PATH}/linux_aarch64_cjnative/dynamic/stdx"]
+  [target.x86_64-unknown-linux-gnu]
+    [target.x86_64-unknown-linux-gnu.bin-dependencies]
+      path-option = ["${CANGJIE_STDX_PATH}/linux_x86_64_cjnative/dynamic/stdx"]
+  [target.aarch64-apple-darwin]
+    [target.aarch64-apple-darwin.bin-dependencies]
+      path-option = ["${CANGJIE_STDX_PATH}/darwin_aarch64_cjnative/dynamic/stdx"]
+  [target.x86_64-w64-mingw32]
+    [target.x86_64-w64-mingw32.bin-dependencies]
+      path-option = ["${CANGJIE_STDX_PATH}\\windows_x86_64_cjnative\\dynamic\\stdx"]
