@@ -33,7 +33,7 @@ public class BuiltinHashMapIteratorByIntKeyJob <: BenchmarkJob {
     }
 
     public override func runIteration(): Unit {
-        for((key, value) in testMap) {
+        for ((key, value) in testMap) {
             // Access key and value to ensure compiler doesn't optimize away
             if (key == 0 && value == "") {
                 // This will never happen, but prevents dead code elimination

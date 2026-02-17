@@ -8,12 +8,13 @@ import std.collection.List
 import std.collection.Map
 import stdx.encoding.json.JsonValue
 import stdx.encoding.json.JsonObject
+import std_hash_map.StdHashMap
 
 // cjlint-ignore -start !G.VAR.02
 public class PropertiesValidator <: BaseJsonValidator {
     public static const PROPERTY: String = "properties"
 
-    private let schemas: HashMap<String, JsonSchema>
+    private let schemas: StdHashMap<String, JsonSchema>
     private var hasUnevaluatedPropertiesValidator: ?Bool = None
 
     public static let NEW_INSTANCE: ValidatorFactory = {
@@ -44,7 +45,7 @@ public class PropertiesValidator <: BaseJsonValidator {
         super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, VALIDATOR_KEYWORD,
             validationContext)
 
-        schemas = HashMap<String, JsonSchema>()
+        schemas = StdHashMap<String, JsonSchema>()
 
         // Parse schema node to extract property schemas
         schemaNode.tryObjectFields {
@@ -78,7 +79,7 @@ public class PropertiesValidator <: BaseJsonValidator {
     ): Unit {
         logDebug(executionContext, node, rootNode, instanceLocation)
 
-        var matchedInstancePropertyNames: ?Set<String> = Option<Set<String>>.None
+        let matchedInstancePropertyNames = HashSet<String>()
         let collectAnnotations = collectAnnotations() || collectAnnotations(executionContext)
         let isJsObject = node.isJsObject()
         if (!schemas.isEmpty() && (isJsObject || walk)) {
@@ -89,14 +90,11 @@ public class PropertiesValidator <: BaseJsonValidator {
             }
             let fields = n.getFields()
             if (schemas.size < fields.size || walk) {
-                for ((propertyName, propertySchema) in schemas) {
-                    if (let Some(propertyNode) <- fields.get(propertyName)) {
+                schemas.forEach {
+                    propertyName, propertySchema => if (let Some(propertyNode) <- fields.get(propertyName)) {
                         let path = instanceLocation.append(propertyName)
                         if (collectAnnotations) {
-                            if (matchedInstancePropertyNames.isNone()) {
-                                matchedInstancePropertyNames = HashSet<String>()
-                            }
-                            matchedInstancePropertyNames?.add(propertyName)
+                            matchedInstancePropertyNames.add(propertyName)
                         }
                         if (!walk) {
                             // Validate the child element(s)
@@ -119,14 +117,11 @@ public class PropertiesValidator <: BaseJsonValidator {
                     }
                 }
             } else {
-                for ((propertyName, propertyNode) in fields) {
-                    if (let Some(propertySchema) <- schemas.get(propertyName)) {
+                fields.forEach {
+                    propertyName, propertyNode => if (let Some(propertySchema) <- schemas.get(propertyName)) {
                         let path = instanceLocation.append(propertyName)
                         if (collectAnnotations) {
-                            if (matchedInstancePropertyNames.isNone()) {
-                                matchedInstancePropertyNames = HashSet<String>()
-                            }
-                            matchedInstancePropertyNames?.add(propertyName)
+                            matchedInstancePropertyNames.add(propertyName)
                         }
                         if (!walk) {
                             // Validate the child element(s)
@@ -150,7 +145,7 @@ public class PropertiesValidator <: BaseJsonValidator {
                         .setEvaluationPath(evaluationPath)
                         .setSchemaLocation(schemaLocation)
                         .setKeyword(getKeyword())
-                        .setValue(JsonNodeAnnotationValue.ValueOfSet(matchedInstancePropertyNames ?? HashSet<String>())) // cjlint-ignore !G.EXP.03
+                        .setValue(JsonNodeAnnotationValue.ValueOfSet(matchedInstancePropertyNames)) // cjlint-ignore !G.EXP.03
                         .build())
         }
     }

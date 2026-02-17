@@ -5,7 +5,7 @@ import std.collection.ArrayList
 import std.random.Random
 
 public class StdHashMapAccessByIntKeyJob <: BenchmarkJob {
-    let testMap: HashMap<Int64, String> = HashMap<Int64, String>()
+    let testMap: StdHashMap<Int64, String> = StdHashMap<Int64, String>()
     let keys: ArrayList<Int64> = ArrayList<Int64>()
 
     public init() {

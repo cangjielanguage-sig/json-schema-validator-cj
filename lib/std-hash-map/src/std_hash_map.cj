@@ -43,10 +43,10 @@ struct HashMapEntry<K, V> {
  * @since 0.24.2
  */
 class HashMapKeys<K, V> <: EquatableCollection<K> where K <: Hashable & Equatable<K> {
-    private let map: HashMap<K, V>
+    private let map: StdHashMap<K, V>
 
     @Frozen
-    init(m: HashMap<K, V>) {
+    init(m: StdHashMap<K, V>) {
         map = m
     }
 
@@ -139,10 +139,10 @@ class HashMapKeys<K, V> <: EquatableCollection<K> where K <: Hashable & Equatabl
  * @since 0.24.2
  */
 class HashMapValues<K, V> <: Collection<V> where K <: Hashable & Equatable<K> {
-    private let map: HashMap<K, V>
+    private let map: StdHashMap<K, V>
 
     @Frozen
-    init(m: HashMap<K, V>) {
+    init(m: StdHashMap<K, V>) {
         map = m
     }
 
@@ -209,7 +209,7 @@ class HashMapValues<K, V> <: Collection<V> where K <: Hashable & Equatable<K> {
  */
 class HashMapEntryView<K, V> <: MapEntryView<K, V> where K <: Hashable & Equatable<K> {
     // Reference to a HashMap.
-    private let map: HashMap<K, V>
+    private let map: StdHashMap<K, V>
 
     // The specified key.
     private let _key: K
@@ -226,7 +226,7 @@ class HashMapEntryView<K, V> <: MapEntryView<K, V> where K <: Hashable & Equatab
     private var lockVersion: Int64
 
     @Frozen
-    init(isAbsent: Bool, key: K, hash: Int64, index: Int64, map: HashMap<K, V>) {
+    init(isAbsent: Bool, key: K, hash: Int64, index: Int64, map: StdHashMap<K, V>) {
         this._isAbsent = isAbsent
         this._key = key
         this.hash = hash
@@ -334,7 +334,7 @@ class HashMapEntryView<K, V> <: MapEntryView<K, V> where K <: Hashable & Equatab
  *
  * @since 0.18.4
  */
-public class HashMap<K, V> <: Map<K, V> where K <: Hashable & Equatable<K> {
+public class StdHashMap<K, V> <: Map<K, V> where K <: Hashable & Equatable<K> {
 
     /* Max size of buckets. */
     private static const MAX_BUCKET_SIZE: Int64 = 4611686018427387904
@@ -462,7 +462,7 @@ public class HashMap<K, V> <: Map<K, V> where K <: Hashable & Equatable<K> {
     }
 
     @Frozen
-    private init(other: HashMap<K, V>) {
+    private init(other: StdHashMap<K, V>) {
         buckets = other.buckets.clone()
         entries = other.entries.clone()
         appendIndex = other.appendIndex
@@ -800,8 +800,8 @@ public class HashMap<K, V> <: Map<K, V> where K <: Hashable & Equatable<K> {
      * @since 0.18.4
      */
     @Frozen
-    public func clone(): HashMap<K, V> {
-        return HashMap<K, V>(this)
+    public func clone(): StdHashMap<K, V> {
+        return StdHashMap<K, V>(this)
     }
 
     /**
@@ -835,9 +835,9 @@ public class HashMap<K, V> <: Map<K, V> where K <: Hashable & Equatable<K> {
      * @returns a new HashMap.
      */
     @Frozen
-    public func mapValues<R>(transform: (K, V) -> R): HashMap<K, R> {
+    public func mapValues<R>(transform: (K, V) -> R): StdHashMap<K, R> {
         let size: Int64 = entries.size
-        var newMap = HashMap<K, R>()
+        var newMap = StdHashMap<K, R>()
         for (i in 0..size) {
             if (entries[i].hash >= 0) {
                 newMap.add(entries[i].key, transform(entries[i].key, entries[i].value))
@@ -853,9 +853,9 @@ public class HashMap<K, V> <: Map<K, V> where K <: Hashable & Equatable<K> {
      * @returns a new HashMap.
      */
     @Frozen
-    public func mapValues<R>(transform: (V) -> R): HashMap<K, R> {
+    public func mapValues<R>(transform: (V) -> R): StdHashMap<K, R> {
         let size: Int64 = entries.size
-        var newMap = HashMap<K, R>()
+        var newMap = StdHashMap<K, R>()
         for (i in 0..size) {
             if (entries[i].hash >= 0) {
                 newMap.add(entries[i].key, transform(entries[i].value))
@@ -871,9 +871,9 @@ public class HashMap<K, V> <: Map<K, V> where K <: Hashable & Equatable<K> {
      * @returns a new collection of key-value pairs that satisfy the filtering condition.
      */
     @Frozen
-    public func filter(predicate: (K, V) -> Bool): HashMap<K, V> {
+    public func filter(predicate: (K, V) -> Bool): StdHashMap<K, V> {
         let size: Int64 = entries.size
-        var newMap = HashMap<K, V>()
+        var newMap = StdHashMap<K, V>()
         for (i in 0..size) {
             if (entries[i].hash >= 0 && predicate(entries[i].key, entries[i].value)) {
                 newMap.add(entries[i].key, entries[i].value)
@@ -1234,7 +1234,7 @@ public class HashMap<K, V> <: Map<K, V> where K <: Hashable & Equatable<K> {
  *
  * @since 0.18.4
  */
-extend<K, V> HashMap<K, V> <: ToString where V <: ToString, K <: ToString {
+extend<K, V> StdHashMap<K, V> <: ToString where V <: ToString, K <: ToString {
     @Frozen
     public func toString(): String {
         if (size == 0) {
@@ -1268,9 +1268,9 @@ extend<K, V> HashMap<K, V> <: ToString where V <: ToString, K <: ToString {
  *
  * @since 0.18.4
  */
-extend<K, V> HashMap<K, V> <: Equatable<HashMap<K, V>> where V <: Equatable<V> {
+extend<K, V> StdHashMap<K, V> <: Equatable<StdHashMap<K, V>> where V <: Equatable<V> {
     @Frozen
-    public operator func ==(right: HashMap<K, V>): Bool {
+    public operator func ==(right: StdHashMap<K, V>): Bool {
         if (refEq(this, right)) {
             return true
         }
@@ -1290,7 +1290,7 @@ extend<K, V> HashMap<K, V> <: Equatable<HashMap<K, V>> where V <: Equatable<V> {
     }
 
     @Frozen
-    public operator func !=(right: HashMap<K, V>): Bool {
+    public operator func !=(right: StdHashMap<K, V>): Bool {
         if (size != right.size) {
             return true
         }
@@ -1316,7 +1316,7 @@ public class HashMapIterator<K, V> <: Iterator<(K, V)> where K <: Hashable & Equ
     /* Define an empty set */
     private var lockVersion: Int64
     private var index: Int64
-    private let data: HashMap<K, V>
+    private let data: StdHashMap<K, V>
     private var isRemoved: Bool
 
     /**
@@ -1327,7 +1327,7 @@ public class HashMapIterator<K, V> <: Iterator<(K, V)> where K <: Hashable & Equ
      * @since 0.18.4
      */
     @Frozen
-    public init(map: HashMap<K, V>) {
+    public init(map: StdHashMap<K, V>) {
         isRemoved = true
         data = map
         lockVersion = map.version()

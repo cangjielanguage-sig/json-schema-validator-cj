@@ -7,6 +7,7 @@ import std.collection.collectHashMap
 import stdx.encoding.json.JsonValue
 import stdx.encoding.json.JsonKind
 import stdx.encoding.json.JsonObject
+import std_hash_map.StdHashMap
 
 /**
  * Abstract base class for handling validation messages.
@@ -115,7 +116,7 @@ public abstract class ValidationMessageHandler {
                         match (messageNode.kind()) {
                             case JsonKind.JsObject =>
                                 let result = HashMap<String, String>()
-                                let fields = (messageNode as JsonObject)?.getFields() ?? HashMap<String, JsonValue>()
+                                let fields = (messageNode as JsonObject)?.getFields() ?? StdHashMap<String, JsonValue>()
                                 if (!fields.isEmpty()) {
                                     for ((k, v) in fields) {
                                         result.add(k, v.toJsonString())

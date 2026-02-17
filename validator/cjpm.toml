@@ -12,6 +12,8 @@
   [package.package-configuration]
 
 [dependencies]
+  stdx = { path = "./../stdx" }
+  std_hash_map = { path = "./../lib/std-hash-map" }
 
 [target]
   [target.aarch64-unknown-linux-gnu]
