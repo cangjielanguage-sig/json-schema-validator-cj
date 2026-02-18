@@ -101,6 +101,7 @@ public class AnyOfValidator <: BaseJsonValidator {
             try {
                 executionContext.setFailFast(false)
                 if (!schemas.isEmpty()) { // cjlint-ignore !G.FUN.01 The maximum depth of nested code blocks in a function is recommended to be no more than 4 levels.
+                    let newContext = executionContext.copy()
                     for (i in 0..schemas.size) {
                         let schema = schemas[i]
                         let typeValidatorOpt = schema.getTypeValidator()
@@ -109,27 +110,24 @@ public class AnyOfValidator <: BaseJsonValidator {
                             // For union type, it is a must to call TypeValidator
                             if (typeValidator.getSchemaType() != JsonType.UNION &&
                                 !typeValidator.equalsToSchemaType(node)) {
-                                let newContext = executionContext.copy()
                                 typeValidator.validate(newContext, node, rootNode, instanceLocation)
-                                executionContext.restoreState(newContext)
                                 let result = newContext.getValidationErrors()
                                 if (!result.isEmpty()) {
                                     if (allErrors.isNone()) {
                                         allErrors = LazyHashSet<ValidationMessage>()
                                     }
                                     allErrors?.add(all: result)
+                                    newContext.getValidationErrors().clear()
                                 }
                                 continue
                             }
                         }
 
-                        let newContext = executionContext.copy()
                         if (walk) {
                             schema.walk(newContext, node, rootNode, instanceLocation, true)
                         } else {
                             schema.validate(newContext, node, rootNode, instanceLocation)
                         }
-                        executionContext.restoreState(newContext)
                         let walkErrors = newContext.getValidationErrors()
                         // check if any validation errors have occurred
                         if (walkErrors.isEmpty()) {
@@ -177,7 +175,9 @@ public class AnyOfValidator <: BaseJsonValidator {
                             }
                             allErrors?.add(all: walkErrors)
                         }
+                        newContext.getValidationErrors().clear()
                     }
+                    executionContext.restoreState(newContext)
                 }
             } finally {
                 // Restore flag

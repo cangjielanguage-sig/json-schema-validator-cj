@@ -5,7 +5,7 @@ import stdx.encoding.json.JsonKind
 import std.collection.Set
 import std.collection.HashSet
 
-public class MaxItemsValidator <: BaseJsonValidator & JsonValidator {
+public class MaxItemsValidator <: BaseJsonValidator {
     private let max: Int
 
     public static let NEW_INSTANCE: ValidatorFactory = {

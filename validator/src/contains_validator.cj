@@ -113,20 +113,22 @@ public class ContainsValidator <: BaseJsonValidator {
                 let nodeArray = node.asArray()
                 nodeArrayIndex = nodeArray.size()
                 executionContext.setFailFast(false)
+                let newContext = executionContext.copy()
                 // cjlint-ignore -start !G.VAR.02
                 for (i in 0..nodeArray.size()) {
                     // cjlint-ignore -end !G.VAR.02
                     if (let Some(iNode) <- nodeArray.get(i)) {
                         let path = instanceLocation.append(i.toString())
-                        let newContext = executionContext.copy()
                         schema.validate(newContext, iNode, rootNode, path)
-                        executionContext.restoreState(newContext)
                         if (newContext.getValidationErrors().isEmpty()) {
                             actual++
                             indexes.add(i)
+                        } else {
+                            newContext.getValidationErrors().clear()
                         }
                     }
                 }
+                executionContext.restoreState(newContext)
             } finally {
                 // Restore flag
                 executionContext.setFailFast(failFast)

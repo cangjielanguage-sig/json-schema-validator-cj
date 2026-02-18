@@ -4,7 +4,7 @@ import stdx.encoding.json.JsonValue
 import std.collection.Set
 import std.collection.HashSet
 
-public class MaxLengthValidator <: BaseJsonValidator & JsonValidator {
+public class MaxLengthValidator <: BaseJsonValidator {
     public static let NEW_INSTANCE: ValidatorFactory = {
         schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => MaxLengthValidator(
             ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.MAX_LENGTH),

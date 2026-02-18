@@ -87,32 +87,55 @@ public class PropertiesValidator <: BaseJsonValidator {
             } else {
                 JsonObject()
             }
-            for ((propertyName, propertySchema) in schemas) {
-                if (let Some(propertyNode) <- n.get(propertyName)) {
-                    let path = instanceLocation.append(propertyName)
-                    if (collectAnnotations) {
-                        if (matchedInstancePropertyNames.isNone()) {
-                            matchedInstancePropertyNames = HashSet<String>()
+            let fields = n.getFields()
+            if (schemas.size < fields.size || walk) {
+                for ((propertyName, propertySchema) in schemas) {
+                    if (let Some(propertyNode) <- fields.get(propertyName)) {
+                        let path = instanceLocation.append(propertyName)
+                        if (collectAnnotations) {
+                            if (matchedInstancePropertyNames.isNone()) {
+                                matchedInstancePropertyNames = HashSet<String>()
+                            }
+                            matchedInstancePropertyNames?.add(propertyName)
                         }
-                        matchedInstancePropertyNames?.add(propertyName)
-                    }
-                    if (!walk) {
-                        // Validate the child element(s)
-                        propertySchema.validate(executionContext, propertyNode, rootNode, path)
+                        if (!walk) {
+                            // Validate the child element(s)
+                            propertySchema.validate(executionContext, propertyNode, rootNode, path)
+                        } else {
+                            // Check if walker is enabled. If it is enabled it is up to the walker implementation to decide about the validation.
+                            walkSchema(executionContext, propertyName, propertySchema, node, rootNode, instanceLocation,
+                                true, validationContext.getConfig().getPropertyWalkListenerRunner())
+                        }
                     } else {
-                        // Check if walker is enabled. If it is enabled it is up to the walker implementation to decide about the validation.
-                        walkSchema(executionContext, propertyName, propertySchema, node, rootNode, instanceLocation,
-                            true, validationContext.getConfig().getPropertyWalkListenerRunner())
+                        if (walk) {
+                            // This tries to make the walk listener consistent between when validation is
+                            // enabled or disabled as when validation is disabled it will walk where node is
+                            // null.
+                            // The actual walk needs to be skipped as the validators assume that node is not
+                            // null.
+                            walkSchema(executionContext, propertyName, propertySchema, node, rootNode, instanceLocation,
+                                true, validationContext.getConfig().getPropertyWalkListenerRunner())
+                        }
                     }
-                } else {
-                    if (walk) {
-                        // This tries to make the walk listener consistent between when validation is
-                        // enabled or disabled as when validation is disabled it will walk where node is
-                        // null.
-                        // The actual walk needs to be skipped as the validators assume that node is not
-                        // null.
-                        walkSchema(executionContext, propertyName, propertySchema, node, rootNode, instanceLocation,
-                            true, validationContext.getConfig().getPropertyWalkListenerRunner())
+                }
+            } else {
+                for ((propertyName, propertyNode) in fields) {
+                    if (let Some(propertySchema) <- schemas.get(propertyName)) {
+                        let path = instanceLocation.append(propertyName)
+                        if (collectAnnotations) {
+                            if (matchedInstancePropertyNames.isNone()) {
+                                matchedInstancePropertyNames = HashSet<String>()
+                            }
+                            matchedInstancePropertyNames?.add(propertyName)
+                        }
+                        if (!walk) {
+                            // Validate the child element(s)
+                            propertySchema.validate(executionContext, propertyNode, rootNode, path)
+                        } else {
+                            // Check if walker is enabled. If it is enabled it is up to the walker implementation to decide about the validation.
+                            walkSchema(executionContext, propertyName, propertySchema, node, rootNode, instanceLocation,
+                                true, validationContext.getConfig().getPropertyWalkListenerRunner())
+                        }
                     }
                 }
             }

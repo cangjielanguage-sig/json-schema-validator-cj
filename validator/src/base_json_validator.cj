@@ -153,6 +153,25 @@ abstract class BaseJsonValidator <: ValidationMessageHandler & JsonValidator {
     }
 
     /**
+     * Walk implementation so subclasses can override it.
+     * Default: if not null node and shouldValidateSchema, run validate.
+     */
+    public open override func walk(
+        executionContext: ExecutionContext,
+        node: JsonValue,
+        rootNode: JsonValue,
+        instanceLocation: JsonNodePath,
+        shouldValidateSchema: Bool
+    ): Unit {
+        if (refEq(node, NULL_NODE)) {
+            return
+        }
+        if (shouldValidateSchema) {
+            validate(executionContext, node, rootNode, instanceLocation)
+        }
+    }
+
+    /**
      * Preloads multiple JSON schemas from a collection. This method is used to preload schemas
      * that are referenced in the current schema, improving performance by loading them upfront
      * rather than on-demand during validation.
