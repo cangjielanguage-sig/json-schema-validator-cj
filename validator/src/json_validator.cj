@@ -5,7 +5,7 @@ import std.collection.HashSet
 import stdx.encoding.json.JsonNull
 import stdx.encoding.json.JsonValue
 
-public interface JsonValidator <: JsonSchemaWalker {
+public interface JsonValidator {
     func validate(executionContext: ExecutionContext, node: JsonValue, rootNode: JsonValue,
         instanceLocation: JsonNodePath): Unit
 
@@ -13,20 +13,13 @@ public interface JsonValidator <: JsonSchemaWalker {
         // do nothing by default - to be overridden in subclasses
     }
 
-    override func walk(
+    func walk(
         executionContext: ExecutionContext,
         node: JsonValue,
         rootNode: JsonValue,
         instanceLocation: JsonNodePath,
         shouldValidateSchema: Bool
-    ): Unit {
-        if (refEq(node, NULL_NODE)) {
-            return
-        }
-        if (shouldValidateSchema) {
-            validate(executionContext, node, rootNode, instanceLocation)
-        }
-    }
+    ): Unit
 
     func getSchemaLocation(): SchemaLocation
 

@@ -277,10 +277,6 @@ class WalkCustomValidator <: AbstractJsonValidator {
     public override func validate(_: ExecutionContext, _: JsonValue, _: JsonValue, _: JsonNodePath): Unit {
         // Walk custom validator doesn't produce validation errors
     }
-
-    public override func walk(_: ExecutionContext, _: JsonValue, _: JsonValue, _: JsonNodePath, _: Bool): Unit {
-        // Walk custom validator doesn't produce validation errors
-    }
 }
 
 class AllKeywordListener <: JsonSchemaWalkListener {

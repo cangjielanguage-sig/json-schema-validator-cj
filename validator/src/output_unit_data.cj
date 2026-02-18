@@ -73,10 +73,12 @@ public class OutputUnitData {
         let droppedAnnotations = data.droppedAnnotations
 
         for (assertion in validationMessages) {
+            // cjlint-ignore -start !G.EXP.03 Right operand include side effect.
             let assertionSchemaLocation = SchemaLocation(
                 assertion.getSchemaLocation()?.getAbsoluteIri() ?? throw Exception("schema location is required"),
                 assertion.getSchemaLocation()?.getJsonPointer().parent() ?? throw Exception("json pointer is required")
             )
+            // cjlint-ignore -end !G.EXP.03 Right operand include side effect.
             let key = OutputUnitKey(
                 assertion.getEvaluationPath()?.parent(),
                 assertionSchemaLocation,

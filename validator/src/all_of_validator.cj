@@ -82,6 +82,7 @@ public class AllOfValidator <: BaseJsonValidator {
         if (schemas.isEmpty()) {
             return
         }
+        let discriminatorKeywordEnabled = this.validationContext.getConfig().isDiscriminatorKeywordEnabled()
         for (idx in 0..schemas.size) {
             let schema = schemas[idx]
             if (walk) {
@@ -91,7 +92,7 @@ public class AllOfValidator <: BaseJsonValidator {
             }
             // Errors are automatically added to executionContext.getValidationErrors()
 
-            if (this.validationContext.getConfig().isDiscriminatorKeywordEnabled()) {
+            if (discriminatorKeywordEnabled) {
                 for (i in 0..jsonArray.size()) {
                     let jsonValueOpt = jsonArray.get(i)
                     if (let Some(jsonValue) <- jsonValueOpt && jsonValue.isJsObject()) {
