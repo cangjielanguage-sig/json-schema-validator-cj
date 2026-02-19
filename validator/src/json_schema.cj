@@ -552,7 +552,8 @@ public class JsonSchema <: BaseJsonValidator & ToString {
             let validator = validationContext.getConfig().getSchemaIdValidator()
             if (let Some(schemaIdValidator) <- validator) {
                 if (!schemaIdValidator.validate(idValue, rootSchema, schemaLocation, result, validationContext)) {
-                    let idSchemaLocation = schemaLocation.append(validationContext.getMetaSchema().getIdKeywordWrapper())
+                    let idSchemaLocation = schemaLocation.append(
+                        validationContext.getMetaSchema().getIdKeywordWrapper())
                     let validationMessage = message()
                         .setCode(ValidatorTypeCodeValues.ID)
                         .setType(ValidatorTypeCodeValues.ID)
@@ -1290,8 +1291,8 @@ public class JsonSchema <: BaseJsonValidator & ToString {
                 }
             } finally {
                 // Call all the post-walk listeners.
-                keywordWalkListenerRunner.runPostWalkListeners(executionContext, evaluationPathKeyword.value, node, rootNode,
-                    instanceLocation, this, validator, executionContext.getValidationErrors())
+                keywordWalkListenerRunner.runPostWalkListeners(executionContext, evaluationPathKeyword.value, node,
+                    rootNode, instanceLocation, this, validator, executionContext.getValidationErrors())
             }
         }
     }

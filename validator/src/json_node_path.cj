@@ -26,7 +26,7 @@ import stdx.StringCacheManager
  * let uriPath = JsonNodePath.fromString("foo/bar/baz", PathType.URI_REFERENCE)
  */
 public class JsonNodePath <: Comparable<JsonNodePath> & Hashable & ToString {
-    public static let EMPTY_WRAPPER = StringCacheManager.intern(String.empty)
+    public static let EMPTY_WRAPPER: FCMPString = StringCacheManager.intern(String.empty)
     public static let NULL_POINTER_ROOT: JsonNodePath = JsonNodePath.root(PathType.JsonPointer)
     public static let NULL_PATH_ROOT: JsonNodePath = JsonNodePath.root(PathType.JsonPath)
     public static let NULL_REFERENCE_ROOT: JsonNodePath = JsonNodePath.root(PathType.UriReference)

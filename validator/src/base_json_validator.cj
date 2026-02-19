@@ -431,7 +431,11 @@ abstract class BaseJsonValidator <: ValidationMessageHandler & JsonValidator {
         // cjlint-ignore -start !G.VAR.02
         if (let Some(discriminatorPropertyValue) <- discriminatorPropertyValueOpt && discriminatorPropertyValue ==
             // cjlint-ignore -end !G.VAR.02
-            schema.schemaLocation.getJsonPointer().last().value) {
+            schema
+            .schemaLocation
+            .getJsonPointer()
+            .last()
+            .value) {
             currentDiscriminatorContext.markMatch()
         }
     }

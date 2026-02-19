@@ -118,7 +118,6 @@ public class ContainsValidator <: BaseJsonValidator {
                 executionContext.setFailFast(false)
                 let newContext = executionContext.copy()
                 // cjlint-ignore -start !G.VAR.02
-                let newContext = executionContext.copy()
                 for (i in 0..nodeArray.size()) {
                     // cjlint-ignore -end !G.VAR.02
                     if (let Some(iNode) <- nodeArray.get(i)) {

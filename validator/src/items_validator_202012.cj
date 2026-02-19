@@ -172,8 +172,8 @@ public class ItemsValidator202012 <: BaseJsonValidator {
         } else {
             // If the node is not an Array, e.g. JsObject or None then the instance is null.
             // The instance location starts at the end of the prefix count.
-            walkSchema(executionContext, schema, NULL_NODE, rootNode, instanceLocation.append(StringCacheManager.intern(prefixCount.toString())),
-                shouldValidateSchema)
+            walkSchema(executionContext, schema, NULL_NODE, rootNode,
+                instanceLocation.append(StringCacheManager.intern(prefixCount.toString())), shouldValidateSchema)
         }
     }
 

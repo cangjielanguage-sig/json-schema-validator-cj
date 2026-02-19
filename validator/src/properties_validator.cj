@@ -106,7 +106,7 @@ public class PropertiesValidator <: BaseJsonValidator {
                             if (matchedInstancePropertyNames.isNone()) {
                                 matchedInstancePropertyNames = HashSet<String>()
                             }
-                            matchedInstancePropertyNames?.add(propertyName)
+                            matchedInstancePropertyNames?.add(propertyName.value)
                         }
                         if (!walk) {
                             // Validate the child element(s)
@@ -136,7 +136,7 @@ public class PropertiesValidator <: BaseJsonValidator {
                             if (matchedInstancePropertyNames.isNone()) {
                                 matchedInstancePropertyNames = HashSet<String>()
                             }
-                            matchedInstancePropertyNames?.add(propertyName)
+                            matchedInstancePropertyNames?.add(propertyName.value)
                         }
                         if (!walk) {
                             // Validate the child element(s)

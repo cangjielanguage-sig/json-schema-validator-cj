@@ -327,7 +327,8 @@ class KeywordWalkListener <: JsonSchemaWalkListener {
     }
 
     public func onWalkStart(walkEvent: WalkEvent): WalkFlow {
-        properties.add(walkEvent.getSchema().getEvaluationPath().append(StringCacheManager.intern(walkEvent.getKeyword())))
+        properties.add(
+            walkEvent.getSchema().getEvaluationPath().append(StringCacheManager.intern(walkEvent.getKeyword())))
         return WalkFlow.CONTINUE
     }
 

@@ -209,8 +209,7 @@ public class UnevaluatedPropertiesValidator <: BaseJsonValidator {
                         } else {
                             // Schema errors will be reported as is
                             if (let Some(fieldValue) <- node.tryNestedField(fieldName)) {
-                                schema.validate(executionContext, fieldValue, node,
-                                    instanceLocation.append(fieldName))
+                                schema.validate(executionContext, fieldValue, node, instanceLocation.append(fieldName))
                             }
                         }
                     }
