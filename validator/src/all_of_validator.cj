@@ -26,6 +26,7 @@ public class AllOfValidator <: BaseJsonValidator {
 
     private let schemas: ArrayList<JsonSchema>
     private let jsonArray: JsonArray
+    private let discriminatorKeywordEnabled: Bool
 
     /**
      * @throw JsonSchemaException
@@ -62,6 +63,7 @@ public class AllOfValidator <: BaseJsonValidator {
                     validationContext.newSchema(schemaLocation.append(i), evaluationPath.append(i), jv, parentSchema))
             }
         }
+        discriminatorKeywordEnabled = validationContext.getConfig().isDiscriminatorKeywordEnabled()
     }
 
     public func validate(executionContext: ExecutionContext, node: JsonValue, rootNode: JsonValue,
@@ -82,7 +84,6 @@ public class AllOfValidator <: BaseJsonValidator {
         if (schemas.isEmpty()) {
             return
         }
-        let discriminatorKeywordEnabled = this.validationContext.getConfig().isDiscriminatorKeywordEnabled()
         for (idx in 0..schemas.size) {
             let schema = schemas[idx]
             if (walk) {

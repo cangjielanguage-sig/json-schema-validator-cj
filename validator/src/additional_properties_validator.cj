@@ -114,32 +114,33 @@ public class AdditionalPropertiesValidator <: BaseJsonValidator {
     ): Unit {
         logDebug(executionContext, node, rootNode, instanceLocation)
 
-        if (!node.isJsObject()) {
+        let objectNode = node.tryAsObject()
+        if (objectNode.isNone()) {
             // ignore no object
             return
         }
 
+        if (let Some(object) <- objectNode) {
+            validateProperties(executionContext, object, rootNode, instanceLocation, walk)
+        }
         let collectAnnotations = collectAnnotations() || collectAnnotations(executionContext)
 
-        // if allowAdditionalProperties is true, add all the properties as evaluated.
-        let matchedInstancePropertyNames: ?Set<String> = if (allowAdditionalProperties && collectAnnotations) {
-            if (let Some(object) <- node.tryAsObject()) {
-                let keys = object.getFields().keys()
-                if (keys.isEmpty()) {
-                    Option<Set<String>>.None
+        if (collectAnnotations) {
+            // if allowAdditionalProperties is true, add all the properties as evaluated.
+            let matchedInstancePropertyNames: ?Set<String> = if (allowAdditionalProperties && collectAnnotations) {
+                if (let Some(object) <- objectNode) {
+                    let keys = object.getFields().keys()
+                    if (keys.isEmpty()) {
+                        Option<Set<String>>.None
+                    } else {
+                        HashSet<String>(keys)
+                    }
                 } else {
-                    HashSet<String>(keys)
+                    Option<Set<String>>.None
                 }
             } else {
                 Option<Set<String>>.None
             }
-        } else {
-            Option<Set<String>>.None
-        }
-
-        validateProperties(executionContext, node, rootNode, instanceLocation, walk)
-
-        if (collectAnnotations) {
             putAnnotation(executionContext) {
                 annotationBuilder => annotationBuilder
                     .setInstanceLocation(instanceLocation)
@@ -201,13 +202,13 @@ public class AdditionalPropertiesValidator <: BaseJsonValidator {
 
     private func validateProperties(
         executionContext: ExecutionContext,
-        node: JsonValue,
+        node: JsonObject,
         rootNode: JsonValue,
         instanceLocation: JsonNodePath,
         walk: Bool
     ): Unit {
         // cjlint-ignore -start !G.FUN.01 The maximum depth of nested code blocks in a function is recommended to be no more than 4 levels.
-        let fields = node.asObject().getFields()
+        let fields = node.getFields()
         if (fields.isEmpty()) {
             return
         }
@@ -219,20 +220,9 @@ public class AdditionalPropertiesValidator <: BaseJsonValidator {
             }
             // Disable linter issue G.EXP.03: "Right operand '...' include side effect"
             // Splitting && operation to two "if" opeartions reduces code readability.
-            if (!allowedProperties.contains(pname) && !handledByPatternProperties(pname)) { // cjlint-ignore !G.EXP.03
-                if (!allowAdditionalProperties) {
-                    executionContext
-                        .getValidationErrors()
-                        .add(
-                            message()
-                                .setInstanceNode(node)
-                                .setProperty(pname)
-                                .setInstanceLocation(instanceLocation)
-                                .setFailFast(executionContext.isFailFast())
-                                .setArguments([pname])
-                                .build())
-                } else {
-                    if (let Some(additionalSchema) <- additionalPropertiesSchema) {
+            if (allowAdditionalProperties) {
+                if (let Some(additionalSchema) <- additionalPropertiesSchema) {
+                    if (!allowedProperties.contains(pname) && !handledByPatternProperties(pname)) { // cjlint-ignore !G.EXP.03
                         if (!walk) {
                             additionalSchema.validate(executionContext, entry, rootNode, instanceLocation.append(pname))
                         } else {
@@ -241,6 +231,17 @@ public class AdditionalPropertiesValidator <: BaseJsonValidator {
                         }
                     }
                 }
+            } else if (!allowedProperties.contains(pname) && !handledByPatternProperties(pname)) { // cjlint-ignore !G.EXP.03
+                executionContext
+                    .getValidationErrors()
+                    .add(
+                        message()
+                            .setInstanceNode(node)
+                            .setProperty(pname)
+                            .setInstanceLocation(instanceLocation)
+                            .setFailFast(executionContext.isFailFast())
+                            .setArguments([pname])
+                            .build())
             }
         }
     }

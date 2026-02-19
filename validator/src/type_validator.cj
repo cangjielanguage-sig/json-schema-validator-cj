@@ -20,6 +20,7 @@ public class TypeValidator <: BaseJsonValidator {
         NEW_INSTANCE
     )
     private let schemaType: JsonType
+    private let unionTypeValidatorPresent: Bool
     private let unionTypeValidator: ?JsonValidator
 
     public init(
@@ -36,9 +37,11 @@ public class TypeValidator <: BaseJsonValidator {
         schemaType = TypeFactory.getSchemaNodeType(schemaNode)
 
         if (schemaType == JsonType.UNION) {
+            unionTypeValidatorPresent = true
             unionTypeValidator = UnionTypeValidator.NEW_INSTANCE(schemaLocation, evaluationPath, schemaNode,
                 parentSchema, validationContext)
         } else {
+            unionTypeValidatorPresent = false
             unionTypeValidator = None
         }
     }
@@ -59,11 +62,9 @@ public class TypeValidator <: BaseJsonValidator {
     ): Unit {
         logDebug(executionContext, node, rootNode, instanceLocation)
 
-        if (schemaType == JsonType.UNION) {
-            if (let Some(unionValidator) <- unionTypeValidator) {
-                unionValidator.validate(executionContext, node, rootNode, instanceLocation)
-                return
-            }
+        if (unionTypeValidatorPresent) {
+            unionTypeValidator?.validate(executionContext, node, rootNode, instanceLocation)
+            return
         }
 
         if (!equalsToSchemaType(node)) {

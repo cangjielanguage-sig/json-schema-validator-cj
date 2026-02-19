@@ -168,7 +168,7 @@ public class JsonNodeUtil {
         }
 
         if (let Some(typeNodeValue) <- typeNode && let Some(enumNodeValue) <- enumNode && refNode) {
-            return TypeFactory.getSchemaNodeType(typeNodeValue) == JsonType.OBJECT && enumNodeValue.isJsArray()
+            return enumNodeValue.isJsArray() && TypeFactory.getSchemaNodeType(typeNodeValue) == JsonType.OBJECT
         }
 
         return false

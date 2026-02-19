@@ -28,6 +28,7 @@ public class AnyOfValidator <: BaseJsonValidator {
 
     private let schemas: ArrayList<JsonSchema>
     private var m_canShortCircuit = Option<Bool>.None
+    private let discriminatorKeywordEnabled: Bool
 
     /**
      * @throw JsonSchemaException
@@ -67,6 +68,7 @@ public class AnyOfValidator <: BaseJsonValidator {
                 )
             }
         }
+        discriminatorKeywordEnabled = validationContext.getConfig().isDiscriminatorKeywordEnabled()
     }
 
     public func validate(executionContext: ExecutionContext, node: JsonValue, rootNode: JsonValue,
@@ -86,7 +88,7 @@ public class AnyOfValidator <: BaseJsonValidator {
     ): Unit {
         logDebug(executionContext, node, rootNode, instanceLocation)
 
-        if (validationContext.getConfig().isDiscriminatorKeywordEnabled()) {
+        if (discriminatorKeywordEnabled) {
             executionContext.enterDiscriminatorContext(DiscriminatorContext(), instanceLocation)
         }
 
@@ -135,14 +137,14 @@ public class AnyOfValidator <: BaseJsonValidator {
                             numberOfValidSubSchemas++
                         }
                         // cjlint-ignore -start !G.EXP.03
-                        if (walkErrors.isEmpty() && !validationContext.getConfig().isDiscriminatorKeywordEnabled() &&
-                            canShortCircuit() && canShortCircuit(executionContext)) {
+                        if (walkErrors.isEmpty() && !discriminatorKeywordEnabled && canShortCircuit() &&
+                            canShortCircuit(executionContext)) {
                             // cjlint-ignore -end !G.EXP.03
                             // Clear all errors. Note that this is checked in finally.
                             allErrors = Option.None
                             // return empty errors.
                             return
-                        } else if (validationContext.getConfig().isDiscriminatorKeywordEnabled()) {
+                        } else if (discriminatorKeywordEnabled) {
                             if (let Some(currentDiscriminatorContext) <- executionContext
                                 .getCurrentDiscriminatorContext()) {
                                 if (currentDiscriminatorContext.isDiscriminatorMatchFound() ||
@@ -183,7 +185,7 @@ public class AnyOfValidator <: BaseJsonValidator {
                 // Restore flag
                 executionContext.setFailFast(failFast)
             }
-            if (validationContext.getConfig().isDiscriminatorKeywordEnabled()) {
+            if (discriminatorKeywordEnabled) {
                 if (let Some(currentDiscriminatorContext) <- executionContext.getCurrentDiscriminatorContext()) {
                     if (currentDiscriminatorContext.isActive() && !currentDiscriminatorContext.isDiscriminatorIgnore()) {
                         executionContext
@@ -200,7 +202,7 @@ public class AnyOfValidator <: BaseJsonValidator {
                 }
             }
         } finally {
-            if (validationContext.getConfig().isDiscriminatorKeywordEnabled()) {
+            if (discriminatorKeywordEnabled) {
                 executionContext.leaveDiscriminatorContextImmediately(instanceLocation)
             }
         }

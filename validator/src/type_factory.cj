@@ -30,12 +30,12 @@ public class TypeFactory {
      */
     public static func getValueNodeType(node: JsonValue): JsonType {
         match (node.kind()) {
+            case JsonKind.JsString => JsonType.STRING
+            case JsonKind.JsBool => JsonType.BOOLEAN
             case JsonKind.JsObject => JsonType.OBJECT
             case JsonKind.JsArray => JsonType.ARRAY
-            case JsonKind.JsString => JsonType.STRING
             case JsonKind.JsFloat => JsonType.NUMBER
             case JsonKind.JsInt => JsonType.INTEGER
-            case JsonKind.JsBool => JsonType.BOOLEAN
             case JsonKind.JsNull => JsonType.NULL
         }
     }
