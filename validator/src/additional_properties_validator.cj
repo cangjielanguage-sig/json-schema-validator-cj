@@ -3,6 +3,8 @@ package jsonschemavalidator
 import stdx.encoding.json.JsonValue
 import stdx.encoding.json.JsonObject
 import stdx.encoding.json.JsonKind
+import stdx.FCMPString
+import stdx.StringCacheManager
 import std.collection.Set
 import std.collection.HashSet
 import std.collection.ArrayList
@@ -29,7 +31,7 @@ public class AdditionalPropertiesValidator <: BaseJsonValidator {
 
     private let allowAdditionalProperties: Bool
     private let additionalPropertiesSchema: ?JsonSchema
-    private let allowedProperties: HashSet<String>
+    private let allowedProperties: HashSet<FCMPString>
     private let patternProperties: ArrayList<Regex>
     private var hasUnevaluatedPropertiesValidator: ?Bool = None
 
@@ -61,13 +63,13 @@ public class AdditionalPropertiesValidator <: BaseJsonValidator {
         }
 
         let propertiesNode = if (let Some(parent) <- parentSchema) {
-            parent.getSchemaNode().tryObjectField("properties")
+            parent.getSchemaNode().tryObjectField(PROPERTIES_WRAPPER)
         } else {
             Option<JsonObject>.None
         }
 
         if (let Some(properties) <- propertiesNode) {
-            allowedProperties = HashSet<String>()
+            allowedProperties = HashSet<FCMPString>()
             let fields = properties.asObject().getFields()
             if (!fields.isEmpty()) {
                 for ((key, _) in fields) {
@@ -75,11 +77,11 @@ public class AdditionalPropertiesValidator <: BaseJsonValidator {
                 }
             }
         } else {
-            allowedProperties = HashSet<String>()
+            allowedProperties = HashSet<FCMPString>()
         }
 
         let patternPropertiesNode = if (let Some(parent) <- parentSchema) {
-            parent.getSchemaNode().tryObjectField(PatternPropertiesValidator.PROPERTY)
+            parent.getSchemaNode().tryObjectField(PatternPropertiesValidator.PROPERTY_WRAPPER)
         } else {
             Option<JsonObject>.None
         }
@@ -87,8 +89,8 @@ public class AdditionalPropertiesValidator <: BaseJsonValidator {
         if (let Some(patternProps) <- patternPropertiesNode) {
             patternProperties = ArrayList<Regex>()
             patternProps.tryObjectFields {
-                key: String, _: JsonValue =>
-                    patternProperties.add(Regex(key))
+                key: FCMPString, _: JsonValue =>
+                    patternProperties.add(Regex(key.value))
                     ()
             }
         } else {
@@ -119,16 +121,21 @@ public class AdditionalPropertiesValidator <: BaseJsonValidator {
             return
         }
 
-        let collectAnnotations = collectAnnotations() || collectAnnotations(executionContext)
+        // [Optimization] Check execution сontext first as it is usually false
+        let collectAnnotations = collectAnnotations(executionContext) || collectAnnotations()
 
         // if allowAdditionalProperties is true, add all the properties as evaluated.
         let matchedInstancePropertyNames: ?Set<String> = if (allowAdditionalProperties && collectAnnotations) {
             if (let Some(object) <- node.tryAsObject()) {
-                let keys = object.getFields().keys()
-                if (keys.isEmpty()) {
+                let fields = object.getFields()
+                if (fields.isEmpty()) {
                     Option<Set<String>>.None
                 } else {
-                    HashSet<String>(keys)
+                    let stringKeys = HashSet<String>(fields.size)
+                    for ((key, _) in fields) {
+                        stringKeys.add(key.value)
+                    }
+                    Option<Set<String>>.Some(stringKeys)
                 }
             } else {
                 Option<Set<String>>.None
@@ -167,34 +174,44 @@ public class AdditionalPropertiesValidator <: BaseJsonValidator {
             return
         }
 
+        // [OPT] Early exit if no additional properties schema to walk
+        if (!allowAdditionalProperties || additionalPropertiesSchema.isNone()) {
+            return
+        }
+
         // Else continue walking.
         let fields = node.asObject().getFields()
         if (fields.isEmpty()) {
             return
         }
+
+        // [OPT] Check if we have pattern properties to avoid repeated isEmpty() calls
+        let hasPatternProperties = !patternProperties.isEmpty()
+        let additionalSchema = additionalPropertiesSchema.getOrThrow()
+
         for ((pname, _) in fields) { // cjlint-ignore !G.FUN.01 The maximum depth of nested code blocks in a function is recommended to be no more than 4 levels.
+            let pnameValue = pname.value
             // skip the context items
-            if (pname.startsWith("#")) {
+            if (pnameValue.startsWith("#")) {
                 continue
             }
-            // Disable linter issue G.EXP.03: "Right operand '...' include side effect"
-            // Splitting && operation to two "if" opeartions reduces code readability.
-            if (!allowedProperties.contains(pname) && !handledByPatternProperties(pname)) { // cjlint-ignore !G.EXP.03
-                if (allowAdditionalProperties) {
-                    // cjlint-ignore -start !G.VAR.02
-                    if (let Some(additionalSchema) <- additionalPropertiesSchema) {
-                        // cjlint-ignore -end !G.VAR.02
-                        if (let Some(entry) <- node.tryObjectField(pname)) {
-                            additionalSchema.walk(
-                                executionContext,
-                                entry,
-                                rootNode,
-                                instanceLocation.append(pname),
-                                shouldValidateSchema
-                            )
-                        }
-                    }
-                }
+            // [OPT] Fast path: check allowedProperties first (HashSet O(1) lookup)
+            if (allowedProperties.contains(pname)) {
+                continue
+            }
+            // [OPT] Only check pattern properties if we have any
+            if (hasPatternProperties && handledByPatternPropertiesUnchecked(pnameValue)) {
+                continue
+            }
+            // Property is additional - walk it
+            if (let Some(entry) <- node.tryObjectField(pname)) {
+                additionalSchema.walk(
+                    executionContext,
+                    entry,
+                    rootNode,
+                    instanceLocation.append(pname),
+                    shouldValidateSchema
+                )
             }
         }
     }
@@ -211,34 +228,44 @@ public class AdditionalPropertiesValidator <: BaseJsonValidator {
         if (fields.isEmpty()) {
             return
         }
+
+        // [OPT] Check if we have pattern properties to avoid repeated isEmpty() calls
+        let hasPatternProperties = !patternProperties.isEmpty()
+
         for ((pname, entry) in fields) { // cjlint-ignore !G.VAR.02 Prefer variable to follow the principle of minimizing scope.
             // cjlint-ignore -end !G.FUN.01 The maximum depth of nested code blocks in a function is recommended to be no more than 4 levels.
+            let pnameValue = pname.value
             // skip the context items
-            if (pname.startsWith("#")) {
+            if (pnameValue.startsWith("#")) {
                 continue
             }
-            // Disable linter issue G.EXP.03: "Right operand '...' include side effect"
-            // Splitting && operation to two "if" opeartions reduces code readability.
-            if (!allowedProperties.contains(pname) && !handledByPatternProperties(pname)) { // cjlint-ignore !G.EXP.03
-                if (!allowAdditionalProperties) {
-                    executionContext
-                        .getValidationErrors()
-                        .add(
-                            message()
-                                .setInstanceNode(node)
-                                .setProperty(pname)
-                                .setInstanceLocation(instanceLocation)
-                                .setFailFast(executionContext.isFailFast())
-                                .setArguments([pname])
-                                .build())
-                } else {
-                    if (let Some(additionalSchema) <- additionalPropertiesSchema) {
-                        if (!walk) {
-                            additionalSchema.validate(executionContext, entry, rootNode, instanceLocation.append(pname))
-                        } else {
-                            additionalSchema.walk(executionContext, entry, rootNode, instanceLocation.append(pname),
-                                true)
-                        }
+            // [OPT] Fast path: check allowedProperties first (HashSet O(1) lookup)
+            if (allowedProperties.contains(pname)) {
+                continue
+            }
+            // [OPT] Only check pattern properties if we have any
+            if (hasPatternProperties && handledByPatternPropertiesUnchecked(pnameValue)) {
+                continue
+            }
+            // Property is not allowed by properties or patternProperties
+            if (!allowAdditionalProperties) {
+                executionContext
+                    .getValidationErrors()
+                    .add(
+                        message()
+                            .setInstanceNode(node)
+                            .setProperty(pnameValue)
+                            .setInstanceLocation(instanceLocation)
+                            .setFailFast(executionContext.isFailFast())
+                            .setArguments([pnameValue])
+                            .build())
+            } else {
+                if (let Some(additionalSchema) <- additionalPropertiesSchema) {
+                    let path = instanceLocation.append(pname)
+                    if (!walk) {
+                        additionalSchema.validate(executionContext, entry, rootNode, path)
+                    } else {
+                        additionalSchema.walk(executionContext, entry, rootNode, path, true)
                     }
                 }
             }
@@ -249,6 +276,11 @@ public class AdditionalPropertiesValidator <: BaseJsonValidator {
         if (patternProperties.isEmpty()) {
             return false
         }
+        return handledByPatternPropertiesUnchecked(pname)
+    }
+
+    // [OPT] Version without isEmpty() check for use when we already know patternProperties is not empty
+    private func handledByPatternPropertiesUnchecked(pname: String): Bool {
         for (i in 0..patternProperties.size) {
             if (patternProperties[i].matches(pname)) {
                 return true

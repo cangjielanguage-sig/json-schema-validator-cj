@@ -8,12 +8,14 @@ import std.collection.List
 import std.collection.Map
 import stdx.encoding.json.JsonValue
 import stdx.encoding.json.JsonObject
+import stdx.FCMPString
+import stdx.StringCacheManager
 
 // cjlint-ignore -start !G.VAR.02
 public class PropertiesValidator <: BaseJsonValidator {
     public static const PROPERTY: String = "properties"
 
-    private let schemas: HashMap<String, JsonSchema>
+    private let schemas: HashMap<FCMPString, JsonSchema>
     private var hasUnevaluatedPropertiesValidator: ?Bool = None
 
     public static let NEW_INSTANCE: ValidatorFactory = {
@@ -44,11 +46,11 @@ public class PropertiesValidator <: BaseJsonValidator {
         super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, VALIDATOR_KEYWORD,
             validationContext)
 
-        schemas = HashMap<String, JsonSchema>()
+        schemas = HashMap<FCMPString, JsonSchema>()
 
         // Parse schema node to extract property schemas
         schemaNode.tryObjectFields {
-            pname, pvalue =>
+            pname: FCMPString, pvalue: JsonValue =>
                 let propertySchema = validationContext.newSchema(
                     schemaLocation.append(pname),
                     evaluationPath.append(pname),
@@ -78,8 +80,16 @@ public class PropertiesValidator <: BaseJsonValidator {
     ): Unit {
         logDebug(executionContext, node, rootNode, instanceLocation)
 
-        var matchedInstancePropertyNames: ?Set<String> = Option<Set<String>>.None
-        let collectAnnotations = collectAnnotations() || collectAnnotations(executionContext)
+        // [Optimization] Check execution сontext first as it is usually false
+        let collectAnnotations = collectAnnotations(executionContext) || collectAnnotations()
+
+        // [Optimization] Pre-allocate HashSet with known capacity before the loop
+        var matchedInstancePropertyNames: ?Set<String> = if (collectAnnotations) {
+            HashSet<String>(schemas.size)
+        } else {
+            Option<Set<String>>.None
+        }
+
         let isJsObject = node.isJsObject()
         if (!schemas.isEmpty() && (isJsObject || walk)) {
             let n = if (isJsObject) {
@@ -96,7 +106,7 @@ public class PropertiesValidator <: BaseJsonValidator {
                             if (matchedInstancePropertyNames.isNone()) {
                                 matchedInstancePropertyNames = HashSet<String>()
                             }
-                            matchedInstancePropertyNames?.add(propertyName)
+                            matchedInstancePropertyNames?.add(propertyName.value)
                         }
                         if (!walk) {
                             // Validate the child element(s)
@@ -126,7 +136,7 @@ public class PropertiesValidator <: BaseJsonValidator {
                             if (matchedInstancePropertyNames.isNone()) {
                                 matchedInstancePropertyNames = HashSet<String>()
                             }
-                            matchedInstancePropertyNames?.add(propertyName)
+                            matchedInstancePropertyNames?.add(propertyName.value)
                         }
                         if (!walk) {
                             // Validate the child element(s)
@@ -212,7 +222,7 @@ public class PropertiesValidator <: BaseJsonValidator {
     }
 
     private static func getDefaultNode(schema: JsonSchema): ?JsonValue {
-        var result = schema.getSchemaNode().tryNestedField("default")
+        var result = schema.getSchemaNode().tryNestedField(DEFAULT_WRAPPER)
         if (refEq(result ?? NULL_NODE, NULL_NODE) && let Some(schemaRef) <- JsonSchemaRefs.from(schema)) {
             if (let Some(schema) <- schemaRef.getSchema()) {
                 result = getDefaultNode(schema)
@@ -223,7 +233,7 @@ public class PropertiesValidator <: BaseJsonValidator {
 
     private func walkSchema( // cjlint-ignore !G.FUN.01 The function is recommended to have no more than 5 parameters.
         executionContext: ExecutionContext,
-        propertyName: String,
+        propertyName: FCMPString,
         propertySchema: JsonSchema,
         node: JsonValue,
         rootNode: JsonValue,
@@ -260,7 +270,7 @@ public class PropertiesValidator <: BaseJsonValidator {
         )
     }
 
-    public func getSchemas(): Map<String, JsonSchema> {
+    public func getSchemas(): Map<FCMPString, JsonSchema> {
         schemas
     }
 

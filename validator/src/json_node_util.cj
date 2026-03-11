@@ -2,6 +2,8 @@ package jsonschemavalidator
 
 import stdx.encoding.json.JsonValue
 import stdx.encoding.json.JsonKind
+import stdx.FCMPString
+import stdx.StringCacheManager
 import std.convert.Parsable
 import jsonschemavalidator.utils.StringChecker
 
@@ -10,10 +12,10 @@ import jsonschemavalidator.utils.StringChecker
  * Provides utility methods for working with JsonValue objects.
  */
 public class JsonNodeUtil {
-    private static const TYPE = "type"
-    private static const ENUM = "enum"
-    private static const REF = "$ref"
-    private static const NULLABLE = "nullable"
+    private static let TYPE: FCMPString = StringCacheManager.intern("type")
+    private static let ENUM: FCMPString = StringCacheManager.intern("enum")
+    private static let REF: FCMPString = StringCacheManager.intern("$ref")
+    private static let NULLABLE: FCMPString = StringCacheManager.intern("nullable")
 
     /**
      * Checks if a JsonValue represents a number (integer or float).
@@ -207,6 +209,28 @@ public class JsonNodeUtil {
      */
     public static func get(node: JsonValue, propertyOrIndex: String): ?JsonValue {
         if (node.isJsArray() && let Some(intValue) <- Int64.tryParse(propertyOrIndex)) {
+            // It's a numeric index and the node is an array
+            let array = node.asArray()
+            if (intValue >= 0 && intValue < array.size()) {
+                return array.get(intValue)
+            }
+        } else if (node.isJsObject()) {
+            // It's a property name and the node is an object
+            let obj = node.asObject()
+            return obj.get(StringCacheManager.intern(propertyOrIndex))
+        }
+        return None
+    }
+
+    /**
+     * Gets the node given the property or index.
+     *
+     * @param node the node
+     * @param propertyOrIndex the property or index (FCMPString or Int64)
+     * @return the node given the property or index or None if not found
+     */
+    public static func get(node: JsonValue, propertyOrIndex: FCMPString): ?JsonValue {
+        if (node.isJsArray() && let Some(intValue) <- Int64.tryParse(propertyOrIndex.value)) {
             // It's a numeric index and the node is an array
             let array = node.asArray()
             if (intValue >= 0 && intValue < array.size()) {

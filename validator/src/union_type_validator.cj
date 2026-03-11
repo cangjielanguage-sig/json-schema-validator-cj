@@ -7,6 +7,8 @@ import std.collection.HashSet
 import std.collection.ArrayList
 import stdx.log.Logger
 import stdx.log.getGlobalLogger
+import stdx.FCMPString
+import stdx.StringCacheManager
 
 public class UnionTypeValidator <: BaseJsonValidator {
     private static let LOGGER: Logger = getGlobalLogger()
@@ -25,7 +27,7 @@ public class UnionTypeValidator <: BaseJsonValidator {
         ValidatorTypeCodeValues.UNION_TYPE,
         NEW_INSTANCE
     )
-    private let schemas: ArrayList<JsonValidator>
+    private let schemas: Array<JsonValidator>
     private let error: String
 
     /**
@@ -64,15 +66,15 @@ public class UnionTypeValidator <: BaseJsonValidator {
 
             localSchemas.add(if (node.isJsObject()) {
                 validationContext.newSchema(
-                    schemaLocation.append(ValidatorTypeCodeValues.TYPE),
-                    evaluationPath.append(ValidatorTypeCodeValues.TRUE),
+                    schemaLocation.append(ValidatorTypeCodeValues.TYPE_WRAPPER),
+                    evaluationPath.append(ValidatorTypeCodeValues.TRUE_WRAPPER),
                     node,
                     parentSchema
                 )
             } else {
                 validationContext.newValidator(
-                    schemaLocation.append(i.toString()),
-                    evaluationPath.append(i.toString()),
+                    schemaLocation.append(StringCacheManager.intern(i.toString())),
+                    evaluationPath.append(StringCacheManager.intern(i.toString())),
                     ValidatorTypeCodeValues.TYPE,
                     node,
                     parentSchema
@@ -83,9 +85,9 @@ public class UnionTypeValidator <: BaseJsonValidator {
         errorBuilder.append(']')
 
         this.error = errorBuilder.toString()
-        this.schemas = localSchemas
+        this.schemas = localSchemas.toArray()
 
-        LOGGER.debug("Loaded UnionTypeValidator with ${localSchemas.size} schemas", [])
+        // LOGGER.debug("Loaded UnionTypeValidator with ${localSchemas.size} schemas", [])
     }
 
     public func validate(
@@ -96,7 +98,6 @@ public class UnionTypeValidator <: BaseJsonValidator {
     ): Unit {
         logDebug(executionContext, node, rootNode, instanceLocation)
 
-        let nodeType = TypeFactory.getValueNodeType(node)
         var valid = false
 
         // Save flag as nested schema evaluation shouldn't trigger fail fast
@@ -105,9 +106,10 @@ public class UnionTypeValidator <: BaseJsonValidator {
         // cjlint-ignore -end !G.VAR.02
         try {
             executionContext.setFailFast(false)
-            if (!schemas.isEmpty()) {
+            let schemasSize = schemas.size
+            if (schemasSize > 0) {
                 let newContext = executionContext.copy()
-                for (i in 0 .. schemas.size) {
+                for (i in 0..schemasSize) {
                     let schema = schemas[i]
                     schema.validate(newContext, node, rootNode, instanceLocation)
                     if (newContext.getValidationErrors().isEmpty()) {
@@ -125,6 +127,7 @@ public class UnionTypeValidator <: BaseJsonValidator {
         }
 
         if (!valid) {
+            let nodeType = TypeFactory.getValueNodeType(node)
             executionContext
                 .getValidationErrors()
                 .add(

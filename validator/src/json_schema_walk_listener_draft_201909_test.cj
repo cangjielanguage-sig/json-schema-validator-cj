@@ -14,6 +14,7 @@ import std.unittest.testmacro.Fail
 import std.collection.Set
 import std.collection.ArrayList
 import std.collection.HashMap
+import stdx.StringCacheManager
 import jsonschemavalidator.walk.WalkFlow
 
 @Test
@@ -65,116 +66,116 @@ public class JsonSchemaWalkListenerDraft201909Test {
             @Assert(28, propertyKeywords.size)
 
             @Assert("", propertyKeywords[0].getInstanceLocation().toString())
-            @Assert("/properties", propertyKeywords[0].getSchema().getEvaluationPath().append(propertyKeywords[0].getKeyword()).toString())
-            @Assert("https://json-schema.org/draft/2019-09/schema#/properties", propertyKeywords[0].getSchema().getSchemaLocation().append(propertyKeywords[0].getKeyword()).toString())
+            @Assert("/properties", propertyKeywords[0].getSchema().getEvaluationPath().append(StringCacheManager.intern(propertyKeywords[0].getKeyword())).toString())
+            @Assert("https://json-schema.org/draft/2019-09/schema#/properties", propertyKeywords[0].getSchema().getSchemaLocation().append(StringCacheManager.intern(propertyKeywords[0].getKeyword())).toString())
 
             @Assert("", propertyKeywords[1].getInstanceLocation().toString())
-            @Assert("/allOf/0/$ref/properties", propertyKeywords[1].getSchema().getEvaluationPath().append(propertyKeywords[1].getKeyword()).toString())
-            @Assert("https://json-schema.org/draft/2019-09/meta/core#/properties", propertyKeywords[1].getSchema().getSchemaLocation().append(propertyKeywords[1].getKeyword()).toString())
+            @Assert("/allOf/0/$ref/properties", propertyKeywords[1].getSchema().getEvaluationPath().append(StringCacheManager.intern(propertyKeywords[1].getKeyword())).toString())
+            @Assert("https://json-schema.org/draft/2019-09/meta/core#/properties", propertyKeywords[1].getSchema().getSchemaLocation().append(StringCacheManager.intern(propertyKeywords[1].getKeyword())).toString())
 
             @Assert("", propertyKeywords[2].getInstanceLocation().toString())
-            @Assert("/allOf/1/$ref/properties", propertyKeywords[2].getSchema().getEvaluationPath().append(propertyKeywords[2].getKeyword()).toString())
-            @Assert("https://json-schema.org/draft/2019-09/meta/applicator#/properties", propertyKeywords[2].getSchema().getSchemaLocation().append(propertyKeywords[2].getKeyword()).toString())
+            @Assert("/allOf/1/$ref/properties", propertyKeywords[2].getSchema().getEvaluationPath().append(StringCacheManager.intern(propertyKeywords[2].getKeyword())).toString())
+            @Assert("https://json-schema.org/draft/2019-09/meta/applicator#/properties", propertyKeywords[2].getSchema().getSchemaLocation().append(StringCacheManager.intern(propertyKeywords[2].getKeyword())).toString())
 
             @Assert("/properties/kebab-case", propertyKeywords[3].getInstanceLocation().toString())
-            @Assert("/allOf/1/$ref/properties/properties/additionalProperties/$recursiveRef/properties", propertyKeywords[3].getSchema().getEvaluationPath().append(propertyKeywords[3].getKeyword()).toString())
-            @Assert("https://json-schema.org/draft/2019-09/schema#/properties", propertyKeywords[3].getSchema().getSchemaLocation().append(propertyKeywords[3].getKeyword()).toString())
+            @Assert("/allOf/1/$ref/properties/properties/additionalProperties/$recursiveRef/properties", propertyKeywords[3].getSchema().getEvaluationPath().append(StringCacheManager.intern(propertyKeywords[3].getKeyword())).toString())
+            @Assert("https://json-schema.org/draft/2019-09/schema#/properties", propertyKeywords[3].getSchema().getSchemaLocation().append(StringCacheManager.intern(propertyKeywords[3].getKeyword())).toString())
 
             @Assert("/properties/kebab-case", propertyKeywords[4].getInstanceLocation().toString())
-            @Assert("/allOf/1/$ref/properties/properties/additionalProperties/$recursiveRef/allOf/0/$ref/properties", propertyKeywords[4].getSchema().getEvaluationPath().append(propertyKeywords[4].getKeyword()).toString())
-            @Assert("https://json-schema.org/draft/2019-09/meta/core#/properties", propertyKeywords[4].getSchema().getSchemaLocation().append(propertyKeywords[4].getKeyword()).toString())
+            @Assert("/allOf/1/$ref/properties/properties/additionalProperties/$recursiveRef/allOf/0/$ref/properties", propertyKeywords[4].getSchema().getEvaluationPath().append(StringCacheManager.intern(propertyKeywords[4].getKeyword())).toString())
+            @Assert("https://json-schema.org/draft/2019-09/meta/core#/properties", propertyKeywords[4].getSchema().getSchemaLocation().append(StringCacheManager.intern(propertyKeywords[4].getKeyword())).toString())
 
             @Assert("/properties/kebab-case", propertyKeywords[5].getInstanceLocation().toString())
-            @Assert("/allOf/1/$ref/properties/properties/additionalProperties/$recursiveRef/allOf/1/$ref/properties", propertyKeywords[5].getSchema().getEvaluationPath().append(propertyKeywords[5].getKeyword()).toString())
-            @Assert("https://json-schema.org/draft/2019-09/meta/applicator#/properties", propertyKeywords[5].getSchema().getSchemaLocation().append(propertyKeywords[5].getKeyword()).toString())
+            @Assert("/allOf/1/$ref/properties/properties/additionalProperties/$recursiveRef/allOf/1/$ref/properties", propertyKeywords[5].getSchema().getEvaluationPath().append(StringCacheManager.intern(propertyKeywords[5].getKeyword())).toString())
+            @Assert("https://json-schema.org/draft/2019-09/meta/applicator#/properties", propertyKeywords[5].getSchema().getSchemaLocation().append(StringCacheManager.intern(propertyKeywords[5].getKeyword())).toString())
 
             @Assert("/properties/kebab-case", propertyKeywords[6].getInstanceLocation().toString())
-            @Assert("/allOf/1/$ref/properties/properties/additionalProperties/$recursiveRef/allOf/2/$ref/properties", propertyKeywords[6].getSchema().getEvaluationPath().append(propertyKeywords[6].getKeyword()).toString())
-            @Assert("https://json-schema.org/draft/2019-09/meta/validation#/properties", propertyKeywords[6].getSchema().getSchemaLocation().append(propertyKeywords[6].getKeyword()).toString())
+            @Assert("/allOf/1/$ref/properties/properties/additionalProperties/$recursiveRef/allOf/2/$ref/properties", propertyKeywords[6].getSchema().getEvaluationPath().append(StringCacheManager.intern(propertyKeywords[6].getKeyword())).toString())
+            @Assert("https://json-schema.org/draft/2019-09/meta/validation#/properties", propertyKeywords[6].getSchema().getSchemaLocation().append(StringCacheManager.intern(propertyKeywords[6].getKeyword())).toString())
 
             @Assert("/properties/kebab-case", propertyKeywords[7].getInstanceLocation().toString())
-            @Assert("/allOf/1/$ref/properties/properties/additionalProperties/$recursiveRef/allOf/3/$ref/properties", propertyKeywords[7].getSchema().getEvaluationPath().append(propertyKeywords[7].getKeyword()).toString())
-            @Assert("https://json-schema.org/draft/2019-09/meta/meta-data#/properties", propertyKeywords[7].getSchema().getSchemaLocation().append(propertyKeywords[7].getKeyword()).toString())
+            @Assert("/allOf/1/$ref/properties/properties/additionalProperties/$recursiveRef/allOf/3/$ref/properties", propertyKeywords[7].getSchema().getEvaluationPath().append(StringCacheManager.intern(propertyKeywords[7].getKeyword())).toString())
+            @Assert("https://json-schema.org/draft/2019-09/meta/meta-data#/properties", propertyKeywords[7].getSchema().getSchemaLocation().append(StringCacheManager.intern(propertyKeywords[7].getKeyword())).toString())
 
             @Assert("/properties/kebab-case", propertyKeywords[8].getInstanceLocation().toString())
-            @Assert("/allOf/1/$ref/properties/properties/additionalProperties/$recursiveRef/allOf/4/$ref/properties", propertyKeywords[8].getSchema().getEvaluationPath().append(propertyKeywords[8].getKeyword()).toString())
-            @Assert("https://json-schema.org/draft/2019-09/meta/format#/properties", propertyKeywords[8].getSchema().getSchemaLocation().append(propertyKeywords[8].getKeyword()).toString())
+            @Assert("/allOf/1/$ref/properties/properties/additionalProperties/$recursiveRef/allOf/4/$ref/properties", propertyKeywords[8].getSchema().getEvaluationPath().append(StringCacheManager.intern(propertyKeywords[8].getKeyword())).toString())
+            @Assert("https://json-schema.org/draft/2019-09/meta/format#/properties", propertyKeywords[8].getSchema().getSchemaLocation().append(StringCacheManager.intern(propertyKeywords[8].getKeyword())).toString())
 
             @Assert("/properties/kebab-case", propertyKeywords[9].getInstanceLocation().toString())
-            @Assert("/allOf/1/$ref/properties/properties/additionalProperties/$recursiveRef/allOf/5/$ref/properties", propertyKeywords[9].getSchema().getEvaluationPath().append(propertyKeywords[9].getKeyword()).toString())
-            @Assert("https://json-schema.org/draft/2019-09/meta/content#/properties", propertyKeywords[9].getSchema().getSchemaLocation().append(propertyKeywords[9].getKeyword()).toString())
+            @Assert("/allOf/1/$ref/properties/properties/additionalProperties/$recursiveRef/allOf/5/$ref/properties", propertyKeywords[9].getSchema().getEvaluationPath().append(StringCacheManager.intern(propertyKeywords[9].getKeyword())).toString())
+            @Assert("https://json-schema.org/draft/2019-09/meta/content#/properties", propertyKeywords[9].getSchema().getSchemaLocation().append(StringCacheManager.intern(propertyKeywords[9].getKeyword())).toString())
 
             @Assert("/properties/snake_case", propertyKeywords[10].getInstanceLocation().toString())
-            @Assert("/allOf/1/$ref/properties/properties/additionalProperties/$recursiveRef/properties", propertyKeywords[10].getSchema().getEvaluationPath().append(propertyKeywords[10].getKeyword()).toString())
-            @Assert("https://json-schema.org/draft/2019-09/schema#/properties", propertyKeywords[10].getSchema().getSchemaLocation().append(propertyKeywords[10].getKeyword()).toString())
+            @Assert("/allOf/1/$ref/properties/properties/additionalProperties/$recursiveRef/properties", propertyKeywords[10].getSchema().getEvaluationPath().append(StringCacheManager.intern(propertyKeywords[10].getKeyword())).toString())
+            @Assert("https://json-schema.org/draft/2019-09/schema#/properties", propertyKeywords[10].getSchema().getSchemaLocation().append(StringCacheManager.intern(propertyKeywords[10].getKeyword())).toString())
 
             @Assert("/properties/snake_case", propertyKeywords[11].getInstanceLocation().toString())
-            @Assert("/allOf/1/$ref/properties/properties/additionalProperties/$recursiveRef/allOf/0/$ref/properties", propertyKeywords[11].getSchema().getEvaluationPath().append(propertyKeywords[11].getKeyword()).toString())
-            @Assert("https://json-schema.org/draft/2019-09/meta/core#/properties", propertyKeywords[11].getSchema().getSchemaLocation().append(propertyKeywords[11].getKeyword()).toString())
+            @Assert("/allOf/1/$ref/properties/properties/additionalProperties/$recursiveRef/allOf/0/$ref/properties", propertyKeywords[11].getSchema().getEvaluationPath().append(StringCacheManager.intern(propertyKeywords[11].getKeyword())).toString())
+            @Assert("https://json-schema.org/draft/2019-09/meta/core#/properties", propertyKeywords[11].getSchema().getSchemaLocation().append(StringCacheManager.intern(propertyKeywords[11].getKeyword())).toString())
 
             @Assert("/properties/snake_case", propertyKeywords[12].getInstanceLocation().toString())
-            @Assert("/allOf/1/$ref/properties/properties/additionalProperties/$recursiveRef/allOf/1/$ref/properties", propertyKeywords[12].getSchema().getEvaluationPath().append(propertyKeywords[12].getKeyword()).toString())
-            @Assert("https://json-schema.org/draft/2019-09/meta/applicator#/properties", propertyKeywords[12].getSchema().getSchemaLocation().append(propertyKeywords[12].getKeyword()).toString())
+            @Assert("/allOf/1/$ref/properties/properties/additionalProperties/$recursiveRef/allOf/1/$ref/properties", propertyKeywords[12].getSchema().getEvaluationPath().append(StringCacheManager.intern(propertyKeywords[12].getKeyword())).toString())
+            @Assert("https://json-schema.org/draft/2019-09/meta/applicator#/properties", propertyKeywords[12].getSchema().getSchemaLocation().append(StringCacheManager.intern(propertyKeywords[12].getKeyword())).toString())
 
             @Assert("/properties/snake_case", propertyKeywords[13].getInstanceLocation().toString())
-            @Assert("/allOf/1/$ref/properties/properties/additionalProperties/$recursiveRef/allOf/2/$ref/properties", propertyKeywords[13].getSchema().getEvaluationPath().append(propertyKeywords[13].getKeyword()).toString())
-            @Assert("https://json-schema.org/draft/2019-09/meta/validation#/properties", propertyKeywords[13].getSchema().getSchemaLocation().append(propertyKeywords[13].getKeyword()).toString())
+            @Assert("/allOf/1/$ref/properties/properties/additionalProperties/$recursiveRef/allOf/2/$ref/properties", propertyKeywords[13].getSchema().getEvaluationPath().append(StringCacheManager.intern(propertyKeywords[13].getKeyword())).toString())
+            @Assert("https://json-schema.org/draft/2019-09/meta/validation#/properties", propertyKeywords[13].getSchema().getSchemaLocation().append(StringCacheManager.intern(propertyKeywords[13].getKeyword())).toString())
 
             @Assert("/properties/snake_case", propertyKeywords[14].getInstanceLocation().toString())
-            @Assert("/allOf/1/$ref/properties/properties/additionalProperties/$recursiveRef/allOf/3/$ref/properties", propertyKeywords[14].getSchema().getEvaluationPath().append(propertyKeywords[14].getKeyword()).toString())
-            @Assert("https://json-schema.org/draft/2019-09/meta/meta-data#/properties", propertyKeywords[14].getSchema().getSchemaLocation().append(propertyKeywords[14].getKeyword()).toString())
+            @Assert("/allOf/1/$ref/properties/properties/additionalProperties/$recursiveRef/allOf/3/$ref/properties", propertyKeywords[14].getSchema().getEvaluationPath().append(StringCacheManager.intern(propertyKeywords[14].getKeyword())).toString())
+            @Assert("https://json-schema.org/draft/2019-09/meta/meta-data#/properties", propertyKeywords[14].getSchema().getSchemaLocation().append(StringCacheManager.intern(propertyKeywords[14].getKeyword())).toString())
 
             @Assert("/properties/snake_case", propertyKeywords[15].getInstanceLocation().toString())
-            @Assert("/allOf/1/$ref/properties/properties/additionalProperties/$recursiveRef/allOf/4/$ref/properties", propertyKeywords[15].getSchema().getEvaluationPath().append(propertyKeywords[15].getKeyword()).toString())
-            @Assert("https://json-schema.org/draft/2019-09/meta/format#/properties", propertyKeywords[15].getSchema().getSchemaLocation().append(propertyKeywords[15].getKeyword()).toString())
+            @Assert("/allOf/1/$ref/properties/properties/additionalProperties/$recursiveRef/allOf/4/$ref/properties", propertyKeywords[15].getSchema().getEvaluationPath().append(StringCacheManager.intern(propertyKeywords[15].getKeyword())).toString())
+            @Assert("https://json-schema.org/draft/2019-09/meta/format#/properties", propertyKeywords[15].getSchema().getSchemaLocation().append(StringCacheManager.intern(propertyKeywords[15].getKeyword())).toString())
 
             @Assert("/properties/snake_case", propertyKeywords[16].getInstanceLocation().toString())
-            @Assert("/allOf/1/$ref/properties/properties/additionalProperties/$recursiveRef/allOf/5/$ref/properties", propertyKeywords[16].getSchema().getEvaluationPath().append(propertyKeywords[16].getKeyword()).toString())
-            @Assert("https://json-schema.org/draft/2019-09/meta/content#/properties", propertyKeywords[16].getSchema().getSchemaLocation().append(propertyKeywords[16].getKeyword()).toString())
+            @Assert("/allOf/1/$ref/properties/properties/additionalProperties/$recursiveRef/allOf/5/$ref/properties", propertyKeywords[16].getSchema().getEvaluationPath().append(StringCacheManager.intern(propertyKeywords[16].getKeyword())).toString())
+            @Assert("https://json-schema.org/draft/2019-09/meta/content#/properties", propertyKeywords[16].getSchema().getSchemaLocation().append(StringCacheManager.intern(propertyKeywords[16].getKeyword())).toString())
 
             @Assert("/properties/a", propertyKeywords[17].getInstanceLocation().toString())
-            @Assert("/allOf/1/$ref/properties/properties/additionalProperties/$recursiveRef/properties", propertyKeywords[17].getSchema().getEvaluationPath().append(propertyKeywords[17].getKeyword()).toString())
-            @Assert("https://json-schema.org/draft/2019-09/schema#/properties", propertyKeywords[17].getSchema().getSchemaLocation().append(propertyKeywords[17].getKeyword()).toString())
+            @Assert("/allOf/1/$ref/properties/properties/additionalProperties/$recursiveRef/properties", propertyKeywords[17].getSchema().getEvaluationPath().append(StringCacheManager.intern(propertyKeywords[17].getKeyword())).toString())
+            @Assert("https://json-schema.org/draft/2019-09/schema#/properties", propertyKeywords[17].getSchema().getSchemaLocation().append(StringCacheManager.intern(propertyKeywords[17].getKeyword())).toString())
 
             @Assert("/properties/a", propertyKeywords[18].getInstanceLocation().toString())
-            @Assert("/allOf/1/$ref/properties/properties/additionalProperties/$recursiveRef/allOf/0/$ref/properties", propertyKeywords[18].getSchema().getEvaluationPath().append(propertyKeywords[18].getKeyword()).toString())
-            @Assert("https://json-schema.org/draft/2019-09/meta/core#/properties", propertyKeywords[18].getSchema().getSchemaLocation().append(propertyKeywords[18].getKeyword()).toString())
+            @Assert("/allOf/1/$ref/properties/properties/additionalProperties/$recursiveRef/allOf/0/$ref/properties", propertyKeywords[18].getSchema().getEvaluationPath().append(StringCacheManager.intern(propertyKeywords[18].getKeyword())).toString())
+            @Assert("https://json-schema.org/draft/2019-09/meta/core#/properties", propertyKeywords[18].getSchema().getSchemaLocation().append(StringCacheManager.intern(propertyKeywords[18].getKeyword())).toString())
 
             @Assert("/properties/a", propertyKeywords[19].getInstanceLocation().toString())
-            @Assert("/allOf/1/$ref/properties/properties/additionalProperties/$recursiveRef/allOf/1/$ref/properties", propertyKeywords[19].getSchema().getEvaluationPath().append(propertyKeywords[19].getKeyword()).toString())
-            @Assert("https://json-schema.org/draft/2019-09/meta/applicator#/properties", propertyKeywords[19].getSchema().getSchemaLocation().append(propertyKeywords[19].getKeyword()).toString())
+            @Assert("/allOf/1/$ref/properties/properties/additionalProperties/$recursiveRef/allOf/1/$ref/properties", propertyKeywords[19].getSchema().getEvaluationPath().append(StringCacheManager.intern(propertyKeywords[19].getKeyword())).toString())
+            @Assert("https://json-schema.org/draft/2019-09/meta/applicator#/properties", propertyKeywords[19].getSchema().getSchemaLocation().append(StringCacheManager.intern(propertyKeywords[19].getKeyword())).toString())
 
             @Assert("/properties/a", propertyKeywords[20].getInstanceLocation().toString())
-            @Assert("/allOf/1/$ref/properties/properties/additionalProperties/$recursiveRef/allOf/2/$ref/properties", propertyKeywords[20].getSchema().getEvaluationPath().append(propertyKeywords[20].getKeyword()).toString())
-            @Assert("https://json-schema.org/draft/2019-09/meta/validation#/properties", propertyKeywords[20].getSchema().getSchemaLocation().append(propertyKeywords[20].getKeyword()).toString())
+            @Assert("/allOf/1/$ref/properties/properties/additionalProperties/$recursiveRef/allOf/2/$ref/properties", propertyKeywords[20].getSchema().getEvaluationPath().append(StringCacheManager.intern(propertyKeywords[20].getKeyword())).toString())
+            @Assert("https://json-schema.org/draft/2019-09/meta/validation#/properties", propertyKeywords[20].getSchema().getSchemaLocation().append(StringCacheManager.intern(propertyKeywords[20].getKeyword())).toString())
 
             @Assert("/properties/a", propertyKeywords[21].getInstanceLocation().toString())
-            @Assert("/allOf/1/$ref/properties/properties/additionalProperties/$recursiveRef/allOf/3/$ref/properties", propertyKeywords[21].getSchema().getEvaluationPath().append(propertyKeywords[21].getKeyword()).toString())
-            @Assert("https://json-schema.org/draft/2019-09/meta/meta-data#/properties", propertyKeywords[21].getSchema().getSchemaLocation().append(propertyKeywords[21].getKeyword()).toString())
+            @Assert("/allOf/1/$ref/properties/properties/additionalProperties/$recursiveRef/allOf/3/$ref/properties", propertyKeywords[21].getSchema().getEvaluationPath().append(StringCacheManager.intern(propertyKeywords[21].getKeyword())).toString())
+            @Assert("https://json-schema.org/draft/2019-09/meta/meta-data#/properties", propertyKeywords[21].getSchema().getSchemaLocation().append(StringCacheManager.intern(propertyKeywords[21].getKeyword())).toString())
 
             @Assert("/properties/a", propertyKeywords[22].getInstanceLocation().toString())
-            @Assert("/allOf/1/$ref/properties/properties/additionalProperties/$recursiveRef/allOf/4/$ref/properties", propertyKeywords[22].getSchema().getEvaluationPath().append(propertyKeywords[22].getKeyword()).toString())
-            @Assert("https://json-schema.org/draft/2019-09/meta/format#/properties", propertyKeywords[22].getSchema().getSchemaLocation().append(propertyKeywords[22].getKeyword()).toString())
+            @Assert("/allOf/1/$ref/properties/properties/additionalProperties/$recursiveRef/allOf/4/$ref/properties", propertyKeywords[22].getSchema().getEvaluationPath().append(StringCacheManager.intern(propertyKeywords[22].getKeyword())).toString())
+            @Assert("https://json-schema.org/draft/2019-09/meta/format#/properties", propertyKeywords[22].getSchema().getSchemaLocation().append(StringCacheManager.intern(propertyKeywords[22].getKeyword())).toString())
 
             @Assert("/properties/a", propertyKeywords[23].getInstanceLocation().toString())
-            @Assert("/allOf/1/$ref/properties/properties/additionalProperties/$recursiveRef/allOf/5/$ref/properties", propertyKeywords[23].getSchema().getEvaluationPath().append(propertyKeywords[23].getKeyword()).toString())
-            @Assert("https://json-schema.org/draft/2019-09/meta/content#/properties", propertyKeywords[23].getSchema().getSchemaLocation().append(propertyKeywords[23].getKeyword()).toString())
+            @Assert("/allOf/1/$ref/properties/properties/additionalProperties/$recursiveRef/allOf/5/$ref/properties", propertyKeywords[23].getSchema().getEvaluationPath().append(StringCacheManager.intern(propertyKeywords[23].getKeyword())).toString())
+            @Assert("https://json-schema.org/draft/2019-09/meta/content#/properties", propertyKeywords[23].getSchema().getSchemaLocation().append(StringCacheManager.intern(propertyKeywords[23].getKeyword())).toString())
 
             @Assert("", propertyKeywords[24].getInstanceLocation().toString())
-            @Assert("/allOf/2/$ref/properties", propertyKeywords[24].getSchema().getEvaluationPath().append(propertyKeywords[24].getKeyword()).toString())
-            @Assert("https://json-schema.org/draft/2019-09/meta/validation#/properties", propertyKeywords[24].getSchema().getSchemaLocation().append(propertyKeywords[24].getKeyword()).toString())
+            @Assert("/allOf/2/$ref/properties", propertyKeywords[24].getSchema().getEvaluationPath().append(StringCacheManager.intern(propertyKeywords[24].getKeyword())).toString())
+            @Assert("https://json-schema.org/draft/2019-09/meta/validation#/properties", propertyKeywords[24].getSchema().getSchemaLocation().append(StringCacheManager.intern(propertyKeywords[24].getKeyword())).toString())
 
             @Assert("", propertyKeywords[25].getInstanceLocation().toString())
-            @Assert("/allOf/3/$ref/properties", propertyKeywords[25].getSchema().getEvaluationPath().append(propertyKeywords[25].getKeyword()).toString())
-            @Assert("https://json-schema.org/draft/2019-09/meta/meta-data#/properties", propertyKeywords[25].getSchema().getSchemaLocation().append(propertyKeywords[25].getKeyword()).toString())
+            @Assert("/allOf/3/$ref/properties", propertyKeywords[25].getSchema().getEvaluationPath().append(StringCacheManager.intern(propertyKeywords[25].getKeyword())).toString())
+            @Assert("https://json-schema.org/draft/2019-09/meta/meta-data#/properties", propertyKeywords[25].getSchema().getSchemaLocation().append(StringCacheManager.intern(propertyKeywords[25].getKeyword())).toString())
 
             @Assert("", propertyKeywords[26].getInstanceLocation().toString())
-            @Assert("/allOf/4/$ref/properties", propertyKeywords[26].getSchema().getEvaluationPath().append(propertyKeywords[26].getKeyword()).toString())
-            @Assert("https://json-schema.org/draft/2019-09/meta/format#/properties", propertyKeywords[26].getSchema().getSchemaLocation().append(propertyKeywords[26].getKeyword()).toString())
+            @Assert("/allOf/4/$ref/properties", propertyKeywords[26].getSchema().getEvaluationPath().append(StringCacheManager.intern(propertyKeywords[26].getKeyword())).toString())
+            @Assert("https://json-schema.org/draft/2019-09/meta/format#/properties", propertyKeywords[26].getSchema().getSchemaLocation().append(StringCacheManager.intern(propertyKeywords[26].getKeyword())).toString())
 
             @Assert("", propertyKeywords[27].getInstanceLocation().toString())
-            @Assert("/allOf/5/$ref/properties", propertyKeywords[27].getSchema().getEvaluationPath().append(propertyKeywords[27].getKeyword()).toString())
-            @Assert("https://json-schema.org/draft/2019-09/meta/content#/properties", propertyKeywords[27].getSchema().getSchemaLocation().append(propertyKeywords[27].getKeyword()).toString())
+            @Assert("/allOf/5/$ref/properties", propertyKeywords[27].getSchema().getEvaluationPath().append(StringCacheManager.intern(propertyKeywords[27].getKeyword())).toString())
+            @Assert("https://json-schema.org/draft/2019-09/meta/content#/properties", propertyKeywords[27].getSchema().getSchemaLocation().append(StringCacheManager.intern(propertyKeywords[27].getKeyword())).toString())
         } else {
             @Fail("propertyKeywords not found")
         }

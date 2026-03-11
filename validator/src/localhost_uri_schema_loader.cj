@@ -24,7 +24,7 @@ public class LocalhostUriSchemaLoader <: SchemaLoader {
             .replace("http://example.com/", "http://localhost:1234/")
             .replace("classpath:/", "http://localhost:1234/")
 
-        LOGGER.debug("Trying to load schema from ${uri} -> ${localUri}")
+        // LOGGER.debug("Trying to load schema from ${uri} -> ${localUri}")
         return {=> HTTP_CLIENT.get(localUri).body}
     }
 }

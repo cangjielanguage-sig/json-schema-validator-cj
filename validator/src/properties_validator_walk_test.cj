@@ -13,6 +13,7 @@ import jsonschemavalidator.walk.WalkFlow
 import std.collection.Set
 import std.collection.HashSet
 import stdx.encoding.json.JsonValue
+import stdx.StringCacheManager
 
 @Test
 public class PropertiesValidatorWalkTest {
@@ -326,7 +327,8 @@ class KeywordWalkListener <: JsonSchemaWalkListener {
     }
 
     public func onWalkStart(walkEvent: WalkEvent): WalkFlow {
-        properties.add(walkEvent.getSchema().getEvaluationPath().append(walkEvent.getKeyword()))
+        properties.add(
+            walkEvent.getSchema().getEvaluationPath().append(StringCacheManager.intern(walkEvent.getKeyword())))
         return WalkFlow.CONTINUE
     }
 

@@ -21,6 +21,8 @@ import stdx.encoding.json.JsonBool
 import stdx.encoding.json.JsonObject
 import stdx.encoding.json.JsonValue
 import stdx.encoding.json.JsonArray
+import stdx.FCMPString
+import stdx.StringCacheManager
 import std.collection.Set
 import std.collection.HashSet
 import std.regex.RegexException
@@ -51,7 +53,7 @@ public class PatternPropertiesValidatorTest {
     private func createSchemaNode(patternProperties: Array<(String, JsonValue)>): JsonObject {
         let schemaObject = JsonObject()
         for ((pattern, schema) in patternProperties) {
-            schemaObject.put(pattern, schema)
+            schemaObject.put(StringCacheManager.intern(pattern), schema)
         }
         return schemaObject
     }
@@ -59,7 +61,7 @@ public class PatternPropertiesValidatorTest {
     private func createObject(properties: Array<(String, JsonValue)>): JsonObject {
         let object = JsonObject()
         for ((name, value) in properties) {
-            object.put(name, value)
+            object.put(StringCacheManager.intern(name), value)
         }
         return object
     }
@@ -97,8 +99,8 @@ public class PatternPropertiesValidatorTest {
     public func testInvalidPatternProperties(): Unit {
         // Create schema with pattern properties that require specific validation
         let innerSchema = JsonObject()
-        innerSchema.put("type", JsonString("string"))
-        innerSchema.put("minLength", JsonInt(3))
+        innerSchema.put(StringCacheManager.intern("type"), JsonString("string"))
+        innerSchema.put(StringCacheManager.intern("minLength"), JsonInt(3))
 
         let schemaNode = createSchemaNode([("^[a-z]+$", innerSchema) // lowercase letters with minLength=3
             ])
@@ -145,10 +147,10 @@ public class PatternPropertiesValidatorTest {
     @TestCase
     public func testMultiplePatterns(): Unit {
         let stringSchema = JsonObject()
-        stringSchema.put("type", JsonString("string"))
+        stringSchema.put(StringCacheManager.intern("type"), JsonString("string"))
 
         let numberSchema = JsonObject()
-        numberSchema.put("type", JsonString("number"))
+        numberSchema.put(StringCacheManager.intern("type"), JsonString("number"))
 
         let schemaNode = createSchemaNode(
             [
@@ -175,8 +177,8 @@ public class PatternPropertiesValidatorTest {
     @TestCase
     public func testMixedValidAndInvalidProperties(): Unit {
         let stringSchema = JsonObject()
-        stringSchema.put("type", JsonString("string"))
-        stringSchema.put("minLength", JsonInt(3))
+        stringSchema.put(StringCacheManager.intern("type"), JsonString("string"))
+        stringSchema.put(StringCacheManager.intern("minLength"), JsonInt(3))
 
         let schemaNode = createSchemaNode([("^str_", stringSchema)])
         let validator = createValidator(schemaNode)
@@ -198,12 +200,12 @@ public class PatternPropertiesValidatorTest {
     @TestCase
     public func testComplexRegexPatterns(): Unit {
         let emailSchema = JsonObject()
-        emailSchema.put("type", JsonString("string"))
-        emailSchema.put("format", JsonString("email"))
+        emailSchema.put(StringCacheManager.intern("type"), JsonString("string"))
+        emailSchema.put(StringCacheManager.intern("format"), JsonString("email"))
 
         let phoneSchema = JsonObject()
-        phoneSchema.put("type", JsonString("string"))
-        phoneSchema.put("pattern", JsonString("^\\+?[1-9]\\d{1,14}$"))
+        phoneSchema.put(StringCacheManager.intern("type"), JsonString("string"))
+        phoneSchema.put(StringCacheManager.intern("pattern"), JsonString("^\\+?[1-9]\\d{1,14}$"))
 
         let schemaNode = createSchemaNode(
             [
@@ -241,7 +243,7 @@ public class PatternPropertiesValidatorTest {
     public func testConstructorWithInvalidRegexPattern(): Unit {
         // Test constructor with invalid regex pattern
         let schemaObject = JsonObject()
-        schemaObject.put("[invalid regex", JsonObject()) // Invalid regex
+        schemaObject.put(StringCacheManager.intern("[invalid regex"), JsonObject()) // Invalid regex
 
         @AssertThrows[RegexException]({
             createValidator(schemaObject)
@@ -268,16 +270,16 @@ public class PatternPropertiesValidatorTest {
     @TestCase
     public func testNestedObjectValidation(): Unit {
         let nestedSchema = JsonObject()
-        nestedSchema.put("type", JsonString("object"))
-        nestedSchema.put("properties", JsonObject())
-        nestedSchema.put("required", JsonArray([JsonString("name")]))
+        nestedSchema.put(StringCacheManager.intern("type"), JsonString("object"))
+        nestedSchema.put(StringCacheManager.intern("properties"), JsonObject())
+        nestedSchema.put(StringCacheManager.intern("required"), JsonArray([JsonString("name")]))
 
         let schemaNode = createSchemaNode([("^nested_", nestedSchema)])
         let validator = createValidator(schemaNode)
 
         // Test with nested objects
         let validNestedObject = JsonObject()
-        validNestedObject.put("name", JsonString("John"))
+        validNestedObject.put(StringCacheManager.intern("name"), JsonString("John"))
 
         let testObject = createObject([("nested_user", validNestedObject)])
 
@@ -297,8 +299,8 @@ public class PatternPropertiesValidatorTest {
     @TestCase
     public func testArrayPropertyValidation(): Unit {
         let arraySchema = JsonObject()
-        arraySchema.put("type", JsonString("array"))
-        arraySchema.put("minItems", JsonInt(2))
+        arraySchema.put(StringCacheManager.intern("type"), JsonString("array"))
+        arraySchema.put(StringCacheManager.intern("minItems"), JsonInt(2))
 
         let schemaNode = createSchemaNode([("^array_", arraySchema)])
         let validator = createValidator(schemaNode)
@@ -326,12 +328,12 @@ public class PatternPropertiesValidatorTest {
     @TestCase
     public func testMultipleValidationErrors(): Unit {
         let stringSchema = JsonObject()
-        stringSchema.put("type", JsonString("string"))
-        stringSchema.put("minLength", JsonInt(5))
+        stringSchema.put(StringCacheManager.intern("type"), JsonString("string"))
+        stringSchema.put(StringCacheManager.intern("minLength"), JsonInt(5))
 
         let numberSchema = JsonObject()
-        numberSchema.put("type", JsonString("number"))
-        numberSchema.put("minimum", JsonInt(10))
+        numberSchema.put(StringCacheManager.intern("type"), JsonString("number"))
+        numberSchema.put(StringCacheManager.intern("minimum"), JsonInt(10))
 
         let schemaNode = createSchemaNode(
             [
@@ -357,7 +359,7 @@ public class PatternPropertiesValidatorTest {
     @TestCase
     public func testUnicodePatternMatching(): Unit {
         let unicodeSchema = JsonObject()
-        unicodeSchema.put("type", JsonString("string"))
+        unicodeSchema.put(StringCacheManager.intern("type"), JsonString("string"))
 
         let schemaNode = createSchemaNode([("^[\\p{L}]+$", unicodeSchema) // Unicode letter properties
             ])
@@ -404,8 +406,8 @@ public class PatternPropertiesValidatorTest {
     @TestCase
     public func testValidationMessageContent(): Unit {
         let innerSchema = JsonObject()
-        innerSchema.put("type", JsonString("string"))
-        innerSchema.put("minLength", JsonInt(5))
+        innerSchema.put(StringCacheManager.intern("type"), JsonString("string"))
+        innerSchema.put(StringCacheManager.intern("minLength"), JsonInt(5))
 
         let schemaNode = createSchemaNode([("^test_", innerSchema)])
         let validator = createValidator(schemaNode)
@@ -416,7 +418,7 @@ public class PatternPropertiesValidatorTest {
         @Assert(result.size, 1)
 
         if (let Some(message) <- result.iterator().next()) {
-            @Assert(message.getInstanceLocation(), TEST_INSTANCE_LOCATION.append("test_short"))
+            @Assert(message.getInstanceLocation(), TEST_INSTANCE_LOCATION.append(StringCacheManager.intern("test_short")))
         }
     }
 
@@ -434,7 +436,7 @@ public class PatternPropertiesValidatorTest {
     @TestCase
     public func testBooleanPropertyValidation(): Unit {
         let booleanSchema = JsonObject()
-        booleanSchema.put("type", JsonString("boolean"))
+        booleanSchema.put(StringCacheManager.intern("type"), JsonString("boolean"))
 
         let schemaNode = createSchemaNode([("^bool_", booleanSchema)])
         let validator = createValidator(schemaNode)

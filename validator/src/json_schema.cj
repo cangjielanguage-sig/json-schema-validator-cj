@@ -10,6 +10,7 @@ import std.convert.Parsable
 import std.core.StringBuilder
 import stdx.encoding.json.JsonObject
 import std.sort.sort
+import stdx.StringCacheManager
 
 type JsonSchemaRefSupplier = () -> ?JsonSchema
 
@@ -291,23 +292,26 @@ public class JsonSchema <: BaseJsonValidator & ToString {
      */
     public func validate(executionContext: ExecutionContext, jsonNode: JsonValue, rootNode: JsonValue,
         instanceLocation: JsonNodePath): Unit {
-        if (this.validationContext.getConfig().isDiscriminatorKeywordEnabled()) {
-            if (let Some(discriminator) <- this.schemaNode.tryObjectField("discriminator") && let Some(discriminatorContext) <- executionContext
+        let config = validationContext.getConfig()
+        let isDiscriminatorEnabled = config.isDiscriminatorKeywordEnabled()
+
+        if (isDiscriminatorEnabled) {
+            if (let Some(discriminator) <- this.schemaNode.tryObjectField(DISCRIMINATOR_WRAPPER) && let Some(discriminatorContext) <- executionContext
                 .getCurrentDiscriminatorContext()) {
                 discriminatorContext.registerDiscriminator(schemaLocation, discriminator)
             }
         }
 
         let validators = getValidators()
-        if (!validators.isEmpty()) {
-            for (i in 0..validators.size) {
-                let v = validators[i]
-                v.validate(executionContext, jsonNode, rootNode, instanceLocation)
+        let validatorsSize = validators.size
+        if (validatorsSize > 0) {
+            for (i in 0..validatorsSize) {
+                validators[i].validate(executionContext, jsonNode, rootNode, instanceLocation)
             }
         }
 
-        if (this.validationContext.getConfig().isDiscriminatorKeywordEnabled()) {
-            if (let Some(discriminator) <- this.schemaNode.tryObjectField("discriminator") && let Some(discriminatorContext) <- executionContext
+        if (isDiscriminatorEnabled) {
+            if (let Some(discriminator) <- this.schemaNode.tryObjectField(DISCRIMINATOR_WRAPPER) && let Some(discriminatorContext) <- executionContext
                 .getCurrentDiscriminatorContext()) {
                 let discriminatorToUse = if (let Some(discriminatorFromContext) <- discriminatorContext
                     .getDiscriminatorForSchemaLocation(this.schemaLocation)) {
@@ -320,8 +324,9 @@ public class JsonSchema <: BaseJsonValidator & ToString {
                     discriminator
                 }
 
-                let discriminatorPropertyName = discriminatorToUse.tryStringField("propertyName") ?? ""
-                let discriminatorPropertyValue = jsonNode.tryStringField(discriminatorPropertyName)
+                let discriminatorPropertyName = discriminatorToUse.tryStringField(DISCRIMINATOR_PROPERTY_WRAPPER) ?? ""
+                let discriminatorPropertyValue = jsonNode.tryStringField(
+                    StringCacheManager.intern(discriminatorPropertyName))
                 checkDiscriminatorMatch(discriminatorContext, discriminatorToUse, discriminatorPropertyValue, this)
             }
         }
@@ -547,7 +552,8 @@ public class JsonSchema <: BaseJsonValidator & ToString {
             let validator = validationContext.getConfig().getSchemaIdValidator()
             if (let Some(schemaIdValidator) <- validator) {
                 if (!schemaIdValidator.validate(idValue, rootSchema, schemaLocation, result, validationContext)) {
-                    let idSchemaLocation = schemaLocation.append(validationContext.getMetaSchema().getIdKeyword())
+                    let idSchemaLocation = schemaLocation.append(
+                        validationContext.getMetaSchema().getIdKeywordWrapper())
                     let validationMessage = message()
                         .setCode(ValidatorTypeCodeValues.ID)
                         .setType(ValidatorTypeCodeValues.ID)
@@ -778,9 +784,9 @@ public class JsonSchema <: BaseJsonValidator & ToString {
         if (schemaNode.isJsBool()) { // cjlint-ignore !G.FUN.01 The maximum depth of nested code blocks in a function is recommended to be no more than 4 levels.
             validatorsList = ArrayList<JsonValidator>(1)
             let boolValue = schemaNode.tryAsBool() ?? false
-            let path = getEvaluationPath().append(boolValue.toString())
+            let path = getEvaluationPath().append(StringCacheManager.intern(boolValue.toString()))
             let validator = validationContext.newValidator(
-                getSchemaLocation().append(boolValue.toString()),
+                getSchemaLocation().append(StringCacheManager.intern(boolValue.toString())),
                 path,
                 boolValue.toString(),
                 schemaNode,
@@ -800,7 +806,7 @@ public class JsonSchema <: BaseJsonValidator & ToString {
                         let path = getEvaluationPath().append(pname)
                         let schemaPath = getSchemaLocation().append(pname)
 
-                        if (pname == "$recursiveAnchor") {
+                        if (pname.value == "$recursiveAnchor") {
                             if (!nodeToUse.isJsBool()) {
                                 let validationMessage = message()
                                     .setType("$recursiveAnchor")
@@ -819,12 +825,12 @@ public class JsonSchema <: BaseJsonValidator & ToString {
 
                         if (let Some(validator) <- this
                             .validationContext
-                            .newValidator(schemaPath, path, pname, nodeToUse, this)) {
+                            .newValidator(schemaPath, path, pname.value, nodeToUse, this)) {
                             validatorsList.add(validator)
 
-                            if (pname == "$ref") {
+                            if (pname.value == "$ref") {
                                 refValidator = validator
-                            } else if (pname == "type") {
+                            } else if (pname.value == "type") {
                                 if (validator is TypeValidator) {
                                     this.typeValidator = validator as TypeValidator
                                 }
@@ -876,7 +882,7 @@ public class JsonSchema <: BaseJsonValidator & ToString {
     }
 
     protected func getNode(node: JsonValue, propertyOrIndex: String): JsonValue {
-        node.tryNestedValueByPropertyOrIndex(propertyOrIndex).getOrThrow()
+        node.tryNestedValueByPropertyOrIndex(StringCacheManager.intern(propertyOrIndex)).getOrThrow()
     }
 
     /**
@@ -939,9 +945,10 @@ public class JsonSchema <: BaseJsonValidator & ToString {
     public func initializeValidators(): Unit {
         if (!this.validatorsLoaded) {
             let validators = getValidators()
-            if (!validators.isEmpty()) {
-                for (validator in validators) {
-                    validator.preloadJsonSchema()
+            let validatorsSize = validators.size
+            if (validatorsSize > 0) {
+                for (i in 0..validatorsSize) {
+                    validators[i].preloadJsonSchema()
                 }
             }
             /*
@@ -949,7 +956,7 @@ public class JsonSchema <: BaseJsonValidator & ToString {
              * instance if the remote host is unavailable and we may want to be able to try
              * again.
              */
-            this.validatorsLoaded = true
+            validatorsLoaded = true
         }
     }
 
@@ -1265,30 +1272,27 @@ public class JsonSchema <: BaseJsonValidator & ToString {
         instanceLocation: JsonNodePath, shouldValidateSchema: Bool): Unit {
         // Walk through all the JSONWalker's.
         let validators = getValidators()
-        if (validators.isEmpty()) {
+        let validatorsSize = validators.size
+        if (validatorsSize == 0) {
             return
         }
-        for (validator in validators) {
-            let evaluationPathWithKeyword = validator.getEvaluationPath()
+
+        let keywordWalkListenerRunner = validationContext.getConfig().getKeywordWalkListenerRunner()
+
+        for (i in 0..validatorsSize) {
+            let validator = validators[i]
+            let evaluationPathKeyword = validator.getEvaluationPath().last()
             try {
                 // Call all the pre-walk listeners. If at least one of the pre walk listeners
                 // returns SKIP, then skip the walk.
-                if (this
-                    .validationContext
-                    .getConfig()
-                    .getKeywordWalkListenerRunner()
-                    .runPreWalkListeners(executionContext, evaluationPathWithKeyword.last(), node, rootNode,
-                        instanceLocation, this, validator)) {
+                if (keywordWalkListenerRunner.runPreWalkListeners(executionContext, evaluationPathKeyword.value, node,
+                    rootNode, instanceLocation, this, validator)) {
                     validator.walk(executionContext, node, rootNode, instanceLocation, shouldValidateSchema)
                 }
             } finally {
                 // Call all the post-walk listeners.
-                this
-                    .validationContext
-                    .getConfig()
-                    .getKeywordWalkListenerRunner()
-                    .runPostWalkListeners(executionContext, evaluationPathWithKeyword.last(), node, rootNode,
-                        instanceLocation, this, validator, executionContext.getValidationErrors())
+                keywordWalkListenerRunner.runPostWalkListeners(executionContext, evaluationPathKeyword.value, node,
+                    rootNode, instanceLocation, this, validator, executionContext.getValidationErrors())
             }
         }
     }

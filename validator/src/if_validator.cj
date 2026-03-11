@@ -1,6 +1,8 @@
 package jsonschemavalidator
 
 import stdx.encoding.json.JsonValue
+import stdx.FCMPString
+import stdx.StringCacheManager
 import std.collection.Set
 import std.collection.HashSet
 import stdx.log.Logger
@@ -8,7 +10,8 @@ import stdx.log.getGlobalLogger
 
 public class IfValidator <: BaseJsonValidator {
     private static let LOGGER: Logger = getGlobalLogger()
-    private static let KEYWORDS: Array<String> = ["if", "then", "else"]
+    private static let KEYWORDS: Array<FCMPString> = [StringCacheManager.intern("if"), StringCacheManager.intern("then"),
+        StringCacheManager.intern("else")]
 
     public static let NEW_INSTANCE: ValidatorFactory = {
         schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => IfValidator(
@@ -56,24 +59,28 @@ public class IfValidator <: BaseJsonValidator {
                     for (i in 0..KEYWORDS.size) {
                         let keyword = KEYWORDS[i] //cjlint-ignore !G.VAR.02 // Prefer variable to follow the principle of minimizing scope.
                         if (let Some(node) <- parentObject.get(keyword)) {
-                            let schemaLocationOfSchema = parent.getSchemaLocation().append(keyword)
-                            let evaluationPathOfSchema = parent.getEvaluationPath().append(keyword)
+                            let schemaLocationOfSchema = parent
+                                .getSchemaLocation()
+                                .append(StringCacheManager.intern(keyword.value))
+                            let evaluationPathOfSchema = parent
+                                .getEvaluationPath()
+                                .append(StringCacheManager.intern(keyword.value))
 
-                            if (keyword == "if") {
+                            if (keyword.value == "if") {
                                 foundIfSchema = validationContext.newSchema(
                                     schemaLocationOfSchema,
                                     evaluationPathOfSchema,
                                     node,
                                     parent
                                 )
-                            } else if (keyword == "then") {
+                            } else if (keyword.value == "then") {
                                 foundThenSchema = validationContext.newSchema(
                                     schemaLocationOfSchema,
                                     evaluationPathOfSchema,
                                     node,
                                     parent
                                 )
-                            } else if (keyword == "else") {
+                            } else if (keyword.value == "else") {
                                 foundElseSchema = validationContext.newSchema(
                                     schemaLocationOfSchema,
                                     evaluationPathOfSchema,
@@ -91,9 +98,9 @@ public class IfValidator <: BaseJsonValidator {
         thenSchema = foundThenSchema
         elseSchema = foundElseSchema
 
-        LOGGER.debug(
-            "Loaded IfThenElseValidator with if=${ifSchema.toString()}, then=${thenSchema?.toString() ?? String.empty}, else=${elseSchema?.toString() ?? String.empty}",
-            [])
+        // LOGGER.debug(
+        //     "Loaded IfThenElseValidator with if=${ifSchema.toString()}, then=${thenSchema?.toString() ?? String.empty}, else=${elseSchema?.toString() ?? String.empty}",
+        //     [])
     }
     // cjlint-ignore -end !G.FUN.01 The function is recommended to have no more than 50 lines of code
 

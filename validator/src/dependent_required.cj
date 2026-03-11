@@ -1,6 +1,8 @@
 package jsonschemavalidator
 
 import stdx.encoding.json.JsonValue
+import stdx.FCMPString
+import stdx.StringCacheManager
 import std.collection.Set
 import std.collection.HashSet
 import std.collection.HashMap
@@ -21,7 +23,7 @@ public class DependentRequired <: BaseJsonValidator {
         ValidatorTypeCodeValues.DEPENDENT_REQUIRED,
         NEW_INSTANCE
     )
-    private let propertyDependencies: HashMap<String, ArrayList<String>>
+    private let propertyDependencies: HashMap<FCMPString, ArrayList<FCMPString>>
 
     public init(
         errorMessageType: ErrorMessageType,
@@ -34,18 +36,18 @@ public class DependentRequired <: BaseJsonValidator {
         super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, VALIDATOR_KEYWORD,
             validationContext)
 
-        propertyDependencies = HashMap<String, ArrayList<String>>()
+        propertyDependencies = HashMap<FCMPString, ArrayList<FCMPString>>()
 
         // Parse schema node to extract property dependencies
         schemaNode.tryObjectFields {
-            pname: String, pvalue: JsonValue => if (pvalue.isJsArray()) {
+            pname: FCMPString, pvalue: JsonValue => if (pvalue.isJsArray()) {
                 let arrayValue = pvalue.asArray()
-                let dependencies = ArrayList<String>()
+                let dependencies = ArrayList<FCMPString>()
 
                 for (i in 0..arrayValue.size()) {
                     if (let Some(item) <- arrayValue.get(i)) {
                         if (let Some(stringValue) <- item.tryAsString()) {
-                            dependencies.add(stringValue)
+                            dependencies.add(StringCacheManager.intern(stringValue))
                         }
                     }
                 }
@@ -63,7 +65,7 @@ public class DependentRequired <: BaseJsonValidator {
         logDebug(executionContext, node, rootNode, instanceLocation)
 
         node.tryObjectFields {
-            pname: String, _ => if (let Some(dependencies) <- propertyDependencies.get(pname)) {
+            pname: FCMPString, _ => if (let Some(dependencies) <- propertyDependencies.get(pname)) {
                 for (field in dependencies) {
                     if (node.tryNestedField(field).isNone()) {
                         executionContext
@@ -71,10 +73,10 @@ public class DependentRequired <: BaseJsonValidator {
                             .add(
                                 message()
                                     .setInstanceNode(node)
-                                    .setProperty(pname)
+                                    .setProperty(pname.value)
                                     .setInstanceLocation(instanceLocation)
                                     .setFailFast(executionContext.isFailFast())
-                                    .setArguments([field, pname])
+                                    .setArguments([field.value, pname.value])
                                     .build())
                     }
                 }

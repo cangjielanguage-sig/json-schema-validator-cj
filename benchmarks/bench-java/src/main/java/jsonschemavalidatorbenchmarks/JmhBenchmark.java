@@ -218,8 +218,9 @@ public class JmhBenchmark {
         } catch (Exception ignored) {
         }
 
+        String filter = System.getProperty("bench.filter", JmhBenchmark.class.getSimpleName());
         Options opt = new OptionsBuilder()
-                .include(JmhBenchmark.class.getSimpleName())
+                .include(filter)
                 .shouldDoGC(true)
                 .addProfiler(GCProfiler.class)
                 .resultFormat(ResultFormatType.JSON)

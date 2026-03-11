@@ -22,6 +22,8 @@ import stdx.encoding.json.JsonString
 import stdx.encoding.json.JsonObject
 import stdx.encoding.json.JsonArray
 import stdx.encoding.json.JsonBool
+import stdx.FCMPString
+import stdx.StringCacheManager
 import std.collection.HashSet
 import std.collection.Set
 
@@ -267,7 +269,7 @@ public class MinimumValidatorTest {
     public func testExclusiveMinimumOverride(): Unit {
         // Test that when exclusiveMinimum is true in parent schema, it overrides inclusive behavior
         let parentSchemaNode = JsonObject()
-        parentSchemaNode.put("exclusiveMinimum", JsonBool(true))
+        parentSchemaNode.put(StringCacheManager.intern("exclusiveMinimum"), JsonBool(true))
 
         let validator = createValidatorWithParent(JsonInt(10), parentSchemaNode)
 
@@ -281,7 +283,7 @@ public class MinimumValidatorTest {
     public func testExclusiveMinimumFalse(): Unit {
         // Test that when exclusiveMinimum is false in parent schema, inclusive behavior is maintained
         let parentSchemaNode = JsonObject()
-        parentSchemaNode.put("exclusiveMinimum", JsonBool(false))
+        parentSchemaNode.put(StringCacheManager.intern("exclusiveMinimum"), JsonBool(false))
 
         let validator = createValidatorWithParent(JsonInt(10), parentSchemaNode)
 
@@ -394,7 +396,7 @@ public class MinimumValidatorTest {
     public func testExclusiveMinimumWithFloats(): Unit {
         // Test exclusive minimum behavior with float values
         let parentSchemaNode = JsonObject()
-        parentSchemaNode.put("exclusiveMinimum", JsonBool(true))
+        parentSchemaNode.put(StringCacheManager.intern("exclusiveMinimum"), JsonBool(true))
 
         let validator = createValidatorWithParent(JsonFloat(10.5), parentSchemaNode)
 
@@ -407,7 +409,7 @@ public class MinimumValidatorTest {
     public func testExclusiveMinimumWithMixedTypes(): Unit {
         // Test exclusive minimum behavior with mixed type comparisons
         let parentSchemaNode = JsonObject()
-        parentSchemaNode.put("exclusiveMinimum", JsonBool(true))
+        parentSchemaNode.put(StringCacheManager.intern("exclusiveMinimum"), JsonBool(true))
 
         let validator = createValidatorWithParent(JsonInt(10), parentSchemaNode)
 

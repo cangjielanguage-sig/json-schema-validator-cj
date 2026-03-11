@@ -17,7 +17,10 @@ cd ..
 # run_command "./gradlew" "clean run"
 
 echo "$project_name - running benchmarks as 'gradlew jmh'..."
-run_command "./gradlew" "clean jmh"
+bench_filter="${BENCH_FILTER:-schemaValidate}"
+jmh_args="clean jmh -Dbench.filter=${bench_filter}"
+echo "$project_name - filter: ${bench_filter}"
+run_command "./gradlew" "${jmh_args}"
 echo -e "${G}[OK] $project_name - benchmarks as 'gradlew jmh' succeeded${N}"
 
 print_status "$project_name build and benchmarks succeeded"

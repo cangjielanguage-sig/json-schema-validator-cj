@@ -8,6 +8,7 @@ import stdx.encoding.json.JsonKind
 import stdx.encoding.json.JsonInt
 import stdx.encoding.json.JsonFloat
 import stdx.encoding.json.JsonString
+import stdx.StringCacheManager
 
 /**
  * Base class for validators that work with numeric threshold values.
@@ -42,7 +43,7 @@ public abstract class BaseNumericValidator <: BaseJsonValidator {
     protected func getNodeFieldTypeOfSchemaNode(): ?String {
         let schemaNodeSome = this.getParentSchema()?.getSchemaNode()
         return if (let Some(schemaNode) <- schemaNodeSome) {
-            schemaNode.tryStringField("type")
+            schemaNode.tryStringField(TYPE_WRAPPER)
         } else {
             None
         }

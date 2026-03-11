@@ -6,6 +6,8 @@ import std.collection.Set
 import std.collection.HashSet
 import std.collection.Map
 import std.collection.HashMap
+import stdx.FCMPString
+import stdx.StringCacheManager
 
 public class DiscriminatorValidator <: BaseJsonValidator {
     public static let NEW_INSTANCE: ValidatorFactory = {
@@ -44,14 +46,14 @@ public class DiscriminatorValidator <: BaseJsonValidator {
             let discriminator = schemaNode.asObject()
 
             // Extract propertyName
-            if (let Some(pn) <- discriminator.get("propertyName") && let Some(p) <- pn.tryAsString()) {
+            if (let Some(pn) <- discriminator.get(DISCRIMINATOR_PROPERTY_WRAPPER) && let Some(p) <- pn.tryAsString()) {
                 foundPropertyName = p
             }
 
             // Extract mapping
-            discriminator.get("mapping")?.tryObjectFields {
-                fieldName: String, value: JsonValue => if (let Some(valueStr) <- value.tryAsString()) {
-                    foundMapping.add(fieldName, valueStr)
+            discriminator.get(MAPPING_WRAPPER)?.tryObjectFields {
+                fieldName: FCMPString, value: JsonValue => if (let Some(valueStr) <- value.tryAsString()) {
+                    foundMapping.add(fieldName.value, valueStr)
                 }
             }
         }

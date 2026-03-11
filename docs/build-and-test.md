@@ -7,6 +7,7 @@
   - [Optional Software](#optional-software)
 - [Getting Started](#getting-started)
 - [Building the Validator Library](#building-the-validator-library)
+- [Running linter](#running-linter)
 - [Running the Validator Library Tests](#running-the-validator-library-tests)
 - [Test Coverage](#test-coverage)
 - [Running Benchmarks](#running-benchmarks)
@@ -35,16 +36,16 @@ The following software must be installed prior to building and testing the valid
 #### Cangjie SDK
 
 The Cangjie homepage provides links to installation packages for your target platform.
-This project was created with Cangjie SDK 1.0.0.
+This project was created with Cangjie SDK 1.0.5.
 
 - [Cangjie homepage](https://gitcode.com/Cangjie)
-- [Cangjie SDK 1.0.0](https://cangjie-lang.cn/download/1.0.0)
+- [Cangjie SDK 1.0.5](https://cangjie-lang.cn/download/1.0.5)
 
 #### Cangjie STDX Library
 
-The validator uses the Cangjie STDX library for JSON parsing, TLS, HTTP client operations, and logging. The project was developed and tested with the Cangjie STDX library version 1.0.0.1.
+The validator uses the Cangjie STDX library for JSON parsing, TLS, HTTP client operations, and logging. The project was developed and tested with the Cangjie STDX library version 1.0.5.1.
 
-- [Cangjie STDX 1.0.0.1](https://gitcode.com/Cangjie/cangjie-stdx-bin/releases/v1.0.0.1)
+- [Cangjie STDX 1.0.5.1](https://gitcode.com/Cangjie/cangjie-stdx-bin/releases/v1.0.5.1)
 
 ### Optional Software
 
@@ -149,11 +150,11 @@ $ cd json-schema-validator-cj/benchmarks/bench-cangjie
 Run the benchmarks:
 
 ```bash
-$ cjpm run
-$ cjpm bench
+$ mkdir reports
+$ cjpm bench --no-color --report-format csv_raw --report-path reports --filter CjBenchmarkTest.schemaValidate*
 ```
 
-The output will contain a table with information about the average validation time for different test scenarios.
+The output will contain a table with information about the average validation time for different schema drafts.
 
 ### Java Benchmarks
 
@@ -168,10 +169,22 @@ $ cd json-schema-validator-cj/benchmarks/bench-java
 Run the Gradle benchmark:
 
 ```bash
-$ ./gradlew clean run
+$ ./gradlew clean jmh -Dbench.filter=schemaValidate
 ```
 
 The output will contain a table with information about the average validation time, allowing you to compare performance between Cangjie and Java implementations.
+
+### Cangjie vs Java Comparison
+
+Change to the Java benchmarks directory
+```
+$ cd json-schema-validator-cj/benchmarks/scripts
+```
+
+Run the `./gen-report.sh` script
+```
+$ ./gen-report.sh
+```
 
 ## Running Examples
 

@@ -6,6 +6,7 @@ import std.regex.Regex
 import std.regex.RegexFlag
 import stdx.encoding.json.JsonValue
 import stdx.encoding.json.JsonString
+import stdx.FCMPString
 
 public class PropertyNamesValidator <: BaseJsonValidator {
     private let innerSchema: JsonSchema
@@ -48,13 +49,11 @@ public class PropertyNamesValidator <: BaseJsonValidator {
         instanceLocation: JsonNodePath
     ): Unit {
         logDebug(executionContext, node, rootNode, instanceLocation)
-
+        let newContext = executionContext.copy()
         node.tryObjectFields {
-            pname: String, _ =>
-                let pnameText = JsonString(pname)
-                let newContext = executionContext.copy()
+            pname: FCMPString, _ =>
+                let pnameText = JsonString(pname.value)
                 innerSchema.validate(newContext, pnameText, node, instanceLocation.append(pname))
-                executionContext.restoreState(newContext)
                 let schemaErrors = newContext.getValidationErrors()
                 if (!schemaErrors.isEmpty()) {
                     for (schemaError in schemaErrors) {
@@ -74,15 +73,17 @@ public class PropertyNamesValidator <: BaseJsonValidator {
                             .getValidationErrors()
                             .add(
                                 message()
-                                    .setProperty(pname)
+                                    .setProperty(pname.value)
                                     .setInstanceNode(node)
                                     .setInstanceLocation(instanceLocation)
                                     .setFailFast(executionContext.isFailFast())
-                                    .setArguments([pname, msg])
+                                    .setArguments([pname.value, msg])
                                     .build())
                     }
+                    newContext.getValidationErrors().clear()
                 }
         }
+        executionContext.restoreState(newContext)
     }
 
     public override func preloadJsonSchema(): Unit {

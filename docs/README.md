@@ -105,15 +105,15 @@ Select the desired version at runtime using version flags. See the version matri
 
 ## Dependencies
 
-Version 1.0.0 of the validator library has minimal dependencies:
+Version 1.0.5 of the validator library has minimal dependencies:
 
-- Cangjie standard library 1.0.0
-- Cangjie STDX library version 1.0.0.1
+- Cangjie standard library 1.0.5
+- Cangjie STDX library version 1.0.5.1
 
 ## Tests
 
 This implementation is tested against the [JSON Schema Test Suite](https://gitcode.com/Cangjie-TPC/json-schema-validator-cj/tree/master/test). It follows the upstream Java validator’s suite at [networknt/json-schema-validator](https://github.com/networknt/json-schema-validator/tree/master/src/test).
-As of August 2025, the total number of successful unit and suite tests is 7,970.
+The total number of successful unit and suite tests is 8,119.
 Some tests were adjusted due to differences in Cangjie’s standard date/time handling.
 Some tests are skipped due to differences between the Cangjie JSON parser and Jackson (e.g., extremely large numbers unsupported by the Cangjie parser).
 Each such case is documented in the corresponding test files listed below.

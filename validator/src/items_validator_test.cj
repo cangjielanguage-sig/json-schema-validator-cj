@@ -21,6 +21,8 @@ import stdx.encoding.json.JsonInt
 import stdx.encoding.json.JsonBool
 import stdx.encoding.json.JsonFloat
 import stdx.encoding.json.JsonNull
+import stdx.FCMPString
+import stdx.StringCacheManager
 
 // cjlint-ignore -start !G.OTH.03
 @Test
@@ -872,15 +874,15 @@ public class ItemsValidatorTest {
         let obj = JsonObject()
         for ((key, value) in properties) {
             if (value is String) {
-                obj.put(key, JsonString((value as String).getOrThrow()))
+                obj.put(StringCacheManager.intern(key), JsonString((value as String).getOrThrow()))
             } else if (value is Int64) {
-                obj.put(key, JsonInt((value as Int64).getOrThrow()))
+                obj.put(StringCacheManager.intern(key), JsonInt((value as Int64).getOrThrow()))
             } else if (value is Float64) {
-                obj.put(key, JsonFloat((value as Float64).getOrThrow()))
+                obj.put(StringCacheManager.intern(key), JsonFloat((value as Float64).getOrThrow()))
             } else if (value is Bool) {
-                obj.put(key, JsonBool((value as Bool).getOrThrow()))
+                obj.put(StringCacheManager.intern(key), JsonBool((value as Bool).getOrThrow()))
             } else if (value is JsonValue) {
-                obj.put(key, (value as JsonValue).getOrThrow())
+                obj.put(StringCacheManager.intern(key), (value as JsonValue).getOrThrow())
             }
         }
         return obj

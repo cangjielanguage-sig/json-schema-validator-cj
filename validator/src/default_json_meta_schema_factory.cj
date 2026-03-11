@@ -5,6 +5,7 @@ import std.collection.HashMap
 import stdx.encoding.json.JsonValue
 import stdx.encoding.json.JsonKind
 import stdx.encoding.json.JsonObject
+import stdx.StringCacheManager
 
 /**
  * Default implementation of JsonMetaSchemaFactory that supports both well-known dialects
@@ -77,10 +78,13 @@ public class DefaultJsonMetaSchemaFactory <: JsonMetaSchemaFactory {
         if (let Some(specification) <- schema.getValidationContext().getMetaSchema().getSpecification()) {
             if (specification.getVersionFlagValue() >= VersionFlag.V201909.getVersionFlagValue()) {
                 // Process vocabularies
-                if (let Some(vocabulary) <- schema.getSchemaNode().tryObjectField("$vocabulary")) {
+                if (let Some(vocabulary) <- schema
+                    .getSchemaNode()
+                    .tryObjectField(StringCacheManager.intern("$vocabulary"))) {
                     let vocab = HashMap<String, Bool>()
+                    // TODO: Use FCMPString
                     vocabulary.tryObjectFields {
-                        key, value => vocab.add(key, value.tryAsBool() ?? false)
+                        key, value => vocab.add(key.value, value.tryAsBool() ?? false)
                     }
                     builder.vocabularies {vocab: Map<String, Bool> => vocab.clear()}
                     builder.vocabularies(vocab)

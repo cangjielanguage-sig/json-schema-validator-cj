@@ -2,6 +2,8 @@ package jsonschemavalidator
 
 import stdx.encoding.json.{JsonArray, JsonBool, JsonFloat, JsonInt, JsonKind, JsonNull, JsonObject, JsonString, 
     JsonValue}
+import stdx.FCMPString
+import stdx.StringCacheManager
 import std.collection.map
 import std.collection.HashMap
 import std.convert.Parsable
@@ -88,6 +90,16 @@ extend Option<JsonValue> {
     public func tryNestedField(field: String): Option<JsonValue> {
         if (let Some(object) <- this) {
             match (object.kind()) {
+                case JsonKind.JsObject => return object.asObject().get(StringCacheManager.intern(field))
+                case _ => return Option<JsonValue>.None
+            }
+        }
+        return Option<JsonValue>.None
+    }
+
+    public func tryNestedField(field: FCMPString): Option<JsonValue> {
+        if (let Some(object) <- this) {
+            match (object.kind()) {
                 case JsonKind.JsObject => return object.asObject().get(field)
                 case _ => return Option<JsonValue>.None
             }
@@ -114,7 +126,7 @@ extend Option<JsonValue> {
 }
 
 extend JsonValue {
-    public func tryObjectFields(block: (String, JsonValue) -> Unit): Unit {
+    public func tryObjectFields(block: (FCMPString, JsonValue) -> Unit): Unit {
         match (kind()) {
             case JsonKind.JsObject =>
                 let fields = asObject().getFields()
@@ -134,6 +146,13 @@ extend JsonValue {
 
     public func tryStringField(field: String): Option<String> {
         match (kind()) {
+            case JsonKind.JsObject => asObject().get(StringCacheManager.intern(field)).tryAsString()
+            case _ => return Option<String>.None
+        }
+    }
+
+    public func tryStringField(field: FCMPString): Option<String> {
+        match (kind()) {
             case JsonKind.JsObject => asObject().get(field).tryAsString()
             case _ => return Option<String>.None
         }
@@ -145,12 +164,26 @@ extend JsonValue {
 
     public func tryObjectField(field: String): Option<JsonObject> {
         match (kind()) {
+            case JsonKind.JsObject => asObject().get(StringCacheManager.intern(field)).tryAsObject()
+            case _ => return Option<JsonObject>.None
+        }
+    }
+
+    public func tryObjectField(field: FCMPString): Option<JsonObject> {
+        match (kind()) {
             case JsonKind.JsObject => asObject().get(field).tryAsObject()
             case _ => return Option<JsonObject>.None
         }
     }
 
     public func tryNullField(field: String): Option<JsonNull> {
+        match (kind()) {
+            case JsonKind.JsNull => asObject().get(StringCacheManager.intern(field)).tryAsNull()
+            case _ => return Option<JsonNull>.None
+        }
+    }
+
+    public func tryNullField(field: FCMPString): Option<JsonNull> {
         match (kind()) {
             case JsonKind.JsNull => asObject().get(field).tryAsNull()
             case _ => return Option<JsonNull>.None
@@ -185,6 +218,18 @@ extend JsonValue {
     public func tryCastNumericAsIntField(field: String): Option<Int64> {
         match (kind()) {
             case JsonKind.JsObject =>
+                if (let Some(fieldObj) <- asObject().get(StringCacheManager.intern(field))) {
+                    return fieldObj.castNumericAsInt()
+                } else {
+                    return Option<Int64>.None
+                }
+            case _ => return Option<Int64>.None
+        }
+    }
+
+    public func tryCastNumericAsIntField(field: FCMPString): Option<Int64> {
+        match (kind()) {
+            case JsonKind.JsObject =>
                 if (let Some(fieldObj) <- asObject().get(field)) {
                     return fieldObj.castNumericAsInt()
                 } else {
@@ -195,6 +240,13 @@ extend JsonValue {
     }
 
     public func tryIntField(field: String): Option<Int64> {
+        match (kind()) {
+            case JsonKind.JsObject => asObject().get(StringCacheManager.intern(field)).tryAsInt()
+            case _ => return Option<Int64>.None
+        }
+    }
+
+    public func tryIntField(field: FCMPString): Option<Int64> {
         match (kind()) {
             case JsonKind.JsObject => asObject().get(field).tryAsInt()
             case _ => return Option<Int64>.None
@@ -207,12 +259,26 @@ extend JsonValue {
 
     public func tryBoolField(field: String): Option<Bool> {
         match (kind()) {
+            case JsonKind.JsObject => asObject().get(StringCacheManager.intern(field)).tryAsBool()
+            case _ => return Option<Bool>.None
+        }
+    }
+
+    public func tryBoolField(field: FCMPString): Option<Bool> {
+        match (kind()) {
             case JsonKind.JsObject => asObject().get(field).tryAsBool()
             case _ => return Option<Bool>.None
         }
     }
 
     public func tryNestedField(field: String): ?JsonValue {
+        match (kind()) {
+            case JsonKind.JsObject => asObject().get(StringCacheManager.intern(field))
+            case _ => return Option<JsonValue>.None
+        }
+    }
+
+    public func tryNestedField(field: FCMPString): ?JsonValue {
         match (kind()) {
             case JsonKind.JsObject => asObject().get(field)
             case _ => return Option<JsonValue>.None
@@ -231,7 +297,7 @@ extend JsonValue {
         // Disable linter issue G.EXP.03: "Right operand '...' include side effect"
         // Splitting && operation to two "if" opeartions reduces code readability.
         if (this.isJsArray() && path.isElementArrayIndex(index)) { // cjlint-ignore !G.EXP.03
-            return this.asArray().get(Int64.parse(path.getElement(index)))
+            return this.asArray().get(Int64.parse(path.getElement(index).value))
         } else {
             return this.asObject().get(path.getElement(index))
         }
@@ -248,8 +314,13 @@ extend JsonValue {
         if (this.isJsArray() && Int64.tryParse(propertyOrIndex).isSome()) {
             return this.asArray().get(Int64.parse(propertyOrIndex))
         } else {
-            return this.asObject().get(propertyOrIndex)
+            return this.asObject().get(StringCacheManager.intern(propertyOrIndex))
         }
+    }
+
+    public func tryNestedValueByPropertyOrIndex(propertyOrIndex: FCMPString): ?JsonValue {
+        // For FCMPString, we can't parse as array index, so treat it as object property
+        return this.asObject().get(propertyOrIndex)
     }
 
     public func isNumericIntValue(): Bool {
