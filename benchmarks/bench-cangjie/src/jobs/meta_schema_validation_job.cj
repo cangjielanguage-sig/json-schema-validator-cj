@@ -7,10 +7,11 @@ import jsonschemavalidator.JsonSchema
 import jsonschemavalidator.SchemaLoaders
 import jsonschemavalidator.VersionFlag
 import jsonschemavalidator.utils.FileUtil
+import stdx.FCMPString
 
 public abstract class MetaSchemaValidationJob <: BenchmarkJob {
     private let schema: JsonSchema
-    private let nodes: HashMap<String, JsonValue>
+    private let nodes: HashMap<FCMPString, JsonValue>
     private let version: VersionFlag
 
     public init(version: VersionFlag, schemaPath: String) {

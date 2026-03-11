@@ -4,6 +4,8 @@ import std.collection.List
 import std.collection.ArrayList
 import std.convert.Parsable
 import std.collection.collectString
+import stdx.FCMPString
+import stdx.StringCacheManager
 
 /**
  * Represents a path to a JSON node.
@@ -24,17 +26,18 @@ import std.collection.collectString
  * let uriPath = JsonNodePath.fromString("foo/bar/baz", PathType.URI_REFERENCE)
  */
 public class JsonNodePath <: Comparable<JsonNodePath> & Hashable & ToString {
+    public static let EMPTY_WRAPPER: FCMPString = StringCacheManager.intern(String.empty)
     public static let NULL_POINTER_ROOT: JsonNodePath = JsonNodePath.root(PathType.JsonPointer)
     public static let NULL_PATH_ROOT: JsonNodePath = JsonNodePath.root(PathType.JsonPath)
     public static let NULL_REFERENCE_ROOT: JsonNodePath = JsonNodePath.root(PathType.UriReference)
 
-    private let value: String
+    private let value: FCMPString
     private let parentPath: ?JsonNodePath
     private let pathType: PathType
     private let depth: Int
     private var toStringValueCache: ?String = None
     private var hashCodeCache: ?Int64 = None
-    private var segmentsCache: ?ArrayList<String> = None
+    private var segmentsCache: ?ArrayList<FCMPString> = None
 
     /**
      * Creates a new JsonNodePath with a value and optional parent.
@@ -43,11 +46,11 @@ public class JsonNodePath <: Comparable<JsonNodePath> & Hashable & ToString {
      * @param parent the parent path (None for root)
      * @param pathType the type of path format
      */
-    private init(value: String, parent: ?JsonNodePath, pathType: PathType) {
+    private init(value: FCMPString, parent: ?JsonNodePath, pathType: PathType) {
         this(value, parent, pathType, if (let Some(p) <- parent) {
             p.depth + 1
         } else {
-            if (value.isEmpty()) {
+            if (value.value.isEmpty()) {
                 0
             } else {
                 1
@@ -55,7 +58,7 @@ public class JsonNodePath <: Comparable<JsonNodePath> & Hashable & ToString {
         })
     }
 
-    private init(value: String, parent: ?JsonNodePath, pathType: PathType, depth: Int) {
+    private init(value: FCMPString, parent: ?JsonNodePath, pathType: PathType, depth: Int) {
         this.value = value
         this.parentPath = parent
         this.pathType = pathType
@@ -77,7 +80,7 @@ public class JsonNodePath <: Comparable<JsonNodePath> & Hashable & ToString {
      * let uriRoot = JsonNodePath.root(PathType.URI_REFERENCE)     // "#"
      */
     public static func root(pathType: PathType): JsonNodePath {
-        return JsonNodePath(String.empty, Option<JsonNodePath>.None, pathType)
+        return JsonNodePath(EMPTY_WRAPPER, Option<JsonNodePath>.None, pathType)
     }
 
     /**
@@ -93,8 +96,8 @@ public class JsonNodePath <: Comparable<JsonNodePath> & Hashable & ToString {
      * let path = JsonNodePath.root(PathType.JSON_POINTER)
      * let newPath = path.append("foo").append("bar")  // "/foo/bar"
      */
-    public func append(segment: String): JsonNodePath {
-        if (segment.isEmpty() && this.pathType != PathType.JsonPointer) {
+    public func append(segment: FCMPString): JsonNodePath {
+        if (segment.value.isEmpty() && this.pathType != PathType.JsonPointer) {
             return this
         }
         return JsonNodePath(segment, this, this.pathType)
@@ -107,7 +110,7 @@ public class JsonNodePath <: Comparable<JsonNodePath> & Hashable & ToString {
         if (segmentIndex < 0) {
             throw IllegalArgumentException("segmentIndex could not be negative: ${segmentIndex}")
         }
-        return append(segmentIndex.toString())
+        return append(StringCacheManager.intern(segmentIndex.toString()))
     }
 
     /**
@@ -143,7 +146,7 @@ public class JsonNodePath <: Comparable<JsonNodePath> & Hashable & ToString {
      * let root = JsonNodePath.root(PathType.JSON_POINTER)
      * @Assert(root.last(), "")
      */
-    public func last(): String {
+    public func last(): FCMPString {
         return this.value
     }
 
@@ -178,18 +181,18 @@ public class JsonNodePath <: Comparable<JsonNodePath> & Hashable & ToString {
     public func isRoot(): Bool {
         return this.parentPath.isNone()
             || refEq(getNullNode(), this)
-            || (this.pathType == PathType.JsonPointer && depth == 1 && this.value == String.empty)
+            || (this.pathType == PathType.JsonPointer && depth == 1 && this.value == EMPTY_WRAPPER)
     }
 
     /**
      * Builds the segments list from the hierarchical structure.
      * This method traverses up the parent chain to collect all segments.
      */
-    private func buildSegments(): ArrayList<String> {
+    private func buildSegments(): ArrayList<FCMPString> {
         match (this.segmentsCache) {
-            case Option<ArrayList<String>>.Some(cached) => return cached
-            case Option<ArrayList<String>>.None =>
-                let segments = ArrayList<String>()
+            case Option<ArrayList<FCMPString>>.Some(cached) => return cached
+            case Option<ArrayList<FCMPString>>.None =>
+                let segments = ArrayList<FCMPString>()
                 var current: ?JsonNodePath = Option<JsonNodePath>.Some(this)
                 while (true) {
                     match (current) {
@@ -225,7 +228,7 @@ public class JsonNodePath <: Comparable<JsonNodePath> & Hashable & ToString {
      * @Assert(path.getElement(1), "bar")
      * @Assert(path.getElement(2), "baz")
      */
-    public func getElement(index: Int): String {
+    public func getElement(index: Int): FCMPString {
         if (index < 0 || index >= this.size()) {
             throw IllegalArgumentException("index could not be negative: ${index}")
         }
@@ -252,7 +255,7 @@ public class JsonNodePath <: Comparable<JsonNodePath> & Hashable & ToString {
      * @Assert(path.isElementArrayIndex(2), false)  // "name" is not an array index
      */
     public func isElementArrayIndex(index: Int): Bool {
-        return Int64.tryParse(getElement(index)).isSome()
+        return Int64.tryParse(getElement(index).value).isSome()
     }
 
     /**
@@ -274,7 +277,7 @@ public class JsonNodePath <: Comparable<JsonNodePath> & Hashable & ToString {
      * @Assert(result.isNone(), true)
      */
     public func tryElementAsArrayIndex(index: Int): ?Int {
-        return Int64.tryParse(getElement(index))
+        return Int64.tryParse(getElement(index).value)
     }
 
     /**
@@ -357,8 +360,8 @@ public class JsonNodePath <: Comparable<JsonNodePath> & Hashable & ToString {
      * @Assert(numericPath.contains("items"), true)  // String segments are matched
      * @Assert(numericPath.contains("name"), true)   // String segments are matched
      */
-    public func contains(segment: String): Bool {
-        if (Int64.tryParse(segment).isSome()) {
+    public func contains(segment: FCMPString): Bool {
+        if (Int64.tryParse(segment.value).isSome()) {
             return false
         }
         var current: JsonNodePath = this
@@ -472,7 +475,7 @@ public class JsonNodePath <: Comparable<JsonNodePath> & Hashable & ToString {
             otherSegments.size
         }
         for (i in 0..minSize) {
-            let cmp = thisSegments.get(i).toString().compare(otherSegments.get(i).toString())
+            let cmp = thisSegments[i].value.compare(otherSegments[i].value)
             if (cmp != Ordering.EQ) {
                 return cmp
             }
@@ -564,7 +567,7 @@ public class JsonNodePath <: Comparable<JsonNodePath> & Hashable & ToString {
         return fromString(withoutAnchor, pathType)
     }
 
-    public func getName(index: Int): String {
+    public func getName(index: Int): FCMPString {
         getElement(index)
     }
 

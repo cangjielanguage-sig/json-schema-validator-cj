@@ -10,6 +10,8 @@ import stdx.encoding.json.JsonString
 import stdx.encoding.json.JsonObject
 import stdx.encoding.json.JsonArray
 import stdx.encoding.json.JsonBool
+import stdx.FCMPString
+import stdx.StringCacheManager
 import std.collection.HashSet
 import std.collection.Set
 
@@ -206,17 +208,17 @@ public class MaxPropertiesValidatorTest {
 
         // Test objects with mixed property value types
         let mixedObject = JsonObject()
-        mixedObject.put("string", JsonString("hello"))
-        mixedObject.put("number", JsonInt(42))
-        mixedObject.put("boolean", JsonBool(true))
-        mixedObject.put("object", JsonObject())
+        mixedObject.put(StringCacheManager.intern("string"), JsonString("hello"))
+        mixedObject.put(StringCacheManager.intern("number"), JsonInt(42))
+        mixedObject.put(StringCacheManager.intern("boolean"), JsonBool(true))
+        mixedObject.put(StringCacheManager.intern("object"), JsonObject())
 
         @Assert(validate(validator, mixedObject).size, 1) // 4 properties, invalid
 
         let validMixedObject = JsonObject()
-        validMixedObject.put("string", JsonString("hello"))
-        validMixedObject.put("number", JsonInt(42))
-        validMixedObject.put("boolean", JsonBool(true))
+        validMixedObject.put(StringCacheManager.intern("string"), JsonString("hello"))
+        validMixedObject.put(StringCacheManager.intern("number"), JsonInt(42))
+        validMixedObject.put(StringCacheManager.intern("boolean"), JsonBool(true))
 
         @Assert(validate(validator, validMixedObject).size, 0) // 3 properties, valid
     }
@@ -227,15 +229,15 @@ public class MaxPropertiesValidatorTest {
 
         // Test nested object structures
         let nestedObject = JsonObject()
-        nestedObject.put("prop1", JsonString("value1"))
-        nestedObject.put("nested", JsonObject()) // Empty nested object
+        nestedObject.put(StringCacheManager.intern("prop1"), JsonString("value1"))
+        nestedObject.put(StringCacheManager.intern("nested"), JsonObject()) // Empty nested object
 
         @Assert(validate(validator, nestedObject).size, 0) // 2 properties, valid
 
         let largeNestedObject = JsonObject()
-        largeNestedObject.put("prop1", JsonString("value1"))
-        largeNestedObject.put("nested", JsonObject()) // Nested object
-        largeNestedObject.put("prop2", JsonString("value2"))
+        largeNestedObject.put(StringCacheManager.intern("prop1"), JsonString("value1"))
+        largeNestedObject.put(StringCacheManager.intern("nested"), JsonObject()) // Nested object
+        largeNestedObject.put(StringCacheManager.intern("prop2"), JsonString("value2"))
 
         @Assert(validate(validator, largeNestedObject).size, 1) // 3 properties, invalid
     }
@@ -345,7 +347,7 @@ public class MaxPropertiesValidatorTest {
     private func createObject(properties: Array<(String, String)>): JsonObject {
         let obj = JsonObject()
         for ((key, value) in properties) {
-            obj.put(key, JsonString(value))
+            obj.put(StringCacheManager.intern(key), JsonString(value))
         }
         return obj
     }

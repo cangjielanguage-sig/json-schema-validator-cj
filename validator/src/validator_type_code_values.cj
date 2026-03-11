@@ -1,6 +1,8 @@
 package jsonschemavalidator
 
 import std.collection.HashMap
+import stdx.StringCacheManager
+import stdx.FCMPString
 
 public class ValidatorTypeCodeValues {
     public static const ADDITIONAL_PROPERTIES: String = "additionalProperties"
@@ -51,11 +53,15 @@ public class ValidatorTypeCodeValues {
     public static const REQUIRED: String = "required"
     public static const TRUE: String = "true"
     public static const TYPE: String = "type"
+    public static let TYPE_WRAPPER: FCMPString = StringCacheManager.intern(TYPE)
+    public static let TRUE_WRAPPER: FCMPString = StringCacheManager.intern(TRUE)
     public static const UNEVALUATED_ITEMS: String = "unevaluatedItems"
     public static const UNEVALUATED_PROPERTIES: String = "unevaluatedProperties"
     public static const UNION_TYPE: String = "unionType"
     public static const UNIQUE_ITEMS: String = "uniqueItems"
     public static const WRITE_ONLY: String = "writeOnly"
+    public static let MIN_CONTAINS_WRAPPER: FCMPString = StringCacheManager.intern(MIN_CONTAINS)
+    public static let MAX_CONTAINS_WRAPPER: FCMPString = StringCacheManager.intern(MAX_CONTAINS)
 
     public static let NAME_TO_ERROR_CODE_MAP: HashMap<String, ErrorMessageType> = HashMap<String, ErrorMessageType>(
         [

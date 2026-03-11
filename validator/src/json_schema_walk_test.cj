@@ -13,6 +13,8 @@ import stdx.encoding.json.JsonObject
 import stdx.encoding.json.JsonArray
 import stdx.encoding.json.JsonInt
 import stdx.encoding.json.JsonBool
+import stdx.FCMPString
+import stdx.StringCacheManager
 
 @Test
 public class JsonSchemaWalkTest {
@@ -34,7 +36,7 @@ public class JsonSchemaWalkTest {
     private func createObject(properties: Array<(String, JsonValue)>): JsonObject {
         let object = JsonObject()
         for ((name, value) in properties) {
-            object.put(name, value)
+            object.put(StringCacheManager.intern(name), value)
         }
         return object
     }

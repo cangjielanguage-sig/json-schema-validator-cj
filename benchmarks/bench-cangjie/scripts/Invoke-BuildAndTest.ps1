@@ -20,12 +20,12 @@ try {
     Invoke-Process -cmd "cjpm" -cmdArgs "build -i" # --verbose
     Write-Host "[OK] $projectName build succeeded" -ForegroundColor Green
 
-    Write-Host "Running benchmarks as executable (cjpm run)..."
-    Invoke-Process -cmd "cjpm" -cmdArgs "run" # --verbose
-    Write-Host "[OK] Benchmarks via cjpm run succeeded" -ForegroundColor Green
+#    Write-Host "Running benchmarks as executable (cjpm run)..."
+#    Invoke-Process -cmd "cjpm" -cmdArgs "run" # --verbose
+#    Write-Host "[OK] Benchmarks via cjpm run succeeded" -ForegroundColor Green
 
     Write-Host "Running benchmarks as tests (cjpm bench)..."
-    Invoke-Process -cmd "cjpm" -cmdArgs "bench --jobs 16 --no-color --report-format csv_raw --report-path ./reports" # --verbose
+    Invoke-Process -cmd "cjpm" -cmdArgs "bench --no-color --report-format csv_raw --report-path ./reports" # --verbose
     Write-Host "CSV report written to ./reports" -ForegroundColor Yellow
     Write-Host "[OK] Benchmarks as tests succeeded" -ForegroundColor Green
 

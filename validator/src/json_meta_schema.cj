@@ -8,13 +8,17 @@ import stdx.encoding.json.JsonObject
 import stdx.encoding.json.JsonKind
 import stdx.log.Logger
 import stdx.log.getGlobalLogger
+import stdx.StringCacheManager
+import stdx.FCMPString
 
 // cjlint-ignore -start !G.ERR.01
 public class JsonMetaSchema <: ToString {
     private static let LOGGER: Logger = getGlobalLogger()
-
+    public static let ANCHOR_WRAPPER: FCMPString = StringCacheManager.intern("$anchor")
+    public static let DYNAMIC_ANCHOR_WRAPPER: FCMPString = StringCacheManager.intern("$dynamicAnchor")
     private let iri: String
     private let idKeyword: String
+    private let idKeywordWrapper: FCMPString
     private let keywords: HashMap<String, Keyword>
     private let vocabularies: HashMap<String, Bool>
     private let specification: ?VersionFlag
@@ -35,6 +39,7 @@ public class JsonMetaSchema <: ToString {
 
         this.iri = iri
         this.idKeyword = idKeyword
+        this.idKeywordWrapper = StringCacheManager.intern(idKeyword)
         this.keywords = keywords
         this.specification = specification
         this.vocabularies = vocabularies
@@ -115,14 +120,18 @@ public class JsonMetaSchema <: ToString {
         idKeyword
     }
 
+    public func getIdKeywordWrapper(): FCMPString {
+        idKeywordWrapper
+    }
+
     public func readId(schemaNode: JsonValue): Option<String> {
-        return readText(schemaNode, idKeyword)
+        return readText(schemaNode, idKeywordWrapper)
     }
 
     public func readAnchor(schemaNode: JsonValue): Option<String> {
         let supportsAnchor: Bool = keywords.contains("$anchor")
         if (supportsAnchor) {
-            return readText(schemaNode, "$anchor")
+            return readText(schemaNode, ANCHOR_WRAPPER)
         }
         return Option<String>.None
     }
@@ -130,12 +139,12 @@ public class JsonMetaSchema <: ToString {
     public func readDynamicAnchor(schemaNode: JsonValue): Option<String> {
         let supportsDynamicAnchor: Bool = keywords.contains("$dynamicAnchor")
         if (supportsDynamicAnchor) {
-            return readText(schemaNode, "$dynamicAnchor")
+            return readText(schemaNode, DYNAMIC_ANCHOR_WRAPPER)
         }
         return Option<String>.None
     }
 
-    private static func readText(value: JsonValue, field: String): Option<String> {
+    private static func readText(value: JsonValue, field: FCMPString): Option<String> {
         value.tryStringField(field)
     }
 

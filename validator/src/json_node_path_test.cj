@@ -6,6 +6,7 @@ import std.unittest.testmacro.Test
 import std.unittest.testmacro.Assert
 import std.unittest.testmacro.Fail
 import std.unittest.testmacro.AssertThrows
+import stdx.StringCacheManager
 
 @Test
 public class JsonNodePathTest {
@@ -43,9 +44,9 @@ public class JsonNodePathTest {
         let path = JsonNodePath.fromString("/foo/bar/baz", PathType.JsonPointer)
         @Assert(path.size(), 3)
         @Assert(path.toString(), "/foo/bar/baz")
-        @Assert(path.getElement(0), "foo")
-        @Assert(path.getElement(1), "bar")
-        @Assert(path.getElement(2), "baz")
+        @Assert(path.getElement(0).value, "foo")
+        @Assert(path.getElement(1).value, "bar")
+        @Assert(path.getElement(2).value, "baz")
     }
 
     // ==================== Append Tests ====================
@@ -53,30 +54,42 @@ public class JsonNodePathTest {
     @TestCase
     public func testAppend(): Unit {
         // Test appending to JSON Pointer
-        let pointerPath = JsonNodePath.root(PathType.JsonPointer).append("foo").append("bar").append("baz")
+        let pointerPath = JsonNodePath
+            .root(PathType.JsonPointer)
+            .append(StringCacheManager.intern("foo"))
+            .append(StringCacheManager.intern("bar"))
+            .append(StringCacheManager.intern("baz"))
         @Assert(pointerPath.size(), 3)
         @Assert(pointerPath.toString(), "/foo/bar/baz")
-        @Assert(pointerPath.getElement(0), "foo")
-        @Assert(pointerPath.getElement(1), "bar")
-        @Assert(pointerPath.getElement(2), "baz")
+        @Assert(pointerPath.getElement(0).value, "foo")
+        @Assert(pointerPath.getElement(1).value, "bar")
+        @Assert(pointerPath.getElement(2).value, "baz")
 
         // Test appending to JSON Path
-        let pathPath = JsonNodePath.root(PathType.JsonPath).append("foo").append("bar").append("baz")
+        let pathPath = JsonNodePath
+            .root(PathType.JsonPath)
+            .append(StringCacheManager.intern("foo"))
+            .append(StringCacheManager.intern("bar"))
+            .append(StringCacheManager.intern("baz"))
         @Assert(pathPath.size(), 3)
         @Assert(pathPath.toString(), "$.foo.bar.baz")
 
         // Test appending to URI Reference
-        let uriPath = JsonNodePath.root(PathType.UriReference).append("foo").append("bar").append("baz")
+        let uriPath = JsonNodePath
+            .root(PathType.UriReference)
+            .append(StringCacheManager.intern("foo"))
+            .append(StringCacheManager.intern("bar"))
+            .append(StringCacheManager.intern("baz"))
         @Assert(uriPath.size(), 3)
         @Assert(uriPath.toString(), "#foo/bar/baz")
-        @Assert(uriPath.getElement(0), "foo")
-        @Assert(uriPath.getElement(1), "bar")
-        @Assert(uriPath.getElement(2), "baz")
+        @Assert(uriPath.getElement(0).value, "foo")
+        @Assert(uriPath.getElement(1).value, "bar")
+        @Assert(uriPath.getElement(2).value, "baz")
     }
 
     @TestCase
     public func testAppendEmptyString(): Unit {
-        let path = JsonNodePath.root(PathType.JsonPointer).append("")
+        let path = JsonNodePath.root(PathType.JsonPointer).append(StringCacheManager.intern(""))
         @Assert(path.size(), 1)
         @Assert(path.toString(), "/")
         @Assert(path.isRoot(), true)
@@ -84,11 +97,15 @@ public class JsonNodePathTest {
 
     @TestCase
     public func testAppendSpecialCharacters(): Unit {
-        let path = JsonNodePath.root(PathType.JsonPointer).append("foo/bar").append("baz~qux").append("test~1escape")
+        let path = JsonNodePath
+            .root(PathType.JsonPointer)
+            .append(StringCacheManager.intern("foo/bar"))
+            .append(StringCacheManager.intern("baz~qux"))
+            .append(StringCacheManager.intern("test~1escape"))
         @Assert(path.size(), 3)
-        @Assert(path.getElement(0), "foo/bar")
-        @Assert(path.getElement(1), "baz~qux")
-        @Assert(path.getElement(2), "test~1escape")
+        @Assert(path.getElement(0).value, "foo/bar")
+        @Assert(path.getElement(1).value, "baz~qux")
+        @Assert(path.getElement(2).value, "test~1escape")
     }
 
     // ==================== Parent Tests ====================
@@ -96,7 +113,10 @@ public class JsonNodePathTest {
     @TestCase
     public func testParent(): Unit {
         // Test parent for JSON Pointer
-        let pointerPath = JsonNodePath.root(PathType.JsonPointer).append("foo").append("bar")
+        let pointerPath = JsonNodePath
+            .root(PathType.JsonPointer)
+            .append(StringCacheManager.intern("foo"))
+            .append(StringCacheManager.intern("bar"))
         let parent = pointerPath.parent()
         @Assert(parent.size(), 1)
         @Assert(parent.toString(), "/foo")
@@ -107,13 +127,19 @@ public class JsonNodePathTest {
         @Assert(rootParent.toString(), String.empty)
 
         // Test parent for JSON Path
-        let pathPath = JsonNodePath.root(PathType.JsonPath).append("foo").append("bar")
+        let pathPath = JsonNodePath
+            .root(PathType.JsonPath)
+            .append(StringCacheManager.intern("foo"))
+            .append(StringCacheManager.intern("bar"))
         let pathParent = pathPath.parent()
         @Assert(pathParent.size(), 1)
         @Assert(pathParent.toString(), "$.foo")
 
         // Test parent for URI Reference
-        let uriPath = JsonNodePath.root(PathType.UriReference).append("foo").append("bar")
+        let uriPath = JsonNodePath
+            .root(PathType.UriReference)
+            .append(StringCacheManager.intern("foo"))
+            .append(StringCacheManager.intern("bar"))
         let uriParent = uriPath.parent()
         @Assert(uriParent.size(), 1)
         @Assert(uriParent.toString(), "#foo")
@@ -121,7 +147,12 @@ public class JsonNodePathTest {
 
     @TestCase
     public func testParentChain(): Unit {
-        let path = JsonNodePath.root(PathType.JsonPointer).append("foo").append("bar").append("baz").append("qux")
+        let path = JsonNodePath
+            .root(PathType.JsonPointer)
+            .append(StringCacheManager.intern("foo"))
+            .append(StringCacheManager.intern("bar"))
+            .append(StringCacheManager.intern("baz"))
+            .append(StringCacheManager.intern("qux"))
 
         let parent1 = path.parent()
         @Assert(parent1.toString(), "/foo/bar/baz")
@@ -145,29 +176,44 @@ public class JsonNodePathTest {
     @TestCase
     public func testLast(): Unit {
         // Test last segment for JSON Pointer
-        let pointerPath = JsonNodePath.root(PathType.JsonPointer).append("foo").append("bar")
-        @Assert(pointerPath.last(), "bar")
+        let pointerPath = JsonNodePath
+            .root(PathType.JsonPointer)
+            .append(StringCacheManager.intern("foo"))
+            .append(StringCacheManager.intern("bar"))
+        @Assert(pointerPath.last().value, "bar")
 
         // Test last segment for root
         let root = JsonNodePath.root(PathType.JsonPointer)
-        @Assert(root.last(), "")
+        @Assert(root.last().value, "")
 
         // Test last segment for JSON Path
-        let pathPath = JsonNodePath.root(PathType.JsonPath).append("foo").append("bar")
-        @Assert(pathPath.last(), "bar")
+        let pathPath = JsonNodePath
+            .root(PathType.JsonPath)
+            .append(StringCacheManager.intern("foo"))
+            .append(StringCacheManager.intern("bar"))
+        @Assert(pathPath.last().value, "bar")
 
         // Test last segment for URI Reference
-        let uriPath = JsonNodePath.root(PathType.UriReference).append("foo").append("bar")
-        @Assert(uriPath.last(), "bar")
+        let uriPath = JsonNodePath
+            .root(PathType.UriReference)
+            .append(StringCacheManager.intern("foo"))
+            .append(StringCacheManager.intern("bar"))
+        @Assert(uriPath.last().value, "bar")
     }
 
     @TestCase
     public func testLastWithEmptySegments(): Unit {
-        let path = JsonNodePath.root(PathType.JsonPointer).append("").append("bar")
-        @Assert(path.last(), "bar")
+        let path = JsonNodePath
+            .root(PathType.JsonPointer)
+            .append(StringCacheManager.intern(""))
+            .append(StringCacheManager.intern("bar"))
+        @Assert(path.last().value, "bar")
 
-        let path2 = JsonNodePath.root(PathType.JsonPointer).append("foo").append("")
-        @Assert(path2.last(), String.empty)
+        let path2 = JsonNodePath
+            .root(PathType.JsonPointer)
+            .append(StringCacheManager.intern("foo"))
+            .append(StringCacheManager.intern(""))
+        @Assert(path2.last().value, String.empty)
     }
 
     // ==================== Size and Root Tests ====================
@@ -177,13 +223,13 @@ public class JsonNodePathTest {
         let root = JsonNodePath.root(PathType.JsonPointer)
         @Assert(root.size(), 0)
 
-        let path1 = root.append("foo")
+        let path1 = root.append(StringCacheManager.intern("foo"))
         @Assert(path1.size(), 1)
 
-        let path2 = path1.append("bar")
+        let path2 = path1.append(StringCacheManager.intern("bar"))
         @Assert(path2.size(), 2)
 
-        let path3 = path2.append("baz")
+        let path3 = path2.append(StringCacheManager.intern("baz"))
         @Assert(path3.size(), 3)
     }
 
@@ -192,7 +238,7 @@ public class JsonNodePathTest {
         let root = JsonNodePath.root(PathType.JsonPointer)
         @Assert(root.isRoot(), true)
 
-        let path = root.append("foo")
+        let path = root.append(StringCacheManager.intern("foo"))
         @Assert(path.isRoot(), false)
 
         let emptyPath = JsonNodePath.root(PathType.JsonPath)
@@ -211,25 +257,29 @@ public class JsonNodePathTest {
         let path = JsonNodePath.fromString("/foo/bar/baz", PathType.JsonPointer)
 
         @Assert(path.size(), 3)
-        @Assert(path.getElement(0), "foo")
-        @Assert(path.getElement(1), "bar")
-        @Assert(path.getElement(2), "baz")
+        @Assert(path.getElement(0).value, "foo")
+        @Assert(path.getElement(1).value, "bar")
+        @Assert(path.getElement(2).value, "baz")
     }
 
     // ==================== GetElement Tests ====================
 
     @TestCase
     public func testGetElement(): Unit {
-        let path = JsonNodePath.root(PathType.JsonPointer).append("foo").append("bar").append("baz")
+        let path = JsonNodePath
+            .root(PathType.JsonPointer)
+            .append(StringCacheManager.intern("foo"))
+            .append(StringCacheManager.intern("bar"))
+            .append(StringCacheManager.intern("baz"))
 
-        @Assert(path.getElement(0), "foo")
-        @Assert(path.getElement(1), "bar")
-        @Assert(path.getElement(2), "baz")
+        @Assert(path.getElement(0).value, "foo")
+        @Assert(path.getElement(1).value, "bar")
+        @Assert(path.getElement(2).value, "baz")
     }
 
     @TestCase
     public func testGetElementOutOfBounds(): Unit {
-        let path = JsonNodePath.root(PathType.JsonPointer).append("foo")
+        let path = JsonNodePath.root(PathType.JsonPointer).append(StringCacheManager.intern("foo"))
 
         // Test negative index
         @AssertThrows[IllegalArgumentException]({
@@ -253,11 +303,11 @@ public class JsonNodePathTest {
     public func testIsElementArrayIndex(): Unit {
         let path = JsonNodePath
             .root(PathType.JsonPointer)
-            .append("items")
-            .append("0")
-            .append("name")
-            .append("123")
-            .append("test")
+            .append(StringCacheManager.intern("items"))
+            .append(StringCacheManager.intern("0"))
+            .append(StringCacheManager.intern("name"))
+            .append(StringCacheManager.intern("123"))
+            .append(StringCacheManager.intern("test"))
 
         @Assert(path.isElementArrayIndex(0), false) // "items" is not an array index
         @Assert(path.isElementArrayIndex(1), true) // "0" is an array index
@@ -270,11 +320,11 @@ public class JsonNodePathTest {
     public func testTryElementAsArrayIndex(): Unit {
         let path = JsonNodePath
             .root(PathType.JsonPointer)
-            .append("items")
-            .append("0")
-            .append("name")
-            .append("123")
-            .append("test")
+            .append(StringCacheManager.intern("items"))
+            .append(StringCacheManager.intern("0"))
+            .append(StringCacheManager.intern("name"))
+            .append(StringCacheManager.intern("123"))
+            .append(StringCacheManager.intern("test"))
 
         // Test successful parsing
         if (let Some(arrayIndex) <- path.tryElementAsArrayIndex(1)) {
@@ -304,7 +354,10 @@ public class JsonNodePathTest {
 
     @TestCase
     public func testToString(): Unit {
-        let path = JsonNodePath.root(PathType.JsonPointer).append("foo").append("bar")
+        let path = JsonNodePath
+            .root(PathType.JsonPointer)
+            .append(StringCacheManager.intern("foo"))
+            .append(StringCacheManager.intern("bar"))
 
         // Test toString() with current path type
         @Assert(path.toString(), "/foo/bar")
@@ -313,15 +366,24 @@ public class JsonNodePathTest {
     @TestCase
     public func testToStringWithSpecialCharacters(): Unit {
         // Test JSON Pointer with special characters
-        let pointerPath = JsonNodePath.root(PathType.JsonPointer).append("foo/bar").append("baz~qux")
+        let pointerPath = JsonNodePath
+            .root(PathType.JsonPointer)
+            .append(StringCacheManager.intern("foo/bar"))
+            .append(StringCacheManager.intern("baz~qux"))
         @Assert(pointerPath.toString(), "/foo~1bar/baz~0qux")
 
         // Test JSON Path with special characters
-        let pathPath = JsonNodePath.root(PathType.JsonPath).append("foo.bar").append("baz[0]")
+        let pathPath = JsonNodePath
+            .root(PathType.JsonPath)
+            .append(StringCacheManager.intern("foo.bar"))
+            .append(StringCacheManager.intern("baz[0]"))
         @Assert(pathPath.toString(), "$.foo\\.bar.baz\\[0\\]")
 
         // Test URI Reference with special characters
-        let uriPath = JsonNodePath.root(PathType.UriReference).append("foo/bar").append("baz~qux")
+        let uriPath = JsonNodePath
+            .root(PathType.UriReference)
+            .append(StringCacheManager.intern("foo/bar"))
+            .append(StringCacheManager.intern("baz~qux"))
         @Assert(uriPath.toString(), "#foo~1bar/baz~0qux")
     }
 
@@ -420,11 +482,20 @@ public class JsonNodePathTest {
 
     @TestCase
     public func testEqualityWithEmptySegments(): Unit {
-        let path1 = JsonNodePath.root(PathType.JsonPointer).append("").append("bar")
-        let path2 = JsonNodePath.root(PathType.JsonPointer).append("").append("bar")
+        let path1 = JsonNodePath
+            .root(PathType.JsonPointer)
+            .append(StringCacheManager.intern(""))
+            .append(StringCacheManager.intern("bar"))
+        let path2 = JsonNodePath
+            .root(PathType.JsonPointer)
+            .append(StringCacheManager.intern(""))
+            .append(StringCacheManager.intern("bar"))
         @Assert(path1 == path2, true)
 
-        let path3 = JsonNodePath.root(PathType.JsonPointer).append("foo").append("")
+        let path3 = JsonNodePath
+            .root(PathType.JsonPointer)
+            .append(StringCacheManager.intern("foo"))
+            .append(StringCacheManager.intern(""))
         @Assert(path1 == path3, false)
     }
 
@@ -510,7 +581,10 @@ public class JsonNodePathTest {
 
     @TestCase
     public func testImmutability(): Unit {
-        let originalPath = JsonNodePath.root(PathType.JsonPointer).append("foo").append("bar")
+        let originalPath = JsonNodePath
+            .root(PathType.JsonPointer)
+            .append(StringCacheManager.intern("foo"))
+            .append(StringCacheManager.intern("bar"))
         let originalString = originalPath.toString()
 
         // Original path should remain unchanged
@@ -518,7 +592,7 @@ public class JsonNodePathTest {
         @Assert(originalPath.size(), 2)
 
         // Appending should create a new path
-        let newPath = originalPath.append("baz")
+        let newPath = originalPath.append(StringCacheManager.intern("baz"))
         @Assert(originalPath.toString(), originalString) // Original unchanged
         @Assert(newPath.toString(), "/foo/bar/baz") // New path modified
     }
@@ -529,34 +603,50 @@ public class JsonNodePathTest {
     public func testEdgeCases(): Unit {
         // Test with very long segments
         let longSegment = String(Array<Rune>(1000) {_ => r'a'})
-        let path = JsonNodePath.root(PathType.JsonPointer).append(longSegment)
+        let path = JsonNodePath.root(PathType.JsonPointer).append(StringCacheManager.intern(longSegment))
         @Assert(path.size(), 1)
-        @Assert(path.getElement(0), longSegment)
+        @Assert(path.getElement(0).value, longSegment)
 
         // Test with unicode characters
-        let unicodePath = JsonNodePath.root(PathType.JsonPointer).append("café").append("résumé").append("über")
+        let unicodePath = JsonNodePath
+            .root(PathType.JsonPointer)
+            .append(StringCacheManager.intern("café"))
+            .append(StringCacheManager.intern("résumé"))
+            .append(StringCacheManager.intern("über"))
         @Assert(unicodePath.size(), 3)
-        @Assert(unicodePath.getElement(0), "café")
-        @Assert(unicodePath.getElement(1), "résumé")
-        @Assert(unicodePath.getElement(2), "über")
+        @Assert(unicodePath.getElement(0).value, "café")
+        @Assert(unicodePath.getElement(1).value, "résumé")
+        @Assert(unicodePath.getElement(2).value, "über")
     }
 
     @TestCase
     public func testSpecialCharacters(): Unit {
         // Test JSON Pointer with special characters
-        let pointerPath = JsonNodePath.root(PathType.JsonPointer).append("foo/bar").append("baz~qux")
+        let pointerPath = JsonNodePath
+            .root(PathType.JsonPointer)
+            .append(StringCacheManager.intern("foo/bar"))
+            .append(StringCacheManager.intern("baz~qux"))
         @Assert(pointerPath.toString(), "/foo~1bar/baz~0qux")
 
         // Test JSON Path with special characters
-        let pathPath = JsonNodePath.root(PathType.JsonPath).append("foo.bar").append("baz[0]")
+        let pathPath = JsonNodePath
+            .root(PathType.JsonPath)
+            .append(StringCacheManager.intern("foo.bar"))
+            .append(StringCacheManager.intern("baz[0]"))
         @Assert(pathPath.toString(), "$.foo\\.bar.baz\\[0\\]")
 
         // Test URI Reference with special characters
-        let uriPath = JsonNodePath.root(PathType.UriReference).append("foo/bar").append("baz~qux")
+        let uriPath = JsonNodePath
+            .root(PathType.UriReference)
+            .append(StringCacheManager.intern("foo/bar"))
+            .append(StringCacheManager.intern("baz~qux"))
         @Assert(uriPath.toString(), "#foo~1bar/baz~0qux")
 
         // Test URI Reference with percent-encoded characters
-        let uriPath2 = JsonNodePath.root(PathType.UriReference).append("foo%20bar").append("baz%2Fqux")
+        let uriPath2 = JsonNodePath
+            .root(PathType.UriReference)
+            .append(StringCacheManager.intern("foo%20bar"))
+            .append(StringCacheManager.intern("baz%2Fqux"))
         @Assert(uriPath2.toString(), "#foo~220bar/baz~22Fqux")
     }
 
@@ -636,37 +726,46 @@ public class JsonNodePathTest {
     @TestCase
     public func testStartsWithEmptySegments(): Unit {
         // Test with paths containing empty segments
-        let path1 = JsonNodePath.root(PathType.JsonPointer).append("").append("bar")
-        let path2 = JsonNodePath.root(PathType.JsonPointer).append("")
+        let path1 = JsonNodePath
+            .root(PathType.JsonPointer)
+            .append(StringCacheManager.intern(""))
+            .append(StringCacheManager.intern("bar"))
+        let path2 = JsonNodePath.root(PathType.JsonPointer).append(StringCacheManager.intern(""))
 
         @Assert(path1.startsWith(path2), true) // path1 starts with path2
 
-        let path3 = JsonNodePath.root(PathType.JsonPointer).append("foo").append("")
+        let path3 = JsonNodePath
+            .root(PathType.JsonPointer)
+            .append(StringCacheManager.intern("foo"))
+            .append(StringCacheManager.intern(""))
         @Assert(path1.startsWith(path3), false) // Different empty segment positions
     }
 
     @TestCase
     public func testStartsWithSingleSegment(): Unit {
         // Test with single segment paths
-        let singlePath = JsonNodePath.root(PathType.JsonPointer).append("foo")
+        let singlePath = JsonNodePath.root(PathType.JsonPointer).append(StringCacheManager.intern("foo"))
         let root = JsonNodePath.root(PathType.JsonPointer)
 
         @Assert(singlePath.startsWith(root), true) // Single segment path starts with root
         @Assert(root.startsWith(singlePath), false) // Root does not start with single segment
 
-        let anotherSinglePath = JsonNodePath.root(PathType.JsonPointer).append("bar")
+        let anotherSinglePath = JsonNodePath.root(PathType.JsonPointer).append(StringCacheManager.intern("bar"))
         @Assert(singlePath.startsWith(anotherSinglePath), false) // Different single segments
     }
 
     @TestCase
     public func testStartsWithSpecialCharacters(): Unit {
         // Test with paths containing special characters
-        let path1 = JsonNodePath.root(PathType.JsonPointer).append("foo/bar").append("baz~qux")
-        let path2 = JsonNodePath.root(PathType.JsonPointer).append("foo/bar")
+        let path1 = JsonNodePath
+            .root(PathType.JsonPointer)
+            .append(StringCacheManager.intern("foo/bar"))
+            .append(StringCacheManager.intern("baz~qux"))
+        let path2 = JsonNodePath.root(PathType.JsonPointer).append(StringCacheManager.intern("foo/bar"))
 
         @Assert(path1.startsWith(path2), true) // path1 starts with path2
 
-        let path3 = JsonNodePath.root(PathType.JsonPointer).append("foo/baz")
+        let path3 = JsonNodePath.root(PathType.JsonPointer).append(StringCacheManager.intern("foo/baz"))
         @Assert(path1.startsWith(path3), false) // Different special characters
     }
 
@@ -705,17 +804,21 @@ public class JsonNodePathTest {
         // Test with very long path
         let longPath = JsonNodePath
             .root(PathType.JsonPointer)
-            .append("a")
-            .append("b")
-            .append("c")
-            .append("d")
-            .append("e")
-            .append("f")
-            .append("g")
-            .append("h")
-            .append("i")
-            .append("j")
-        let shortPath = JsonNodePath.root(PathType.JsonPointer).append("a").append("b").append("c")
+            .append(StringCacheManager.intern("a"))
+            .append(StringCacheManager.intern("b"))
+            .append(StringCacheManager.intern("c"))
+            .append(StringCacheManager.intern("d"))
+            .append(StringCacheManager.intern("e"))
+            .append(StringCacheManager.intern("f"))
+            .append(StringCacheManager.intern("g"))
+            .append(StringCacheManager.intern("h"))
+            .append(StringCacheManager.intern("i"))
+            .append(StringCacheManager.intern("j"))
+        let shortPath = JsonNodePath
+            .root(PathType.JsonPointer)
+            .append(StringCacheManager.intern("a"))
+            .append(StringCacheManager.intern("b"))
+            .append(StringCacheManager.intern("c"))
         @Assert(longPath.startsWith(shortPath), true)
     }
 
@@ -725,104 +828,118 @@ public class JsonNodePathTest {
     public func testContains(): Unit {
         // Test basic contains functionality
         let path = JsonNodePath.fromString("/foo/bar/baz", PathType.JsonPointer)
-        @Assert(path.contains("foo"), true) // "foo" is found in the path
-        @Assert(path.contains("bar"), true) // "bar" is found in the path
-        @Assert(path.contains("baz"), true) // "baz" is found in the path
-        @Assert(path.contains("qux"), false) // "qux" is not found in the path
+        @Assert(path.contains(StringCacheManager.intern("foo")), true) // "foo" is found in the path
+        @Assert(path.contains(StringCacheManager.intern("bar")), true) // "bar" is found in the path
+        @Assert(path.contains(StringCacheManager.intern("baz")), true) // "baz" is found in the path
+        @Assert(path.contains(StringCacheManager.intern("qux")), false) // "qux" is not found in the path
     }
 
     @TestCase
     public func testContainsWithNumericSegments(): Unit {
         // Test with paths containing numeric segments
         let numericPath = JsonNodePath.fromString("/items/0/name", PathType.JsonPointer)
-        @Assert(numericPath.contains("0"), false) // Numbers are not matched
-        @Assert(numericPath.contains("items"), true) // String segments are matched
-        @Assert(numericPath.contains("name"), true) // String segments are matched
+        @Assert(numericPath.contains(StringCacheManager.intern("0")), false) // Numbers are not matched
+        @Assert(numericPath.contains(StringCacheManager.intern("items")), true) // String segments are matched
+        @Assert(numericPath.contains(StringCacheManager.intern("name")), true) // String segments are matched
 
         let mixedPath = JsonNodePath.fromString("/data/123/field", PathType.JsonPointer)
-        @Assert(mixedPath.contains("123"), false) // Numbers are not matched
-        @Assert(mixedPath.contains("data"), true) // String segments are matched
-        @Assert(mixedPath.contains("field"), true) // String segments are matched
+        @Assert(mixedPath.contains(StringCacheManager.intern("123")), false) // Numbers are not matched
+        @Assert(mixedPath.contains(StringCacheManager.intern("data")), true) // String segments are matched
+        @Assert(mixedPath.contains(StringCacheManager.intern("field")), true) // String segments are matched
     }
 
     @TestCase
     public func testContainsWithNegativeNumbers(): Unit {
         // Test with negative numbers
         let path = JsonNodePath.fromString("/array/-1/value", PathType.JsonPointer)
-        @Assert(path.contains("-1"), false) // Negative numbers are not matched
-        @Assert(path.contains("array"), true) // String segments are matched
-        @Assert(path.contains("value"), true) // String segments are matched
+        @Assert(path.contains(StringCacheManager.intern("-1")), false) // Negative numbers are not matched
+        @Assert(path.contains(StringCacheManager.intern("array")), true) // String segments are matched
+        @Assert(path.contains(StringCacheManager.intern("value")), true) // String segments are matched
     }
 
     @TestCase
     public func testContainsWithSingleSegment(): Unit {
         // Test with single segment paths
-        let singlePath = JsonNodePath.root(PathType.JsonPointer).append("foo")
-        @Assert(singlePath.contains("foo"), true) // Single segment is found
-        @Assert(singlePath.contains("bar"), false) // Different segment is not found
+        let singlePath = JsonNodePath.root(PathType.JsonPointer).append(StringCacheManager.intern("foo"))
+        @Assert(singlePath.contains(StringCacheManager.intern("foo")), true) // Single segment is found
+        @Assert(singlePath.contains(StringCacheManager.intern("bar")), false) // Different segment is not found
     }
 
     @TestCase
     public func testContainsWithRoot(): Unit {
         // Test with root paths
         let root = JsonNodePath.root(PathType.JsonPointer)
-        @Assert(root.contains(""), false) // Root has no segments to match
+        @Assert(root.contains(StringCacheManager.intern("")), false) // Root has no segments to match
 
-        let path = JsonNodePath.root(PathType.JsonPointer).append("foo")
-        @Assert(path.contains("foo"), true) // Single segment is found
+        let path = JsonNodePath.root(PathType.JsonPointer).append(StringCacheManager.intern("foo"))
+        @Assert(path.contains(StringCacheManager.intern("foo")), true) // Single segment is found
     }
 
     @TestCase
     public func testContainsWithEmptySegments(): Unit {
         // Test with paths containing empty segments
-        let path1 = JsonNodePath.root(PathType.JsonPointer).append("").append("bar")
-        @Assert(path1.contains("bar"), true) // Non-empty segment is found
+        let path1 = JsonNodePath
+            .root(PathType.JsonPointer)
+            .append(StringCacheManager.intern(""))
+            .append(StringCacheManager.intern("bar"))
+        @Assert(path1.contains(StringCacheManager.intern("bar")), true) // Non-empty segment is found
 
-        let path2 = JsonNodePath.root(PathType.JsonPointer).append("foo").append("")
-        @Assert(path2.contains(""), true) // Empty segment is found
-        @Assert(path2.contains("foo"), true) // Non-empty segment is found
+        let path2 = JsonNodePath
+            .root(PathType.JsonPointer)
+            .append(StringCacheManager.intern("foo"))
+            .append(StringCacheManager.intern(""))
+        @Assert(path2.contains(StringCacheManager.intern("")), true) // Empty segment is found
+        @Assert(path2.contains(StringCacheManager.intern("foo")), true) // Non-empty segment is found
     }
 
     @TestCase
     public func testContainsWithSpecialCharacters(): Unit {
         // Test with paths containing special characters
-        let path = JsonNodePath.root(PathType.JsonPointer).append("foo/bar").append("baz~qux").append("test~1escape")
+        let path = JsonNodePath
+            .root(PathType.JsonPointer)
+            .append(StringCacheManager.intern("foo/bar"))
+            .append(StringCacheManager.intern("baz~qux"))
+            .append(StringCacheManager.intern("test~1escape"))
 
-        @Assert(path.contains("foo/bar"), true) // Special characters in segment
-        @Assert(path.contains("baz~qux"), true) // Tilde in segment
-        @Assert(path.contains("test~1escape"), true) // Escaped characters
-        @Assert(path.contains("foo"), false) // Partial match is not found
-        @Assert(path.contains("bar"), false) // Partial match is not found
+        @Assert(path.contains(StringCacheManager.intern("foo/bar")), true) // Special characters in segment
+        @Assert(path.contains(StringCacheManager.intern("baz~qux")), true) // Tilde in segment
+        @Assert(path.contains(StringCacheManager.intern("test~1escape")), true) // Escaped characters
+        @Assert(path.contains(StringCacheManager.intern("foo")), false) // Partial match is not found
+        @Assert(path.contains(StringCacheManager.intern("bar")), false) // Partial match is not found
     }
 
     @TestCase
     public func testContainsWithUnicode(): Unit {
         // Test with unicode characters
-        let path = JsonNodePath.root(PathType.JsonPointer).append("café").append("résumé").append("über")
+        let path = JsonNodePath
+            .root(PathType.JsonPointer)
+            .append(StringCacheManager.intern("café"))
+            .append(StringCacheManager.intern("résumé"))
+            .append(StringCacheManager.intern("über"))
 
-        @Assert(path.contains("café"), true) // Unicode segment is found
-        @Assert(path.contains("résumé"), true) // Unicode segment is found
-        @Assert(path.contains("über"), true) // Unicode segment is found
-        @Assert(path.contains("cafe"), false) // Different unicode is not found
+        @Assert(path.contains(StringCacheManager.intern("café")), true) // Unicode segment is found
+        @Assert(path.contains(StringCacheManager.intern("résumé")), true) // Unicode segment is found
+        @Assert(path.contains(StringCacheManager.intern("über")), true) // Unicode segment is found
+        @Assert(path.contains(StringCacheManager.intern("cafe")), false) // Different unicode is not found
     }
 
     @TestCase
     public func testContainsWithAllPathTypes(): Unit {
         // Test contains with all path types
         let pointerPath = JsonNodePath.fromString("/foo/bar/baz", PathType.JsonPointer)
-        @Assert(pointerPath.contains("foo"), true)
-        @Assert(pointerPath.contains("bar"), true)
-        @Assert(pointerPath.contains("baz"), true)
+        @Assert(pointerPath.contains(StringCacheManager.intern("foo")), true)
+        @Assert(pointerPath.contains(StringCacheManager.intern("bar")), true)
+        @Assert(pointerPath.contains(StringCacheManager.intern("baz")), true)
 
         let pathPath = JsonNodePath.fromString("$.foo.bar.baz", PathType.JsonPath)
-        @Assert(pathPath.contains("foo"), true)
-        @Assert(pathPath.contains("bar"), true)
-        @Assert(pathPath.contains("baz"), true)
+        @Assert(pathPath.contains(StringCacheManager.intern("foo")), true)
+        @Assert(pathPath.contains(StringCacheManager.intern("bar")), true)
+        @Assert(pathPath.contains(StringCacheManager.intern("baz")), true)
 
         let uriPath = JsonNodePath.fromString("#foo/bar/baz", PathType.UriReference)
-        @Assert(uriPath.contains("foo"), true)
-        @Assert(uriPath.contains("bar"), true)
-        @Assert(uriPath.contains("baz"), true)
+        @Assert(uriPath.contains(StringCacheManager.intern("foo")), true)
+        @Assert(uriPath.contains(StringCacheManager.intern("bar")), true)
+        @Assert(uriPath.contains(StringCacheManager.intern("baz")), true)
     }
 
     @TestCase
@@ -830,30 +947,34 @@ public class JsonNodePathTest {
         // Test with longer paths
         let longPath = JsonNodePath
             .root(PathType.JsonPointer)
-            .append("level1")
-            .append("level2")
-            .append("level3")
-            .append("level4")
-            .append("level5")
+            .append(StringCacheManager.intern("level1"))
+            .append(StringCacheManager.intern("level2"))
+            .append(StringCacheManager.intern("level3"))
+            .append(StringCacheManager.intern("level4"))
+            .append(StringCacheManager.intern("level5"))
 
-        @Assert(longPath.contains("level1"), true) // First level
-        @Assert(longPath.contains("level3"), true) // Middle level
-        @Assert(longPath.contains("level5"), true) // Last level
-        @Assert(longPath.contains("level6"), false) // Non-existent level
-        @Assert(longPath.contains("level"), false) // Partial match is not found
+        @Assert(longPath.contains(StringCacheManager.intern("level1")), true) // First level
+        @Assert(longPath.contains(StringCacheManager.intern("level3")), true) // Middle level
+        @Assert(longPath.contains(StringCacheManager.intern("level5")), true) // Last level
+        @Assert(longPath.contains(StringCacheManager.intern("level6")), false) // Non-existent level
+        @Assert(longPath.contains(StringCacheManager.intern("level")), false) // Partial match is not found
     }
 
     @TestCase
     public func testContainsCaseSensitivity(): Unit {
         // Test case sensitivity
-        let path = JsonNodePath.root(PathType.JsonPointer).append("Foo").append("BAR").append("baz")
+        let path = JsonNodePath
+            .root(PathType.JsonPointer)
+            .append(StringCacheManager.intern("Foo"))
+            .append(StringCacheManager.intern("BAR"))
+            .append(StringCacheManager.intern("baz"))
 
-        @Assert(path.contains("Foo"), true) // Exact case match
-        @Assert(path.contains("foo"), false) // Different case
-        @Assert(path.contains("BAR"), true) // Exact case match
-        @Assert(path.contains("bar"), false) // Different case
-        @Assert(path.contains("baz"), true) // Exact case match
-        @Assert(path.contains("BAZ"), false) // Different case
+        @Assert(path.contains(StringCacheManager.intern("Foo")), true) // Exact case match
+        @Assert(path.contains(StringCacheManager.intern("foo")), false) // Different case
+        @Assert(path.contains(StringCacheManager.intern("BAR")), true) // Exact case match
+        @Assert(path.contains(StringCacheManager.intern("bar")), false) // Different case
+        @Assert(path.contains(StringCacheManager.intern("baz")), true) // Exact case match
+        @Assert(path.contains(StringCacheManager.intern("BAZ")), false) // Different case
     }
 
     @TestCase
@@ -862,16 +983,19 @@ public class JsonNodePathTest {
         let path = JsonNodePath.fromString("/foo/bar/baz", PathType.JsonPointer)
 
         // Test with empty string
-        @Assert(path.contains(""), false) // Empty string should not match
+        @Assert(path.contains(StringCacheManager.intern("")), false) // Empty string should not match
 
         // Test with very long segment
         let longSegment = String(Array<Rune>(1000) {_ => r'a'})
-        let longPath = JsonNodePath.root(PathType.JsonPointer).append(longSegment)
-        @Assert(longPath.contains(longSegment), true) // Very long segment is found
+        let longPath = JsonNodePath.root(PathType.JsonPointer).append(StringCacheManager.intern(longSegment))
+        @Assert(longPath.contains(StringCacheManager.intern(longSegment)), true) // Very long segment is found
 
         // Test with numeric strings that look like numbers
-        let numericStringPath = JsonNodePath.root(PathType.JsonPointer).append("123abc").append("abc123")
-        @Assert(numericStringPath.contains("123abc"), true) // String with numbers is matched
-        @Assert(numericStringPath.contains("abc123"), true) // String with numbers is matched
+        let numericStringPath = JsonNodePath
+            .root(PathType.JsonPointer)
+            .append(StringCacheManager.intern("123abc"))
+            .append(StringCacheManager.intern("abc123"))
+        @Assert(numericStringPath.contains(StringCacheManager.intern("123abc")), true) // String with numbers is matched
+        @Assert(numericStringPath.contains(StringCacheManager.intern("abc123")), true) // String with numbers is matched
     }
 }

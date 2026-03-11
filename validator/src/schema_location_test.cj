@@ -2,6 +2,7 @@ package jsonschemavalidator
 
 import std.unittest.testmacro.Test
 import std.unittest.testmacro.Assert
+import stdx.StringCacheManager
 
 @Test
 public class SchemaLocationTest {
@@ -38,7 +39,7 @@ public class SchemaLocationTest {
     @TestCase
     public func testAppendAndParent(): Unit {
         let loc = SchemaLocation.of("http://example.com/schema#/foo")
-        let appended = loc.append("bar")
+        let appended = loc.append(StringCacheManager.intern("bar"))
         @Assert(appended.getJsonPointer().toString(), "/foo/bar")
         @Assert(appended.toString(), "http://example.com/schema#/foo/bar")
         let parent = appended.parent()

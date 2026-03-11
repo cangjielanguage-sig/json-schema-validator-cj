@@ -3,6 +3,8 @@ package jsonschemavalidator
 import stdx.encoding.json.{JsonArray, JsonFloat, JsonInt, JsonKind, JsonNull, JsonObject, JsonValue, JsonString}
 import std.collection.{ArrayList, HashMap, HashSet, Set}
 import std.math.numeric.Decimal
+import stdx.FCMPString
+import stdx.StringCacheManager
 
 public class EnumValidator <: BaseJsonValidator {
     public static let NEW_INSTANCE: ValidatorFactory = {
@@ -57,7 +59,7 @@ public class EnumValidator <: BaseJsonValidator {
 
             if (validationContext.getConfig().isNullableKeywordEnabled() && let Some(parentSchemaValue) <- parentSchema) {
                 if (let Some(rootObjectNode) <- parentSchemaValue.getSchemaNode().tryAsObject() && let Some(nullableNode) <- rootObjectNode
-                    .get("nullable") && nullableNode.asBoolean()) {
+                    .get(NULLABLE_WRAPPER) && nullableNode.asBoolean()) {
                     nodes.add(NULLABLE_NODE_INSTANCE)
                     sb.append(", null")
                 }
@@ -292,7 +294,7 @@ class ArrayNode <: BaseJsonNode {
 }
 
 class ObjectNode <: BaseJsonNode {
-    private var items: ?HashMap<String, BaseJsonNode> = Option.None
+    private var items: ?HashMap<FCMPString, BaseJsonNode> = Option.None
     private var cachedHashCode: ?Int64 = Option.None
     private var asTextCache: ?String = Option.None
 
@@ -305,7 +307,7 @@ class ObjectNode <: BaseJsonNode {
             if (let Some(itemsLocal) <- items) {
                 itemsLocal.add(fieldName, BaseJsonNode.create(fieldValue))
             } else {
-                items = HashMap<String, BaseJsonNode>()
+                items = HashMap<FCMPString, BaseJsonNode>()
                 if (let Some(itemsLocal) <- items) {
                     itemsLocal.add(fieldName, BaseJsonNode.create(fieldValue))
                 }
@@ -329,7 +331,7 @@ class ObjectNode <: BaseJsonNode {
                     nonFirstItem = true
                 }
                 sb.append("\"")
-                sb.append(key)
+                sb.append(key.value)
                 sb.append("\":")
                 sb.append(value.asText())
             }

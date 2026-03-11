@@ -5,6 +5,8 @@ import std.collection.map
 import std.collection.forEach
 import std.collection.HashSet
 import std.collection.Set
+import stdx.FCMPString
+import stdx.StringCacheManager
 
 public class NonValidationKeyword <: AbstractKeyword {
     public init(value: String) {
@@ -31,7 +33,7 @@ public class NonValidationKeywordValidator <: AbstractJsonValidator {
         }
         if ("$defs" == keyword.getValue() || "definitions" == keyword.getValue()) {
             schemaNode.tryObjectFields {
-                fieldName: String, value: JsonValue =>
+                fieldName: FCMPString, value: JsonValue =>
                     let location = schemaLocation.append(fieldName)
                     let schema = validationContext.newSchema(
                         location,

@@ -18,6 +18,8 @@ import stdx.encoding.json.JsonFloat
 import stdx.encoding.json.JsonBool
 import stdx.encoding.json.JsonObject
 import stdx.encoding.json.JsonArray
+import stdx.FCMPString
+import stdx.StringCacheManager
 
 @Test
 public class JsonNodeUtilTest {
@@ -110,19 +112,19 @@ public class JsonNodeUtilTest {
         // Test with JSON parsed from strings
         let jsonWithNumbers = JsonValue.fromStr("{\"int\": 42, \"float\": 3.14, \"string\": \"hello\"}")
 
-        if (let Some(intField) <- jsonWithNumbers.asObject().get("int")) {
+        if (let Some(intField) <- jsonWithNumbers.asObject().get(StringCacheManager.intern("int"))) {
             @Assert(JsonNodeUtil.isNumber(intField, config), true)
         } else {
             @Assert(false, true) // Should not reach here
         }
 
-        if (let Some(floatField) <- jsonWithNumbers.asObject().get("float")) {
+        if (let Some(floatField) <- jsonWithNumbers.asObject().get(StringCacheManager.intern("float"))) {
             @Assert(JsonNodeUtil.isNumber(floatField, config), true)
         } else {
             @Assert(false, true) // Should not reach here
         }
 
-        if (let Some(stringField) <- jsonWithNumbers.asObject().get("string")) {
+        if (let Some(stringField) <- jsonWithNumbers.asObject().get(StringCacheManager.intern("string"))) {
             @Assert(JsonNodeUtil.isNumber(stringField, config), false)
         } else {
             @Assert(false, true) // Should not reach here
@@ -265,7 +267,7 @@ public class JsonNodeUtilTest {
         let vc1 = ValidationContext(JsonMetaSchema.getV202012(), JsonSchemaFactory.getInstance(VersionFlag.V202012),
             cfg1)
         let parentSchemaNode1 = JsonObject()
-        parentSchemaNode1.put("nullable", JsonObject())
+        parentSchemaNode1.put(StringCacheManager.intern("nullable"), JsonObject())
         let parent1 = JsonSchema(
             vc1,
             SchemaLocation.of("parent1"),
@@ -281,7 +283,7 @@ public class JsonNodeUtilTest {
         let vc2 = ValidationContext(JsonMetaSchema.getV202012(), JsonSchemaFactory.getInstance(VersionFlag.V202012),
             cfg2)
         let grandNode = JsonObject()
-        grandNode.put("nullable", JsonObject())
+        grandNode.put(StringCacheManager.intern("nullable"), JsonObject())
         let grand = JsonSchema(
             vc2,
             SchemaLocation.of("grand"),
@@ -314,8 +316,8 @@ public class JsonNodeUtilTest {
         let vc = ValidationContext(JsonMetaSchema.getV202012(), JsonSchemaFactory.getInstance(VersionFlag.V202012), cfg)
         // parent schema that looks like enum-object schema and is referred from $ref
         let schemaObj = JsonObject()
-        schemaObj.put("type", JsonString("object"))
-        schemaObj.put("enum", JsonArray())
+        schemaObj.put(StringCacheManager.intern("type"), JsonString("object"))
+        schemaObj.put(StringCacheManager.intern("enum"), JsonArray())
         let parent = JsonSchema(
             vc,
             SchemaLocation.of("parent"),
@@ -354,7 +356,7 @@ public class JsonNodeUtilTest {
     public func isNodeNullableBranches(): Unit {
         let obj1 = JsonObject()
         // Make the 'nullable' field an object to enter the inner branch; return still false
-        obj1.put("nullable", JsonObject())
+        obj1.put(StringCacheManager.intern("nullable"), JsonObject())
         @Assert(false, JsonNodeUtil.isNodeNullable(obj1))
 
         let obj2 = JsonObject() // no field
@@ -366,15 +368,15 @@ public class JsonNodeUtilTest {
     public func getByPathAndPropertyOrIndex(): Unit {
         // Build {"a":{"b":[10,{"c":20}]}, "0":"zero"}
         let innerObj = JsonObject()
-        innerObj.put("c", JsonInt(20))
+        innerObj.put(StringCacheManager.intern("c"), JsonInt(20))
         let arr = JsonArray()
         arr.add(JsonInt(10))
         arr.add(innerObj)
         let aObj = JsonObject()
-        aObj.put("b", arr)
+        aObj.put(StringCacheManager.intern("b"), arr)
         let root = JsonObject()
-        root.put("a", aObj)
-        root.put("0", JsonString("zero"))
+        root.put(StringCacheManager.intern("a"), aObj)
+        root.put(StringCacheManager.intern("0"), JsonString("zero"))
 
         // success path
         let path = JsonNodePath.fromString("/a/b/1/c", PathType.JsonPointer)

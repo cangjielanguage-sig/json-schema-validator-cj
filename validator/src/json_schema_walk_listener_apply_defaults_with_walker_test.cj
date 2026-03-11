@@ -14,6 +14,8 @@ import std.unittest.testmacro.Fail
 import stdx.encoding.json.JsonValue
 import std.collection.Set
 import jsonschemavalidator.walk.WalkFlow
+import stdx.FCMPString
+import stdx.StringCacheManager
 
 @Test
 public class JsonSchemaWalkListenerApplyDefaultsWithWalkerTest {
@@ -72,7 +74,7 @@ class DefaultApplyingWalkListener <: JsonSchemaWalkListener {
                 if (let Some(parentNode) <- JsonNodeUtil.get(walkEvent.getRootNode(), parentPath)) {
                     if (let Some(parentObj) <- parentNode.tryAsObject()) {
                         let propertyName = walkEvent.getInstanceLocation().last()
-                        parentObj.put(propertyName, defaultValue)
+                        parentObj.put(StringCacheManager.intern(propertyName), defaultValue)
                     }
                 }
             }

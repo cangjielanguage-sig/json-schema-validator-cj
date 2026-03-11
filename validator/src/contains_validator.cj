@@ -8,6 +8,7 @@ import std.collection.ArrayList
 import std.collection.List
 import stdx.log.Logger
 import stdx.log.getGlobalLogger
+import stdx.StringCacheManager
 
 public class ContainsValidator <: BaseJsonValidator {
     private static let LOGGER: Logger = getGlobalLogger()
@@ -65,13 +66,15 @@ public class ContainsValidator <: BaseJsonValidator {
                 let parentSchemaNode = parentSchema.getSchemaNode()
                 if (parentSchemaNode.isJsObject()) {
                     // Check for maxContains
-                    let maxNode = parentSchemaNode.tryCastNumericAsIntField(ValidatorTypeCodeValues.MAX_CONTAINS)
+                    let maxNode = parentSchemaNode.tryCastNumericAsIntField(
+                        ValidatorTypeCodeValues.MAX_CONTAINS_WRAPPER)
                     if (let Some(maxValue) <- maxNode) {
                         currentMax = maxValue
                     }
 
                     // Check for minContains  
-                    let minNode = parentSchemaNode.tryCastNumericAsIntField(ValidatorTypeCodeValues.MIN_CONTAINS)
+                    let minNode = parentSchemaNode.tryCastNumericAsIntField(
+                        ValidatorTypeCodeValues.MIN_CONTAINS_WRAPPER)
                     if (let Some(minValue) <- minNode) {
                         currentMin = minValue
                     }
@@ -83,9 +86,9 @@ public class ContainsValidator <: BaseJsonValidator {
         max = currentMax
         min = currentMin
 
-        LOGGER.debug(
-            "Loaded ContainsValidator with schema=${schema?.toString() ?? "null"}, min=${min?.toString() ?? "null"}, max=${max?.toString() ?? "null"}",
-            [])
+        // LOGGER.debug(
+        //     "Loaded ContainsValidator with schema=${schema?.toString() ?? "null"}, min=${min?.toString() ?? "null"}, max=${max?.toString() ?? "null"}",
+        //     [])
     }
 
     public func validate( // cjlint-ignore !G.FUN.01 The function is recommended to have no more than 50 lines of code.
@@ -118,7 +121,7 @@ public class ContainsValidator <: BaseJsonValidator {
                 for (i in 0..nodeArray.size()) {
                     // cjlint-ignore -end !G.VAR.02
                     if (let Some(iNode) <- nodeArray.get(i)) {
-                        let path = instanceLocation.append(i.toString())
+                        let path = instanceLocation.append(StringCacheManager.intern(i.toString()))
                         schema.validate(newContext, iNode, rootNode, path)
                         if (newContext.getValidationErrors().isEmpty()) {
                             actual++
@@ -203,8 +206,8 @@ public class ContainsValidator <: BaseJsonValidator {
                     putAnnotation(executionContext) {
                         annotationBuilder => annotationBuilder
                             .setInstanceLocation(instanceLocation)
-                            .setEvaluationPath(evaluationPath.append(minContainsKeyword))
-                            .setSchemaLocation(schemaLocation.append(minContainsKeyword))
+                            .setEvaluationPath(evaluationPath.append(MIN_CONTAINS_WRAPPER))
+                            .setSchemaLocation(schemaLocation.append(MIN_CONTAINS_WRAPPER))
                             .setKeyword(minContainsKeyword)
                             .setValue(JsonNodeAnnotationValue.ValueOfInt(minValue))
                     }
@@ -219,8 +222,8 @@ public class ContainsValidator <: BaseJsonValidator {
                     putAnnotation(executionContext) {
                         annotationBuilder => annotationBuilder
                             .setInstanceLocation(instanceLocation)
-                            .setEvaluationPath(evaluationPath.append(maxContainsKeyword))
-                            .setSchemaLocation(schemaLocation.append(maxContainsKeyword))
+                            .setEvaluationPath(evaluationPath.append(MAX_CONTAINS_WRAPPER))
+                            .setSchemaLocation(schemaLocation.append(MAX_CONTAINS_WRAPPER))
                             .setKeyword(maxContainsKeyword)
                             .setValue(JsonNodeAnnotationValue.ValueOfInt(maxValue))
                     }

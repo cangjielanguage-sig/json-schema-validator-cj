@@ -6,9 +6,11 @@ import std.collection.Set
 import std.collection.HashSet
 import std.collection.List
 import std.collection.ArrayList
+import stdx.StringCacheManager
 
 public class ItemsValidator <: BaseJsonValidator {
     private static const PROPERTY_ADDITIONAL_ITEMS = "additionalItems"
+    private static let PROPERTY_ADDITIONAL_ITEMS_WRAPPER = StringCacheManager.intern(PROPERTY_ADDITIONAL_ITEMS)
 
     private let schema: ?JsonSchema
     private let tupleSchema: List<JsonSchema>
@@ -81,13 +83,14 @@ public class ItemsValidator <: BaseJsonValidator {
                 let parentSchemaNode = parent.getSchemaNode()
                 if (parentSchemaNode.isJsObject()) {
                     let parentObject = parentSchemaNode.asObject()
-                    foundAdditionalItemsSchemaNode = parentObject.tryNestedField(PROPERTY_ADDITIONAL_ITEMS)
-                    if (let Some(boolField) <- parentObject.tryBoolField(PROPERTY_ADDITIONAL_ITEMS)) {
+                    foundAdditionalItemsSchemaNode = parentObject.tryNestedField(PROPERTY_ADDITIONAL_ITEMS_WRAPPER)
+                    if (let Some(boolField) <- parentObject.tryBoolField(PROPERTY_ADDITIONAL_ITEMS_WRAPPER)) {
                         foundAdditionalItems = boolField
-                    } else if (let Some(someParentObject) <- parentObject.tryObjectField(PROPERTY_ADDITIONAL_ITEMS)) {
+                    } else if (let Some(someParentObject) <- parentObject.tryObjectField(
+                        PROPERTY_ADDITIONAL_ITEMS_WRAPPER)) {
                         foundAdditionalSchema = validationContext.newSchema(
-                            parent.getSchemaLocation().append(PROPERTY_ADDITIONAL_ITEMS),
-                            parent.getEvaluationPath().append(PROPERTY_ADDITIONAL_ITEMS),
+                            parent.getSchemaLocation().append(PROPERTY_ADDITIONAL_ITEMS_WRAPPER),
+                            parent.getEvaluationPath().append(PROPERTY_ADDITIONAL_ITEMS_WRAPPER),
                             someParentObject,
                             parentSchema
                         )
@@ -103,11 +106,11 @@ public class ItemsValidator <: BaseJsonValidator {
         additionalSchema = foundAdditionalSchema
 
         if (let Some(parent) <- parentSchema) {
-            additionalItemsEvaluationPath = parent.getEvaluationPath().append(PROPERTY_ADDITIONAL_ITEMS)
-            additionalItemsSchemaLocation = parent.getSchemaLocation().append(PROPERTY_ADDITIONAL_ITEMS)
+            additionalItemsEvaluationPath = parent.getEvaluationPath().append(PROPERTY_ADDITIONAL_ITEMS_WRAPPER)
+            additionalItemsSchemaLocation = parent.getSchemaLocation().append(PROPERTY_ADDITIONAL_ITEMS_WRAPPER)
         } else {
-            additionalItemsEvaluationPath = evaluationPath.append(PROPERTY_ADDITIONAL_ITEMS)
-            additionalItemsSchemaLocation = schemaLocation.append(PROPERTY_ADDITIONAL_ITEMS)
+            additionalItemsEvaluationPath = evaluationPath.append(PROPERTY_ADDITIONAL_ITEMS_WRAPPER)
+            additionalItemsSchemaLocation = schemaLocation.append(PROPERTY_ADDITIONAL_ITEMS_WRAPPER)
         }
         additionalItemsSchemaNode = foundAdditionalItemsSchemaNode
     }
@@ -125,10 +128,11 @@ public class ItemsValidator <: BaseJsonValidator {
             return
         }
 
-        let shouldCollectAnnotations = collectAnnotations()
+        // [Optimization] Check execution сontext first as it is usually false
+        let shouldCollectAnnotations = collectAnnotations(executionContext) || collectAnnotations()
 
         // Add items annotation
-        if (shouldCollectAnnotations || collectAnnotations(executionContext)) {
+        if (shouldCollectAnnotations) {
             if (let Some(_) <- schema) {
                 // Applies to all
                 executionContext
@@ -272,10 +276,11 @@ public class ItemsValidator <: BaseJsonValidator {
         instanceLocation: JsonNodePath,
         shouldValidateSchema: Bool
     ): Unit {
-        let shouldCollectAnnotations = collectAnnotations()
+        // [Optimization] Check execution сontext first as it is usually false
+        let shouldCollectAnnotations = collectAnnotations(executionContext) || collectAnnotations()
 
         // Add items annotation
-        if (shouldCollectAnnotations || collectAnnotations(executionContext)) {
+        if (shouldCollectAnnotations) {
             if (let Some(_) <- schema) {
                 // Applies to all
                 executionContext
@@ -360,7 +365,7 @@ public class ItemsValidator <: BaseJsonValidator {
                     itemSchema,
                     NULL_NODE,
                     rootNode,
-                    instanceLocation.append("0"),
+                    instanceLocation.append(StringCacheManager.intern("0")),
                     shouldValidateSchema,
                     ValidatorTypeCodeValues.ITEMS
                 )
@@ -466,7 +471,7 @@ public class ItemsValidator <: BaseJsonValidator {
     }
 
     private static func getDefaultNode(schema: JsonSchema): ?JsonValue {
-        var result = schema.getSchemaNode().tryNestedField("default")
+        var result = schema.getSchemaNode().tryNestedField(DEFAULT_WRAPPER)
         if (refEq(result ?? NULL_NODE, NULL_NODE) && let Some(schemaRef) <- JsonSchemaRefs.from(schema)) {
             if (let Some(schema) <- schemaRef.getSchema()) {
                 result = getDefaultNode(schema)

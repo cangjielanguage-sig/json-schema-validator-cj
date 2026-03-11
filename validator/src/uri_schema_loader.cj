@@ -29,7 +29,7 @@ public class UriSchemaLoader <: SchemaLoader {
      */
     public override func loadSchema(iri: AbsoluteIri): ?InputStreamSource {
         let uri = AbsoluteIris.toUri(iri)
-        LOGGER.debug("Trying to load schema from ${uri}")
+        // LOGGER.debug("Trying to load schema from ${uri}")
         let schema = iri.getScheme()
         match (schema) {
             case "http" => {

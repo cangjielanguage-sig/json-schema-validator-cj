@@ -17,6 +17,8 @@ import std.collection.HashMap
 import std.unicode.UnicodeStringExtension
 import stdx.encoding.json.JsonValue
 import stdx.encoding.json.JsonObject
+import stdx.FCMPString
+import stdx.StringCacheManager
 import jsonschemavalidator.walk.WalkFlow
 
 @Test
@@ -292,7 +294,7 @@ class AllKeywordListener <: JsonSchemaWalkListener {
             schemaNode.tryNestedField(JsonWalkTest.CUSTOM_KEYWORD).getOrThrow().isJsArray()) {
             let collector = getCollector(keywordWalkEvent.getExecutionContext())
             let title = schemaNode.tryNestedField("title").getOrThrow().asString().getValue().toUpper()
-            collector.put(title, keywordWalkEvent.getInstanceNode())
+            collector.put(StringCacheManager.intern(title), keywordWalkEvent.getInstanceNode())
         }
         return WalkFlow.CONTINUE
     }
@@ -333,7 +335,7 @@ class RefKeywordListener <: JsonSchemaWalkListener {
         }
         let collector = getCollector(keywordWalkEvent.getExecutionContext())
         let title = schemaNode.tryNestedField("title").getOrThrow().asString().getValue().toLower()
-        collector.put(title, keywordWalkEvent.getInstanceNode())
+        collector.put(StringCacheManager.intern(title), keywordWalkEvent.getInstanceNode())
         WalkFlow.SKIP
     }
 

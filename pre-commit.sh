@@ -24,6 +24,8 @@ cd -P -- "$(dirname -- "${BASH_SOURCE[0]}")" # cd to the directory of the script
 # benchmarks - Java
 ./benchmarks/bench-java/scripts/build-test.sh
 
+./benchmarks/scripts/gen-report.sh
+
 echo ""
 echo -e "${G}[STATUS] Pre-commit checks succeeded${N}"
 echo ""

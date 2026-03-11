@@ -29,6 +29,8 @@ import std.collection.Set
 import stdx.encoding.json.JsonValue
 import stdx.encoding.json.JsonString
 import stdx.encoding.json.JsonObject
+import stdx.FCMPString
+import stdx.StringCacheManager
 
 @Test
 public class ValidationMessageHandlerTest {
@@ -50,14 +52,14 @@ public class ValidationMessageHandlerTest {
     @TestCase
     public func testMessageNodeIsObjectWithMultipleFields(): Unit {
         let messageContent = JsonObject()
-        messageContent.put("field1", JsonString("value1"))
-        messageContent.put("field2", JsonString("value2"))
+        messageContent.put(StringCacheManager.intern("field1"), JsonString("value1"))
+        messageContent.put(StringCacheManager.intern("field2"), JsonString("value2"))
 
         let messagesNode = JsonObject()
-        messagesNode.put("test", messageContent)
+        messagesNode.put(StringCacheManager.intern("test"), messageContent)
 
         let schemaNode = JsonObject()
-        schemaNode.put("messages", messagesNode)
+        schemaNode.put(StringCacheManager.intern("messages"), messagesNode)
 
         let parentSchema = mock<JsonSchema>(StubMode.ReturnsDefaults)
         @On(parentSchema.getSchemaNode()).returns(schemaNode)
@@ -77,17 +79,17 @@ public class ValidationMessageHandlerTest {
     @TestCase
     public func testJsonObjectPutMethod(): Unit {
         let jsonObject = JsonObject()
-        jsonObject.put("key1", JsonString("value1"))
-        jsonObject.put("key2", JsonString("value2"))
+        jsonObject.put(StringCacheManager.intern("key1"), JsonString("value1"))
+        jsonObject.put(StringCacheManager.intern("key2"), JsonString("value2"))
 
         // Test that we can retrieve values
-        if (let Some(value1) <- jsonObject.get("key1")) {
+        if (let Some(value1) <- jsonObject.get(StringCacheManager.intern("key1"))) {
             @Assert(value1.toJsonString(), "\"value1\"")
         } else {
             @Fail("Expected value1")
         }
 
-        if (let Some(value2) <- jsonObject.get("key2")) {
+        if (let Some(value2) <- jsonObject.get(StringCacheManager.intern("key2"))) {
             @Assert(value2.toJsonString(), "\"value2\"")
         } else {
             @Fail("Expected value2")
@@ -99,13 +101,13 @@ public class ValidationMessageHandlerTest {
         let outerObject = JsonObject()
         let innerObject = JsonObject()
 
-        innerObject.put("nestedKey", JsonString("nestedValue"))
-        outerObject.put("outerKey", innerObject)
+        innerObject.put(StringCacheManager.intern("nestedKey"), JsonString("nestedValue"))
+        outerObject.put(StringCacheManager.intern("outerKey"), innerObject)
 
         // Test nested object retrieval
-        if (let Some(inner) <- outerObject.get("outerKey")) {
+        if (let Some(inner) <- outerObject.get(StringCacheManager.intern("outerKey"))) {
             let innerObj = inner.asObject()
-            if (let Some(nestedValue) <- innerObj.get("nestedKey")) {
+            if (let Some(nestedValue) <- innerObj.get(StringCacheManager.intern("nestedKey"))) {
                 @Assert(nestedValue.toJsonString(), "\"nestedValue\"")
             } else {
                 @Fail("Expected nested value")
@@ -120,22 +122,22 @@ public class ValidationMessageHandlerTest {
         let schemaNode = JsonObject()
         let messageObject = JsonObject()
 
-        messageObject.put("required", JsonString("Field is required"))
-        messageObject.put("type", JsonString("Invalid type"))
-        messageObject.put("minLength", JsonString("String too short"))
+        messageObject.put(StringCacheManager.intern("required"), JsonString("Field is required"))
+        messageObject.put(StringCacheManager.intern("type"), JsonString("Invalid type"))
+        messageObject.put(StringCacheManager.intern("minLength"), JsonString("String too short"))
 
-        schemaNode.put("errorMessage", messageObject)
+        schemaNode.put(StringCacheManager.intern("errorMessage"), messageObject)
 
         // Test that the structure is created correctly
-        if (let Some(errorMessage) <- schemaNode.get("errorMessage")) {
+        if (let Some(errorMessage) <- schemaNode.get(StringCacheManager.intern("errorMessage"))) {
             let errorObj = errorMessage.asObject()
-            if (let Some(requiredMsg) <- errorObj.get("required")) {
+            if (let Some(requiredMsg) <- errorObj.get(StringCacheManager.intern("required"))) {
                 @Assert(requiredMsg.toJsonString(), "\"Field is required\"")
             } else {
                 @Fail("Expected required message")
             }
 
-            if (let Some(typeMsg) <- errorObj.get("type")) {
+            if (let Some(typeMsg) <- errorObj.get(StringCacheManager.intern("type"))) {
                 @Assert(typeMsg.toJsonString(), "\"Invalid type\"")
             } else {
                 @Fail("Expected type message")
@@ -214,21 +216,21 @@ public class ValidationMessageHandlerTest {
         let emptyObject = JsonObject()
 
         // Test that empty object behaves correctly
-        @Assert(emptyObject.get("nonExistentKey").isNone(), true)
+        @Assert(emptyObject.get(StringCacheManager.intern("nonExistentKey")).isNone(), true)
     }
 
     @TestCase
     public func testJsonObjectMultipleValues(): Unit {
         let jsonObject = JsonObject()
 
-        jsonObject.put("string", JsonString("hello"))
-        jsonObject.put("number", JsonString("123"))
-        jsonObject.put("boolean", JsonString("true"))
+        jsonObject.put(StringCacheManager.intern("string"), JsonString("hello"))
+        jsonObject.put(StringCacheManager.intern("number"), JsonString("123"))
+        jsonObject.put(StringCacheManager.intern("boolean"), JsonString("true"))
 
-        @Assert(jsonObject.get("string").isSome(), true)
-        @Assert(jsonObject.get("number").isSome(), true)
-        @Assert(jsonObject.get("boolean").isSome(), true)
-        @Assert(jsonObject.get("missing").isNone(), true)
+        @Assert(jsonObject.get(StringCacheManager.intern("string")).isSome(), true)
+        @Assert(jsonObject.get(StringCacheManager.intern("number")).isSome(), true)
+        @Assert(jsonObject.get(StringCacheManager.intern("boolean")).isSome(), true)
+        @Assert(jsonObject.get(StringCacheManager.intern("missing")).isNone(), true)
     }
 
     @TestCase
@@ -236,9 +238,9 @@ public class ValidationMessageHandlerTest {
         let schemaNode = JsonObject()
         let errorMessage = JsonObject()
         let nested = JsonObject()
-        nested.put("test", JsonString("Test message"))
-        errorMessage.put("test", nested)
-        schemaNode.put("errorMessage", errorMessage)
+        nested.put(StringCacheManager.intern("test"), JsonString("Test message"))
+        errorMessage.put(StringCacheManager.intern("test"), nested)
+        schemaNode.put(StringCacheManager.intern("errorMessage"), errorMessage)
 
         let parentSchema = mock<JsonSchema>(StubMode.ReturnsDefaults)
         @On(parentSchema.getSchemaNode()).returns(schemaNode)

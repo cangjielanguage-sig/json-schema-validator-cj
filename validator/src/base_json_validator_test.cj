@@ -26,6 +26,8 @@ import stdx.encoding.json.JsonString
 import stdx.encoding.json.JsonObject
 import stdx.encoding.json.JsonArray
 import stdx.encoding.json.JsonKind
+import stdx.FCMPString
+import stdx.StringCacheManager
 
 @Test
 public class BaseJsonValidatorTest {
@@ -38,7 +40,7 @@ public class BaseJsonValidatorTest {
     private func createJsonObject(fields: Map<String, JsonValue>): JsonObject {
         let obj = JsonObject()
         for ((key, value) in fields) {
-            obj.put(key, value)
+            obj.put(StringCacheManager.intern(key), value)
         }
         return obj
     }
@@ -143,7 +145,7 @@ public class BaseJsonValidatorTest {
             JsonNodePath.root(PathType.JsonPointer)
         )
 
-        let addedJsonNodeOpt = mappingNode.get("key2")
+        let addedJsonNodeOpt = mappingNode.get(StringCacheManager.intern("key2"))
         if (let Some(addedJsonNode) <- addedJsonNodeOpt) {
             @Assert(true, addedJsonNode.kind() == JsonKind.JsString)
             @Assert("value2", addedJsonNode.asString().getValue())
@@ -176,11 +178,11 @@ public class BaseJsonValidatorTest {
             JsonNodePath.root(PathType.JsonPointer)
         )
 
-        let addedJsonNodeOpt = discriminatorNode.get("mapping")
+        let addedJsonNodeOpt = discriminatorNode.get(StringCacheManager.intern("mapping"))
         println("testRegisterAndMergeDiscriminatorWithMappingCase3: addedJsonNodeOpt = ${addedJsonNodeOpt}")
         if (let Some(addedJsonNode) <- addedJsonNodeOpt) {
             @Assert(true, addedJsonNode.kind() == JsonKind.JsObject)
-            let addedValueOpt = addedJsonNode.asObject().get("key2")
+            let addedValueOpt = addedJsonNode.asObject().get(StringCacheManager.intern("key2"))
             println("testRegisterAndMergeDiscriminatorWithMappingCase4: addedValueOpt = ${addedValueOpt}")
 
             if (let Some(addedValue) <- addedValueOpt) {

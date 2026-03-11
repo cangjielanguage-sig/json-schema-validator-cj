@@ -19,9 +19,9 @@ import std.unittest.testmacro.Test
 import jsonschemavalidatorbenchmarks.jobs.*
 
 @Configure[
-    warmup: Duration.second * 1,
-    minDuration: Duration.second * 4,
-    minBatches: 5,
+    warmup: Duration.second * 3,
+    minDuration: Duration.second * 8,
+    minBatches: 15,
     explicitGC: ExplicitGcType.Heavy
 ]
 @Test
@@ -29,6 +29,7 @@ class CjBenchmarkTest {
     let arrayStringJob = ArrayStringAllocationJob()
     let arrayListStringJob = ArrayListStringAllocationJob()
     let mapByStringJob = AccessMapByStringKeyJob()
+    let mapByFCMPStringJob = AccessMapByFCMPStringKeyJob()
     let stringOpsJob = StringOperationsJob()
     let stringConcatenationJob = StringConcatenationJob()
     let stringReplaceJob = StringReplaceJob()
@@ -52,6 +53,11 @@ class CjBenchmarkTest {
     @Bench
     func accessMapByStringKey() {
         mapByStringJob.runIteration()
+    }
+
+    @Bench
+    func accessMapByFCMPStringKey() {
+        mapByFCMPStringJob.runIteration()
     }
 
     @Bench

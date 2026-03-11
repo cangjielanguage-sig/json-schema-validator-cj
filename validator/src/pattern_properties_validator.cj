@@ -15,9 +15,12 @@ import std.regex.Regex
 import std.regex.RegexFlag
 import stdx.log.Logger
 import stdx.log.getGlobalLogger
+import stdx.StringCacheManager
+import stdx.FCMPString
 
 public class PatternPropertiesValidator <: BaseJsonValidator {
     public static const PROPERTY: String = "patternProperties"
+    public static let PROPERTY_WRAPPER: FCMPString = StringCacheManager.intern(PROPERTY)
     private let schemas: ArrayList<(Regex, JsonSchema)>
     private var hasUnevaluatedPropertiesValidatorFlag: ?Bool = None
 
@@ -61,7 +64,7 @@ public class PatternPropertiesValidator <: BaseJsonValidator {
             return
         }
         for ((name, node) in fields) {
-            let pattern = Regex(name, [RegexFlag.Unicode])
+            let pattern = Regex(name.value, [RegexFlag.Unicode])
             let schema = validationContext.newSchema(
                 schemaLocation.append(name),
                 evaluationPath.append(name),
@@ -88,14 +91,15 @@ public class PatternPropertiesValidator <: BaseJsonValidator {
         var matchedInstancePropertyNames = LazyHashSet<String>()
         let object = node.asObject()
         let fields = object.getFields()
-        let collectAnnotations = collectAnnotations() || collectAnnotations(executionContext)
+        // [Optimization] Check execution сontext first as it is usually false
+        let collectAnnotations = collectAnnotations(executionContext) || collectAnnotations()
 
         // cjlint-ignore -start !G.VAR.02
         if (!fields.isEmpty() && !this.schemas.isEmpty()) {
             for ((name, n) in fields) {
                 for ((pattern, schema) in this.schemas) {
                     // cjlint-ignore -end !G.VAR.02
-                    if (pattern.matches(name)) {
+                    if (pattern.matches(name.value)) {
                         let path = instanceLocation.append(name)
                         let errorCountBefore = executionContext.getValidationErrors().size
                         schema.validate(executionContext, n, rootNode, path)
@@ -103,7 +107,7 @@ public class PatternPropertiesValidator <: BaseJsonValidator {
 
                         if (errorCountAfter == errorCountBefore) {
                             if (collectAnnotations) {
-                                matchedInstancePropertyNames.add(name)
+                                matchedInstancePropertyNames.add(name.value)
                             }
                         }
                     }

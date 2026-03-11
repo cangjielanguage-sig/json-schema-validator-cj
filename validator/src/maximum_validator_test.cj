@@ -22,6 +22,8 @@ import stdx.encoding.json.JsonString
 import stdx.encoding.json.JsonObject
 import stdx.encoding.json.JsonArray
 import stdx.encoding.json.JsonBool
+import stdx.FCMPString
+import stdx.StringCacheManager
 import std.collection.HashSet
 import std.collection.Set
 
@@ -266,7 +268,7 @@ public class MaximumValidatorTest {
     public func testExclusiveMaximumOverride(): Unit {
         // Test that when exclusiveMaximum is true in parent schema, it overrides inclusive behavior
         let parentSchemaNode = JsonObject()
-        parentSchemaNode.put("exclusiveMaximum", JsonBool(true))
+        parentSchemaNode.put(StringCacheManager.intern("exclusiveMaximum"), JsonBool(true))
 
         let validator = createValidatorWithParent(JsonInt(10), parentSchemaNode)
 
@@ -280,7 +282,7 @@ public class MaximumValidatorTest {
     public func testExclusiveMaximumFalse(): Unit {
         // Test that when exclusiveMaximum is false in parent schema, inclusive behavior is maintained
         let parentSchemaNode = JsonObject()
-        parentSchemaNode.put("exclusiveMaximum", JsonBool(false))
+        parentSchemaNode.put(StringCacheManager.intern("exclusiveMaximum"), JsonBool(false))
 
         let validator = createValidatorWithParent(JsonInt(10), parentSchemaNode)
 

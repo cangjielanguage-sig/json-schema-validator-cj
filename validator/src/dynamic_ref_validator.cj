@@ -129,18 +129,7 @@ public class DynamicRefValidator <: BaseJsonValidator & ReferenceValidator {
         if (let Some(schemaObj) <- refSchema) {
             schemaObj.validate(executionContext, node, rootNode, instanceLocation)
         } else {
-            let validationMessage = message()
-                .setType(
-                    ValidatorTypeCodeValues
-                        .getErrorMessageType(ValidatorTypeCodeValues.DYNAMIC_REF)
-                        .getErrorCodeValue())
-                .setCode("internal.unresolvedRef")
-                .setMessage("{0}: Reference {1} cannot be resolved")
-                .setInstanceLocation(instanceLocation)
-                .setEvaluationPath(getEvaluationPath())
-                .setArguments([schemaNode.tryAsString() ?? String.empty])
-                .build()
-            throw InvalidSchemaRefException(validationMessage)
+            throw createUnresolvedRefException(instanceLocation)
         }
     }
 
@@ -163,19 +152,21 @@ public class DynamicRefValidator <: BaseJsonValidator & ReferenceValidator {
             }
             refSchema.walk(executionContext, node, rootNode, instanceLocation, shouldValidateSchema)
         } else {
-            let validationMessage = message()
-                .setType(
-                    ValidatorTypeCodeValues
-                        .getErrorMessageType(ValidatorTypeCodeValues.DYNAMIC_REF)
-                        .getErrorCodeValue())
-                .setCode("internal.unresolvedRef")
-                .setMessage("{0}: Reference {1} cannot be resolved")
-                .setInstanceLocation(instanceLocation)
-                .setEvaluationPath(getEvaluationPath())
-                .setArguments([schemaNode.tryAsString() ?? String.empty])
-                .build()
-            throw InvalidSchemaRefException(validationMessage)
+            throw createUnresolvedRefException(instanceLocation)
         }
+    }
+
+    private func createUnresolvedRefException(instanceLocation: JsonNodePath): InvalidSchemaRefException {
+        let validationMessage = message()
+            .setType(
+                ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.DYNAMIC_REF).getErrorCodeValue())
+            .setCode("internal.unresolvedRef")
+            .setMessage("{0}: Reference {1} cannot be resolved")
+            .setInstanceLocation(instanceLocation)
+            .setEvaluationPath(getEvaluationPath())
+            .setArguments([schemaNode.tryAsString() ?? String.empty])
+            .build()
+        return InvalidSchemaRefException(validationMessage)
     }
 
     public func getSchemaRef(): JsonSchemaRef {
@@ -191,25 +182,23 @@ public class DynamicRefValidator <: BaseJsonValidator & ReferenceValidator {
                 // Check for circular dependency
                 // Only one cycle is pre-loaded
                 // The rest of the cycles will load at execution time depending on the input
-                // data
-                // cjlint-ignore -start !G.VAR.02
-                let schemaLocation = jsonSchema.getSchemaLocation()
-                // cjlint-ignore -end !G.VAR.02
-                var check = jsonSchema
+                let schemaLocation = jsonSchema.getSchemaLocation() // cjlint-ignore !G.VAR.02
                 var circularDependency = false
                 var depth = 0
-                while (check.getEvaluationParentSchema().isSome()) {
+
+                var parentOpt = jsonSchema.getEvaluationParentSchema()
+                while (let Some(parent) <- parentOpt) {
                     depth++
-                    check = check
-                        .getEvaluationParentSchema()
-                        .getOrDefault({=> throw Exception("check.getEvaluationParentSchema() is None")})
-                    if (check.getSchemaLocation() == schemaLocation) {
+                    if (parent.getSchemaLocation() == schemaLocation) {
                         circularDependency = true
                         break
                     }
+                    parentOpt = parent.getEvaluationParentSchema()
                 }
-                if (this.validationContext.getConfig().isCacheRefs() && !circularDependency && depth <
-                    this.validationContext.getConfig().getPreloadJsonSchemaRefMaxNestingDepth()) {
+
+                let config = validationContext.getConfig()
+                if (!circularDependency && config.isCacheRefs() && depth <
+                    config.getPreloadJsonSchemaRefMaxNestingDepth()) {
                     jsonSchema.initializeValidators()
                 }
             }

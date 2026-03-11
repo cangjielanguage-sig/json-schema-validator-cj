@@ -7,6 +7,8 @@ import std.collection.collectHashMap
 import stdx.encoding.json.JsonValue
 import stdx.encoding.json.JsonKind
 import stdx.encoding.json.JsonObject
+import stdx.FCMPString
+import stdx.StringCacheManager
 
 /**
  * Abstract base class for handling validation messages.
@@ -111,14 +113,14 @@ public abstract class ValidationMessageHandler {
             case Some(messageNode) => match (messageNode.kind()) {
                 case JsonKind.JsObject =>
                     let messageObject = messageNode.asObject()
-                    if (let Some(messageNode) <- messageObject.get(keyword)) {
+                    if (let Some(messageNode) <- messageObject.get(StringCacheManager.intern(keyword))) {
                         match (messageNode.kind()) {
                             case JsonKind.JsObject =>
                                 let result = HashMap<String, String>()
-                                let fields = (messageNode as JsonObject)?.getFields() ?? HashMap<String, JsonValue>()
+                                let fields = (messageNode as JsonObject)?.getFields() ?? HashMap<FCMPString, JsonValue>()
                                 if (!fields.isEmpty()) {
                                     for ((k, v) in fields) {
-                                        result.add(k, v.toJsonString())
+                                        result.add(k.value, v.toJsonString())
                                     }
                                 }
                                 return result
@@ -145,19 +147,21 @@ public abstract class ValidationMessageHandler {
         match (schemaNode.kind()) {
             case JsonKind.JsObject =>
                 let schemaObject = schemaNode.asObject()
-                if (let Some(message) <- schemaObject.get(errorMessageKeyword)) {
+                if (let Some(message) <- schemaObject.get(StringCacheManager.intern(errorMessageKeyword))) {
                     match (message.kind()) {
                         case JsonKind.JsObject =>
                             let messageObject = message.asObject()
-                            if (let Some(pname) <- messageObject.get(pname)) {
+                            if (let Some(pname) <- messageObject.get(StringCacheManager.intern(pname))) {
                                 return pname
                             }
                         case _ => ()
                     }
                 }
-                if (schemaObject.get(errorMessageKeyword).isNone()) {
+                if (schemaObject.get(StringCacheManager.intern(errorMessageKeyword)).isNone()) {
                     if (let Some(ps) <- parentSchema) {
-                        if (let Some(psn) <- (ps.schemaNode as JsonObject)?.get(errorMessageKeyword)) {
+                        if (let Some(psn) <- (ps
+                            .schemaNode as JsonObject)?
+                            .get(StringCacheManager.intern(errorMessageKeyword))) {
                             return psn
                         }
                         return getMessageNode(errorMessageKeyword, ps.schemaNode, ps.getParentSchema(), pname)

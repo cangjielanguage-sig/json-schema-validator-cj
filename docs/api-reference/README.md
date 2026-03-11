@@ -29,7 +29,7 @@ Enumeration of input data formats (JSON, YAML). Defines supported data formats f
 Represents the location/URI of a schema. Contains methods for schema location resolution, navigation, and IRI handling.
 
 ## [SchemaLoader](https://gitcode.com/Cangjie-TPC/json-schema-validator-cj/blob/master/docs/api-reference/schema-loader.md)
-Interface for loading JSON schemas from various sources (classpath, file, URL, etc.). Defines the contract for schema loading implementations.
+Interface for loading JSON schemas from various sources (file, URI, in-memory string, etc.). Defines the contract for schema loading implementations.
 
 ## [SchemaLoaders](https://gitcode.com/Cangjie-TPC/json-schema-validator-cj/blob/master/docs/api-reference/schema-loaders.md)
 Collection for managing schema loaders from different sources (strings, files, URIs). Provides methods for adding, removing, and accessing schema loaders.

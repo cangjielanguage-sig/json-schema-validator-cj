@@ -16,6 +16,8 @@ import std.collection.HashSet
 import stdx.encoding.json.JsonValue
 import stdx.encoding.json.JsonObject
 import stdx.encoding.json.JsonString
+import stdx.FCMPString
+import stdx.StringCacheManager
 
 @Test
 public class ContentMediaTypeValidatorTest {
@@ -272,7 +274,7 @@ public class ContentMediaTypeValidatorTest {
         let schemaNode = JsonString("application/json")
         // Unsupported encoding should be ignored; fall back to direct JSON parse
         let schemaObj = JsonObject()
-        schemaObj.put("contentEncoding", JsonString("gzip"))
+        schemaObj.put(StringCacheManager.intern("contentEncoding"), JsonString("gzip"))
         let parentSchema = createTestParentSchema(schemaNode: schemaObj)
         let validationContext = createTestValidationContext()
 
@@ -539,7 +541,7 @@ public class ContentMediaTypeValidatorTest {
     private func createTestParentSchemaWithContentEncoding(): JsonSchema {
         // Create a test schema with contentEncoding
         let schemaNode = JsonObject()
-        schemaNode.put("contentEncoding", JsonString("base64"))
+        schemaNode.put(StringCacheManager.intern("contentEncoding"), JsonString("base64"))
         createTestParentSchema(schemaNode: schemaNode)
     }
 

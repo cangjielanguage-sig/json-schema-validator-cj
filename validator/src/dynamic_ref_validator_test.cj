@@ -23,6 +23,8 @@ import stdx.encoding.json.JsonObject
 import stdx.encoding.json.JsonArray
 import stdx.encoding.json.JsonInt
 import stdx.encoding.json.JsonBool
+import stdx.FCMPString
+import stdx.StringCacheManager
 
 @Test
 public class DynamicRefValidatorTest {
@@ -629,7 +631,7 @@ public class DynamicRefValidatorTest {
         "##)
         // Replace the null value with the actual test node
         if (rootNode is JsonObject) {
-            (rootNode as JsonObject).getOrThrow().put("test", node)
+            (rootNode as JsonObject).getOrThrow().put(StringCacheManager.intern("test"), node)
         }
         validator.validate(executionContext, node, rootNode, TEST_INSTANCE_LOCATION)
         return executionContext.getValidationErrors()

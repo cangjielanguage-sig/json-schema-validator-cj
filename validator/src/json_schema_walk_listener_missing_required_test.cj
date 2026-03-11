@@ -16,6 +16,8 @@ import std.collection.Set
 import std.collection.HashMap
 import std.collection.ArrayList
 import jsonschemavalidator.walk.WalkFlow
+import stdx.FCMPString
+import stdx.StringCacheManager
 
 @Test
 public class JsonSchemaWalkListenerMissingRequiredTest {
@@ -44,7 +46,7 @@ public class JsonSchemaWalkListenerMissingRequiredTest {
 "##
         // cjlint-ignore -end !G.OTH.03
 
-        let missingSchemaNode = HashMap<String, JsonValue>()
+        let missingSchemaNode = HashMap<FCMPString, JsonValue>()
         let config = SchemaValidatorsConfig
             .builder()
             .keywordWalkListener(ValidatorTypeCodeValues.PROPERTIES, MissingRequiredWalkListener(missingSchemaNode))
@@ -54,15 +56,15 @@ public class JsonSchemaWalkListenerMissingRequiredTest {
         let inputNode = JsonValue.fromStr("{}")
         let result = schema.walk(inputNode, true)
         @Assert(false, result.getValidationMessages().isEmpty())
-        @Assert("{\"type\":\"integer\"}", missingSchemaNode.get("s").getOrThrow().toString())
-        @Assert("{\"type\":\"string\"}", missingSchemaNode.get("ref").getOrThrow().toString())
+        @Assert("{\"type\":\"integer\"}", missingSchemaNode.get(StringCacheManager.intern("s")).getOrThrow().toString())
+        @Assert("{\"type\":\"string\"}", missingSchemaNode.get(StringCacheManager.intern("ref")).getOrThrow().toString())
     }
 }
 
 class MissingRequiredWalkListener <: JsonSchemaWalkListener {
-    private let missingSchemaNode: HashMap<String, JsonValue>
+    private let missingSchemaNode: HashMap<FCMPString, JsonValue>
 
-    public init(missingSchemaNode: HashMap<String, JsonValue>) {
+    public init(missingSchemaNode: HashMap<FCMPString, JsonValue>) {
         this.missingSchemaNode = missingSchemaNode
     }
 
@@ -98,14 +100,16 @@ class MissingRequiredWalkListener <: JsonSchemaWalkListener {
             let propertyNode = walkEvent.getInstanceNode().tryNestedField(requiredProperty)
             if (propertyNode.isNone()) {
                 if (let Some(propertiesValidator) <- (walkEvent.getValidator() as PropertiesValidator)) {
-                    if (let Some(propertySchema) <- propertiesValidator.getSchemas().get(requiredProperty)) {
+                    if (let Some(propertySchema) <- propertiesValidator
+                        .getSchemas()
+                        .get(StringCacheManager.intern(requiredProperty))) {
                         var schema = propertySchema
                         if (let Some(schemaRef) <- JsonSchemaRefs.from(schema)) {
                             if (let Some(resolvedSchema) <- schemaRef.getSchema()) {
                                 schema = resolvedSchema
                             }
                         }
-                        missingSchemaNode[requiredProperty] = schema.getSchemaNode()
+                        missingSchemaNode[StringCacheManager.intern(requiredProperty)] = schema.getSchemaNode()
                     }
                 }
             }

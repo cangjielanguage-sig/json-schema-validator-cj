@@ -8,9 +8,9 @@ $projectName = "json-schema-validator-benchmarks-java"
 try {
     Set-Location "$PSScriptRoot/.."
 
-    Write-Host "Running benchmarks for $projectName as executable..."
-    Invoke-Process -cmd "./gradlew" -cmdArgs "clean run"
-    Write-Host "[OK] Benchmarks for $projectName as executable succeeded" -ForegroundColor Green
+#    Write-Host "Running benchmarks for $projectName as executable..."
+#    Invoke-Process -cmd "./gradlew" -cmdArgs "clean run"
+#    Write-Host "[OK] Benchmarks for $projectName as executable succeeded" -ForegroundColor Green
 
     Write-Host "Running benchmarks for $projectName via JMH..."
     Invoke-Process -cmd "./gradlew" -cmdArgs "clean jmh"

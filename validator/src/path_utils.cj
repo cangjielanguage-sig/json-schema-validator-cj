@@ -6,6 +6,8 @@ import std.collection.ArrayList
 import std.core.StringBuilder
 import std.collection.forEach
 import stdx.encoding.url.URL
+import stdx.FCMPString
+import stdx.StringCacheManager
 
 /**
  * Utility class for formatting and parsing paths according to different path types.
@@ -33,9 +35,9 @@ public class PathUtils {
 
         // cjlint-ignore -end !G.VAR.02
         for (segment in segments) {
-            if (isNumeric(segment.last())) {
+            if (isNumeric(segment.last().value)) {
                 result.append(pathType.getArrayStart())
-                result.append(segment.last())
+                result.append(segment.last().value)
                 if (pathType == PathType.JsonPath) {
                     result.append(pathType.getArrayEnd())
                 }
@@ -60,9 +62,9 @@ public class PathUtils {
      * @return the list of path segments
      * @throws JsonSchemaException if the path contains an invalid array index
      */
-    public static func parsePath(pathType: PathType, path: String): ArrayList<String> {
+    public static func parsePath(pathType: PathType, path: String): ArrayList<FCMPString> {
         if (path.isEmpty() || path == pathType.getPrefix()) {
-            return ArrayList<String>()
+            return ArrayList<FCMPString>()
         }
         let pathWithoutPrefix = if (path.startsWith(pathType.getPrefix())) {
             path[pathType.getPrefix().size..]
@@ -70,7 +72,7 @@ public class PathUtils {
             path
         }
 
-        let segments = ArrayList<String>()
+        let segments = ArrayList<FCMPString>()
         let parts: Array<String> = pathWithoutPrefix.split(pathType.getSeparator())
         for (part in parts) {
             if (part.trim().isEmpty() || part == pathType.getPrefix()) {
@@ -99,21 +101,21 @@ public class PathUtils {
                 if (!isNumeric(numericIdx)) {
                     throw JsonSchemaException("Invalid array index: ${path}")
                 }
-                segments.add(numericIdx)
+                segments.add(StringCacheManager.intern(numericIdx))
             }
         }
         return segments
     }
 
-    private static func escapeSegment(pathType: PathType, segment: String): String {
+    private static func escapeSegment(pathType: PathType, segment: FCMPString): String {
         match (pathType) {
-            case PathType.JsonPointer => return escapePointer(segment)
-            case PathType.JsonPath => return escapePath(segment)
-            case PathType.UriReference => return escapeSchema(segment)
+            case PathType.JsonPointer => return escapePointer(segment.value)
+            case PathType.JsonPath => return escapePath(segment.value)
+            case PathType.UriReference => return escapeSchema(segment.value)
         }
     }
 
-    private static func unescapeSegment(pathType: PathType, segment: String): String {
+    private static func unescapeSegment(pathType: PathType, segment: String): FCMPString {
         match (pathType) {
             case PathType.JsonPointer => return unescapePointer(segment)
             case PathType.JsonPath => return unescapePath(segment)
@@ -125,29 +127,31 @@ public class PathUtils {
         return segment.replace("~", "~0").replace("/", "~1")
     }
 
-    private static func unescapePointer(segment: String): String {
+    private static func unescapePointer(segment: String): FCMPString {
         let replacement = segment.replace("~1", "/").replace("~0", "~")
         if (replacement.contains("%")) {
             // there is no built in function to decode url. This a workaround
-            return URL.parse("http://host/${replacement}").path[1..]
+            return StringCacheManager.intern(URL.parse("http://host/${replacement}").path[1..])
         }
-        return replacement
+        return StringCacheManager.intern(replacement)
     }
 
     private static func escapePath(segment: String): String {
         return segment.replace(".", "\\.").replace("[", "\\[").replace("]", "\\]")
     }
 
-    private static func unescapePath(segment: String): String {
-        return segment.replace("\\.", ".").replace("\\[", "[").replace("\\]", "]")
+    private static func unescapePath(segment: String): FCMPString {
+        let replacement = segment.replace("\\.", ".").replace("\\[", "[").replace("\\]", "]")
+        return StringCacheManager.intern(replacement)
     }
 
     private static func escapeSchema(segment: String): String {
         return segment.replace("~", "~0").replace("/", "~1").replace("%", "~2")
     }
 
-    private static func unescapeSchema(segment: String): String {
-        return segment.replace("~2", "%").replace("~1", "/").replace("~0", "~")
+    private static func unescapeSchema(segment: String): FCMPString {
+        let replacement = segment.replace("~2", "%").replace("~1", "/").replace("~0", "~")
+        return StringCacheManager.intern(replacement)
     }
 
     private static func isNumeric(str: String): Bool {
