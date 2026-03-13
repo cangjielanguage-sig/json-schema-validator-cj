@@ -251,7 +251,7 @@ public class JsonMetaSchemaBuilder {
     var _vocabularyFactory: ?VocabularyFactory = Option<VocabularyFactory>.None
     var _unknownKeywordFactory: ?KeywordFactory = Option<KeywordFactory>.None
 
-    JsonMetaSchemaBuilder(iri: String) {
+    public init(iri: String) {
         this.iri = iri
     }
 

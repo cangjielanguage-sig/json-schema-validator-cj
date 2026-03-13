@@ -381,4 +381,145 @@ public class StringCacheTest {
         @Assert(true, refEq(result1, result2))
         @Assert(true, StringCacheManager.stringCache.contains("shared"))
     }
+    
+    @TestCase
+    public func testFCMPStringInequality(): Unit {
+        let fcmp1 = FCMPString("hello")
+        let fcmp2 = FCMPString("hello")
+        let fcmp3 = FCMPString("world")
+
+        // Different FCMPString objects should not be equal by reference
+        @Assert(true, fcmp1 != fcmp2)
+        @Assert(true, fcmp1 != fcmp3)
+        @Assert(true, fcmp2 != fcmp3)
+    }
+    
+    @TestCase
+    public func testFCMPStringEqualitySameReference(): Unit {
+        let fcmp1 = FCMPString("test")
+        let sameRef = fcmp1
+
+        // Same reference should be equal
+        @Assert(true, fcmp1 == sameRef)
+        @Assert(false, fcmp1 != sameRef)
+    }
+    
+    @TestCase
+    public func testHashCollisionIntern(): Unit {
+        let cache = StringCache()
+        
+        // "Aa" and "BB" have the same hashcode in Java's String.hashCode()
+        // s[0]*31 + s[1]
+        // 'A' = 65, 'a' = 97 => 65*31 + 97 = 2015 + 97 = 2112
+        // 'B' = 66, 'B' = 66 => 66*31 + 66 = 2046 + 66 = 2112
+        let str1 = cache.intern("Aa")
+        let str2 = cache.intern("BB")
+        
+        // Both should be cached but different instances
+        @Assert(true, str1.value == "Aa")
+        @Assert(true, str2.value == "BB")
+        @Assert(true, !refEq(str1, str2))
+        @Assert(2, cache.size())
+        
+        // Test that re-interning returns correct cached versions
+        let str1Again = cache.intern("Aa")
+        let str2Again = cache.intern("BB")
+        @Assert(true, refEq(str1, str1Again))
+        @Assert(true, refEq(str2, str2Again))
+    }
+    
+    @TestCase
+    public func testHashCollisionContains(): Unit {
+        let cache = StringCache()
+        
+        // Create hash collision
+        cache.intern("Aa")
+        cache.intern("BB")
+        
+        // Both should be found via contains
+        @Assert(true, cache.contains("Aa"))
+        @Assert(true, cache.contains("BB"))
+        @Assert(false, cache.contains("AaBB"))
+    }
+    
+    @TestCase
+    public func testHashCollisionMultipleStrings(): Unit {
+        let cache = StringCache()
+        
+        // Multiple hash collisions
+        // AaAa, AaBB, BBAa, BBBB all have hashcode 2031744
+        cache.intern("AaAa")
+        cache.intern("AaBB")
+        cache.intern("BBAa")
+        cache.intern("BBBB")
+        
+        @Assert(4, cache.size())
+        @Assert(true, cache.contains("AaAa"))
+        @Assert(true, cache.contains("AaBB"))
+        @Assert(true, cache.contains("BBAa"))
+        @Assert(true, cache.contains("BBBB"))
+        
+        // Re-intern should return same instances
+        let aaaa1 = cache.intern("AaAa")
+        let aaaa2 = cache.intern("AaAa")
+        @Assert(true, refEq(aaaa1, aaaa2))
+    }
+    
+    @TestCase
+    public func testConcurrentHashCollisionIntern(): Unit {
+        let cache = ConcurrentStringCache()
+        
+        // Test hash collision in concurrent cache
+        let str1 = cache.intern("Aa")
+        let str2 = cache.intern("BB")
+        
+        @Assert(true, str1.value == "Aa")
+        @Assert(true, str2.value == "BB")
+        @Assert(true, !refEq(str1, str2))
+        @Assert(2, cache.size())
+        
+        // Re-intern should return cached versions
+        let str1Again = cache.intern("Aa")
+        let str2Again = cache.intern("BB")
+        @Assert(true, refEq(str1, str1Again))
+        @Assert(true, refEq(str2, str2Again))
+    }
+    
+    @TestCase
+    public func testConcurrentHashCollisionContains(): Unit {
+        let cache = ConcurrentStringCache()
+        
+        cache.intern("Aa")
+        cache.intern("BB")
+        
+        @Assert(true, cache.contains("Aa"))
+        @Assert(true, cache.contains("BB"))
+        @Assert(false, cache.contains("AaBB"))
+    }
+    
+    @TestCase
+    public func testConcurrentHashCollisionMultiple(): Unit {
+        let cache = ConcurrentStringCache()
+        
+        cache.intern("AaAa")
+        cache.intern("AaBB")
+        cache.intern("BBAa")
+        cache.intern("BBBB")
+        
+        @Assert(4, cache.size())
+        @Assert(true, cache.contains("AaAa"))
+        @Assert(true, cache.contains("AaBB"))
+        @Assert(true, cache.contains("BBAa"))
+        @Assert(true, cache.contains("BBBB"))
+    }
+    
+    @TestCase
+    public func testFCMPStringValueProperty(): Unit {
+        let fcmp = FCMPString("testvalue")
+        @Assert("testvalue", fcmp.value)
+        
+        // Verify value can be read
+        let val = fcmp.value
+        @Assert("testvalue", val)
+    }
 }

@@ -130,7 +130,7 @@ $ cjpm test --coverage --no-color --show-all-output --no-progress
 Generate the HTML coverage report:
 
 ```bash
-$ cjcov --html-details --exclude=*_test.cj --output=reports
+$ cjcov --html-details --exclude="*_test.cj *stdx*" --output=reports
 ```
 
 View the coverage report by changing to the `reports` directory and opening the `index.html` file in your web browser.
