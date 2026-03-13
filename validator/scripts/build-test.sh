@@ -33,7 +33,7 @@ create_directory "reports" "$project_name reports"
 create_directory "reports/coverage" "$project_name reports/coverage"
 
 echo "$project_name generating coverage report..."
-run_command "cjcov" "--html-details --branches --verbose --exclude=*_test.cj --output=reports/coverage"
+run_command "cjcov" "--html-details --branches --verbose --exclude=\"*_test.cj *stdx*\" --output=reports/coverage"
 echo -e "${G}[OK] $project_name coverage report generated${N}"
 
 print_status "$project_name build and tests succeeded"

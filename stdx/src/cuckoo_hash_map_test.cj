@@ -446,4 +446,162 @@ public class CuckooHashMapTest {
         m.removeIf { _, _ => false }
         @Assert(m.size, 2)
     }
+
+    @TestCase
+    public func testAddIfAbsentNewKey(): Unit {
+        let m = CuckooHashMap<String, Int64>()
+        let result = m.addIfAbsent("a", 1)
+        @Assert(result.isNone(), true)
+        @Assert(m.size, 1)
+        match (m.get("a")) {
+            case Some(v) => @Assert(v, 1)
+            case None => @Assert(true, false)
+        }
+    }
+
+    @TestCase
+    public func testAddIfAbsentExistingKey(): Unit {
+        let m = CuckooHashMap<String, Int64>()
+        m.add("a", 1)
+        let result = m.addIfAbsent("a", 2)
+        match (result) {
+            case Some(v) => @Assert(v, 1)
+            case None => @Assert(true, false)
+        }
+        @Assert(m.size, 1)
+        match (m.get("a")) {
+            case Some(v) => @Assert(v, 1)
+            case None => @Assert(true, false)
+        }
+    }
+
+    @TestCase
+    public func testAddIfAbsentMultipleKeys(): Unit {
+        let m = CuckooHashMap<String, Int64>()
+        m.addIfAbsent("a", 1)
+        m.addIfAbsent("b", 2)
+        m.addIfAbsent("a", 3)
+        m.addIfAbsent("b", 4)
+
+        @Assert(m.size, 2)
+        match (m.get("a")) {
+            case Some(v) => @Assert(v, 1)
+            case None => @Assert(true, false)
+        }
+        match (m.get("b")) {
+            case Some(v) => @Assert(v, 2)
+            case None => @Assert(true, false)
+        }
+    }
+
+    @TestCase
+    public func testReplaceExistingKey(): Unit {
+        let m = CuckooHashMap<String, Int64>()
+        m.add("a", 1)
+        let old = m.replace("a", 2)
+        match (old) {
+            case Some(v) => @Assert(v, 1)
+            case None => @Assert(true, false)
+        }
+        @Assert(m.size, 1)
+        match (m.get("a")) {
+            case Some(v) => @Assert(v, 2)
+            case None => @Assert(true, false)
+        }
+    }
+
+    @TestCase
+    public func testReplaceNonExistingKey(): Unit {
+        let m = CuckooHashMap<String, Int64>()
+        let old = m.replace("a", 1)
+        @Assert(old.isNone(), true)
+        @Assert(m.size, 0)
+        @Assert(m.contains("a"), false)
+    }
+
+    @TestCase
+    public func testReplaceMultipleTimes(): Unit {
+        let m = CuckooHashMap<String, Int64>()
+        m.add("a", 1)
+        m.replace("a", 2)
+        m.replace("a", 3)
+        match (m.get("a")) {
+            case Some(v) => @Assert(v, 3)
+            case None => @Assert(true, false)
+        }
+    }
+
+    @TestCase
+    public func testReplaceAfterRemove(): Unit {
+        let m = CuckooHashMap<String, Int64>()
+        m.add("a", 1)
+        m.remove("a")
+        let old = m.replace("a", 2)
+        @Assert(old.isNone(), true)
+        @Assert(m.contains("a"), false)
+    }
+
+    @TestCase
+    public func testAddIfAbsentWithIntKeys(): Unit {
+        let m = CuckooHashMap<Int64, String>()
+        m.addIfAbsent(1, "one")
+        let result = m.addIfAbsent(1, "uno")
+        match (result) {
+            case Some(v) => @Assert(v, "one")
+            case None => @Assert(true, false)
+        }
+        @Assert(m.size, 1)
+    }
+
+    @TestCase
+    public func testReplaceWithIntKeys(): Unit {
+        let m = CuckooHashMap<Int64, String>()
+        m.add(1, "one")
+        let old = m.replace(1, "uno")
+        match (old) {
+            case Some(v) => @Assert(v, "one")
+            case None => @Assert(true, false)
+        }
+        match (m.get(1)) {
+            case Some(v) => @Assert(v, "uno")
+            case None => @Assert(true, false)
+        }
+    }
+
+    @TestCase
+    public func testManyKeysWithAddIfAbsent(): Unit {
+        let m = CuckooHashMap<String, Int64>()
+        for (i in 0..100) {
+            m.addIfAbsent("key_${i}", i)
+        }
+        @Assert(m.size, 100)
+        for (i in 0..100) {
+            let result = m.addIfAbsent("key_${i}", i * 10)
+            match (result) {
+                case Some(v) => @Assert(v, i)
+                case None => @Assert(true, false)
+            }
+        }
+    }
+
+    @TestCase
+    public func testManyKeysWithReplace(): Unit {
+        let m = CuckooHashMap<String, Int64>()
+        for (i in 0..100) {
+            m.add("key_${i}", i)
+        }
+        for (i in 0..100) {
+            let old = m.replace("key_${i}", i * 10)
+            match (old) {
+                case Some(v) => @Assert(v, i)
+                case None => @Assert(true, false)
+            }
+        }
+        for (i in 0..100) {
+            match (m.get("key_${i}")) {
+                case Some(v) => @Assert(v, i * 10)
+                case None => @Assert(true, false)
+            }
+        }
+    }
 }
