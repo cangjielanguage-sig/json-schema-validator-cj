@@ -92,10 +92,11 @@ class CachedJsonSchemaRef <: JsonSchemaRef {
  */
 public class JsonSchema <: BaseJsonValidator & ToString {
     private var id: ?String = None
-    private var validators: ArrayList<JsonValidator> = ArrayList<JsonValidator>()
+    private var validators: Array<JsonValidator> = Array<JsonValidator>()
     private var validatorsLoaded: Bool = false
     private var recursiveAnchor: Bool = false
     private var typeValidator: ?TypeValidator = None
+    private var isDiscriminatorEnabled: Bool = false
 
     /**
      * @brief Main constructor for creating a JsonSchema instance.
@@ -131,6 +132,7 @@ public class JsonSchema <: BaseJsonValidator & ToString {
             validationContext,
             suppressSubSchemaRetrieval
         )
+        this.isDiscriminatorEnabled = validationContext.getConfig().isDiscriminatorKeywordEnabled()
         let maybeId = validationContext.resolveSchemaId(schemaNode)
         let schemaResources = this.validationContext.getSchemaResources()
 
@@ -216,6 +218,7 @@ public class JsonSchema <: BaseJsonValidator & ToString {
             this,
             Option.None,
         )
+        this.isDiscriminatorEnabled = validationContext.getConfig().isDiscriminatorKeywordEnabled()
     }
 
     /**
@@ -244,7 +247,7 @@ public class JsonSchema <: BaseJsonValidator & ToString {
      * @throws Exception when evaluationParentSchema is null
      */
     public init(
-        validators: ArrayList<JsonValidator>,
+        validators: Array<JsonValidator>,
         validatorsLoaded: Bool,
         recursiveAnchor: Bool,
         typeValidator: ?TypeValidator,
@@ -274,6 +277,7 @@ public class JsonSchema <: BaseJsonValidator & ToString {
             evaluationParentSchema ?? throw Exception("EvaluationParentSchema cannot be null"),
             errorMessage
         )
+        this.isDiscriminatorEnabled = validationContext.getConfig().isDiscriminatorKeywordEnabled()
         this.validators = validators
         this.validatorsLoaded = validatorsLoaded
         this.recursiveAnchor = recursiveAnchor
@@ -292,9 +296,6 @@ public class JsonSchema <: BaseJsonValidator & ToString {
      */
     public func validate(executionContext: ExecutionContext, jsonNode: JsonValue, rootNode: JsonValue,
         instanceLocation: JsonNodePath): Unit {
-        let config = validationContext.getConfig()
-        let isDiscriminatorEnabled = config.isDiscriminatorKeywordEnabled()
-
         if (isDiscriminatorEnabled) {
             if (let Some(discriminator) <- this.schemaNode.tryObjectField(DISCRIMINATOR_WRAPPER) && let Some(discriminatorContext) <- executionContext
                 .getCurrentDiscriminatorContext()) {
@@ -331,7 +332,7 @@ public class JsonSchema <: BaseJsonValidator & ToString {
             }
         }
 
-        if (!executionContext.getValidationErrors().isEmpty()) {
+        if (executionContext.hasErrors()) {
             // Failed with assertion set result and drop all annotations from this schema
             // and all subschemas
             let result = JsonNodeResult(instanceLocation, getSchemaLocation(), getEvaluationPath(), false)
@@ -607,7 +608,7 @@ public class JsonSchema <: BaseJsonValidator & ToString {
         // Validator state is reset due to the changes in evaluation path
 
         return JsonSchema(
-            ArrayList<JsonValidator>(),
+            Array<JsonValidator>(),
             false,
             this.recursiveAnchor,
             Option.None,
@@ -864,9 +865,9 @@ public class JsonSchema <: BaseJsonValidator & ToString {
      *
      * @return the list of validators
      */
-    public func getValidators(): ArrayList<JsonValidator> {
+    public func getValidators(): Array<JsonValidator> {
         if (!this.validatorsLoaded) {
-            this.validators = read(getSchemaNode())
+            this.validators = read(getSchemaNode()).toArray()
             this.validatorsLoaded = true
         }
         validators
@@ -987,7 +988,7 @@ public class JsonSchema <: BaseJsonValidator & ToString {
             )
             let validatorsLoaded = false
             let typeValidator: ?TypeValidator = None
-            let validators: ArrayList<JsonValidator> = ArrayList<JsonValidator>()
+            let validators: Array<JsonValidator> = Array<JsonValidator>()
             return JsonSchema(
                 validators,
                 validatorsLoaded,

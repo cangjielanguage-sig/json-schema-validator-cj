@@ -58,6 +58,8 @@ public class DependentSchemas <: BaseJsonValidator {
         rootNode: JsonValue,
         instanceLocation: JsonNodePath
     ): Unit {
+        logDebug(executionContext, node, rootNode, instanceLocation)
+
         validate(executionContext, node, rootNode, instanceLocation, false)
     }
 
@@ -68,8 +70,6 @@ public class DependentSchemas <: BaseJsonValidator {
         instanceLocation: JsonNodePath,
         walk: Bool
     ): Unit {
-        logDebug(executionContext, node, rootNode, instanceLocation)
-
         if (let Some(object) <- node.tryAsObject()) {
             for (pname in object.getFields().keys()) {
                 if (let Some(schema) <- schemaDependencies.get(pname)) {

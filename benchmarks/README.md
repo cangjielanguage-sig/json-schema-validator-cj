@@ -428,19 +428,19 @@ The following performance optimizations have been implemented in the validator o
 
 | Benchmark                 |   Median |        Err |   Err% |     Mean |
 |:--------------------------|---------:|-----------:|-------:|---------:|
-| schemaValidateDraft4      | 111.6 us |   ±1.40 us |  ±1.3% | 113.1 us |
-| schemaValidateDraft6      | 127.1 us |   ±2.11 us |  ±1.7% | 128.9 us |
-| schemaValidateDraft7      | 128.7 us |   ±1.86 us |  ±1.4% | 130.0 us |
-| schemaValidateDraft201909 | 447.4 us |   ±5.62 us |  ±1.3% | 449.2 us |
-| schemaValidateDraft202012 | 500.0 us |   ±9.53 us |  ±1.9% | 507.0 us |
+| schemaValidateDraft4      | 93.16 us |  ±0.624 us |  ±0.7% | 93.51 us |
+| schemaValidateDraft6      | 99.68 us |  ±1.064 us |  ±1.1% | 100.5 us |
+| schemaValidateDraft7      | 101.5 us |  ±1.397 us |  ±1.4% | 102.8 us |
+| schemaValidateDraft201909 | 334.7 us |  ±3.623 us |  ±1.1% | 335.1 us |
+| schemaValidateDraft202012 | 370.9 us |  ±6.012 us |  ±1.6% | 378.8 us |
 
 | Benchmark                         | Metric | Cangjie    | Java      | Ratio (Cangjie/Java) | Ratio (Cangjie w/o MTable/Java) |
 |:----------------------------------|:-------|-----------:|----------:|---------------------:|---------------------------------|
-| Schema Validation (Draft 4)       | Mean   |  113.12 us |  79.41 us | 1.42×                | 0.90×                           |
-| Schema Validation (Draft 6)       | Mean   |  128.91 us |  87.43 us | 1.47×                | 0.93×                           |
-| Schema Validation (Draft 7)       | Mean   |  130.01 us |  97.93 us | 1.33×                | 0.84×                           |
-| Schema Validation (Draft 2019-09) | Mean   |  449.23 us | 251.91 us | 1.78×                | 1.05×                           |
-| Schema Validation (Draft 2020-12) | Mean   |  507.04 us | 272.03 us | 1.86×                | 1.09×                           |
+| Schema Validation (Draft 4)       | Mean   |   93.51 us |  79.41 us | 1.18×                | 0.75×                           |
+| Schema Validation (Draft 6)       | Mean   |  100.50 us |  87.43 us | 1.15×                | 0.73×                           |
+| Schema Validation (Draft 7)       | Mean   |  102.80 us |  97.93 us | 1.05×                | 0.66×                           |
+| Schema Validation (Draft 2019-09) | Mean   |  335.10 us | 251.91 us | 1.33×                | 0.72×                           |
+| Schema Validation (Draft 2020-12) | Mean   |  378.80 us | 272.03 us | 1.39×                | 0.75×                           |
 
 ### x86-64 Linux Benchmark Results
 
@@ -451,21 +451,20 @@ The following performance optimizations have been implemented in the validator o
 
 | Benchmark                 |   Median |       Err |   Err% |     Mean |
 |:--------------------------|---------:|----------:|-------:|---------:|
-| schemaValidateDraft4      | 113.8 us | ±0.414 us |  ±0.4% | 114.0 us |
-| schemaValidateDraft6      | 126.0 us | ±0.572 us |  ±0.5% | 126.6 us |
-| schemaValidateDraft7      | 127.4 us | ±0.843 us |  ±0.7% | 128.5 us |
-| schemaValidateDraft201909 | 435.6 us | ±3.733 us |  ±0.9% | 442.0 us |
-| schemaValidateDraft202012 | 493.8 us | ±5.398 us |  ±1.1% | 504.5 us |
-
+| schemaValidateDraft4      | 88.39 us | ±0.379 us |  ±0.4% | 88.02 us |
+| schemaValidateDraft6      | 91.73 us | ±0.548 us |  ±0.6% | 91.76 us |
+| schemaValidateDraft7      | 93.75 us | ±0.650 us |  ±0.7% | 93.85 us |
+| schemaValidateDraft201909 | 307.0 us | ±2.666 us |  ±0.9% | 306.6 us |
+| schemaValidateDraft202012 | 341.6 us | ±4.108 us |  ±1.2% | 345.2 us |
 
 
 | Benchmark                         | Metric | Cangjie   | Java      | Ratio (Cangjie/Java) | Ratio (Cangjie w/o MTable/Java) |
 |:----------------------------------|:-------|----------:|----------:|---------------------:|---------------------------------|
-| Schema Validation (Draft 4)       | Mean   | 114.01 us |  60.90 us | 1.87×                | 1.19×                           |
-| Schema Validation (Draft 6)       | Mean   | 126.62 us |  66.60 us | 1.87×                | 1.20×                           |
-| Schema Validation (Draft 7)       | Mean   | 128.54 us |  71.94 us | 1.79×                | 1.13×                           |
-| Schema Validation (Draft 2019-09) | Mean   | 442.01 us | 210.57 us | 2.10×                | 1.23×                           |
-| Schema Validation (Draft 2020-12) | Mean   | 504.53 us | 228.36 us | 2.21×                | 1.30×                           |
+| Schema Validation (Draft 4)       | Mean   |  88.02 us |  60.90 us | 1.45×                | 0.92×                           |
+| Schema Validation (Draft 6)       | Mean   |  91.76 us |  66.60 us | 1.38×                | 0.88×                           |
+| Schema Validation (Draft 7)       | Mean   |  93.85 us |  71.94 us | 1.30×                | 0.82×                           |
+| Schema Validation (Draft 2019-09) | Mean   | 306.60 us | 210.57 us | 1.46×                | 0.79×                           |
+| Schema Validation (Draft 2020-12) | Mean   | 345.20 us | 228.36 us | 1.51×                | 0.81×                           |
 
 ## Test Environment x86-64 AMD Ryzen 9
 
@@ -482,21 +481,21 @@ The following performance optimizations have been implemented in the validator o
 
 #### Cangjie vs Java x86-64 Linux Benchmark Results for AMD
 
-| Benchmark                 |   Median |        Err |   Err% |     Mean |
-|:--------------------------|---------:|-----------:|-------:|---------:|
-| schemaValidateDraft4      | 148.9 us |  ±1.580 us |  ±1.1% | 147.4 us |
-| schemaValidateDraft6      | 161.0 us |  ±1.679 us |  ±1.0% | 161.1 us |
-| schemaValidateDraft7      | 165.2 us |  ±2.286 us |  ±1.4% | 165.5 us |
-| schemaValidateDraft201909 | 577.0 us |  ±8.440 us |  ±1.5% | 581.0 us |
-| schemaValidateDraft202012 | 638.0 us | ±12.900 us |  ±2.0% | 652.0 us |
+| Benchmark                 |   Median |       Err |   Err% |     Mean |
+|:--------------------------|---------:|----------:|-------:|---------:|
+| schemaValidateDraft4      | 105.1 us | ±1.203 us |  ±1.1% | 105.6 us |
+| schemaValidateDraft6      | 109.7 us | ±1.065 us |  ±1.0% | 107.6 us |
+| schemaValidateDraft7      | 111.8 us | ±1.258 us |  ±1.1% | 109.9 us |
+| schemaValidateDraft201909 | 372.7 us | ±5.130 us |  ±1.4% | 371.4 us |
+| schemaValidateDraft202012 | 410.8 us | ±6.536 us |  ±1.6% | 416.4 us |
 
 | Benchmark                         | Metric | Cangjie   | Java      | Ratio (Cangjie/Java) | Ratio (Cangjie w/o MTable/Java) |
 |:----------------------------------|:-------|----------:|----------:|---------------------:|---------------------------------|
-| Schema Validation (Draft 4)       | Mean   | 147.39 us |  93.07 us | 1.58×                | 1.00×                           |
-| Schema Validation (Draft 6)       | Mean   | 161.17 us | 100.66 us | 1.60×                | 1.01×                           |
-| Schema Validation (Draft 7)       | Mean   | 165.54 us | 110.63 us | 1.50×                | 0.95×                           |
-| Schema Validation (Draft 2019-09) | Mean   | 580.17 us | 287.66 us | 2.01×                | 1.18×                           |
-| Schema Validation (Draft 2020-12) | Mean   | 652.20 us | 320.91 us | 2.03×                | 1.19×                           |
+| Schema Validation (Draft 4)       | Mean   | 105.60 us |  93.07 us | 1.13×                | 0.73×                           |
+| Schema Validation (Draft 6)       | Mean   | 107.60 us | 100.66 us | 1.07×                | 0.68×                           |
+| Schema Validation (Draft 7)       | Mean   | 109.90 us | 110.63 us | 0.99×                | 0.63×                           |
+| Schema Validation (Draft 2019-09) | Mean   | 371.40 us | 287.66 us | 1.29×                | 0.70×                           |
+| Schema Validation (Draft 2020-12) | Mean   | 416.40 us | 320.91 us | 1.30×                | 0.70×                           |
 
 ## Test Environment MacBook Pro 14
 
@@ -513,19 +512,20 @@ The following performance optimizations have been implemented in the validator o
 
 | Benchmark                 |   Median |       Err |   Err% |     Mean |
 |:--------------------------|---------:|----------:|-------:|---------:|
-| schemaValidateDraft4      | 101.4 us | ±2.797 us |  ±2.8% | 106.9 us |
-| schemaValidateDraft6      | 109.0 us | ±6.726 us |  ±6.2% | 120.5 us |
-| schemaValidateDraft7      | 108.2 us | ±3.395 us |  ±3.1% | 116.8 us |
-| schemaValidateDraft201909 | 406.2 us | ±11.21 us |  ±2.8% | 421.6 us |
-| schemaValidateDraft202012 | 455.6 us | ±15.17 us |  ±3.3% | 471.7 us |
+| schemaValidateDraft4      | 85.63 us | ±2.559 us |  ±3.0% | 93.38 us |
+| schemaValidateDraft6      | 88.12 us | ±2.609 us |  ±3.0% | 94.57 us |
+| schemaValidateDraft7      | 87.37 us | ±2.998 us |  ±3.4% | 97.43 us |
+| schemaValidateDraft201909 | 319.9 us | ±8.690 us |  ±2.7% | 326.2 us |
+| schemaValidateDraft202012 | 357.2 us | ±9.145 us |  ±2.6% | 372.4 us |
+
 
 | Benchmark                         | Metric | Cangjie   | Java      | Ratio (Cangjie/Java) | Ratio (Cangjie w/o MTable/Java) |
-|:----------------------------------|:-------|----------:|----------:|---------------------:|---------------------------------------:|
-| Schema Validation (Draft 4)       | Mean   | 106.91 us |  58.37 us | 1.83×                | 1.16×                                  |
-| Schema Validation (Draft 6)       | Mean   | 120.53 us |  61.97 us | 1.94×                | 1.23×                                  |
-| Schema Validation (Draft 7)       | Mean   | 116.82 us |  67.33 us | 1.74×                | 1.10×                                  |
-| Schema Validation (Draft 2019-09) | Mean   | 421.64 us | 183.25 us | 2.30×                | 1.35×                                  |
-| Schema Validation (Draft 2020-12) | Mean   | 471.71 us | 203.88 us | 2.31×                | 1.36×                                  |
+|:----------------------------------|:-------|----------:|----------:|---------------------:|--------------------------------:|
+| Schema Validation (Draft 4)       | Mean   |  93.38 us |  58.37 us | 1.60×                | 1.02×                           |
+| Schema Validation (Draft 6)       | Mean   |  94.57 us |  61.97 us | 1.53×                | 0.97×                           |
+| Schema Validation (Draft 7)       | Mean   |  97.43 us |  67.33 us | 1.45×                | 0.91×                           |
+| Schema Validation (Draft 2019-09) | Mean   | 326.20 us | 183.25 us | 1.78×                | 0.97×                           |
+| Schema Validation (Draft 2020-12) | Mean   | 372.40 us | 203.88 us | 1.83×                | 0.98×                           |
 
 ### AArch64 Linux Benchmark Results
 
@@ -535,19 +535,20 @@ The following performance optimizations have been implemented in the validator o
 
 | Benchmark                 |   Median |       Err |   Err% |     Mean |
 |:--------------------------|---------:|----------:|-------:|---------:|
-| schemaValidateDraft4      | 101.6 us | ±0.725 us |  ±0.7% | 101.6 us |
-| schemaValidateDraft6      | 113.3 us | ±10.14 us |  ±9.0% | 125.7 us |
-| schemaValidateDraft7      | 117.6 us | ±2.669 us |  ±2.3% | 119.7 us |
-| schemaValidateDraft201909 | 406.2 us | ±7.319 us |  ±1.8% | 407.1 us |
-| schemaValidateDraft202012 | 465.3 us | ±48.45 us | ±10.4% | 499.1 us |
+| schemaValidateDraft4      | 77.92 us | ±0.617 us |  ±0.8% | 78.18 us |
+| schemaValidateDraft6      | 79.14 us | ±0.862 us |  ±1.1% | 78.52 us |
+| schemaValidateDraft7      | 78.41 us | ±0.750 us |  ±1.0% | 79.44 us |
+| schemaValidateDraft201909 | 296.2 us | ±11.79 us |  ±4.0% | 304.3 us |
+| schemaValidateDraft202012 | 330.1 us | ±4.441 us |  ±1.3% | 331.7 us |
+
 
 | Benchmark                         | Metric | Cangjie   | Java      | Ratio (Cangjie/Java) | Ratio (Cangjie w/o MTable/Java) |
-|:----------------------------------|:-------|----------:|----------:|---------------------:|---------------------------------------:|
-| Schema Validation (Draft 4)       | Mean   | 101.59 us |  76.83 us | 1.32×                | 0.84×                                  |
-| Schema Validation (Draft 6)       | Mean   | 125.67 us |  84.99 us | 1.49×                | 0.94×                                  |
-| Schema Validation (Draft 7)       | Mean   | 119.68 us |  93.69 us | 1.28×                | 0.81×                                  |
-| Schema Validation (Draft 2019-09) | Mean   | 406.58 us | 278.87 us | 1.46×                | 0.86×                                  |
-| Schema Validation (Draft 2020-12) | Mean   | 499.13 us | 248.17 us | 2.01×                | 1.18×                                  |
+|:----------------------------------|:-------|----------:|----------:|---------------------:|--------------------------------:|
+| Schema Validation (Draft 4)       | Mean   |  78.18 us |  76.83 us | 1.02×                | 0.65×                           |
+| Schema Validation (Draft 6)       | Mean   |  78.52 us |  84.99 us | 0.92×                | 0.59×                           |
+| Schema Validation (Draft 7)       | Mean   |  79.44 us |  93.69 us | 0.85×                | 0.54×                           |
+| Schema Validation (Draft 2019-09) | Mean   | 304.30 us | 278.87 us | 1.09×                | 0.59×                           |
+| Schema Validation (Draft 2020-12) | Mean   | 331.70 us | 248.17 us | 1.34×                | 0.72×                           |
 
 ## Summary
 
@@ -555,14 +556,25 @@ The following performance optimizations have been implemented in the validator o
 
 The comparison table for Cangjie/Java ratio across all environments (lower is better — values below 1.0× mean Cangjie is faster than Java).
 
-| Test Environment | August 2025 | November 2025 | December 2025 | February 2026* | March 2026* |
-|:-----------------|------------:|--------------:|--------------:|---------------:|------------:|
-| Linux AArch64    | 49.1×       | 5.0×          | 3.7×          | 1.0×           | **0.93×**   |
-| Windows x86-64   | 65.9×       | 6.3×          | 3.5×          | 1.0×           | **0.96×**   |
-| Linux x86-64     | 70.6×       | 6.5×          | 3.8×          | 1.2×           | **1.14×**   |
-| macOS AArch64    | 60.8×       | 5.3×          | 4.6×          | 1.5×           | **1.24×**   |
+| Test Environment     | August 2025 | November 2025 | December 2025 | February 2026* | March 2026* |
+|:---------------------|------------:|--------------:|--------------:|---------------:|------------:|
+| Linux AArch64        | 49.1×       | 5.0×          | 3.7×          | 1.0×           | **0.62×**   |
+| Linux x86-64 (AMD)   | ----        | ---           | ---           | ---            | **0.69×**   |
+| Windows x86-64       | 65.9×       | 6.3×          | 3.5×          | 1.0×           | **0.72×**   |
+| Linux x86-64 (Intel) | 70.6×       | 6.5×          | 3.8×          | 1.2×           | **0.84×**   |
+| macOS AArch64        | 60.8×       | 5.3×          | 4.6×          | 1.5×           | **0.97×**   |
 
-> **\* Note on February and March 2026 results:** During profiling, we identified that MTable resolution operations in `libcangjie-runtime.so` consume 37–41% of total validation time (see profiling tables above). Since this overhead is entirely within the Cangjie runtime and cannot be optimized at the application level, the February 2026 and March 2026 ratios are reported **with MTable time excluded** to reflect the actual performance of the validator code itself. The raw (unadjusted) ratios including MTable overhead are available in the per-platform benchmark tables above.
+> **\* Note on February and March 2026 results:** During profiling, we identified that MTable resolution operations in `libcangjie-runtime.so` consume 36–46% of total validation time (see profiling tables below). Since this overhead is entirely within the Cangjie runtime and cannot be optimized at the application level, the February 2026 and March 2026 ratios are reported **with MTable time excluded** to reflect the actual performance of the validator code itself. The raw (unadjusted) ratios including MTable overhead are available in the per-platform benchmark tables above.
+
+### MapleRuntime Overhead
+
+| Draft         | MapleRuntime overhead |
+|:--------------|----------------------:|
+| Draft 4       |                36.04% |
+| Draft 6       |                36.26% |
+| Draft 7       |                36.90% |
+| Draft 2019-09 |                45.61% |
+| Draft 2020-12 |                46.33% |
 
 ### Key Achievements (November 2025 - March 2026)
 
@@ -572,22 +584,30 @@ The Cangjie JSON Schema Validator performance improved by **50×–70×**:
 - **November 2025** — after enabling `-O2` compilation, implementing lazy collections, early-exit on empty collections, and initial validator refactoring, the gap narrowed to 5×–6.5×.
 - **December 2025** — hashCode caching for key types, enum validator speedup, global error storage, and execution context optimizations brought the ratio down to 3.5×–4.6×.
 - **February 2026** — the custom JSON library with string interning, interned-key JSON objects, byte-level parser, optimized serializer, and comprehensive validator rewrites closed the gap to 1.0×–1.5×.
-- **March 2026** — the Cuckoo hash map and final validator improvements pushed performance to **0.93×–1.24×**, meaning Cangjie now **matches or outperforms Java** on two out of four platforms (Linux AArch64 and Windows x86-64).
+- **March 2026** — optimizations pushed performance to **0.62×–0.97×**, meaning Cangjie now **outperforms Java on all five platforms** when MTable overhead is excluded. Key improvements:
+  - Cuckoo hash map for JSON objects enables faster key lookup
+  - use concrete types instead of interfaces to avoid dispatch on hot paths
+  - cache frequently accessed flags to eliminate repeated virtual method calls
+  - inline type checks to short-circuit before expensive method calls
+  - reuse objects instead of allocating new ones
+  - replace ArrayList with Array for indexed iteration in tight loops
+  - skip empty HashMap lookups
+  - specialize hot validation paths (early exit, split walk/validate, skip annotation tracking)
 
-On platforms where Cangjie still trails Java (Linux x86-64 at 1.14× and macOS AArch64 at 1.24×), the remaining gap is expected to close as the Cangjie ecosystem matures. The language is still in its early stages — the compiler, runtime, and standard libraries are under active development. As the compiler improves for-loop and iterator performance and the runtime optimizes memory allocation paths, these results are likely to improve without any additional changes at the application level.
+The remaining raw (unadjusted) gap on some platforms is entirely due to MTable resolution overhead in the Cangjie runtime (36–46% of total time). The language is still in its early stages — the compiler, runtime, and standard libraries are under active development. As the runtime optimizes MTable dispatch, memory allocation paths, and iterator performance, these results are expected to improve without any additional changes at the application level.
 
 ### Key Findings
 
 - **Cangjie can match or beat Java** on real-world schema validation workloads — the initial 50×–70× gap was not a fundamental language limitation but a combination of unoptimized runtime/library code and missing standard optimizations (hash code caching, efficient iterators, `-O2` compilation).
-- **AArch64 platforms consistently outperform x86-64** across both Cangjie and Java, with the best results on Linux AArch64. This suggests that the Cangjie compiler's x86-64 backend may have room for further optimization and deserves attention.
-- **Without MTable overhead, Cangjie is faster than Java** on most benchmarks — the "Cangjie w/o MTable / Java" ratio is 0.81×–1.09× on Windows, 0.81×–1.18× on Linux AArch64, and 0.95×–1.19× on AMD Linux.
+- **Linux AArch64 delivers the best results** - 0.62×.
+- **Without MTable overhead, Cangjie is faster than Java** on all platforms.
 - **Application-level optimizations have reached diminishing returns.** The largest remaining bottleneck is the Cangjie runtime's MTable lookup and generic type-info resolution, which is outside the project's control.
 
 ### Remaining Issues and Optimization Potential
 
 All major application-level optimizations have been implemented. Further performance improvements depend on fixes in the Cangjie ecosystem:
 
-- **MTable resolution overhead** — internal runtime operations (`FindMTable`, `GetMTable`, `TryInitMTable`) consume 37–41% of total validation time. Resolving this would likely bring Cangjie ahead of Java on all platforms.
+- **MTable resolution overhead** — internal runtime operations (`FindMTable`, `GetMTable`, `TryInitMTable`) consume 36–46% of total validation time. Resolving this would make Cangjie **0.54×–0.97× of Java** across all platforms.
   - [Cangjie: MapleRuntime Overhead (MTable Operations and GC)](https://gitcode.com/Cangjie-TPC/json-schema-validator-cj/issues/96)
 - **String operations and memory allocations** — string operations are 3×–5× slower and array allocations are 4×–5× slower compared to Java.
   - [Cangjie: Poor performance for string operations (vs Java)](https://gitcode.com/Cangjie-TPC/json-schema-validator-cj/issues/94)

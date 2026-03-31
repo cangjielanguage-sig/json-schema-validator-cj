@@ -126,8 +126,7 @@ public class OneOfValidator <: BaseJsonValidator {
                         schema.validate(newContext, node, rootNode, instanceLocation)
                     }
                     let schemaErrors = newContext.getValidationErrors()
-                    // check if any validation errors have occurred
-                    if (schemaErrors.isEmpty()) {
+                    if (newContext.hasNoErrors()) {
                         numberOfValidSchema++
                         if (indexes.isNone()) {
                             indexes = ArrayList<String>()

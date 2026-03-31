@@ -3,8 +3,6 @@ package jsonschemavalidator
 import std.collection.Set
 import std.collection.HashSet
 import std.collection.HashMap
-import std.collection.ArrayList
-import std.collection.List
 import std.collection.Map
 import stdx.encoding.json.JsonValue
 import stdx.encoding.json.JsonObject
@@ -16,6 +14,7 @@ public class PropertiesValidator <: BaseJsonValidator {
     public static const PROPERTY: String = "properties"
 
     private let schemas: HashMap<FCMPString, JsonSchema>
+    private var schemasSize: Int = 0
     private var hasUnevaluatedPropertiesValidator: ?Bool = None
 
     public static let NEW_INSTANCE: ValidatorFactory = {
@@ -48,7 +47,6 @@ public class PropertiesValidator <: BaseJsonValidator {
 
         schemas = HashMap<FCMPString, JsonSchema>()
 
-        // Parse schema node to extract property schemas
         schemaNode.tryObjectFields {
             pname: FCMPString, pvalue: JsonValue =>
                 let propertySchema = validationContext.newSchema(
@@ -59,112 +57,112 @@ public class PropertiesValidator <: BaseJsonValidator {
                 )
                 schemas.add(pname, propertySchema)
         }
+        schemasSize = schemas.size
     }
 
+    // cjlint-ignore -start !G.FUN.01 The maximum depth of nested code blocks in a function is recommended to be no more than 4 levels.
     public func validate(
         executionContext: ExecutionContext,
         node: JsonValue,
         rootNode: JsonValue,
         instanceLocation: JsonNodePath
     ): Unit {
-        validate(executionContext, node, rootNode, instanceLocation, false)
-    }
-
-    // cjlint-ignore -start !G.FUN.01 The maximum depth of nested code blocks in a function is recommended to be no more than 4 levels.
-    protected func validate(
-        executionContext: ExecutionContext,
-        node: JsonValue,
-        rootNode: JsonValue,
-        instanceLocation: JsonNodePath,
-        walk: Bool
-    ): Unit {
         logDebug(executionContext, node, rootNode, instanceLocation)
 
-        // [Optimization] Check execution сontext first as it is usually false
-        let collectAnnotations = collectAnnotations(executionContext) || collectAnnotations()
-
-        // [Optimization] Pre-allocate HashSet with known capacity before the loop
-        var matchedInstancePropertyNames: ?Set<String> = if (collectAnnotations) {
-            HashSet<String>(schemas.size)
-        } else {
-            Option<Set<String>>.None
+        if (schemasSize == 0 || !node.isJsObject()) {
+            if (collectAnnotations(executionContext) || collectAnnotations()) {
+                emitEmptyAnnotation(executionContext, instanceLocation)
+            }
+            return
         }
 
-        let isJsObject = node.isJsObject()
-        if (!schemas.isEmpty() && (isJsObject || walk)) {
-            let n = if (isJsObject) {
-                node.asObject()
-            } else {
-                JsonObject()
-            }
-            let fields = n.getFields()
-            if (schemas.size < fields.size || walk) {
+        let needAnnotations = collectAnnotations(executionContext) || collectAnnotations()
+        let n = node.asObject()
+        let fields = n.getFields()
+
+        if (!needAnnotations) {
+            if (schemasSize < fields.size) {
                 for ((propertyName, propertySchema) in schemas) {
                     if (let Some(propertyNode) <- fields.get(propertyName)) {
-                        let path = instanceLocation.append(propertyName)
-                        if (collectAnnotations) {
-                            if (matchedInstancePropertyNames.isNone()) {
-                                matchedInstancePropertyNames = HashSet<String>()
-                            }
-                            matchedInstancePropertyNames?.add(propertyName.value)
-                        }
-                        if (!walk) {
-                            // Validate the child element(s)
-                            propertySchema.validate(executionContext, propertyNode, rootNode, path)
-                        } else {
-                            // Check if walker is enabled. If it is enabled it is up to the walker implementation to decide about the validation.
-                            walkSchema(executionContext, propertyName, propertySchema, node, rootNode, instanceLocation,
-                                true, validationContext.getConfig().getPropertyWalkListenerRunner())
-                        }
-                    } else {
-                        if (walk) {
-                            // This tries to make the walk listener consistent between when validation is
-                            // enabled or disabled as when validation is disabled it will walk where node is
-                            // null.
-                            // The actual walk needs to be skipped as the validators assume that node is not
-                            // null.
-                            walkSchema(executionContext, propertyName, propertySchema, node, rootNode, instanceLocation,
-                                true, validationContext.getConfig().getPropertyWalkListenerRunner())
-                        }
+                        propertySchema.validate(executionContext, propertyNode, rootNode,
+                            instanceLocation.append(propertyName))
                     }
                 }
             } else {
                 for ((propertyName, propertyNode) in fields) {
                     if (let Some(propertySchema) <- schemas.get(propertyName)) {
-                        let path = instanceLocation.append(propertyName)
-                        if (collectAnnotations) {
-                            if (matchedInstancePropertyNames.isNone()) {
-                                matchedInstancePropertyNames = HashSet<String>()
-                            }
-                            matchedInstancePropertyNames?.add(propertyName.value)
-                        }
-                        if (!walk) {
-                            // Validate the child element(s)
-                            propertySchema.validate(executionContext, propertyNode, rootNode, path)
-                        } else {
-                            // Check if walker is enabled. If it is enabled it is up to the walker implementation to decide about the validation.
-                            walkSchema(executionContext, propertyName, propertySchema, node, rootNode, instanceLocation,
-                                true, validationContext.getConfig().getPropertyWalkListenerRunner())
-                        }
+                        propertySchema.validate(executionContext, propertyNode, rootNode,
+                            instanceLocation.append(propertyName))
                     }
                 }
             }
+            return
         }
 
-        if (collectAnnotations) {
-            executionContext
-                .getAnnotations()
-                .add(
-                    JsonNodeAnnotationBuilder()
-                        .setInstanceLocation(instanceLocation)
-                        .setEvaluationPath(evaluationPath)
-                        .setSchemaLocation(schemaLocation)
-                        .setKeyword(getKeyword())
-                        .setValue(JsonNodeAnnotationValue.ValueOfSet(matchedInstancePropertyNames ?? HashSet<String>())) // cjlint-ignore !G.EXP.03
-                        .build())
+        var matchedInstancePropertyNames = HashSet<String>(schemasSize)
+        if (schemasSize < fields.size) {
+            for ((propertyName, propertySchema) in schemas) {
+                if (let Some(propertyNode) <- fields.get(propertyName)) {
+                    matchedInstancePropertyNames.add(propertyName.value)
+                    propertySchema.validate(executionContext, propertyNode, rootNode,
+                        instanceLocation.append(propertyName))
+                }
+            }
+        } else {
+            for ((propertyName, propertyNode) in fields) {
+                if (let Some(propertySchema) <- schemas.get(propertyName)) {
+                    matchedInstancePropertyNames.add(propertyName.value)
+                    propertySchema.validate(executionContext, propertyNode, rootNode,
+                        instanceLocation.append(propertyName))
+                }
+            }
         }
+        emitAnnotation(executionContext, instanceLocation, matchedInstancePropertyNames)
     }
     // cjlint-ignore -end !G.FUN.01 The maximum depth of nested code blocks in a function is recommended to be no more than 4 levels.
+
+    protected func validateWalk(
+        executionContext: ExecutionContext,
+        node: JsonValue,
+        rootNode: JsonValue,
+        instanceLocation: JsonNodePath
+    ): Unit {
+        let needAnnotations = collectAnnotations(executionContext) || collectAnnotations()
+        var matchedInstancePropertyNames: ?Set<String> = if (needAnnotations) {
+            HashSet<String>(schemasSize)
+        } else {
+            Option<Set<String>>.None
+        }
+
+        let isJsObject = node.isJsObject()
+        if (schemasSize > 0 && isJsObject) {
+            let n = node.asObject()
+            let fields = n.getFields()
+            let propertyWalkListenerRunner = validationContext.getConfig().getPropertyWalkListenerRunner()
+            for ((propertyName, propertySchema) in schemas) {
+                if (fields.get(propertyName).isSome()) {
+                    if (needAnnotations) {
+                        matchedInstancePropertyNames?.add(propertyName.value)
+                    }
+                    walkSchema(executionContext, propertyName, propertySchema, node, rootNode, instanceLocation, true,
+                        propertyWalkListenerRunner)
+                } else {
+                    walkSchema(executionContext, propertyName, propertySchema, node, rootNode, instanceLocation, true,
+                        propertyWalkListenerRunner)
+                }
+            }
+        } else if (schemasSize > 0) {
+            let propertyWalkListenerRunner = validationContext.getConfig().getPropertyWalkListenerRunner()
+            for ((propertyName, propertySchema) in schemas) {
+                walkSchema(executionContext, propertyName, propertySchema, node, rootNode, instanceLocation, true,
+                    propertyWalkListenerRunner)
+            }
+        }
+
+        if (needAnnotations) {
+            emitAnnotation(executionContext, instanceLocation, matchedInstancePropertyNames ?? HashSet<String>()) // cjlint-ignore !G.EXP.03
+        }
+    }
 
     public override func walk(
         executionContext: ExecutionContext,
@@ -179,17 +177,34 @@ public class PropertiesValidator <: BaseJsonValidator {
         }
 
         if (shouldValidateSchema) {
-            validate(executionContext, node, rootNode, instanceLocation, true)
+            validateWalk(executionContext, node, rootNode, instanceLocation)
         } else {
-            let propertyWalkListenerRunner = validationContext.getConfig().getPropertyWalkListenerRunner()
-            if (schemas.isEmpty()) {
+            if (schemasSize == 0) {
                 return
             }
+            let propertyWalkListenerRunner = validationContext.getConfig().getPropertyWalkListenerRunner()
             for ((propertyName, propertySchema) in schemas) {
                 walkSchema(executionContext, propertyName, propertySchema, node, rootNode, instanceLocation,
                     shouldValidateSchema, propertyWalkListenerRunner)
             }
         }
+    }
+
+    private func emitEmptyAnnotation(executionContext: ExecutionContext, instanceLocation: JsonNodePath): Unit {
+        emitAnnotation(executionContext, instanceLocation, HashSet<String>())
+    }
+
+    private func emitAnnotation(executionContext: ExecutionContext, instanceLocation: JsonNodePath, matched: Set<String>): Unit {
+        executionContext
+            .getAnnotations()
+            .add(
+                JsonNodeAnnotationBuilder()
+                    .setInstanceLocation(instanceLocation)
+                    .setEvaluationPath(evaluationPath)
+                    .setSchemaLocation(schemaLocation)
+                    .setKeyword(getKeyword())
+                    .setValue(JsonNodeAnnotationValue.ValueOfSet(matched))
+                    .build())
     }
 
     private func collectAnnotations(): Bool {
@@ -204,7 +219,7 @@ public class PropertiesValidator <: BaseJsonValidator {
     }
 
     private func applyPropertyDefaults(node: JsonValue): Unit {
-        if (schemas.isEmpty()) {
+        if (schemasSize == 0) {
             return
         }
 

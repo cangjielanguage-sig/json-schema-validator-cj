@@ -71,11 +71,11 @@ public class UnevaluatedItemsValidator <: BaseJsonValidator {
         rootNode: JsonValue,
         instanceLocation: JsonNodePath
     ): Unit {
+        logDebug(executionContext, node, rootNode, instanceLocation)
+
         if (!node.isJsArray()) {
             return
         }
-
-        logDebug(executionContext, node, rootNode, instanceLocation)
 
         // Keywords renamed in 2020-12 items -> prefixItems additionalItems -> items
         // cjlint-ignore -start !G.VAR.02

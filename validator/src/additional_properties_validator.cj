@@ -104,6 +104,8 @@ public class AdditionalPropertiesValidator <: BaseJsonValidator {
         rootNode: JsonValue,
         instanceLocation: JsonNodePath
     ): Unit {
+        logDebug(executionContext, node, rootNode, instanceLocation)
+
         validate(executionContext, node, rootNode, instanceLocation, false)
     }
 
@@ -114,8 +116,6 @@ public class AdditionalPropertiesValidator <: BaseJsonValidator {
         instanceLocation: JsonNodePath,
         walk: Bool
     ): Unit {
-        logDebug(executionContext, node, rootNode, instanceLocation)
-
         if (!node.isJsObject()) {
             // ignore no object
             return
