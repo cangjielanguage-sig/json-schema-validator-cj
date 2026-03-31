@@ -40,6 +40,8 @@ public class NotValidator <: BaseJsonValidator {
         rootNode: JsonValue,
         instanceLocation: JsonNodePath
     ): Unit {
+        logDebug(executionContext, node, rootNode, instanceLocation)
+
         validate(executionContext, node, rootNode, instanceLocation, false)
     }
 
@@ -50,7 +52,6 @@ public class NotValidator <: BaseJsonValidator {
         instanceLocation: JsonNodePath,
         walk: Bool
     ): Unit {
-        logDebug(executionContext, node, rootNode, instanceLocation)
 
         // Save flag as nested schema evaluation shouldn't trigger fail fast
         // cjlint-ignore -start !G.VAR.02

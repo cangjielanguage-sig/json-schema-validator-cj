@@ -26,8 +26,11 @@ public class AnyOfValidator <: BaseJsonValidator {
         NEW_INSTANCE
     )
 
-    private let schemas: ArrayList<JsonSchema>
+    private var schemas: Array<JsonSchema> = Array<JsonSchema>()
+    private var schemasSize: Int = 0
     private var m_canShortCircuit = Option<Bool>.None
+    private var isDiscriminatorEnabled: Bool = false
+    private var branchContext: ?ExecutionContext = None
 
     /**
      * @throw JsonSchemaException
@@ -54,10 +57,10 @@ public class AnyOfValidator <: BaseJsonValidator {
         }
         let jsonArray = schemaNode.asArray()
         let size = jsonArray.size()
-        schemas = ArrayList<JsonSchema>(size)
+        let schemaList = ArrayList<JsonSchema>(size)
         for (i in 0..size) {
             if (let Some(item) <- jsonArray.get(i)) {
-                schemas.add(
+                schemaList.add(
                     validationContext.newSchema(
                         schemaLocation.append(i),
                         evaluationPath.append(i),
@@ -67,10 +70,15 @@ public class AnyOfValidator <: BaseJsonValidator {
                 )
             }
         }
+        schemas = schemaList.toArray()
+        schemasSize = schemas.size
+        isDiscriminatorEnabled = validationContext.getConfig().isDiscriminatorKeywordEnabled()
     }
 
     public func validate(executionContext: ExecutionContext, node: JsonValue, rootNode: JsonValue,
         instanceLocation: JsonNodePath): Unit {
+        logDebug(executionContext, node, rootNode, instanceLocation)
+
         validate(executionContext, node, rootNode, instanceLocation, false)
     }
 
@@ -84,126 +92,72 @@ public class AnyOfValidator <: BaseJsonValidator {
         instanceLocation: JsonNodePath,
         walk: Bool
     ): Unit {
-        logDebug(executionContext, node, rootNode, instanceLocation)
-
-        let isDiscriminatorEnabled = validationContext.getConfig().isDiscriminatorKeywordEnabled()
-        if (isDiscriminatorEnabled) {
-            executionContext.enterDiscriminatorContext(DiscriminatorContext(), instanceLocation)
+        if (schemasSize == 0) {
+            return
         }
 
+        if (!isDiscriminatorEnabled) {
+            validateNoDiscriminator(executionContext, node, rootNode, instanceLocation, walk)
+        } else {
+            validateWithDiscriminator(executionContext, node, rootNode, instanceLocation, walk)
+        }
+    }
+
+    // cjlint-ignore -start !G.FUN.01
+    private func validateNoDiscriminator(
+        executionContext: ExecutionContext,
+        node: JsonValue,
+        rootNode: JsonValue,
+        instanceLocation: JsonNodePath,
+        walk: Bool
+    ): Unit {
         var allErrors: ?Set<ValidationMessage> = Option.None
         var numberOfValidSubSchemas = 0
 
+        // cjlint-ignore -start !G.VAR.02
+        let failFast = executionContext.isFailFast()
+        // cjlint-ignore -end !G.VAR.02
         try {
-            // Save flag as nested schema evaluation shouldn't trigger fail fast
-            // cjlint-ignore -start !G.VAR.02
-            let failFast = executionContext.isFailFast()
-            // cjlint-ignore -end !G.VAR.02
-            try {
-                executionContext.setFailFast(false)
-                if (!schemas.isEmpty()) { // cjlint-ignore !G.FUN.01 The maximum depth of nested code blocks in a function is recommended to be no more than 4 levels.
-                    let newContext = executionContext.copy()
-                    for (i in 0..schemas.size) {
-                        let schema = schemas[i]
-                        let typeValidatorOpt = schema.getTypeValidator()
-                        if (let Some(typeValidator) <- typeValidatorOpt) {
-                            // If schema has type validator and node type doesn't match with schemaType then ignore it.
-                            // For union type, it is a must to call TypeValidator
-                            if (typeValidator.getSchemaType() != JsonType.UNION &&
-                                !typeValidator.equalsToSchemaType(node)) {
-                                typeValidator.validate(newContext, node, rootNode, instanceLocation)
-                                let result = newContext.getValidationErrors()
-                                if (!result.isEmpty()) {
-                                    if (allErrors.isNone()) {
-                                        allErrors = LazyHashSet<ValidationMessage>()
-                                    }
-                                    allErrors?.add(all: result)
-                                    newContext.getValidationErrors().clear()
-                                }
-                                continue
-                            }
-                        }
-
-                        if (walk) {
-                            schema.walk(newContext, node, rootNode, instanceLocation, true)
-                        } else {
-                            schema.validate(newContext, node, rootNode, instanceLocation)
-                        }
-                        let walkErrors = newContext.getValidationErrors()
-                        // check if any validation errors have occurred
-                        if (walkErrors.isEmpty()) {
-                            // we found a valid subschema, so increase counter
-                            numberOfValidSubSchemas++
-                        }
-                        // cjlint-ignore -start !G.EXP.03
-                        if (walkErrors.isEmpty() && !isDiscriminatorEnabled && canShortCircuit() && canShortCircuit(
-                            executionContext)) {
-                            // cjlint-ignore -end !G.EXP.03
-                            // Clear all errors. Note that this is checked in finally.
-                            allErrors = Option.None
-                            // return empty errors.
-                            return
-                        } else if (isDiscriminatorEnabled) {
-                            if (let Some(currentDiscriminatorContext) <- executionContext
-                                .getCurrentDiscriminatorContext()) {
-                                if (currentDiscriminatorContext.isDiscriminatorMatchFound() ||
-                                    currentDiscriminatorContext.isDiscriminatorIgnore()) {
-                                    if (!walkErrors.isEmpty()) {
-                                        // The following is to match the previous logic adding to all errors
-                                        // which is generally discarded as it returns errors but the allErrors
-                                        // is getting processed in finally
-                                        if (allErrors.isNone()) {
-                                            allErrors = LazyHashSet<ValidationMessage>()
-                                        }
-                                        allErrors?.add(
-                                            message()
-                                                .setInstanceNode(node)
-                                                .setInstanceLocation(instanceLocation)
-                                                .setFailFast(executionContext.isFailFast())
-                                                .setArguments([DISCRIMINATOR_REMARK])
-                                                .build())
-                                        executionContext.getValidationErrors().add(all: walkErrors)
-                                    } else {
-                                        allErrors = Option.None
-                                    }
-                                    return
-                                }
-                            }
-                        }
-                        if (!walkErrors.isEmpty()) {
+            executionContext.setFailFast(false)
+            let newContext = getOrCreateBranchContext(executionContext)
+            for (i in 0..schemasSize) {
+                let schema = schemas[i]
+                let typeValidatorOpt = schema.getTypeValidator()
+                if (let Some(typeValidator) <- typeValidatorOpt) {
+                    if (typeValidator.getSchemaType() != JsonType.UNION && !typeValidator.equalsToSchemaType(node)) {
+                        typeValidator.validate(newContext, node, rootNode, instanceLocation)
+                        if (newContext.hasErrors()) {
                             if (allErrors.isNone()) {
                                 allErrors = LazyHashSet<ValidationMessage>()
                             }
-                            allErrors?.add(all: walkErrors)
+                            allErrors?.add(all: newContext.getValidationErrors())
+                            newContext.getValidationErrors().clear()
                         }
-                        newContext.getValidationErrors().clear()
+                        continue
                     }
-                    executionContext.restoreState(newContext)
                 }
-            } finally {
-                // Restore flag
-                executionContext.setFailFast(failFast)
-            }
-            if (isDiscriminatorEnabled) {
-                if (let Some(currentDiscriminatorContext) <- executionContext.getCurrentDiscriminatorContext()) {
-                    if (currentDiscriminatorContext.isActive() && !currentDiscriminatorContext.isDiscriminatorIgnore()) {
-                        executionContext
-                            .getValidationErrors()
-                            .add(
-                                ValidationMessageBuilder()
-                                    .setInstanceNode(node)
-                                    .setInstanceLocation(instanceLocation)
-                                    .setArguments(
-                                        ["based on the provided discriminator. No alternative could be chosen based on the discriminator property"])
-                                    .build())
+
+                if (walk) {
+                    schema.walk(newContext, node, rootNode, instanceLocation, true)
+                } else {
+                    schema.validate(newContext, node, rootNode, instanceLocation)
+                }
+                if (newContext.hasNoErrors()) {
+                    numberOfValidSubSchemas++
+                    if (canShortCircuit() && canShortCircuit(executionContext)) {
                         return
                     }
+                } else {
+                    if (allErrors.isNone()) {
+                        allErrors = LazyHashSet<ValidationMessage>()
+                    }
+                    allErrors?.add(all: newContext.getValidationErrors())
                 }
+                newContext.getValidationErrors().clear()
             }
+            executionContext.restoreState(newContext)
         } finally {
-            if (isDiscriminatorEnabled) {
-                executionContext.leaveDiscriminatorContextImmediately(instanceLocation)
-            }
+            executionContext.setFailFast(failFast)
         }
         if (numberOfValidSubSchemas >= 1) {
             return
@@ -212,15 +166,120 @@ public class AnyOfValidator <: BaseJsonValidator {
             executionContext.getValidationErrors().add(all: errors)
         }
     }
+    // cjlint-ignore -end !G.FUN.01
+
+    // cjlint-ignore -start !G.FUN.01
+    private func validateWithDiscriminator(
+        executionContext: ExecutionContext,
+        node: JsonValue,
+        rootNode: JsonValue,
+        instanceLocation: JsonNodePath,
+        walk: Bool
+    ): Unit {
+        executionContext.enterDiscriminatorContext(DiscriminatorContext(), instanceLocation)
+
+        var allErrors: ?Set<ValidationMessage> = Option.None
+        var numberOfValidSubSchemas = 0
+
+        try {
+            // cjlint-ignore -start !G.VAR.02
+            let failFast = executionContext.isFailFast()
+            // cjlint-ignore -end !G.VAR.02
+            try {
+                executionContext.setFailFast(false)
+                let newContext = getOrCreateBranchContext(executionContext)
+                for (i in 0..schemasSize) {
+                    let schema = schemas[i]
+                    let typeValidatorOpt = schema.getTypeValidator()
+                    if (let Some(typeValidator) <- typeValidatorOpt) {
+                        if (typeValidator.getSchemaType() != JsonType.UNION && !typeValidator.equalsToSchemaType(node)) {
+                            typeValidator.validate(newContext, node, rootNode, instanceLocation)
+                            if (newContext.hasErrors()) {
+                                if (allErrors.isNone()) {
+                                    allErrors = LazyHashSet<ValidationMessage>()
+                                }
+                                allErrors?.add(all: newContext.getValidationErrors())
+                                newContext.getValidationErrors().clear()
+                            }
+                            continue
+                        }
+                    }
+
+                    if (walk) {
+                        schema.walk(newContext, node, rootNode, instanceLocation, true)
+                    } else {
+                        schema.validate(newContext, node, rootNode, instanceLocation)
+                    }
+                    let hasWalkErrors = newContext.hasErrors()
+                    if (!hasWalkErrors) {
+                        numberOfValidSubSchemas++
+                    }
+                    if (let Some(currentDiscriminatorContext) <- executionContext.getCurrentDiscriminatorContext()) {
+                        if (currentDiscriminatorContext.isDiscriminatorMatchFound() ||
+                            currentDiscriminatorContext.isDiscriminatorIgnore()) {
+                            if (hasWalkErrors) {
+                                if (allErrors.isNone()) {
+                                    allErrors = LazyHashSet<ValidationMessage>()
+                                }
+                                allErrors?.add(
+                                    message()
+                                        .setInstanceNode(node)
+                                        .setInstanceLocation(instanceLocation)
+                                        .setFailFast(executionContext.isFailFast())
+                                        .setArguments([DISCRIMINATOR_REMARK])
+                                        .build())
+                                executionContext.getValidationErrors().add(all: newContext.getValidationErrors())
+                            } else {
+                                allErrors = Option.None
+                            }
+                            return
+                        }
+                    }
+                    if (hasWalkErrors) {
+                        if (allErrors.isNone()) {
+                            allErrors = LazyHashSet<ValidationMessage>()
+                        }
+                        allErrors?.add(all: newContext.getValidationErrors())
+                    }
+                    newContext.getValidationErrors().clear()
+                }
+                executionContext.restoreState(newContext)
+            } finally {
+                executionContext.setFailFast(failFast)
+            }
+            if (let Some(currentDiscriminatorContext) <- executionContext.getCurrentDiscriminatorContext()) {
+                if (currentDiscriminatorContext.isActive() && !currentDiscriminatorContext.isDiscriminatorIgnore()) {
+                    executionContext
+                        .getValidationErrors()
+                        .add(
+                            ValidationMessageBuilder()
+                                .setInstanceNode(node)
+                                .setInstanceLocation(instanceLocation)
+                                .setArguments(
+                                    ["based on the provided discriminator. No alternative could be chosen based on the discriminator property"])
+                                .build())
+                    return
+                }
+            }
+        } finally {
+            executionContext.leaveDiscriminatorContextImmediately(instanceLocation)
+        }
+        if (numberOfValidSubSchemas >= 1) {
+            return
+        }
+        if (let Some(errors) <- allErrors && !errors.isEmpty()) {
+            executionContext.getValidationErrors().add(all: errors)
+        }
+    }
+    // cjlint-ignore -end !G.FUN.01
 
     public func walk(executionContext: ExecutionContext, node: JsonValue, rootNode: JsonValue,
         instanceLocation: JsonNodePath, shouldValidateSchema: Bool): Unit {
         if (shouldValidateSchema && !refEq(node, NULL_NODE)) {
             validate(executionContext, node, rootNode, instanceLocation, true)
         } else {
-            for (idx in 0..schemas.size) {
-                // Walk through the schema
-                schemas[idx].walk(executionContext, node, rootNode, instanceLocation, false);
+            for (idx in 0..schemasSize) {
+                schemas[idx].walk(executionContext, node, rootNode, instanceLocation, false)
             }
         }
     }
@@ -256,6 +315,16 @@ public class AnyOfValidator <: BaseJsonValidator {
             case _ => ()
         }
         m_canShortCircuit.getOrDefault({=> true})
+    }
+
+    private func getOrCreateBranchContext(source: ExecutionContext): ExecutionContext {
+        if (let Some(ctx) <- branchContext) {
+            ctx.resetFrom(source)
+            return ctx
+        }
+        let ctx = source.copy()
+        branchContext = ctx
+        return ctx
     }
 
     public override func preloadJsonSchema(): Unit {

@@ -1,21 +1,14 @@
 package jsonschemavalidator
 
 import stdx.encoding.json.JsonValue
+import stdx.encoding.json.JsonObject
 import stdx.encoding.json.JsonKind
 import stdx.FCMPString
 import stdx.StringCacheManager
-import std.collection.Set
-import std.collection.HashSet
-import std.collection.Map
 import std.collection.HashMap
-import std.collection.List
 import std.collection.ArrayList
-import stdx.log.Logger
-import stdx.log.getGlobalLogger
 
 public class DependenciesValidator <: BaseJsonValidator {
-    private static let LOGGER: Logger = getGlobalLogger()
-
     public static let NEW_INSTANCE: ValidatorFactory = {
         schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => DependenciesValidator(
             ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.DEPENDENCIES),
@@ -32,6 +25,8 @@ public class DependenciesValidator <: BaseJsonValidator {
     )
     private let propertyDeps: HashMap<FCMPString, ArrayList<FCMPString>> = HashMap<FCMPString, ArrayList<FCMPString>>()
     private let schemaDeps: HashMap<FCMPString, JsonSchema> = HashMap<FCMPString, JsonSchema>()
+    private var hasPropertyDeps: Bool = false
+    private var hasSchemaDeps: Bool = false
 
     public init(
         errorMessageType: ErrorMessageType,
@@ -85,11 +80,11 @@ public class DependenciesValidator <: BaseJsonValidator {
             }
         }
 
-        // LOGGER.debug(
-        //     "Loaded DependenciesValidator with ${propertyDeps.size} property dependencies and ${schemaDeps.size} schema dependencies",
-        //     [])
+        hasPropertyDeps = !propertyDeps.isEmpty()
+        hasSchemaDeps = !schemaDeps.isEmpty()
     }
 
+    // cjlint-ignore -start !G.FUN.01
     public func validate(
         executionContext: ExecutionContext,
         node: JsonValue,
@@ -98,40 +93,63 @@ public class DependenciesValidator <: BaseJsonValidator {
     ): Unit {
         logDebug(executionContext, node, rootNode, instanceLocation)
 
-        if (node.isJsObject()) { // // cjlint-ignore !G.FUN.01 The maximum depth of nested code blocks in a function is recommended to be no more than 4 levels.
-            let nodeObject = node.asObject()
-            let fields = nodeObject.getFields()
+        if (!hasPropertyDeps && !hasSchemaDeps) {
+            return
+        }
+        if (!node.isJsObject()) {
+            return
+        }
+        let nodeObject = node.asObject()
+        let fields = nodeObject.getFields()
+        if (fields.isEmpty()) {
+            return
+        }
 
-            if (fields.isEmpty()) {
-                return
-            }
+        if (hasPropertyDeps && hasSchemaDeps) {
             for ((pname, _) in fields) {
-                // Check property dependencies
-                let deps = propertyDeps.get(pname)
-                if (let Some(dependencies) <- deps && !dependencies.isEmpty()) {
-                    for (field in dependencies) {
-                        if (nodeObject.get(field).isNone()) {
-                            // cjlint-ignore -start !G.VAR.02
-                            executionContext
-                                .getValidationErrors()
-                                .add(
-                                    message()
-                                        .setInstanceNode(node)
-                                        .setProperty(pname.value)
-                                        .setInstanceLocation(instanceLocation)
-                                        .setFailFast(executionContext.isFailFast())
-                                        .setArguments([pname.value])
-                                        .build())
-                            // cjlint-ignore -end !G.VAR.02
-                        }
-                    }
+                if (let Some(dependencies) <- propertyDeps.get(pname)) {
+                    validatePropertyDeps(executionContext, node, nodeObject, instanceLocation, pname, dependencies)
                 }
-
-                // Check schema dependencies
-                let schema = schemaDeps.get(pname)
-                if (let Some(schemaToValidate) <- schema) {
+                if (let Some(schemaToValidate) <- schemaDeps.get(pname)) {
                     schemaToValidate.validate(executionContext, node, rootNode, instanceLocation)
                 }
+            }
+        } else if (hasPropertyDeps) {
+            for ((pname, _) in fields) {
+                if (let Some(dependencies) <- propertyDeps.get(pname)) {
+                    validatePropertyDeps(executionContext, node, nodeObject, instanceLocation, pname, dependencies)
+                }
+            }
+        } else {
+            for ((pname, _) in fields) {
+                if (let Some(schemaToValidate) <- schemaDeps.get(pname)) {
+                    schemaToValidate.validate(executionContext, node, rootNode, instanceLocation)
+                }
+            }
+        }
+    }
+    // cjlint-ignore -end !G.FUN.01
+
+    private func validatePropertyDeps(
+        executionContext: ExecutionContext,
+        node: JsonValue,
+        nodeObject: JsonObject,
+        instanceLocation: JsonNodePath,
+        pname: FCMPString,
+        dependencies: ArrayList<FCMPString>
+    ): Unit {
+        for (field in dependencies) {
+            if (nodeObject.get(field).isNone()) {
+                executionContext
+                    .getValidationErrors()
+                    .add(
+                        message()
+                            .setInstanceNode(node)
+                            .setProperty(pname.value)
+                            .setInstanceLocation(instanceLocation)
+                            .setFailFast(executionContext.isFailFast())
+                            .setArguments([pname.value])
+                            .build())
             }
         }
     }

@@ -21,7 +21,7 @@ public class ExecutionContext {
     private var discriminatorContexts: ?Stack<DiscriminatorContext> = None
     private var annotations: ?JsonNodeAnnotations = None
     private var results: ?JsonNodeResults = None
-    private var error: Set<ValidationMessage> = LazyHashSet<ValidationMessage>()
+    private var error: LazyHashSet<ValidationMessage> = LazyHashSet<ValidationMessage>()
 
     /**
      * This is used during the execution to determine if the validator should fail fast.
@@ -139,6 +139,14 @@ public class ExecutionContext {
         return error
     }
 
+    public func hasErrors(): Bool {
+        return !error.isEmpty()
+    }
+
+    public func hasNoErrors(): Bool {
+        return error.isEmpty()
+    }
+
     /**
      * @brief Determines if the validator should immediately throw a fail fast exception if an error has occurred.
      * @return true if fail fast is enabled, false otherwise
@@ -211,5 +219,15 @@ public class ExecutionContext {
         newContext.error = LazyHashSet<ValidationMessage>()
         newContext.failFast = failFast
         return newContext
+    }
+
+    public func resetFrom(source: ExecutionContext): Unit {
+        this.executionConfig = source.executionConfig
+        this.collectorContext = source.collectorContext
+        this.discriminatorContexts = source.discriminatorContexts
+        this.annotations = source.annotations
+        this.results = source.results
+        this.failFast = source.failFast
+        this.error.clear()
     }
 }

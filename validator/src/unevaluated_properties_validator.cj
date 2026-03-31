@@ -54,11 +54,11 @@ public class UnevaluatedPropertiesValidator <: BaseJsonValidator {
         rootNode: JsonValue,
         instanceLocation: JsonNodePath
     ): Unit {
+        logDebug(executionContext, node, rootNode, instanceLocation)
+
         if (!node.isJsObject()) {
             return
         }
-
-        logDebug(executionContext, node, rootNode, instanceLocation)
 
         // Get all the valid adjacent annotations
         let validEvaluationPathFilter = {

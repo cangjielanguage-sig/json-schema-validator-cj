@@ -123,7 +123,7 @@ public class IfValidator <: BaseJsonValidator {
             let newContext = executionContext.copy()
             ifSchema.validate(newContext, node, rootNode, instanceLocation)
             executionContext.restoreState(newContext)
-            ifConditionPassed = newContext.getValidationErrors().isEmpty()
+            ifConditionPassed = newContext.hasNoErrors()
         } finally {
             // Restore flag
             executionContext.setFailFast(failFast)
@@ -167,7 +167,7 @@ public class IfValidator <: BaseJsonValidator {
             let newContext = executionContext.copy()
             ifSchema.walk(newContext, node, rootNode, instanceLocation, shouldValidateSchema)
             executionContext.restoreState(newContext)
-            ifConditionPassed = newContext.getValidationErrors().isEmpty()
+            ifConditionPassed = newContext.hasNoErrors()
         } finally {
             // Restore flag
             executionContext.setFailFast(failFast)

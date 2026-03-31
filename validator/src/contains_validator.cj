@@ -123,7 +123,7 @@ public class ContainsValidator <: BaseJsonValidator {
                     if (let Some(iNode) <- nodeArray.get(i)) {
                         let path = instanceLocation.append(StringCacheManager.intern(i.toString()))
                         schema.validate(newContext, iNode, rootNode, path)
-                        if (newContext.getValidationErrors().isEmpty()) {
+                        if (newContext.hasNoErrors()) {
                             actual++
                             indexes.add(i)
                         } else {

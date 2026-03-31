@@ -55,118 +55,106 @@ public class LazyHashSet<T> <: Set<T> where T <: Hashable & Equatable<T> {
     }
 
     public func remove(element: T): Bool {
-        if (underlyingSet.isNone()) {
-            return false
+        if (let Some(set) <- underlyingSet) {
+            return set.remove(element)
         }
-        return createIfNeeded().remove(element)
+        return false
     }
 
     public func remove(all!: Collection<T>): Unit {
         if (all.isEmpty()) {
             return
         }
-        if (underlyingSet.isNone()) {
-            return
+        if (let Some(set) <- underlyingSet) {
+            set.remove(all: all)
         }
-        createIfNeeded().remove(all: all)
     }
 
     public func removeIf(predicate: (T) -> Bool): Unit {
-        if (underlyingSet.isNone()) {
-            return
+        if (let Some(set) <- underlyingSet) {
+            set.removeIf(predicate)
         }
-        createIfNeeded().removeIf(predicate)
     }
 
     public func retain(all!: Set<T>): Unit {
         if (all.isEmpty()) {
             return
         }
-        if (underlyingSet.isNone()) {
-            return
+        if (let Some(set) <- underlyingSet) {
+            set.retain(all: all)
         }
-        createIfNeeded().retain(all: all)
     }
 
     public func subsetOf(other: ReadOnlySet<T>): Bool {
-        if (underlyingSet.isNone() && other.isEmpty()) {
-            return true
+        if (let Some(set) <- underlyingSet) {
+            return set.subsetOf(other)
         }
-        if (underlyingSet.isNone() && !other.isEmpty()) {
-            return false
-        }
-        return createIfNeeded().subsetOf(other)
+        return other.isEmpty()
     }
 
     public func clear(): Unit {
-        if (underlyingSet.isNone()) {
-            return
+        if (let Some(set) <- underlyingSet) {
+            set.clear()
         }
-        createIfNeeded().clear()
     }
 
     public func contains(element: T): Bool {
-        if (underlyingSet.isNone()) {
-            return false
+        if (let Some(set) <- underlyingSet) {
+            return set.contains(element)
         }
-        return createIfNeeded().contains(element)
+        return false
     }
 
     public func contains(all!: Collection<T>): Bool {
-        if (underlyingSet.isNone() && all.isEmpty()) {
-            return true
+        if (let Some(set) <- underlyingSet) {
+            return set.contains(all: all)
         }
-        if (underlyingSet.isNone() && !all.isEmpty()) {
-            return false
-        }
-        return createIfNeeded().contains(all: all)
+        return all.isEmpty()
     }
 
     public func isEmpty(): Bool {
-        if (underlyingSet.isNone()) {
-            return true
+        if (let Some(set) <- underlyingSet) {
+            return set.isEmpty()
         }
-        return createIfNeeded().isEmpty()
+        return true
     }
 
     public prop size: Int {
         get() {
-            if (underlyingSet.isNone()) {
-                return 0
+            if (let Some(set) <- underlyingSet) {
+                return set.size
             }
-            return createIfNeeded().size
+            return 0
         }
     }
 
     public func iterator(): Iterator<T> {
-        if (underlyingSet.isNone()) {
-            return EmptyIterator<T>()
+        if (let Some(set) <- underlyingSet) {
+            return set.iterator()
         }
-        return createIfNeeded().iterator()
+        return EmptyIterator<T>()
     }
 
     public func toArray(): Array<T> {
-        if (underlyingSet.isNone()) {
-            return Array<T>()
+        if (let Some(set) <- underlyingSet) {
+            return set.toArray()
         }
-        return createIfNeeded().toArray()
+        return Array<T>()
     }
 
     public func hashCode(): Int64 {
-        if (underlyingSet.isNone()) {
-            return 0
+        if (let Some(set) <- underlyingSet) {
+            return set.hashCode()
         }
-        return createIfNeeded().hashCode()
+        return 0
     }
 
     public operator func ==(other: LazyHashSet<T>): Bool {
-        if (underlyingSet.isNone() && other.underlyingSet.isNone()) {
-            return true
+        match ((underlyingSet, other.underlyingSet)) {
+            case (Some(a), Some(b)) => a == b
+            case (None, None) => true
+            case _ => false
         }
-        if (underlyingSet.isNone() || other.underlyingSet.isNone()) {
-            return false
-        }
-        return createIfNeeded() == other.createIfNeeded()
     }
 }
 
