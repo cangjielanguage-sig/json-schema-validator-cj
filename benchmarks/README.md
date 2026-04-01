@@ -13,8 +13,13 @@
   - [Cangjie Benchmarks](#cangjie-benchmarks)
   - [Java Benchmarks](#java-benchmarks)
   - [Benchmarks Comparison Cangjie vs Java](#benchmarks-comparison-cangjie-vs-java)
+- [Performance Issues](#performance-issues)
+  - [MapleRuntime Overhead](#mapleruntime-overhead)
+  - [Poor performance of iterators](#poor-performance-of-iterators)
+  - [Poor performance of string operations](#poor-performance-of-string-operations)
+  - [Poor performance of Array allocations](#poor-performance-of-array-allocations)
+- [Performance Optimizations Applied (since November 2025)](#performance-optimizations-applied-since-november-2025)
 - [Benchmark Results](#benchmark-results)
-  - [Optimizations Applied (since November 2025)](#optimizations-applied-since-november-2025)
   - [Test Environment x86-64 i7-13700K](#test-environment-x86-64-i7-13700k)
     - [x86-64 Windows Benchmark Results](#x86-64-windows-benchmark-results)
     - [x86-64 Linux Benchmark Results](#x86-64-linux-benchmark-results)
@@ -25,7 +30,8 @@
     - [AArch64 Linux Benchmark Results](#aarch64-linux-benchmark-results)
 - [Summary](#summary)
   - [Schema Validation Performance (by platform)](#schema-validation-performance-by-platform)
-  - [Key Achievements (November 2025 → March 2026)](#key-achievements-november-2025--march-2026)
+  - [MapleRuntime Overhead](#mapleruntime-overhead-1)
+  - [Key Achievements (November 2025 - March 2026)](#key-achievements-november-2025---march-2026)
   - [Key Findings](#key-findings)
   - [Remaining Issues and Optimization Potential](#remaining-issues-and-optimization-potential)
 
@@ -335,35 +341,200 @@ Wrote: /json-schema-validator/json-schema-validator-cj/benchmarks/report/report.
 [INFO] Done. See: /json-schema-validator/json-schema-validator-cj/benchmarks/report/report.html
 ```
 
-# Benchmark Results
+# Performance Issues
 
 As of March 2025, the Cangjie SDK, Standard Library and STDX Library contains several issues affecting overall schema-validation benchmark results.
 
-- A performance bottleneck related to **MapleRuntime overhead (MTable operations and GC)**. Profiling shows that internal MTable-related operations (`FindMTable`, `GetMTable`, `TryInitMTable`, etc.) and the GC write barrier account for 37%–41% of total validation time. Refer to the issue for more details: [Cangjie: MapleRuntime Overhead (MTable Operations and GC)](https://gitcode.com/Cangjie-TPC/json-schema-validator-cj/issues/96).
+## MapleRuntime Overhead
 
-  **JSON Schema Draft 4 / 6 / 7 — MapleRuntime Overhead (MTable Operations and GC)**
+Profiling reveals that internal MTable operations (`FindMTable`, `GetMTable`, `TryInitMTable`) and GC consume **36–47%** of total validation time — over a third of execution is spent not on schema validation logic but on runtime type-resolution overhead in `libcangjie-runtime.so`. This is the dominant bottleneck: application code cannot be optimized further until the runtime's MTable dispatch and generic type-info resolution are improved. See [Cangjie: MapleRuntime Overhead (MTable Operations and GC)](https://gitcode.com/Cangjie-TPC/json-schema-validator-cj/issues/96).
 
-  | Method                                                          | % of Total Time |
-  |-----------------------------------------------------------------|----------------:|
-  | `MapleRuntime::TypeInfo::FindMTable(unsigned int)`              |            24.0 |
-  | `MapleRuntime::TypeInfo::GetMTable(MapleRuntime::TypeInfo*)`    |             5.8 |
-  | `MapleRuntime::TraceBarrier::WriteReference(...)`               |             3.7 |
-  | `MapleRuntime::TypeInfo::TryInitMTable()`                       |             2.5 |
-  | `MapleRuntime::TypeInfoManager::...::GetGenericTiDesc(...)`     |             0.7 |
-  | **Cangjie Core Functions Total**                                |        **36.7** |
+### Draft 4 — MapleRuntime Overhead
 
-  **JSON Schema 2019-09 / 2020-12 — MapleRuntime Overhead (MTable Operations and GC)**
+| Method                                                                    | % of Total Time |
+|---------------------------------------------------------------------------|----------------:|
+| `MapleRuntime::TypeInfo::FindMTable`                                      |            9.96 |
+| `MapleRuntime::TypeInfo::GetMTable`                                       |            6.74 |
+| `MapleRuntime::TypeInfo::TryInitMTable`                                   |            3.66 |
+| `MapleRuntime::TypeInfoManager::GenericTiDescHashMap::GetGenericTiDesc`   |            2.53 |
+| `MapleRuntime::WCollector::TraceRefField`                                 |            1.81 |
+| `MapleRuntime::TraceBarrier::WriteReference`                              |            1.60 |
+| `MapleRuntime::RegionBitmap::MarkBits`                                    |            1.58 |
+| `MapleRuntime::TypeInfo::GetMTable@plt`                                   |            0.80 |
+| `MapleRuntime::TypeInfo::FindMTable@plt`                                  |            0.70 |
+| `MapleRuntime::WCollector::IsFromObject`                                  |            0.68 |
+| `MapleRuntime::TypeInfo::TryInitMTable@plt`                               |            0.68 |
+| `MapleRuntime::WCollector::MarkObject`                                    |            0.66 |
+| `MapleRuntime::RegionInfo::MarkObject`                                    |            0.50 |
+| `MapleRuntime::GCTib::ForEachBitmapWord`                                  |            0.47 |
+| `MapleRuntime::RegionInfo::InitRegionInfo`                                |            0.47 |
+| `MapleRuntime::WCollector::GetAndTryTagRefField`                          |            0.44 |
+| `MapleRuntime::WCollector::FindToVersion`                                 |            0.31 |
+| `MapleRuntime::RegionSpace::IsMarkedObject`                               |            0.31 |
+| `MapleRuntime::WCollector::IsCurrentPointer`                              |            0.30 |
+| `MapleRuntime::ConcurrentMarkingWork::Execute`                            |            0.30 |
+| `MapleRuntime::TraceBarrier::ReadReference`                               |            0.29 |
+| `MapleRuntime::RegionInfo::IsMarkedObject`                                |            0.28 |
+| `MapleRuntime::WCollector::IsOldPointer`                                  |            0.24 |
+| `MapleRuntime::BaseObject::ForEachRefField`                               |            0.19 |
+| `MapleRuntime::CollectorProxy::GetAndTryTagRefField`                      |            0.19 |
+| `MapleRuntime::BaseObject::GetSize`                                       |            0.18 |
+| `MapleRuntime::WCollector::TraceObjectRefFields`                          |            0.15 |
+| `MapleRuntime::RegionInfo::PrepareForwardableRegion`                      |            0.13 |
+| `MapleRuntime::RegionManager::TakeRegion`                                 |            0.13 |
+| **Total**                                                                 |       **36.28** |
 
-  | Method                                                          | % of Total Time |
-  |-----------------------------------------------------------------|----------------:|
-  | `MapleRuntime::TypeInfo::FindMTable(unsigned int)`              |            25.0 |
-  | `MapleRuntime::TypeInfo::GetMTable(MapleRuntime::TypeInfo*)`    |             5.7 |
-  | `MapleRuntime::TypeInfoManager::...::GetGenericTiDesc(...)`     |             5.4 |
-  | `MapleRuntime::TraceBarrier::WriteReference(...)`               |             2.8 |
-  | `MapleRuntime::TypeInfo::TryInitMTable()`                       |             2.4 |
-  | **Cangjie Core Functions Total**                                |          **41.3** |
+### Draft 6 — MapleRuntime Overhead
 
-  Across benchmarks, internal Cangjie runtime MTable operations (`FindMTable`, `GetMTable`, `TryInitMTable`, etc.) alone consume **37–41%** of total validation time — meaning over a third of execution is spent not on actual schema validation logic but on runtime type-resolution overhead in `libcangjie-runtime.so`. This is a critical bottleneck: the application code effectively cannot be optimized further until the runtime's MTable lookup and generic type-info resolution paths are significantly improved.
+| Method                                                                    | % of Total Time |
+|---------------------------------------------------------------------------|----------------:|
+| `MapleRuntime::TypeInfo::FindMTable`                                      |            9.60 |
+| `MapleRuntime::TypeInfo::GetMTable`                                       |            6.24 |
+| `MapleRuntime::TypeInfo::TryInitMTable`                                   |            3.50 |
+| `MapleRuntime::TypeInfoManager::GenericTiDescHashMap::GetGenericTiDesc`   |            2.44 |
+| `MapleRuntime::WCollector::TraceRefField`                                 |            1.85 |
+| `MapleRuntime::TraceBarrier::WriteReference`                              |            1.70 |
+| `MapleRuntime::RegionBitmap::MarkBits`                                    |            1.56 |
+| `MapleRuntime::WCollector::IsFromObject`                                  |            0.77 |
+| `MapleRuntime::TypeInfo::GetMTable@plt`                                   |            0.74 |
+| `MapleRuntime::TypeInfo::FindMTable@plt`                                  |            0.68 |
+| `MapleRuntime::TypeInfo::TryInitMTable@plt`                               |            0.68 |
+| `MapleRuntime::WCollector::MarkObject`                                    |            0.63 |
+| `MapleRuntime::RegionInfo::InitRegionInfo`                                |            0.58 |
+| `MapleRuntime::RegionInfo::MarkObject`                                    |            0.51 |
+| `MapleRuntime::GCTib::ForEachBitmapWord`                                  |            0.49 |
+| `MapleRuntime::WCollector::GetAndTryTagRefField`                          |            0.48 |
+| `MapleRuntime::WCollector::FindToVersion`                                 |            0.32 |
+| `MapleRuntime::RegionSpace::IsMarkedObject`                               |            0.31 |
+| `MapleRuntime::TraceBarrier::ReadReference`                               |            0.30 |
+| `MapleRuntime::RegionInfo::IsMarkedObject`                                |            0.29 |
+| `MapleRuntime::WCollector::IsCurrentPointer`                              |            0.28 |
+| `MapleRuntime::ConcurrentMarkingWork::Execute`                            |            0.26 |
+| `MapleRuntime::WCollector::IsOldPointer`                                  |            0.24 |
+| `MapleRuntime::CollectorProxy::GetAndTryTagRefField`                      |            0.23 |
+| `MapleRuntime::BaseObject::GetSize`                                       |            0.20 |
+| `MapleRuntime::BaseObject::ForEachRefField`                               |            0.18 |
+| `MapleRuntime::RegionManager::TakeRegion`                                 |            0.17 |
+| `MapleRuntime::WCollector::TraceObjectRefFields`                          |            0.16 |
+| `MapleRuntime::Heap::GetHeap`                                             |            0.13 |
+| `MapleRuntime::RegionInfo::PrepareForwardableRegion`                      |            0.13 |
+| `MapleRuntime::ThreadLocal::GetThreadLocalData`                           |            0.11 |
+| `MapleRuntime::RegionInfo::DispelGhostFromRegion`                         |            0.11 |
+| **Total**                                                                 |       **35.87** |
+
+### Draft 7 — MapleRuntime Overhead
+
+| Method                                                                    | % of Total Time |
+|---------------------------------------------------------------------------|----------------:|
+| `MapleRuntime::TypeInfo::FindMTable`                                      |            9.48 |
+| `MapleRuntime::TypeInfo::GetMTable`                                       |            6.27 |
+| `MapleRuntime::TypeInfo::TryInitMTable`                                   |            3.55 |
+| `MapleRuntime::TypeInfoManager::GenericTiDescHashMap::GetGenericTiDesc`   |            2.67 |
+| `MapleRuntime::WCollector::TraceRefField`                                 |            1.87 |
+| `MapleRuntime::TraceBarrier::WriteReference`                              |            1.72 |
+| `MapleRuntime::RegionBitmap::MarkBits`                                    |            1.51 |
+| `MapleRuntime::TypeInfo::GetMTable@plt`                                   |            0.81 |
+| `MapleRuntime::WCollector::IsFromObject`                                  |            0.79 |
+| `MapleRuntime::TypeInfo::FindMTable@plt`                                  |            0.69 |
+| `MapleRuntime::TypeInfo::TryInitMTable@plt`                               |            0.68 |
+| `MapleRuntime::WCollector::MarkObject`                                    |            0.66 |
+| `MapleRuntime::RegionInfo::InitRegionInfo`                                |            0.57 |
+| `MapleRuntime::GCTib::ForEachBitmapWord`                                  |            0.50 |
+| `MapleRuntime::WCollector::GetAndTryTagRefField`                          |            0.49 |
+| `MapleRuntime::RegionInfo::MarkObject`                                    |            0.48 |
+| `MapleRuntime::TraceBarrier::ReadReference`                               |            0.42 |
+| `MapleRuntime::WCollector::IsCurrentPointer`                              |            0.34 |
+| `MapleRuntime::WCollector::FindToVersion`                                 |            0.33 |
+| `MapleRuntime::RegionSpace::IsMarkedObject`                               |            0.32 |
+| `MapleRuntime::RegionInfo::IsMarkedObject`                                |            0.29 |
+| `MapleRuntime::ConcurrentMarkingWork::Execute`                            |            0.28 |
+| `MapleRuntime::WCollector::IsOldPointer`                                  |            0.28 |
+| `MapleRuntime::CollectorProxy::GetAndTryTagRefField`                      |            0.21 |
+| `MapleRuntime::WCollector::TraceObjectRefFields`                          |            0.20 |
+| `MapleRuntime::BaseObject::GetSize`                                       |            0.20 |
+| `MapleRuntime::BaseObject::ForEachRefField`                               |            0.19 |
+| `MapleRuntime::RegionManager::TakeRegion`                                 |            0.16 |
+| `MapleRuntime::Heap::GetHeap`                                             |            0.14 |
+| `MapleRuntime::RegionInfo::PrepareForwardableRegion`                      |            0.13 |
+| `MapleRuntime::CollectorProxy::IsCurrentPointer`                          |            0.12 |
+| `MapleRuntime::MarkStack::pop_back`                                       |            0.12 |
+| `MapleRuntime::ThreadLocal::GetThreadLocalData`                           |            0.11 |
+| `MapleRuntime::RegionInfo::DispelGhostFromRegion`                         |            0.11 |
+| **Total**                                                                 |       **36.69** |
+
+### Draft 2019-09 — MapleRuntime Overhead
+
+| Method                                                                    | % of Total Time |
+|---------------------------------------------------------------------------|----------------:|
+| `MapleRuntime::TypeInfo::FindMTable`                                      |           14.98 |
+| `MapleRuntime::TypeInfo::GetMTable`                                       |            9.17 |
+| `MapleRuntime::TypeInfo::TryInitMTable`                                   |            5.32 |
+| `MapleRuntime::WCollector::TraceRefField`                                 |            2.19 |
+| `MapleRuntime::TypeInfoManager::GenericTiDescHashMap::GetGenericTiDesc`   |            1.87 |
+| `MapleRuntime::RegionBitmap::MarkBits`                                    |            1.70 |
+| `MapleRuntime::TypeInfo::GetMTable@plt`                                   |            1.09 |
+| `MapleRuntime::TypeInfo::FindMTable@plt`                                  |            1.03 |
+| `MapleRuntime::TypeInfo::TryInitMTable@plt`                               |            1.03 |
+| `MapleRuntime::TraceBarrier::WriteReference`                              |            0.89 |
+| `MapleRuntime::WCollector::IsFromObject`                                  |            0.65 |
+| `MapleRuntime::WCollector::MarkObject`                                    |            0.63 |
+| `MapleRuntime::GCTib::ForEachBitmapWord`                                  |            0.61 |
+| `MapleRuntime::TraceBarrier::ReadReference`                               |            0.59 |
+| `MapleRuntime::RegionInfo::MarkObject`                                    |            0.53 |
+| `MapleRuntime::WCollector::IsCurrentPointer`                              |            0.46 |
+| `MapleRuntime::WCollector::GetAndTryTagRefField`                          |            0.40 |
+| `MapleRuntime::WCollector::FindToVersion`                                 |            0.37 |
+| `MapleRuntime::RegionSpace::IsMarkedObject`                               |            0.35 |
+| `MapleRuntime::RegionInfo::IsMarkedObject`                                |            0.34 |
+| `MapleRuntime::ConcurrentMarkingWork::Execute`                            |            0.31 |
+| `MapleRuntime::WCollector::IsOldPointer`                                  |            0.24 |
+| `MapleRuntime::WCollector::TraceObjectRefFields`                          |            0.19 |
+| `MapleRuntime::BaseObject::ForEachRefField`                               |            0.19 |
+| `MapleRuntime::CollectorProxy::IsCurrentPointer`                          |            0.19 |
+| `MapleRuntime::Heap::GetHeap`                                             |            0.18 |
+| `MapleRuntime::BaseObject::GetSize`                                       |            0.18 |
+| `MapleRuntime::RegionInfo::InitRegionInfo`                                |            0.16 |
+| `MapleRuntime::CollectorProxy::GetAndTryTagRefField`                      |            0.12 |
+| `MapleRuntime::Heap::GetHeap@plt`                                         |            0.11 |
+| **Total**                                                                 |       **46.07** |
+
+### Draft 2020-12 — MapleRuntime Overhead
+
+| Method                                                                    | % of Total Time |
+|---------------------------------------------------------------------------|----------------:|
+| `MapleRuntime::TypeInfo::FindMTable`                                      |           15.25 |
+| `MapleRuntime::TypeInfo::GetMTable`                                       |            9.58 |
+| `MapleRuntime::TypeInfo::TryInitMTable`                                   |            5.55 |
+| `MapleRuntime::WCollector::TraceRefField`                                 |            2.12 |
+| `MapleRuntime::TypeInfoManager::GenericTiDescHashMap::GetGenericTiDesc`   |            1.85 |
+| `MapleRuntime::RegionBitmap::MarkBits`                                    |            1.57 |
+| `MapleRuntime::TypeInfo::GetMTable@plt`                                   |            1.18 |
+| `MapleRuntime::TypeInfo::TryInitMTable@plt`                               |            1.02 |
+| `MapleRuntime::TypeInfo::FindMTable@plt`                                  |            1.02 |
+| `MapleRuntime::TraceBarrier::WriteReference`                              |            0.79 |
+| `MapleRuntime::TraceBarrier::ReadReference`                               |            0.69 |
+| `MapleRuntime::WCollector::IsFromObject`                                  |            0.64 |
+| `MapleRuntime::WCollector::MarkObject`                                    |            0.63 |
+| `MapleRuntime::GCTib::ForEachBitmapWord`                                  |            0.57 |
+| `MapleRuntime::RegionInfo::MarkObject`                                    |            0.51 |
+| `MapleRuntime::WCollector::IsCurrentPointer`                              |            0.43 |
+| `MapleRuntime::WCollector::GetAndTryTagRefField`                          |            0.40 |
+| `MapleRuntime::WCollector::FindToVersion`                                 |            0.37 |
+| `MapleRuntime::RegionSpace::IsMarkedObject`                               |            0.36 |
+| `MapleRuntime::RegionInfo::IsMarkedObject`                                |            0.33 |
+| `MapleRuntime::ConcurrentMarkingWork::Execute`                            |            0.27 |
+| `MapleRuntime::WCollector::IsOldPointer`                                  |            0.27 |
+| `MapleRuntime::BaseObject::ForEachRefField`                               |            0.21 |
+| `MapleRuntime::CollectorProxy::IsCurrentPointer`                          |            0.19 |
+| `MapleRuntime::Heap::GetHeap`                                             |            0.19 |
+| `MapleRuntime::WCollector::TraceObjectRefFields`                          |            0.18 |
+| `MapleRuntime::BaseObject::GetSize`                                       |            0.18 |
+| `MapleRuntime::RegionInfo::InitRegionInfo`                                |            0.14 |
+| `MapleRuntime::CollectorProxy::GetAndTryTagRefField`                      |            0.10 |
+| `MapleRuntime::Heap::GetHeap@plt`                                         |            0.10 |
+| **Total**                                                                 |       **46.69** |
+
+## Poor performance of iterators
 
 - Poor performance of iterators in general and for-loops in particular. Refer to the issues in the json-schema-validator-cj repository and in cangjie_compiler repository for details:
   - [Cangjie: iterators and for-loop performance issues](https://gitcode.com/Cangjie-TPC/json-schema-validator-cj/issues/77)
@@ -372,11 +543,17 @@ As of March 2025, the Cangjie SDK, Standard Library and STDX Library contains se
   - JSON parsing and regex validation demonstrate significant performance gaps compared to the Java implementation.
   - These gaps directly impact overall JSON Schema Validator performance, as the project heavily relies on Cangjie library components.
   - Even with iterator optimizations, the standard and STDX libraries require major revisions. Achieving competitive performance with the Java implementation is unattainable without these upgrades.
+
+## Poor performance of string operations
+
 - A major performance bottleneck related to string key access in maps. Our benchmarks reveal that Cangjie's map operations with string keys are 3.4x slower compared to integer keys and nearly 5x slower than Java's equivalent operations. We believe this stems from missing hashCode() return value caching in standard Cangjie strings. In particular, Cangjie strings are immutable (like in Java or C#), however, hashCode is being recalculated on each hash code request (contrary to Java or C# that memoize calculated hash value after first request). Refer to the issue for more details [Cangjie: Poor map performance with string keys - missing hashCode caching for strings](https://gitcode.com/Cangjie-TPC/json-schema-validator-cj/issues/91)
 - A performance bottleneck related to **string operations**. Our benchmarks reveal that Cangjie's string operations are 3x–5x slower than Java's equivalent operations. Refer to the issue for more details: [Cangjie: Poor performance for string operations (vs Java)](https://gitcode.com/Cangjie-TPC/json-schema-validator-cj/issues/94).
-- A performance bottleneck related to **allocation of arrays and array-backed collections**. Our benchmarks reveal that array allocations are 4x–5x slower than Java's equivalent operations. Refer to the issue for more details: [Cangjie: Slow array (and list) allocations (vs Java)](https://gitcode.com/Cangjie-TPC/json-schema-validator-cj/issues/95).
 
-## Optimizations Applied (since November 2025)
+## Poor performance of Array allocations
+
+A performance bottleneck related to **allocation of arrays and array-backed collections**. Our benchmarks reveal that array allocations are 4x–5x slower than Java's equivalent operations. Refer to the issue for more details: [Cangjie: Slow array (and list) allocations (vs Java)](https://gitcode.com/Cangjie-TPC/json-schema-validator-cj/issues/95).
+
+# Performance Optimizations Applied (since November 2025)
 
 The following performance optimizations have been implemented in the validator on the application level to mitigate the issues and speedup the validation logic:
 
@@ -402,6 +579,8 @@ The following performance optimizations have been implemented in the validator o
     - **Pre-interned validator keywords.** Common schema keys (`"$schema"`, `"type"`, `"properties"`, `"items"`, etc.) are interned once at startup and reused across all validation calls, eliminating per-validation string allocation for well-known keys.
 14. **Cuckoo hash map** — implemented a custom map https://en.wikipedia.org/wiki/Cuckoo_hashing to replace the standard `HashMap` in hot paths, providing faster lookups with lower overhead.
 15. **Migration to Cangjie 1.0.5** — upgraded the SDK to benefit from the latest runtime and standard library improvements.
+
+# Benchmark Results
 
 ## Test Environment x86-64 i7-13700K
 
