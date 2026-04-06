@@ -60,6 +60,7 @@ CASES = [
     ("schemaValidateDraft7", "Schema validation (draft-07)"),
     ("schemaValidateDraft201909", "Schema validation (2019-09)"),
     ("schemaValidateDraft202012", "Schema validation (2020-12)"),
+    ("virtualFunctionCall", "virtualFunctionCall"),
 ]
 
 CASE_LABELS = {key: label for key, label in CASES}

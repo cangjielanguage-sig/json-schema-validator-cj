@@ -34,6 +34,7 @@ class CjBenchmarkTest {
     let stringConcatenationJob = StringConcatenationJob()
     let stringReplaceJob = StringReplaceJob()
     let stringEqualsJob = StringEqualsJob()
+    let virtualFunctionCallJob = VirtualFunctionCallJob()
     let schemaDraft4Job = SchemaValidationDraft4Job()
     let schemaDraft6Job = SchemaValidationDraft6Job()
     let schemaDraft7Job = SchemaValidationDraft7Job()
@@ -78,6 +79,11 @@ class CjBenchmarkTest {
     @Bench
     func stringEquals() {
         stringEqualsJob.runIteration()
+    }
+
+    @Bench
+    func virtualFunctionCall() {
+        virtualFunctionCallJob.runIteration()
     }
 
     @Bench
