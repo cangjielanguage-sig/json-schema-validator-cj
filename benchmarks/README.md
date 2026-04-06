@@ -15,6 +15,7 @@
   - [Benchmarks Comparison Cangjie vs Java](#benchmarks-comparison-cangjie-vs-java)
 - [Performance Issues](#performance-issues)
   - [MapleRuntime Overhead](#mapleruntime-overhead)
+  - [Java itable stub overhead](#java-itable-stub-overhead)
   - [Poor performance of iterators](#poor-performance-of-iterators)
   - [Poor performance of string operations](#poor-performance-of-string-operations)
   - [Poor performance of Array allocations](#poor-performance-of-array-allocations)
@@ -30,7 +31,7 @@
     - [AArch64 Linux Benchmark Results](#aarch64-linux-benchmark-results)
 - [Summary](#summary)
   - [Schema Validation Performance (by platform)](#schema-validation-performance-by-platform)
-  - [MapleRuntime Overhead](#mapleruntime-overhead-1)
+  - [Runtime Overhead Comparison](#runtime-overhead-comparison)
   - [Key Achievements (November 2025 - March 2026)](#key-achievements-november-2025---march-2026)
   - [Key Findings](#key-findings)
   - [Remaining Issues and Optimization Potential](#remaining-issues-and-optimization-potential)
@@ -349,6 +350,16 @@ As of March 2025, the Cangjie SDK, Standard Library and STDX Library contains se
 
 Profiling reveals that internal MTable operations (`FindMTable`, `GetMTable`, `TryInitMTable`) and GC consume **36–47%** of total validation time — over a third of execution is spent not on schema validation logic but on runtime type-resolution overhead in `libcangjie-runtime.so`. This is the dominant bottleneck: application code cannot be optimized further until the runtime's MTable dispatch and generic type-info resolution are improved. See [Cangjie: MapleRuntime Overhead (MTable Operations and GC)](https://gitcode.com/Cangjie-TPC/json-schema-validator-cj/issues/96).
 
+#### MapleRuntime Overhead by Category
+
+| Draft         | MTable | GC     | Total      |
+|:--------------|-------:|-------:|-----------:|
+| Draft 4       | 25.07% | 11.21% | **36.28%** |
+| Draft 6       | 23.88% | 11.99% | **35.87%** |
+| Draft 7       | 24.15% | 12.54% | **36.69%** |
+| Draft 2019-09 | 34.49% | 11.58% | **46.07%** |
+| Draft 2020-12 | 35.45% | 11.24% | **46.69%** |
+
 ### Draft 4 — MapleRuntime Overhead
 
 | Method                                                                    | % of Total Time |
@@ -534,6 +545,211 @@ Profiling reveals that internal MTable operations (`FindMTable`, `GetMTable`, `T
 | `MapleRuntime::Heap::GetHeap@plt`                                         |            0.10 |
 | **Total**                                                                 |       **46.69** |
 
+## Java itable stub overhead
+
+Profiling with [async-profiler](https://github.com/async-profiler/async-profiler) reveals that JVM `itable stub` (interface method dispatch) consumes **8–16%** of total validation time. This is the Java equivalent of Cangjie's MTable overhead — the cost of resolving virtual/interface method calls at runtime.
+
+#### Java Runtime Overhead by Category
+
+HeapRegionClaimer::claim_region
+G1ParScanThreadState::trim_queue_to_threshold
+G1ParScanThreadState::steal_and_trim_queue
+
+| Draft         | itable | GC (G1) | Total      |
+|:--------------|-------:|--------:|-----------:|
+| Draft 4       | 11.27% |   0.14% | **11.41%** |
+| Draft 6       |  9.43% |   0.12% |  **9.55%** |
+| Draft 7       |  8.21% |   0.11% |  **8.32%** |
+| Draft 2019-09 | 14.98% |   0.27% | **15.25%** |
+| Draft 2020-12 | 15.21% |   0.29% | **15.50%** |
+
+### Draft 4 — Java Runtime Overhead
+
+| Method                                                                   | % of Total Time |
+|--------------------------------------------------------------------------|----------------:|
+| `itable stub`                                                            |           11.27 |
+| `G1ParScanThreadState::trim_queue_to_threshold`                          |            0.07 |
+| `G1ParScanThreadState::steal_and_trim_queue`                             |            0.02 |
+| `void G1ScanEvacuatedObjClosure::do_oop_work<narrowOop>`                 |            0.01 |
+| `G1MergeHeapRootsTask::G1MergeCardSetClosure::do_heap_region`            |            0.01 |
+| `void OopOopIterateBackwardsDispatch<G1ScanEvacuatedObjClosure>::Tab...` |            0.01 |
+| `G1ScanCollectionSetRegionClosure::do_heap_region`                       |            0.01 |
+| `G1FromCardCache::clear`                                                 |            0.01 |
+| `G1RemSetScanState::G1ClearCardTableTask::do_work`                       |            0.00 |
+| `G1YoungRemSetSamplingClosure::do_heap_region`                           |            0.00 |
+| `void G1ScanCardClosure::do_oop_work<narrowOop>`                         |            0.00 |
+| `G1CodeRootSet::contains`                                                |            0.00 |
+| `void WeakProcessor::Task::work<G1STWIsAliveClosure, G1KeepAliveClos...` |            0.00 |
+| `G1CollectionSet::iterate_part_from`                                     |            0.00 |
+| `G1RebuildFreeListTask::work`                                            |            0.00 |
+| `G1ParScanThreadState::copy_to_survivor_space`                           |            0.00 |
+| `G1Policy::preventive_collection_required`                               |            0.00 |
+| `G1ParScanThreadState::flush`                                            |            0.00 |
+| `AccessInternal::PostRuntimeDispatch<G1BarrierSet::AccessBarrier<397...` |            0.00 |
+| `G1CollectionSet::add_eden_region`                                       |            0.00 |
+| `G1ParCopyClosure<(G1Barrier)1, false>::do_oop`                          |            0.00 |
+| `AccessInternal::PostRuntimeDispatch<G1BarrierSet::AccessBarrier<598...` |            0.00 |
+| `G1CollectedHeap::allocate_new_tlab`                                     |            0.00 |
+| `G1Allocator::unsafe_max_tlab_alloc`                                     |            0.00 |
+| `void OopOopIterateBackwardsDispatch<G1ScanEvacuatedObjClosure>::Tab...` |            0.00 |
+| `G1MergeHeapRootsTask::work`                                             |            0.00 |
+| `G1CodeRootSet::nmethods_do`                                             |            0.00 |
+| `VM_G1CollectForAllocation::doit`                                        |            0.00 |
+| `void OopOopIterateBoundedDispatch<G1ScanCardClosure>::Table::oop_oo...` |            0.00 |
+| `G1PostEvacuateCollectionSetCleanupTask2::FreeCollectionSetTask::do_...` |            0.00 |
+| `G1PrepareEvacuationTask::G1PrepareRegionsClosure::do_heap_region`       |            0.00 |
+| `G1PostEvacuateCollectionSetCleanupTask2::RedirtyLoggedCardsTask::do...` |            0.00 |
+| `G1GCPhaseTimes::phase_name`                                             |            0.00 |
+| `G1Analytics::predict_scan_card_num`                                     |            0.00 |
+| `G1GCPhaseTimes::record_or_add_thread_work_item`                         |            0.00 |
+| `G1Analytics::predict_card_merge_time_ms`                                |            0.00 |
+| `G1CardTable::g1_mark_as_young`                                          |            0.00 |
+| `G1SurvivorRegions::length`                                              |            0.00 |
+| **Total**                                                                |       **11.41** |
+
+### Draft 6 — Java Runtime Overhead
+
+| Method                                                                   | % of Total Time |
+|--------------------------------------------------------------------------|----------------:|
+| `itable stub`                                                            |            9.43 |
+| `G1ParScanThreadState::trim_queue_to_threshold`                          |            0.06 |
+| `G1ParScanThreadState::steal_and_trim_queue`                             |            0.02 |
+| `void G1ScanEvacuatedObjClosure::do_oop_work<narrowOop>`                 |            0.01 |
+| `void OopOopIterateBackwardsDispatch<G1ScanEvacuatedObjClosure>::Tab...` |            0.01 |
+| `G1MergeHeapRootsTask::G1MergeCardSetClosure::do_heap_region`            |            0.01 |
+| `G1FromCardCache::clear`                                                 |            0.01 |
+| `G1ScanCollectionSetRegionClosure::do_heap_region`                       |            0.00 |
+| `G1CollectionSet::iterate_part_from`                                     |            0.00 |
+| `void G1ScanCardClosure::do_oop_work<narrowOop>`                         |            0.00 |
+| `G1SurvivorRegions::length`                                              |            0.00 |
+| `G1CodeRootSet::contains`                                                |            0.00 |
+| `G1CollectedHeap::attempt_allocation_slow`                               |            0.00 |
+| `G1Allocator::unsafe_max_tlab_alloc`                                     |            0.00 |
+| `void OopOopIterateBackwardsDispatch<G1ScanEvacuatedObjClosure>::Tab...` |            0.00 |
+| `G1MergeHeapRootsTask::work`                                             |            0.00 |
+| `G1RemSetScanState::G1ClearCardTableTask::do_work`                       |            0.00 |
+| `G1ParCopyClosure<(G1Barrier)1, false>::do_oop`                          |            0.00 |
+| `G1RebuildFreeListTask::work`                                            |            0.00 |
+| `void WeakProcessor::Task::work<G1STWIsAliveClosure, G1KeepAliveClos...` |            0.00 |
+| `G1YoungRemSetSamplingClosure::do_heap_region`                           |            0.00 |
+| `G1Policy::predict_region_non_copy_time_ms`                              |            0.00 |
+| `G1CollectedHeap::allocate_new_tlab`                                     |            0.00 |
+| `G1Policy::preventive_collection_required`                               |            0.00 |
+| `G1CodeBlobClosure::do_code_blob`                                        |            0.00 |
+| `G1Allocator::survivor_attempt_allocation`                               |            0.00 |
+| `G1ScanHRForRegionClosure::scan_heap_roots`                              |            0.00 |
+| `G1EvacuateRegionsTask::end_work`                                        |            0.00 |
+| **Total**                                                                |        **9.55** |
+
+### Draft 7 — Java Runtime Overhead
+
+| Method                                                                   | % of Total Time |
+|--------------------------------------------------------------------------|----------------:|
+| `itable stub`                                                            |            8.21 |
+| `G1ParScanThreadState::trim_queue_to_threshold`                          |            0.07 |
+| `G1ParScanThreadState::steal_and_trim_queue`                             |            0.02 |
+| `void G1ScanEvacuatedObjClosure::do_oop_work<narrowOop>`                 |            0.01 |
+| `G1MergeHeapRootsTask::G1MergeCardSetClosure::do_heap_region`            |            0.01 |
+| `G1ScanCollectionSetRegionClosure::do_heap_region`                       |            0.00 |
+| `void OopOopIterateBackwardsDispatch<G1ScanEvacuatedObjClosure>::Tab...` |            0.00 |
+| `G1FromCardCache::clear`                                                 |            0.00 |
+| `void WeakProcessor::Task::work<G1STWIsAliveClosure, G1KeepAliveClos...` |            0.00 |
+| `G1RemSetScanState::G1ClearCardTableTask::do_work`                       |            0.00 |
+| `void G1ScanCardClosure::do_oop_work<narrowOop>`                         |            0.00 |
+| `G1ParScanThreadState::copy_to_survivor_space`                           |            0.00 |
+| `G1RemSet::prepare_region_for_scan`                                      |            0.00 |
+| `G1BlockOffsetTablePart::zero_bottom_entry_raw`                          |            0.00 |
+| `G1CodeBlobClosure::do_code_blob`                                        |            0.00 |
+| `void OopOopIterateBackwardsDispatch<G1ScanEvacuatedObjClosure>::Tab...` |            0.00 |
+| `G1PrepareEvacuationTask::work`                                          |            0.00 |
+| `G1ParCopyClosure<(G1Barrier)2, false>::do_oop`                          |            0.00 |
+| `G1RebuildFreeListTask::work`                                            |            0.00 |
+| `G1Analytics::predict_scan_card_num`                                     |            0.00 |
+| `G1SurvivorRegions::length`                                              |            0.00 |
+| `G1ParCopyClosure<(G1Barrier)1, false>::do_oop`                          |            0.00 |
+| `G1CollectedHeap::attempt_allocation_slow`                               |            0.00 |
+| `AccessInternal::PostRuntimeDispatch<G1BarrierSet::AccessBarrier<286...` |            0.00 |
+| `void OopOopIterateBackwardsDispatch<G1ScanEvacuatedObjClosure>::Tab...` |            0.00 |
+| `G1Policy::predict_region_non_copy_time_ms`                              |            0.00 |
+| `G1ScanHRForRegionClosure::scan_heap_roots`                              |            0.00 |
+| `G1ParCopyClosure<(G1Barrier)0, false>::do_oop`                          |            0.00 |
+| `G1GCPhaseTimes::record_or_add_thread_work_item`                         |            0.00 |
+| **Total**                                                                |        **8.32** |
+
+### Draft 2019-09 — Java Runtime Overhead
+
+| Method                                                                   | % of Total Time |
+|--------------------------------------------------------------------------|----------------:|
+| `itable stub`                                                            |           14.98 |
+| `G1ParScanThreadState::trim_queue_to_threshold`                          |            0.14 |
+| `void G1ScanEvacuatedObjClosure::do_oop_work<narrowOop>`                 |            0.04 |
+| `G1ParScanThreadState::steal_and_trim_queue`                             |            0.03 |
+| `void OopOopIterateBackwardsDispatch<G1ScanEvacuatedObjClosure>::Tab...` |            0.02 |
+| `G1FromCardCache::clear`                                                 |            0.01 |
+| `G1ScanCollectionSetRegionClosure::do_heap_region`                       |            0.01 |
+| `G1MergeHeapRootsTask::G1MergeCardSetClosure::do_heap_region`            |            0.01 |
+| `void OopOopIterateBackwardsDispatch<G1ScanEvacuatedObjClosure>::Tab...` |            0.01 |
+| `G1RemSetScanState::G1ClearCardTableTask::do_work`                       |            0.00 |
+| `G1RemSet::prepare_region_for_scan`                                      |            0.00 |
+| `void WeakProcessor::Task::work<G1STWIsAliveClosure, G1KeepAliveClos...` |            0.00 |
+| `G1Policy::preventive_collection_required`                               |            0.00 |
+| `G1NUMA::index_of_current_thread`                                        |            0.00 |
+| `G1ParCopyClosure<(G1Barrier)2, false>::do_oop`                          |            0.00 |
+| `G1YoungRemSetSamplingClosure::do_heap_region`                           |            0.00 |
+| `G1HotCardCache::drain`                                                  |            0.00 |
+| `void G1ScanCardClosure::do_oop_work<narrowOop>`                         |            0.00 |
+| `G1CollectionSet::iterate_part_from`                                     |            0.00 |
+| `G1RebuildFreeListTask::work`                                            |            0.00 |
+| `G1ParScanThreadState::copy_to_survivor_space`                           |            0.00 |
+| `G1ParCopyClosure<(G1Barrier)1, false>::do_oop`                          |            0.00 |
+| `G1CodeRootSet::contains`                                                |            0.00 |
+| `G1PrepareEvacuationTask::G1PrepareRegionsClosure::do_heap_region`       |            0.00 |
+| `G1ServiceThread::schedule`                                              |            0.00 |
+| `G1EvacPhaseWithTrimTimeTracker::~G1EvacPhaseWithTrimTimeTracker`        |            0.00 |
+| `G1ScanHRForRegionClosure::scan_heap_roots`                              |            0.00 |
+| `AccessInternal::PostRuntimeDispatch<G1BarrierSet::AccessBarrier<286...` |            0.00 |
+| `G1AllocRegion::new_alloc_region_and_allocate`                           |            0.00 |
+| **Total**                                                                |       **15.25** |
+
+### Draft 2020-12 — Java Runtime Overhead
+
+| Method                                                                   | % of Total Time |
+|--------------------------------------------------------------------------|----------------:|
+| `itable stub`                                                            |           15.21 |
+| `G1ParScanThreadState::trim_queue_to_threshold`                          |            0.17 |
+| `G1ParScanThreadState::steal_and_trim_queue`                             |            0.04 |
+| `void G1ScanEvacuatedObjClosure::do_oop_work<narrowOop>`                 |            0.03 |
+| `G1FromCardCache::clear`                                                 |            0.01 |
+| `G1MergeHeapRootsTask::G1MergeCardSetClosure::do_heap_region`            |            0.01 |
+| `void OopOopIterateBackwardsDispatch<G1ScanEvacuatedObjClosure>::Tab...` |            0.01 |
+| `void G1ScanCardClosure::do_oop_work<narrowOop>`                         |            0.01 |
+| `G1ScanCollectionSetRegionClosure::do_heap_region`                       |            0.01 |
+| `G1ParScanThreadState::copy_to_survivor_space`                           |            0.00 |
+| `G1YoungRemSetSamplingClosure::do_heap_region`                           |            0.00 |
+| `G1RemSetScanState::G1ClearCardTableTask::do_work`                       |            0.00 |
+| `G1SurvRateGroup::record_surviving_words`                                |            0.00 |
+| `G1ScanHRForRegionClosure::scan_heap_roots`                              |            0.00 |
+| `G1CodeRootSetTable::add`                                                |            0.00 |
+| `AccessInternal::PostRuntimeDispatch<G1BarrierSet::AccessBarrier<598...` |            0.00 |
+| `G1SurvivorRegions::length`                                              |            0.00 |
+| `G1ParCopyClosure<(G1Barrier)1, false>::do_oop`                          |            0.00 |
+| `void OopOopIterateBackwardsDispatch<G1ScanEvacuatedObjClosure>::Tab...` |            0.00 |
+| `void OopOopIterateDispatch<G1ScanCardClosure>::Table::oop_oop_itera...` |            0.00 |
+| `G1CodeRootSet::nmethods_do`                                             |            0.00 |
+| `G1Policy::phase_times`                                                  |            0.00 |
+| `void OopOopIterateDispatch<G1ScanCardClosure>::Table::oop_oop_itera...` |            0.00 |
+| `G1RemSet::prepare_region_for_scan`                                      |            0.00 |
+| `void WeakProcessor::Task::work<G1STWIsAliveClosure, G1KeepAliveClos...` |            0.00 |
+| `G1ParScanThreadState::flush`                                            |            0.00 |
+| `G1Analytics::predict_scan_card_num`                                     |            0.00 |
+| `G1Allocator::unsafe_max_tlab_alloc`                                     |            0.00 |
+| `G1CollectedHeap::attempt_allocation_slow`                               |            0.00 |
+| `G1GCPhaseTimes::phase_name`                                             |            0.00 |
+| `G1NUMA::index_of_current_thread`                                        |            0.00 |
+| `G1CardTable::is_in_young`                                               |            0.00 |
+| `G1Analytics::predict_card_merge_time_ms`                                |            0.00 |
+| **Total**                                                                |       **15.50** |
+
 ## Poor performance of iterators
 
 - Poor performance of iterators in general and for-loops in particular. Refer to the issues in the json-schema-validator-cj repository and in cangjie_compiler repository for details:
@@ -613,13 +829,14 @@ The following performance optimizations have been implemented in the validator o
 | schemaValidateDraft201909 | 334.7 us |  ±3.623 us |  ±1.1% | 335.1 us |
 | schemaValidateDraft202012 | 370.9 us |  ±6.012 us |  ±1.6% | 378.8 us |
 
-| Benchmark                         | Metric | Cangjie    | Java      | Ratio (Cangjie/Java) | Ratio (Cangjie w/o MTable/Java) |
-|:----------------------------------|:-------|-----------:|----------:|---------------------:|---------------------------------|
-| Schema Validation (Draft 4)       | Mean   |   93.51 us |  79.41 us | 1.18×                | 0.75×                           |
-| Schema Validation (Draft 6)       | Mean   |  100.50 us |  87.43 us | 1.15×                | 0.73×                           |
-| Schema Validation (Draft 7)       | Mean   |  102.80 us |  97.93 us | 1.05×                | 0.66×                           |
-| Schema Validation (Draft 2019-09) | Mean   |  335.10 us | 251.91 us | 1.33×                | 0.72×                           |
-| Schema Validation (Draft 2020-12) | Mean   |  378.80 us | 272.03 us | 1.39×                | 0.75×                           |
+| Benchmark                         | Metric | Cangjie   | Java      | Cangjie w/o overhead | Java w/o overhead | Ratio w/o overhead |
+|:----------------------------------|:-------|----------:|----------:|---------------------:|------------------:|-------------------:|
+| Schema Validation (Draft 4)       | Mean   |  93.51 us |  79.41 us |             59.81 us |          70.35 us |              0.85× |
+| Schema Validation (Draft 6)       | Mean   | 100.50 us |  87.43 us |             64.06 us |          79.08 us |              0.81× |
+| Schema Validation (Draft 7)       | Mean   | 102.80 us |  97.93 us |             64.87 us |          89.78 us |              0.72× |
+| Schema Validation (Draft 2019-09) | Mean   | 335.10 us | 251.91 us |            182.26 us |         213.49 us |              0.85× |
+| Schema Validation (Draft 2020-12) | Mean   | 378.80 us | 272.03 us |            203.30 us |         229.87 us |              0.88× |
+|                                   |        |           |           |                      |                   |  **Average 0.82×** |
 
 ### x86-64 Linux Benchmark Results
 
@@ -636,14 +853,14 @@ The following performance optimizations have been implemented in the validator o
 | schemaValidateDraft201909 | 307.0 us | ±2.666 us |  ±0.9% | 306.6 us |
 | schemaValidateDraft202012 | 341.6 us | ±4.108 us |  ±1.2% | 345.2 us |
 
-
-| Benchmark                         | Metric | Cangjie   | Java      | Ratio (Cangjie/Java) | Ratio (Cangjie w/o MTable/Java) |
-|:----------------------------------|:-------|----------:|----------:|---------------------:|---------------------------------|
-| Schema Validation (Draft 4)       | Mean   |  88.02 us |  60.90 us | 1.45×                | 0.92×                           |
-| Schema Validation (Draft 6)       | Mean   |  91.76 us |  66.60 us | 1.38×                | 0.88×                           |
-| Schema Validation (Draft 7)       | Mean   |  93.85 us |  71.94 us | 1.30×                | 0.82×                           |
-| Schema Validation (Draft 2019-09) | Mean   | 306.60 us | 210.57 us | 1.46×                | 0.79×                           |
-| Schema Validation (Draft 2020-12) | Mean   | 345.20 us | 228.36 us | 1.51×                | 0.81×                           |
+| Benchmark                         | Metric | Cangjie   | Java      | Cangjie w/o overhead | Java w/o overhead | Ratio w/o overhead |
+|:----------------------------------|:-------|----------:|----------:|---------------------:|------------------:|-------------------:|
+| Schema Validation (Draft 4)       | Mean   |  88.02 us |  60.90 us |             56.30 us |          53.95 us |              1.04× |
+| Schema Validation (Draft 6)       | Mean   |  91.76 us |  66.60 us |             58.49 us |          60.24 us |              0.97× |
+| Schema Validation (Draft 7)       | Mean   |  93.85 us |  71.94 us |             59.22 us |          65.95 us |              0.90× |
+| Schema Validation (Draft 2019-09) | Mean   | 306.60 us | 210.57 us |            166.76 us |         178.46 us |              0.93× |
+| Schema Validation (Draft 2020-12) | Mean   | 345.20 us | 228.36 us |            185.27 us |         192.96 us |              0.96× |
+|                                   |        |           |           |                      |                   |  **Average 0.96×** |
 
 ## Test Environment x86-64 AMD Ryzen 9
 
@@ -668,13 +885,14 @@ The following performance optimizations have been implemented in the validator o
 | schemaValidateDraft201909 | 372.7 us | ±5.130 us |  ±1.4% | 371.4 us |
 | schemaValidateDraft202012 | 410.8 us | ±6.536 us |  ±1.6% | 416.4 us |
 
-| Benchmark                         | Metric | Cangjie   | Java      | Ratio (Cangjie/Java) | Ratio (Cangjie w/o MTable/Java) |
-|:----------------------------------|:-------|----------:|----------:|---------------------:|---------------------------------|
-| Schema Validation (Draft 4)       | Mean   | 105.60 us |  93.07 us | 1.13×                | 0.73×                           |
-| Schema Validation (Draft 6)       | Mean   | 107.60 us | 100.66 us | 1.07×                | 0.68×                           |
-| Schema Validation (Draft 7)       | Mean   | 109.90 us | 110.63 us | 0.99×                | 0.63×                           |
-| Schema Validation (Draft 2019-09) | Mean   | 371.40 us | 287.66 us | 1.29×                | 0.70×                           |
-| Schema Validation (Draft 2020-12) | Mean   | 416.40 us | 320.91 us | 1.30×                | 0.70×                           |
+| Benchmark                         | Metric | Cangjie   | Java      | Cangjie w/o overhead | Java w/o overhead | Ratio w/o overhead |
+|:----------------------------------|:-------|----------:|----------:|---------------------:|------------------:|-------------------:|
+| Schema Validation (Draft 4)       | Mean   | 105.60 us |  93.07 us |             67.54 us |          82.45 us |              0.82× |
+| Schema Validation (Draft 6)       | Mean   | 107.60 us | 100.66 us |             68.58 us |          91.05 us |              0.75× |
+| Schema Validation (Draft 7)       | Mean   | 109.90 us | 110.63 us |             69.35 us |         101.43 us |              0.68× |
+| Schema Validation (Draft 2019-09) | Mean   | 371.40 us | 287.66 us |            202.00 us |         243.79 us |              0.83× |
+| Schema Validation (Draft 2020-12) | Mean   | 416.40 us | 320.91 us |            223.48 us |         271.17 us |              0.82× |
+|                                   |        |           |           |                      |                   |  **Average 0.78×** |
 
 ## Test Environment MacBook Pro 14
 
@@ -697,14 +915,14 @@ The following performance optimizations have been implemented in the validator o
 | schemaValidateDraft201909 | 319.9 us | ±8.690 us |  ±2.7% | 326.2 us |
 | schemaValidateDraft202012 | 357.2 us | ±9.145 us |  ±2.6% | 372.4 us |
 
-
-| Benchmark                         | Metric | Cangjie   | Java      | Ratio (Cangjie/Java) | Ratio (Cangjie w/o MTable/Java) |
-|:----------------------------------|:-------|----------:|----------:|---------------------:|--------------------------------:|
-| Schema Validation (Draft 4)       | Mean   |  93.38 us |  58.37 us | 1.60×                | 1.02×                           |
-| Schema Validation (Draft 6)       | Mean   |  94.57 us |  61.97 us | 1.53×                | 0.97×                           |
-| Schema Validation (Draft 7)       | Mean   |  97.43 us |  67.33 us | 1.45×                | 0.91×                           |
-| Schema Validation (Draft 2019-09) | Mean   | 326.20 us | 183.25 us | 1.78×                | 0.97×                           |
-| Schema Validation (Draft 2020-12) | Mean   | 372.40 us | 203.88 us | 1.83×                | 0.98×                           |
+| Benchmark                         | Metric | Cangjie   | Java      | Cangjie w/o overhead | Java w/o overhead | Ratio w/o overhead |
+|:----------------------------------|:-------|----------:|----------:|---------------------:|------------------:|-------------------:|
+| Schema Validation (Draft 4)       | Mean   |  93.38 us |  58.37 us |             59.73 us |          51.71 us |              1.16× |
+| Schema Validation (Draft 6)       | Mean   |  94.57 us |  61.97 us |             60.28 us |          56.05 us |              1.08× |
+| Schema Validation (Draft 7)       | Mean   |  97.43 us |  67.33 us |             61.48 us |          61.73 us |              1.00× |
+| Schema Validation (Draft 2019-09) | Mean   | 326.20 us | 183.25 us |            177.42 us |         155.30 us |              1.14× |
+| Schema Validation (Draft 2020-12) | Mean   | 372.40 us | 203.88 us |            199.87 us |         172.28 us |              1.16× |
+|                                   |        |           |           |                      |                   |  **Average 1.11×** |
 
 ### AArch64 Linux Benchmark Results
 
@@ -720,14 +938,14 @@ The following performance optimizations have been implemented in the validator o
 | schemaValidateDraft201909 | 296.2 us | ±11.79 us |  ±4.0% | 304.3 us |
 | schemaValidateDraft202012 | 330.1 us | ±4.441 us |  ±1.3% | 331.7 us |
 
-
-| Benchmark                         | Metric | Cangjie   | Java      | Ratio (Cangjie/Java) | Ratio (Cangjie w/o MTable/Java) |
-|:----------------------------------|:-------|----------:|----------:|---------------------:|--------------------------------:|
-| Schema Validation (Draft 4)       | Mean   |  78.18 us |  76.83 us | 1.02×                | 0.65×                           |
-| Schema Validation (Draft 6)       | Mean   |  78.52 us |  84.99 us | 0.92×                | 0.59×                           |
-| Schema Validation (Draft 7)       | Mean   |  79.44 us |  93.69 us | 0.85×                | 0.54×                           |
-| Schema Validation (Draft 2019-09) | Mean   | 304.30 us | 278.87 us | 1.09×                | 0.59×                           |
-| Schema Validation (Draft 2020-12) | Mean   | 331.70 us | 248.17 us | 1.34×                | 0.72×                           |
+| Benchmark                         | Metric | Cangjie   | Java      | Cangjie w/o overhead | Java w/o overhead | Ratio w/o overhead |
+|:----------------------------------|:-------|----------:|----------:|---------------------:|------------------:|-------------------:|
+| Schema Validation (Draft 4)       | Mean   |  78.18 us |  76.83 us |             50.00 us |          68.06 us |              0.73× |
+| Schema Validation (Draft 6)       | Mean   |  78.52 us |  84.99 us |             50.05 us |          76.87 us |              0.65× |
+| Schema Validation (Draft 7)       | Mean   |  79.44 us |  93.69 us |             50.13 us |          85.89 us |              0.58× |
+| Schema Validation (Draft 2019-09) | Mean   | 304.30 us | 278.87 us |            165.51 us |         236.34 us |              0.70× |
+| Schema Validation (Draft 2020-12) | Mean   | 331.70 us | 248.17 us |            178.02 us |         209.70 us |              0.85× |
+|                                   |        |           |           |                      |                   |  **Average 0.70×** |
 
 ## Summary
 
@@ -735,25 +953,29 @@ The following performance optimizations have been implemented in the validator o
 
 The comparison table for Cangjie/Java ratio across all environments (lower is better — values below 1.0× mean Cangjie is faster than Java).
 
-| Test Environment     | August 2025 | November 2025 | December 2025 | February 2026* | March 2026* |
-|:---------------------|------------:|--------------:|--------------:|---------------:|------------:|
-| Linux AArch64        | 49.1×       | 5.0×          | 3.7×          | 1.0×           | **0.62×**   |
-| Linux x86-64 (AMD)   | ----        | ---           | ---           | ---            | **0.69×**   |
-| Windows x86-64       | 65.9×       | 6.3×          | 3.5×          | 1.0×           | **0.72×**   |
-| Linux x86-64 (Intel) | 70.6×       | 6.5×          | 3.8×          | 1.2×           | **0.84×**   |
-| macOS AArch64        | 60.8×       | 5.3×          | 4.6×          | 1.5×           | **0.97×**   |
+| Test Environment     | August 2025 | November 2025 | December 2025 | February 2026* | March 2026* | April 2026** |
+|:---------------------|------------:|--------------:|--------------:|---------------:|------------:|-------------:|
+| Linux AArch64        | 49.1×       | 5.0×          | 3.7×          | 1.0×           | **0.62×**   | **0.70×**    |
+| Linux x86-64 (AMD)   | ----        | ---           | ---           | ---            | **0.69×**   | **0.78×**    |
+| Windows x86-64       | 65.9×       | 6.3×          | 3.5×          | 1.0×           | **0.72×**   | **0.82×**    |
+| Linux x86-64 (Intel) | 70.6×       | 6.5×          | 3.8×          | 1.2×           | **0.84×**   | **0.96×**    |
+| macOS AArch64        | 60.8×       | 5.3×          | 4.6×          | 1.5×           | **0.97×**   | **1.10×**    |
 
-> **\* Note on February and March 2026 results:** During profiling, we identified that MTable resolution operations in `libcangjie-runtime.so` consume 36–46% of total validation time (see profiling tables below). Since this overhead is entirely within the Cangjie runtime and cannot be optimized at the application level, the February 2026 and March 2026 ratios are reported **with MTable time excluded** to reflect the actual performance of the validator code itself. The raw (unadjusted) ratios including MTable overhead are available in the per-platform benchmark tables above.
+> **\* Note on February and March 2026 results:** During profiling, we identified that MapleRuntime operations in `libcangjie-runtime.so` consume 36–47% of total validation time (MTable dispatch 24–35%, GC 9–10%, barriers 1.5–2%). Since this overhead is entirely within the Cangjie runtime and cannot be optimized at the application level, the February 2026 and March 2026\* ratios are reported **with MapleRuntime time excluded** from Cangjie to reflect the actual performance of the validator code itself. The raw (unadjusted) ratios including MapleRuntime overhead are available in the per-platform benchmark tables above.
+>
+> **\*\* April 2026 (w/o runtime overhead):** Both Cangjie MapleRuntime (MTable and GC) overhead (36–47%) and Java (itable and GC) runtime overhead (8–16%) are excluded from respective runtimes, providing a comparison of pure application-level validation performance.
 
-### MapleRuntime Overhead
+### Runtime Overhead Comparison
 
-| Draft         | MapleRuntime overhead |
-|:--------------|----------------------:|
-| Draft 4       |                36.04% |
-| Draft 6       |                36.26% |
-| Draft 7       |                36.90% |
-| Draft 2019-09 |                45.61% |
-| Draft 2020-12 |                46.33% |
+Both runtimes spend time on virtual/interface method dispatch, GC, and memory barriers during validation. Cangjie's MapleRuntime overhead was profiled with `perf`, Java's overhead with [async-profiler](https://github.com/async-profiler/async-profiler).
+
+| Draft         | Cangjie runtime overhead | Java runtime overhead |
+|:--------------|-------------------------:|----------------------:|
+| Draft 4       |                   36.28% |                11.41% |
+| Draft 6       |                   35.87% |                 9.55% |
+| Draft 7       |                   36.69% |                 8.32% |
+| Draft 2019-09 |                   46.07% |                15.25% |
+| Draft 2020-12 |                   46.69% |                15.50% |
 
 ### Key Achievements (November 2025 - March 2026)
 
@@ -763,7 +985,7 @@ The Cangjie JSON Schema Validator performance improved by **50×–70×**:
 - **November 2025** — after enabling `-O2` compilation, implementing lazy collections, early-exit on empty collections, and initial validator refactoring, the gap narrowed to 5×–6.5×.
 - **December 2025** — hashCode caching for key types, enum validator speedup, global error storage, and execution context optimizations brought the ratio down to 3.5×–4.6×.
 - **February 2026** — the custom JSON library with string interning, interned-key JSON objects, byte-level parser, optimized serializer, and comprehensive validator rewrites closed the gap to 1.0×–1.5×.
-- **March 2026** — optimizations pushed performance to **0.62×–0.97×**, meaning Cangjie now **outperforms Java on all five platforms** when MTable overhead is excluded. Key improvements:
+- **March, April 2026** — optimizations pushed performance to **0.70×–1.10×** with both runtime overheads excluded. Cangjie **outperforms Java on four out of five platforms**; macOS AArch64 remains 1.10× (Cangjie ~10% slower). Key improvements:
   - Cuckoo hash map for JSON objects enables faster key lookup
   - use concrete types instead of interfaces to avoid dispatch on hot paths
   - cache frequently accessed flags to eliminate repeated virtual method calls
@@ -773,20 +995,21 @@ The Cangjie JSON Schema Validator performance improved by **50×–70×**:
   - skip empty HashMap lookups
   - specialize hot validation paths (early exit, split walk/validate, skip annotation tracking)
 
-The remaining raw (unadjusted) gap on some platforms is entirely due to MTable resolution overhead in the Cangjie runtime (36–46% of total time). The language is still in its early stages — the compiler, runtime, and standard libraries are under active development. As the runtime optimizes MTable dispatch, memory allocation paths, and iterator performance, these results are expected to improve without any additional changes at the application level.
+The remaining raw (unadjusted) gap is dominated by MapleRuntime overhead in the Cangjie runtime (36–47% of total time vs Java's 8–16%). The language is still in its early stages — the compiler, runtime, and standard libraries are under active development. As the runtime optimizes MTable dispatch, memory allocation paths, and iterator performance, these results are expected to improve without any additional changes at the application level.
 
 ### Key Findings
 
 - **Cangjie can match or beat Java** on real-world schema validation workloads — the initial 50×–70× gap was not a fundamental language limitation but a combination of unoptimized runtime/library code and missing standard optimizations (hash code caching, efficient iterators, `-O2` compilation).
-- **Linux AArch64 delivers the best results** - 0.62×.
-- **Without MTable overhead, Cangjie is faster than Java** on all platforms.
+- **Linux AArch64 delivers the best results** — **0.70×** (Cangjie 30% faster than Java with both runtime overheads excluded).
+- **Both runtimes pay a dispatch tax** — Cangjie's MapleRuntime (MTable + GC + barriers) consumes 36–47% of total time; Java's HotSpot (`itable stub` + G1 GC) consumes 8–16%. When both are excluded, Cangjie is **0.70×–0.96×** of Java on Linux/Windows.
+- **macOS AArch64 is the slowest platform** — 1.10× even after excluding runtime overhead, suggesting the Cangjie macOS compiler/runtime backend has room for improvement.
 - **Application-level optimizations have reached diminishing returns.** The largest remaining bottleneck is the Cangjie runtime's MTable lookup and generic type-info resolution, which is outside the project's control.
 
 ### Remaining Issues and Optimization Potential
 
 All major application-level optimizations have been implemented. Further performance improvements depend on fixes in the Cangjie ecosystem:
 
-- **MTable resolution overhead** — internal runtime operations (`FindMTable`, `GetMTable`, `TryInitMTable`) consume 36–46% of total validation time. Resolving this would make Cangjie **0.54×–0.97× of Java** across all platforms.
+- **MapleRuntime overhead** — MTable dispatch (`FindMTable`, `GetMTable`, `TryInitMTable`), GC, and write/read barriers together consume 36–47% of total validation time (vs Java's 8–16%). Reducing this gap is the single highest-impact opportunity.
   - [Cangjie: MapleRuntime Overhead (MTable Operations and GC)](https://gitcode.com/Cangjie-TPC/json-schema-validator-cj/issues/96)
 - **String operations and memory allocations** — string operations are 3×–5× slower and array allocations are 4×–5× slower compared to Java.
   - [Cangjie: Poor performance for string operations (vs Java)](https://gitcode.com/Cangjie-TPC/json-schema-validator-cj/issues/94)
