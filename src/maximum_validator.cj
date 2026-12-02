@@ -1,0 +1,62 @@
+package jsonschemavalidator
+
+import stdxlocal.encoding.json.JsonValue
+import stdxlocal.encoding.json.JsonKind
+import std.collection.Set
+import std.collection.HashSet
+import std.core.Ordering
+import stdxlocal.StringCacheManager
+
+public class MaximumValidator <: BaseNumericCompareValidator {
+    private let excludeEqual: Bool
+
+    public static let NEW_INSTANCE: ValidatorFactory = {
+        schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => MaximumValidator(
+            ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.MAXIMUM),
+            schemaLocation,
+            evaluationPath,
+            schemaNode,
+            parentSchema,
+            validationContext
+        )
+    }
+    public static let VALIDATOR_KEYWORD: ValidatorKeyword = ValidatorKeyword(
+        ValidatorTypeCodeValues.MAXIMUM,
+        NEW_INSTANCE
+    )
+
+    /**
+     * Creates a new MaximumValidator.
+     *
+     * @param typeCode the validator type code
+     * @param schemaLocation the schema location
+     * @param evaluationPath the evaluation path
+     * @param schemaNode the schema node containing the maximum value
+     * @param parentSchema the parent schema (optional)
+     * @param validationContext the validation context
+     * @throws JsonSchemaException if the schema node is not a number
+     */
+    public init(
+        errorMessageType: ErrorMessageType,
+        schemaLocation: SchemaLocation,
+        evaluationPath: JsonNodePath,
+        schemaNode: JsonValue,
+        parentSchema: ?JsonSchema,
+        validationContext: ValidationContext
+    ) {
+        super(errorMessageType, VALIDATOR_KEYWORD, schemaLocation, evaluationPath, schemaNode, parentSchema,
+            validationContext)
+        if (!schemaNode.isJsNumber()) {
+            throw JsonSchemaException("maximum value is not a number")
+        }
+        this.excludeEqual = if (let Some(parentSchema) <- parentSchema) {
+            parentSchema.getSchemaNode().tryBoolField(EXCLUSIVE_MAXIMUM_WRAPPER) ?? false
+        } else {
+            false
+        }
+    }
+
+    protected func thresholdPredicate(ordering: Ordering): Bool {
+        return (this.excludeEqual && ordering == Ordering.EQ) || ordering == Ordering.GT
+    }
+}

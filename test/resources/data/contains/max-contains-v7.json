@@ -1,5 +1,5 @@
 {
-  "$schema": "../test/resources/schema/contains/max-contains-v7.json",
+  "$schema": "test/resources/schema/contains/max-contains-v7.json",
   "myArray": [
     {"itemType": "type A"},
     {"itemType": "type A"}
