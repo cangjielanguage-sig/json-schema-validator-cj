@@ -1,32 +1,55 @@
-# IDE directories and files
-.vscode
-.cursor
-.idea
-.gradle
+.git/
+.vscode/
+.cursor/
+.idea/
+.cache/
+.gradle/
 
-**/*.code-workspace
-
-# Cangjie directories and files
-.cache
-target
-cov_output
-
+# cangjie
+build/
+target/
+/output/
+module-resolve.json
+module-lock.json
 cjpm.lock
-cjlintignore.cfg
-*.cjo
-*.gcno
+.cjpm-history
+*.macrocall
 *.gcda
-**/*.macrocall
+*.gcno
+*.cjo
+cov_output/
+cjlintignore.cfg
 
+# 构建报告（仅仓库根目录；子目录同名产物由各自场景自行管理）
+reports/
+ci_test/
+test/tmp/
+test/report/
+test/log/
+
+# SIT 套件（对拍/fuzz/长稳/cjlint 门禁等过程性资产与报告）不进源码仓，整体排除
+test/SIT/
+# HLT 用例归档于上游 gitcode.com/Cangjie-TPC/test4tpc（分支 jsonschemavalidatorcj）
+# 的 HLT/ 目录，本仓不收录；覆盖率度量脚本与报告随本地工作区/归档维护
+test/HLT/
+test/benchmark/
+__pycache__/
+
+# 日志
 *.log
 **/log.txt
 
+# java
 *.class
 *.jar
 *.bin
 
-# Project directories and files
-reports
-benchmarks/bench-java/build/
-
+**/*.code-workspace
 *.mdc
+
+# Fuzz 测试套件及其中间产物，不进源码仓
+test/fuzz/
+crash-*
+
+# Java 对标 benchmark 工程，不进源码仓
+test/java_bench/

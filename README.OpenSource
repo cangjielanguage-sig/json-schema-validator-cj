@@ -1,0 +1,20 @@
+[
+    {
+        "Name": "json-schema-validator",
+        "License": "Apache License 2.0",
+        "License File": "LICENSE",
+        "Version Number": "v1.5.8",
+        "Owner": "NetworkNT",
+        "Upstream URL": "https://github.com/networknt/json-schema-validator",
+        "Description": "A json-schema-validator for Cangjie, provides JSON Schema Draft 4/6/7/2019-09/2020-12 validation functionality."
+    },
+    {
+        "Name": "stdx (vendored subset: stdxlocal)",
+        "License": "Apache License 2.0 with Runtime Library Exception",
+        "License File": "https://cangjie-lang.cn/pages/LICENSE",
+        "Version Number": "v1.2.0.1",
+        "Owner": "Cangjie project",
+        "Upstream URL": "https://cangjie-lang.cn",
+        "Description": "取自 Cangjie SDK stdx 源码的定制子集（stdxlocal 目录：encoding.json 序列化/解析与字符串缓存等模块），含本地修改；本仓库对其修改的部分不保留原版权头，来源与许可证信息以本条目为准。"
+    }
+]

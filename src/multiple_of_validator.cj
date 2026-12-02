@@ -1,0 +1,109 @@
+package jsonschemavalidator
+
+import stdxlocal.encoding.json.JsonValue
+import stdxlocal.encoding.json.JsonKind
+import std.collection.Set
+import std.collection.HashSet
+import std.math.numeric.Decimal
+
+public class MultipleOfValidator <: BaseJsonValidator {
+    public static let NEW_INSTANCE: ValidatorFactory = {
+        schemaLocation, evaluationPath, schemaNode, parentSchema, validationContext => MultipleOfValidator(
+            ValidatorTypeCodeValues.getErrorMessageType(ValidatorTypeCodeValues.MULTIPLE_OF),
+            schemaLocation,
+            evaluationPath,
+            schemaNode,
+            parentSchema,
+            validationContext
+        )
+    }
+    public static let VALIDATOR_KEYWORD: ValidatorKeyword = ValidatorKeyword(
+        ValidatorTypeCodeValues.MULTIPLE_OF,
+        NEW_INSTANCE
+    )
+
+    private static let DECIMAL_ZERO = Decimal(0)
+    private static let DECIMAL_ONE = Decimal(1)
+    private static const PRECISION = 16
+    private let divisor: Option<Decimal>
+
+    /**
+     * @throw JsonSchemaException
+     */
+    public init(
+        errorMessageType: ErrorMessageType,
+        schemaLocation: SchemaLocation,
+        evaluationPath: JsonNodePath,
+        schemaNode: JsonValue,
+        parentSchema: ?JsonSchema,
+        validationContext: ValidationContext
+    ) {
+        super(schemaLocation, evaluationPath, schemaNode, parentSchema, errorMessageType, VALIDATOR_KEYWORD,
+            validationContext)
+        this.divisor = getDecimalFromJsonValue(schemaNode, validationContext, false, false)
+    }
+
+    public override func validate(executionContext: ExecutionContext, node: JsonValue, _: JsonValue,
+        instanceLocation: JsonNodePath): Unit {
+        if (let Some(_divisor) <- divisor && let Some(dividend) <- getDecimalFromJsonValue(node, this.validationContext,
+            true, true)) {
+            let (_, reminder) = dividend
+                .divWithPrecision(DECIMAL_ONE, PRECISION)
+                .divAndMod(_divisor.divWithPrecision(DECIMAL_ONE, PRECISION))
+            if (reminder != DECIMAL_ZERO) {
+                executionContext
+                    .getValidationErrors()
+                    .add(
+                        message()
+                            .setInstanceNode(node)
+                            .setInstanceLocation(instanceLocation)
+                            .setFailFast(executionContext.isFailFast())
+                            .setArguments([_divisor])
+                            .build())
+            }
+        }
+    }
+
+    /**
+     * Gets the divisor to use.
+     *
+     * @param schemaNode the schema node
+     * @return the divisor or null if the input is not correct
+     */
+    protected static func getDecimalFromJsonValue(schemaNode: JsonValue, validationContext: ValidationContext,
+        allowTypeLoose: Bool, allowZeroValue: Bool): Option<Decimal> {
+        return match (schemaNode.kind()) {
+            case JsonKind.JsInt =>
+                let _divisor: Int64 = schemaNode.asInt().getValue()
+                if (allowZeroValue || _divisor != 0) {
+                    Decimal(_divisor)
+                } else {
+                    Option.None
+                }
+            case JsonKind.JsFloat =>
+                let _divisor: Float64 = schemaNode.asFloat().getValue()
+                if (allowZeroValue || _divisor != 0.0) {
+                    Decimal(_divisor)
+                } else {
+                    Option.None
+                }
+
+            case JsonKind.JsString =>
+                if (allowTypeLoose && validationContext.getConfig().isTypeLoose()) {
+                    try {
+                        let _divisor: Decimal = Decimal.parse(schemaNode.asString().getValue())
+                        if (allowZeroValue || _divisor != DECIMAL_ZERO) {
+                            _divisor
+                        } else {
+                            Option<Decimal>.None
+                        }
+                    } catch (_: IllegalArgumentException) {
+                        Option<Decimal>.None
+                    }
+                } else {
+                    Option<Decimal>.None
+                }
+            case _ => Option<Decimal>.None
+        }
+    }
+}

@@ -1,4 +1,4 @@
 {
-  "$schema": "../test/resources/schema/contains/min-contains-v7.json",
+  "$schema": "test/resources/schema/contains/min-contains-v7.json",
   "myArray": [{"itemType": "type A"}]
 }
